@@ -1,6 +1,7 @@
 'use client'
 
 import { pictureSrc, usablePictures, type Picture } from '@/lib/picture'
+import { COVER_HEIGHT } from './detail-cover-height'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { Box, Button, Group, Image, Overlay, Paper, Skeleton, UnstyledButton } from '@mantine/core'
 import { Box as Cube, Image as ImageIcon, Images } from 'lucide-react'
@@ -38,7 +39,6 @@ const ModelViewer = lazy(() => import('./ModelViewer').then((m) => ({ default: m
  * equals at load, with the toolbars expanded. Controls follow the Overlay
  * Opt-In Rule.
  */
-const COVER_HEIGHT = 'clamp(160px, 32svh, 360px)'
 
 /** The small white buttons over the media (DESIGN.md → Media card). */
 const OVERLAY_BUTTON = { size: 'compact-sm', variant: 'white', color: 'dark' } as const
