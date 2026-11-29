@@ -33,9 +33,9 @@ const SCROLLABLE: [file: string, svh: string, dvh: string][] = [
     'h-[10dvh] from-md:h-[6dvh]',
   ],
   [
-    'components/mantine/DetailCover.tsx',
-    "const COVER_HEIGHT = 'clamp(160px, 32svh, 360px)'",
-    "const COVER_HEIGHT = 'clamp(160px, 32dvh, 360px)'",
+    'components/mantine/detail-cover-height.ts',
+    "export const COVER_HEIGHT = 'clamp(160px, 32svh, 360px)'",
+    "export const COVER_HEIGHT = 'clamp(160px, 32dvh, 360px)'",
   ],
   [
     'app/[lng]/(frontend)/globals.css',
