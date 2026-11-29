@@ -36,7 +36,7 @@ const rt = (text: string) => ({
   },
 })
 
-async function create(request: APIRequestContext, origin: string, headers: object) {
+async function create(request: APIRequestContext, origin: string, headers: Record<string, string>) {
   const unique = `QA-NOMAP-${Date.now()}`
   const post = async (path: string, data: object) => {
     const res = await request.post(`${origin}/api/${path}`, { headers, data })
