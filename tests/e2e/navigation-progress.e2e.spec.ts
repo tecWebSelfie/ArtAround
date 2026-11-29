@@ -6,17 +6,21 @@ const origin = 'http://localhost:3000'
  * The global navigation bar (NavigationProgressBar + src/lib/navigation-progress.ts):
  * a page change that waits on the server lights the bar at the top edge, and
  * it goes away once the new URL commits; a link opened in a new tab never
- * lights it. Navigation requests are slowed with `page.route` (only the RSC
- * fetch of a real navigation, never a prefetch), so the wait is deterministic
- * on the dev server and on the production build alike.
+ * lights it. Navigation requests are slowed with `page.route`, and prefetches
+ * are refused: on the production build a route with a `loading.tsx` is
+ * prefetched up to its skeleton, commits at once and rightly never shows the
+ * bar, so without this the wait (and the spec) would depend on which page the
+ * link targets and on the build mode.
  */
 
 async function slowNavigations(page: Page, ms: number) {
   await page.route('**/*', async (route) => {
     const headers = route.request().headers()
-    const navigation =
-      headers['rsc'] && !headers['next-router-prefetch'] && !headers['next-router-segment-prefetch']
-    if (navigation) await new Promise((resolve) => setTimeout(resolve, ms))
+    if (!headers['rsc']) return route.continue()
+    if (headers['next-router-prefetch'] || headers['next-router-segment-prefetch']) {
+      return route.abort()
+    }
+    await new Promise((resolve) => setTimeout(resolve, ms))
     await route.continue()
   })
 }
@@ -27,6 +31,8 @@ test.describe('Navigation progress', () => {
     // Warm the destination first: on `next dev` its first compile would
     // otherwise dominate the timings below.
     await page.goto(`${origin}/en/marketplace`, { timeout: 120_000 })
+    // From here on no prefetch: the click below must wait on the server.
+    await slowNavigations(page, 2_000)
     await page.goto(`${origin}/en/navigator`, { timeout: 120_000 })
   })
 
@@ -36,7 +42,6 @@ test.describe('Navigation progress', () => {
     await expect(bar).toHaveAttribute('aria-hidden', 'true')
     await expect(bar).not.toHaveAttribute('data-mounted')
 
-    await slowNavigations(page, 2_000)
     // The site header's tab entry (Desktop Chrome viewport, ≥ md).
     await page.getByRole('banner').getByRole('link', { name: 'Marketplace' }).click()
 
@@ -49,7 +54,6 @@ test.describe('Navigation progress', () => {
   test('a link opened in a new tab never lights the bar', async ({ page, context }) => {
     // The bar renders in a portal once the client has hydrated.
     await expect(page.getByTestId('navigation-progress')).toBeAttached()
-    await slowNavigations(page, 2_000)
     // Sample every attribute change: the bar must never mount, not even briefly.
     await page.evaluate(() => {
       const bar = document.querySelector('[data-testid="navigation-progress"]')!
