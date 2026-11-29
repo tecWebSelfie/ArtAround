@@ -1,0 +1,12 @@
+import { ResultsPageSkeleton } from '@/components/mantine/PageSkeletons'
+import { getT } from '@/i18n.server'
+
+/**
+ * The object search's loading state.
+ * Instant loading state: lets Next prefetch this dynamic route up to here,
+ * so a tap shows the page's frame at once (PageSkeletons explains).
+ */
+export default async function Loading() {
+  const { t } = await getT()
+  return <ResultsPageSkeleton label={t('Loading page')} />
+}

@@ -5,7 +5,7 @@ import { BASE, Sandbox } from './helpers'
  * Nightly QA 2026-11-14, flow A7 (area A): pages of tours the visitor cannot
  * read.
  *
- * `/[lng]/tour/[id]` (src/app/[lng]/(frontend)/tour/[id]/page.tsx) reads the
+ * `/[lng]/tour/[id]` (src/app/[lng]/(frontend)/tour/[id]/(overview)/page.tsx) reads the
  * tour with `payload.findByID` as the visitor. For a missing id, a malformed
  * id or someone else's private tour Payload throws its own `NotFound`, which
  * Next does not recognize as `notFound()`, so the route answers 500 (error

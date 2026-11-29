@@ -26,7 +26,7 @@ import type { Content } from '@/payload-types'
 import { AppShellMain, Container, Divider, Stack } from '@mantine/core'
 import { Compass } from 'lucide-react'
 import type { Route } from 'next'
-import { ContentDetails, ContentGlance, type ContentDetailsProps } from './ContentDetails'
+import { ContentDetails, ContentGlance, type ContentDetailsProps } from '../ContentDetails'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 

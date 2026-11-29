@@ -9,13 +9,18 @@ import i18nConfig from '../../../i18n.config'
 import Providers from '../providers'
 
 /**
- * The app is light only (Mantine's default scheme, no toggle): the browser
- * chrome takes the page background and native controls/scrollbars stay light.
- * Change both together with a dark theme.
+ * The app follows the visitor's system scheme (Mantine `defaultColorScheme="auto"`,
+ * DESIGN.md), so the browser does too: native controls and scrollbars pick
+ * the matching scheme, and the browser chrome takes the page background of
+ * each (Mantine's body: white, and dark.7 #242424). Change all three
+ * together if the scheme policy changes.
  */
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
-  colorScheme: 'light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#242424' },
+  ],
+  colorScheme: 'light dark',
 }
 
 export async function generateStaticParams() {
