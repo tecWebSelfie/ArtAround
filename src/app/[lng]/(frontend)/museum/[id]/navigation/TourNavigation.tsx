@@ -2,7 +2,16 @@
 
 import { NavigationAssistant } from '@/components/assistant/NavigationAssistant'
 import { Museum, Tour } from '@/payload-types'
-import { AppShellFooter, AppShellMain, AppShellMainProps, Box, Button, Group } from '@mantine/core'
+import {
+  AppShellFooter,
+  AppShellMain,
+  AppShellMainProps,
+  Box,
+  Button,
+  Center,
+  Group,
+  Text,
+} from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
 import { useMergedRef } from '@mantine/hooks'
 import { useNamedEntrances } from '@/hooks/use-named-entrances'
@@ -343,7 +352,17 @@ function NavigationStage({
   return (
     <AppShellMain h="100dvh" className="overflow-hidden pb-[var(--navigation-footer-height,4rem)]">
       <Box pos="relative" h="100%">
-        <Suspense fallback={<MapLoading />}>{map || <Box>{t('Map not available')}</Box>}</Suspense>
+        <Suspense fallback={<MapLoading />}>
+          {map || (
+            // Fills the area between the bars (like the controls overlay below),
+            // so the message is centred in view instead of hiding under the header.
+            <Center className="absolute inset-x-0 bottom-0 top-[var(--navigation-header-height,7rem)] px-(--mantine-spacing-md)">
+              <Text c="dimmed" ta="center">
+                {t('Map not available')}
+              </Text>
+            </Center>
+          )}
+        </Suspense>
         {plan}
         {/* z-20: above the map's DOM labels (room names, "You", z ≤ 10 via
             drei's `zIndexRange`), below the app shell's bars (z 100), so a
