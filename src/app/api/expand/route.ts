@@ -99,11 +99,15 @@ export async function POST(request: Request) {
   if (subject === 'locked') return NextResponse.json({ error: 'Locked' }, { status: 403 })
 
   // 2. Entities of the same museum the text may link to.
-  const links = await museumLinks(payload, subject.object, {
-    locale,
-    viewer,
-    locked: await locked,
-  })
+  const lockedMuseum = await locked
+  const links = await museumLinks(payload, subject.object, { locale, viewer, locked: lockedMuseum })
+  // The saved text (step 5) is served to every later visitor, so it may only
+  // be written from material every visitor may read. A visitor who sees more
+  // than the public (private contents, paid bodies they own, private titles
+  // and ids) still gets their own streamed text, but it is not saved.
+  const shareable = viewer.user
+    ? await sameAsPublic(payload, { target, id, locale, locked: lockedMuseum, subject, links })
+    : true
   const known = new Set(links.map((link) => link.id))
   const headers = { [LINKS_HEADER]: encodeURIComponent(JSON.stringify(links)) }
 
@@ -157,6 +161,7 @@ export async function POST(request: Request) {
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
     onFinish: async ({ text }) => {
+      if (!shareable) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return
       const body = convertMarkdownToLexical({ editorConfig, markdown }) as ContentVariant['body']
@@ -173,6 +178,42 @@ type Locale = NonNullable<ReturnType<typeof normalizeLocale>>
 type Subject = { name: string; text: string; object: MuseumObject | null }
 
 /**
+ * Whether an anonymous visitor would feed the model exactly the same
+ * material (original text and linkable entities) as `viewer` did.
+ */
+async function sameAsPublic(
+  payload: Payload,
+  {
+    target,
+    id,
+    locale,
+    locked,
+    subject,
+    links,
+  }: {
+    target: 'contents' | 'objects'
+    id: string
+    locale: Locale
+    locked: string | null
+    subject: Subject
+    links: ExpansionLink[]
+  },
+) {
+  const viewer: Viewer = { user: null, overrideAccess: false }
+  const [publicLinks, publicSubject] = await Promise.all([
+    museumLinks(payload, subject.object, { locale, viewer, locked }).catch(() => null),
+    // A content's text is itself (whoever may read it may get its saved
+    // expansion past the locked check), only a work's text depends on the viewer.
+    target === 'objects'
+      ? readSubject(payload, { target, id, locale, viewer, publicOnly: true }).catch(() => null)
+      : subject,
+  ])
+  if (!publicLinks || !publicSubject || publicSubject === 'locked') return false
+  const ids = (list: ExpansionLink[]) => list.map((link) => link.id).join()
+  return ids(publicLinks) === ids(links) && publicSubject.text === subject.text
+}
+
+/**
  * What the text expands: a content (with its work, if any) or a work (with
  * the contents this visitor may read). `'locked'` for a paid body the
  * visitor can't read; throws when the document doesn't exist for them.
@@ -184,7 +225,15 @@ async function readSubject(
     id,
     locale,
     viewer,
-  }: { target: 'contents' | 'objects'; id: string; locale: Locale; viewer: Viewer },
+    publicOnly = false,
+  }: {
+    target: 'contents' | 'objects'
+    id: string
+    locale: Locale
+    viewer: Viewer
+    /** Leave out paid bodies whatever the access rules say (the shared-text check). */
+    publicOnly?: boolean
+  },
 ): Promise<Subject | 'locked'> {
   if (target === 'contents') {
     const content = await payload.findByID({
@@ -210,12 +259,14 @@ async function readSubject(
     id,
     locale,
     depth: 1,
-    populate: { contents: { title: true, body: true } },
+    // `price` and `author` must be selected: the paid-body access rule reads both (without
+    // `price` every body would look free).
+    populate: { contents: { title: true, body: true, price: true, author: true } },
     ...viewer,
   })
   // Only the contents this visitor may read feed the text.
   const readable = (object.contents ?? []).flatMap((content) =>
-    typeof content === 'object' && content.body
+    typeof content === 'object' && content.body && !(publicOnly && content.price)
       ? [`${content.title}: ${convertLexicalToPlaintext({ data: content.body })}`]
       : [],
   )
