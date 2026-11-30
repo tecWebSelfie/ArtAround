@@ -3,7 +3,7 @@
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { useGroup, useGroupSettings } from '@/components/group/GroupProvider'
 import { GroupRoom } from '@/components/group/GroupRoom'
-import { isQuizHandedIn } from '@/lib/group'
+import { isQuizHandedIn, readQuizAnswered } from '@/lib/group'
 import { useGroupExit } from '@/components/group/use-group-exit'
 import type { QuizQuestionView } from '@/lib/quiz-core'
 import { tourQuizResultPath } from '@/lib/tour-navigation'
@@ -124,7 +124,7 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
         </Group>
       )
     }
-    const answered = Number(attributes.quizAnswered ?? 0)
+    const answered = readQuizAnswered(attributes, questionCount)
     return (
       <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
         {t('{{answered}} of {{total}} answered', {
