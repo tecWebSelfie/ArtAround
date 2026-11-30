@@ -37,14 +37,18 @@ import { GuidanceSettings, type GuidanceSettingsValue } from './GuidanceSettings
 import { GpsSimulator } from './GpsSimulator'
 import type { useGpsFix } from './gps-source'
 import type { useCompass } from './compass-source'
+import desktopClasses from './navigation-desktop.module.css'
 
 /**
- * The map's floating controls: GPS notices on top (a column that scrolls
- * only when it overflows), the simulated GPS stick when on, then one bottom
- * bar ranked by importance. The overlay buttons are shortcuts to the same
- * commands as search.
+ * The map's floating controls: a top row with the 3D/2D switch and the
+ * services rail (toilets, food, exit… one tap each, `NavigationServices`),
+ * GPS notices below it (a column that scrolls only when it overflows), the
+ * simulated GPS stick when on, then one bottom bar ranked by importance. The
+ * overlay buttons are shortcuts to the same commands as search.
  *
- *   [Search]                                    [Services]
+ *   [3D|2D] [Toilets] [Food] [Nearest exit] [Wheelchair route] →
+ *   …
+ *   [Search]
  *   [Resume]     [ Scan ] [ contextual CTA ]    [Settings]
  *   support      the way forward, centred       support
  *
@@ -55,9 +59,9 @@ import type { useCompass } from './compass-source'
  *   position), else "Open next stop" in a tour, else "Where to?", which
  *   opens search to choose a destination.
  * The edges hold support: search (unless the centre is already search),
- * resuming the tour / clearing the destination, services and guidance
- * settings. Centre pills are 36px and labelled; edge tools are quiet icons,
- * labelled from md (`DockButton`); all keep 44px targets.
+ * resuming the tour / clearing the destination, and guidance settings.
+ * Centre pills are 36px and labelled; edge tools are quiet icons, labelled
+ * from md (`DockButton`); all keep 44px targets.
  *
  * While "Where are you?" is opened in the strip below (`asking`), it holds
  * scan and search: the map leaves them out (and "Where to?", as a route
@@ -76,6 +80,7 @@ export function NavigationControls({
   planAvailable,
   asking = false,
   bottomRowRef,
+  topRowRef,
 }: {
   museum: Museum
   commands: NavigationCommand[]
@@ -98,6 +103,8 @@ export function NavigationControls({
   asking?: boolean
   /** The bottom row of controls, which the map keeps the journey clear of. */
   bottomRowRef?: React.Ref<HTMLDivElement>
+  /** The top row (map view, services), which the map keeps the journey clear of too. */
+  topRowRef?: React.Ref<HTMLDivElement>
 }) {
   const { t } = useTranslation('tour-navigation')
   const command = (id: string) => commands.find((item) => item.id === id)
@@ -126,30 +133,44 @@ export function NavigationControls({
   const pill = `${NAVIGATION_COMPACT_ACTION_CLASS} shadow-(--mantine-shadow-md)`
 
   return (
-    // The upper slot can scroll/shrink. The bottom bar never gets pushed
-    // below the footer by a simulator, a notice, or larger text.
-    <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] gap-2 p-2">
+    // The notice column between the top row and the bottom bar scrolls and
+    // shrinks first. The bottom bar never gets pushed below the footer by a
+    // simulator, a notice, or larger text: on a map squeezed to a strip (a
+    // phone held sideways with "Where are you?" open) the top row's track
+    // gives way too (`minmax(0,auto)`), and its pills overlap the map rather
+    // than push the essential dock out of reach (The Navigation Reach Rule).
+    <div className="grid h-full min-h-0 grid-rows-[minmax(0,auto)_minmax(0,1fr)_auto] gap-2 p-2">
+      {/* Top: the map as a model or as a plan (a per-device choice, like the
+          guidance settings), then the services rail on the same line, so the
+          shortcuts are always in sight without taking a row of map height
+          (see NavigationServices). From md it stops short of the panel that
+          docks on the right (navigation-desktop.module.css). The row itself
+          takes no pointer events: empty map space beside it stays draggable. */}
+      <div
+        ref={topRowRef}
+        className={`pointer-events-none flex min-w-0 items-center gap-2 ${desktopClasses.topRow}`}
+      >
+        {planAvailable && (
+          <SegmentedControl
+            aria-label={t('Map view')}
+            value={sensors.settings.mapView}
+            onChange={sensors.settings.setMapView}
+            data={[
+              { value: '3d', label: t('3D') },
+              { value: '2d', label: t('2D') },
+            ]}
+            radius="xl"
+            size="xs"
+            className="pointer-events-auto shrink-0 self-start shadow-(--mantine-shadow-md)"
+          />
+        )}
+        <NavigationServices actions={serviceActions} />
+      </div>
       <div
         ref={scrollRef}
         className={`min-h-0 w-full max-w-sm overflow-y-auto ${overflowing ? 'pointer-events-auto' : 'pointer-events-none'}`}
       >
         <div ref={contentRef} className="pointer-events-auto flex w-fit max-w-full flex-col gap-2">
-          {/* Top left, before any notice: the map as a model or as a plan.
-              A per-device choice, like the guidance settings. */}
-          {planAvailable && (
-            <SegmentedControl
-              aria-label={t('Map view')}
-              value={sensors.settings.mapView}
-              onChange={sensors.settings.setMapView}
-              data={[
-                { value: '3d', label: t('3D') },
-                { value: '2d', label: t('2D') },
-              ]}
-              radius="xl"
-              size="xs"
-              className="self-start shadow-(--mantine-shadow-md)"
-            />
-          )}
           {proximity}
         </div>
       </div>
@@ -287,7 +308,6 @@ export function NavigationControls({
           aria-label={t('Route')}
           className={`${capsule} col-start-3 row-start-1 justify-self-end from-md:col-start-1 from-md:justify-self-start`}
         >
-          <NavigationServices actions={serviceActions} />
           <GuidanceSettings
             settings={sensors.settings}
             gpsError={sensors.gps.error}
@@ -332,7 +352,7 @@ function useOverflowing() {
 }
 
 /**
- * The dock's route shortcuts: one per service type present (to the closest
+ * The services rail's route shortcuts: one per service type present (to the closest
  * instance), the nearest exit, the wheelchair route. Tapping an active one
  * returns to the tour route. Only placed markers can be routed to: an
  * unplaced service exists in the museum but has no position on the map yet.

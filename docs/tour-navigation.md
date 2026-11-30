@@ -156,10 +156,16 @@ The overlay uses the measured header and footer heights rather than a fixed
 vertical offset. The footer grows with wrapped directions; the assistant uses
 its intrinsic width. Active directions use a font-relative container layout:
 when narrow, the complete instruction sits above the arrows and assistant
-instead of being squeezed between them. Services, Scan, Search and guidance settings occupy a
+instead of being squeezed between them. Scan, Search and guidance settings occupy a
 persistent wrapping dock. Placed services, the nearest exit and the optional
-wheelchair route live in a keyboard-accessible Services popover; choosing an
-active destination resumes the tour. The popover closes on selection or Escape.
+wheelchair route are a rail of labelled pills on the overlay's top row, beside
+the 3D/2D switch (`NavigationServices`): always in sight, one tap each,
+`aria-pressed` on the active one; tapping the active one resumes the tour. It
+used to be a popover because a wrapping block of buttons ate the phone's map
+height: the rail shares the line the map switch already takes, stays one line
+below `md` and scrolls sideways to the screen's edge, and wraps from `md`
+within the width the docked panel leaves. The camera frames the journey below
+that row when it shows anything.
 Simulator, proximity notices and tour shortcuts share the remaining scrollable
 column. Only an overflowing column owns pan gestures; empty map space stays
 draggable. Actions and stepper controls have minimum 44px targets; long labels
