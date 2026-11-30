@@ -8,6 +8,7 @@ import { Download, FileText, Share2 } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import type { QrKind } from '@/lib/qr-museum'
+import { useCloseOnBack } from '@/lib/use-close-on-back'
 
 /**
  * The share action of a tour, object or content page: the link CTA and the
@@ -18,7 +19,8 @@ import type { QrKind } from '@/lib/qr-museum'
  * and nothing else; a camera app reads it in the visitor's language through
  * the i18n proxy, the in-app scanner in the app's language (`inLanguage`,
  * QrScanPage). The system share sheet is used when the browser has one, the
- * clipboard otherwise.
+ * clipboard otherwise. The open dialog owns a history entry (`useCloseOnBack`):
+ * Back closes it and keeps the visitor on the page.
  *
  * `printMuseumId` is set only for the staff of the museum that shows the page
  * (`museumAffordances`): they also get the downloads, codes meant to be printed
@@ -42,6 +44,8 @@ export function ShareButton({
   const { t } = useTranslation('common')
   const { lng } = useParams<{ lng: string }>()
   const [opened, modal] = useDisclosure(false)
+  // Back (Android, iOS swipe, the browser) closes the dialog, not the page.
+  useCloseOnBack(opened, modal.close)
   // The framed PDF page leads; SVG and PNG are the bare code.
   const downloads = [
     { format: 'pdf', label: t('Download printable PDF'), Icon: FileText, variant: 'filled' },
