@@ -1,24 +1,17 @@
 import { getT } from '@/i18n.server'
-import { filterPopulated, isPopulated } from '@/lib/isPopulated'
-import type { Content, Object } from '@/payload-types'
+import { pictureSrc } from '@/lib/picture'
+import { isPopulated } from '@/lib/isPopulated'
+import type { ObjectRelated } from '@/lib/object-related'
+import type { Object } from '@/payload-types'
 import type { WorkSubjects } from '@/lib/subjects'
-import {
-  Badge,
-  Box,
-  Group,
-  List,
-  ListItem,
-  Stack,
-  Text,
-  Title,
-  type MantineBreakpoint,
-} from '@mantine/core'
+import { Badge, Box, Card, Group, Stack, Text, Title, type MantineBreakpoint } from '@mantine/core'
+import { Landmark } from 'lucide-react'
 import type { Route } from 'next'
-import { Fragment } from 'react'
-import { formatDuration } from '@/lib/duration'
+import { Fragment, type ReactNode } from 'react'
 // Link wrappers: this server component can't pass `component={Link}` to Mantine.
 import { LinkAnchor, LinkBadge } from './LinkAnchor'
 import { DetailCover } from './DetailCover'
+import { ContentLinkRow, LinkRow, TourLinkRow } from './LinkRow'
 
 // Server Component: renders the modal body. Wrap it in the `ObjectModal` shell
 // from `./Modal` (client) to get open/close behaviour — never import this file
@@ -26,6 +19,7 @@ import { DetailCover } from './DetailCover'
 // `next/root-params` and is invalid in client bundles.
 export async function ObjectDetailsContent({
   object,
+  related,
   hideContents = false,
   lightbox = false,
   coverHiddenFrom,
@@ -40,6 +34,14 @@ export async function ObjectDetailsContent({
    * database reads so stories can render it.
    */
   subjects?: WorkSubjects
+  /**
+   * The contents, tours and museum around the work (`loadObjectRelated`),
+   * listed as the same rows as on the content page. Each section shows only
+   * when it has rows; the museum page's modal leaves the museum out (it is
+   * the page beneath).
+   */
+  related?: Partial<ObjectRelated>
+  /** Over the museum map: no contents list (the map's own actions open them). */
   hideContents?: boolean
   /** Only the object page: in modals no full-screen viewer stacks over the modal. */
   lightbox?: boolean
@@ -62,7 +64,8 @@ export async function ObjectDetailsContent({
 }) {
   const { t, lng } = await getT('object-details')
   const thumbnail = isPopulated(object.thumbnail) ? object.thumbnail : null
-  const contents = filterPopulated<Content>(object.contents)
+  const { contents = [], tours = [], museum = null } = related ?? {}
+  const sectionOrder = headingOrder === 1 ? 2 : 3
   // Author and movement as links to their subject pages (Wikidata import),
   // else the free-text artist the object was created with.
   const { creators = [], movements = [] } = subjects ?? {}
@@ -138,47 +141,76 @@ export async function ObjectDetailsContent({
       )}
       {facts.length > 0 && (
         // A definition list: label beside value from a phone up, so the
-        // record scans like a museum label.
-        <Box
-          component="dl"
-          m={0}
-          className="grid grid-cols-[auto_1fr] gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-xs) text-sm"
-        >
-          {facts.map(({ label, value }) => (
-            <Fragment key={label}>
-              <Text component="dt" size="sm" c="dimmed">
-                {label}
-              </Text>
-              <Text component="dd" size="sm" m={0}>
-                {value}
-              </Text>
-            </Fragment>
-          ))}
-        </Box>
+        // record scans like a museum label, on a bordered card like one.
+        <Card withBorder radius="md" padding="sm">
+          <Box
+            component="dl"
+            m={0}
+            className="grid grid-cols-[auto_1fr] gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-xs) text-sm"
+          >
+            {facts.map(({ label, value }) => (
+              <Fragment key={label}>
+                <Text component="dt" size="sm" c="dimmed">
+                  {label}
+                </Text>
+                <Text component="dd" size="sm" m={0}>
+                  {value}
+                </Text>
+              </Fragment>
+            ))}
+          </Box>
+        </Card>
+      )}
+      {museum && (
+        <Section title={t('Where to see it')} order={sectionOrder}>
+          <LinkRow
+            href={`/${lng}/museum/${museum.id}` as Route}
+            image={pictureSrc(museum.picture, 'card')}
+            fallbackIcon={<Landmark size={22} aria-hidden />}
+            fallbackColor="museum"
+            title={museum.name}
+            subtitle={museum.city}
+          />
+        </Section>
       )}
       {!hideContents && contents.length > 0 && (
-        // Each content is a way in: its page, with how long it takes.
-        <Stack gap={4}>
-          <Title order={headingOrder === 1 ? 2 : 3} size="h5">
-            {t('Contents about it')}
-          </Title>
-          <List size="sm" spacing={4}>
-            {contents.map((content) => (
-              // `ListItem`, not `List.Item`: server component (see SearchResultCard).
-              <ListItem key={content.id}>
-                <LinkAnchor href={`/${lng}/content/${content.id}` as Route} size="sm">
-                  {content.title}
-                </LinkAnchor>
-                {content.durationSeconds ? (
-                  <Text span size="sm" c="dimmed">
-                    {` · ${formatDuration(content.durationSeconds, lng)}`}
-                  </Text>
-                ) : null}
-              </ListItem>
-            ))}
-          </List>
-        </Stack>
+        // Each content is a way in: its page, with its difficulty and length.
+        <Section title={t('Contents about it')} order={sectionOrder}>
+          {contents.map((content) => (
+            <ContentLinkRow
+              key={content.id}
+              lng={lng}
+              content={content}
+              // Without a picture of its own, a content shows the work's.
+              fallbackPicture={thumbnail}
+            />
+          ))}
+        </Section>
       )}
+      {tours.length > 0 && (
+        <Section title={t('Tours that stop here')} order={sectionOrder}>
+          {tours.map((tour) => (
+            <TourLinkRow
+              key={tour.id}
+              lng={lng}
+              tour={tour}
+              subtitle={t('{{count}} stops', { count: tour.stops })}
+            />
+          ))}
+        </Section>
+      )}
+    </Stack>
+  )
+}
+
+/** A titled list of rows, spaced apart from the work's own text above. */
+function Section({ title, order, children }: { title: string; order: 2 | 3; children: ReactNode }) {
+  return (
+    <Stack gap="xs" mt="md" component="section">
+      <Title order={order} size="h5">
+        {title}
+      </Title>
+      <Stack gap="xs">{children}</Stack>
     </Stack>
   )
 }

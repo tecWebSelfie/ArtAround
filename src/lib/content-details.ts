@@ -7,14 +7,12 @@ import type {
 import { displayName } from '@/lib/display-name'
 import { isPopulated } from '@/lib/isPopulated'
 import { findListedTours } from '@/lib/listed-tours'
-import { withContentObjects } from '@/lib/stop-objects'
-import { stopPicture, withVisitableStops } from '@/lib/tour-summary'
+import { withStopPictures } from '@/lib/stop-objects'
 import { normalizeLocale, resolveLocalized } from '@/lib/localized'
 import { lockedMuseumId } from '@/lib/museum-mode'
 import { PICTURE_SELECT } from '@/lib/picture'
 import { asViewer, getSession } from '@/lib/session'
-import type { Content, Tour } from '@/payload-types'
-import type { TypedLocale } from 'payload'
+import type { Content } from '@/payload-types'
 
 /**
  * The data loader of the content page (`/[lng]/content/[id]`): what
@@ -150,7 +148,17 @@ export async function loadContentDetails(
         depth: 1,
         limit: 6,
         sort: '-updatedAt',
-      }).then(({ docs }) => withStopPictures(payload, docs, locale, viewer)),
+      })
+        .then(({ docs }) => withStopPictures(payload, docs, locale, viewer))
+        .then((docs) =>
+          docs.map(({ id, title, thumbnail, museum, stopPicture }): ContentDetailsTour => ({
+            id,
+            title,
+            thumbnail,
+            museum,
+            stopPicture,
+          })),
+        ),
       // The credit line's holder when it isn't the author (src/lib/content-rights.ts).
       rightsMuseumId
         ? payload
@@ -181,54 +189,4 @@ export async function loadContentDetails(
     tours,
     related: related?.docs ?? [],
   }
-}
-
-/**
- * The picture a tour's row shows when the tour has no thumbnail of its own:
- * the first of its visitable stops that has one (the content's image, else
- * its work's photo), the same rule as the tour page's cover (`TourPage`).
- * One read for the stops of every such tour, as the visitor, so a private
- * stop never lends its picture; tours with a thumbnail need none.
- */
-async function withStopPictures(
-  payload: Awaited<ReturnType<typeof getSession>>['payload'],
-  tours: Pick<Tour, 'id' | 'title' | 'thumbnail' | 'museum' | 'contents' | 'visitableContents'>[],
-  locale: TypedLocale,
-  viewer: Awaited<ReturnType<typeof asViewer>>,
-): Promise<ContentDetailsTour[]> {
-  const idOf = (doc: string | { id: string }) => (typeof doc === 'string' ? doc : doc.id)
-  const stopIds = new Map(
-    tours
-      .filter((tour) => !(isPopulated(tour.thumbnail) && tour.thumbnail.url))
-      .map((tour) => [tour.id, (withVisitableStops(tour).contents ?? []).map(idOf)]),
-  )
-  const ids = [...new Set([...stopIds.values()].flat())]
-  const stops = ids.length
-    ? await payload
-        .find({
-          collection: 'contents',
-          where: { id: { in: ids } },
-          select: { images: true, objects: true },
-          populate: { contentImages: PICTURE_SELECT },
-          depth: 1,
-          limit: ids.length,
-          pagination: false,
-          locale,
-          ...viewer,
-        })
-        // The works come back from the join as ids: fill in their photos.
-        .then(({ docs }) => withContentObjects(payload, docs as Content[], locale, viewer))
-    : []
-  const pictureOf = new Map(stops.map((stop) => [stop.id, stopPicture(stop)]))
-  return tours.map(({ id, title, thumbnail, museum }) => ({
-    id,
-    title,
-    thumbnail,
-    museum,
-    stopPicture:
-      stopIds
-        .get(id)
-        ?.map((stopId) => pictureOf.get(stopId))
-        .find(Boolean) ?? null,
-  }))
 }
