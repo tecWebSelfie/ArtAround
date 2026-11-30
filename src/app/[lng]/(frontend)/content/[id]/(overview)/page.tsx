@@ -24,6 +24,7 @@ import { asViewer, can, getSession } from '@/lib/session'
 import { ShareButton } from '@/components/ShareButton'
 import type { Content } from '@/payload-types'
 import { AppShellMain, Container, Divider, Stack } from '@mantine/core'
+import { BACK_ROW_GAP } from '@/theme'
 import { Compass } from 'lucide-react'
 import type { Route } from 'next'
 import { ContentDetails, ContentGlance, type ContentDetailsProps } from '../ContentDetails'
@@ -259,7 +260,9 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
     // AppShellMain reserves room for the fixed footer below (64px, layout.tsx).
     <AppShellMain>
       <Container size="md" py="md">
-        <Stack gap="md">
+        {/* `BACK_ROW_GAP` also sets this column's rhythm: the cover then sits
+            as far under the back row as on the other detail pages. */}
+        <Stack gap={BACK_ROW_GAP}>
           {/* Up a level: back where the visitor came from in the app, else
               (a QR code, a shared link) the work it is about, or its museum. */}
           <BackButton withLanguage href={backHref as Route} />
