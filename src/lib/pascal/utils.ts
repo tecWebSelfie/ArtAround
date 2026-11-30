@@ -12,6 +12,7 @@ import {
   type NavSceneRegistry,
 } from '@pascal-app/editor'
 import { getPositionsAndIndices } from 'navcat/three'
+import { withoutDoorLeaves } from './doors'
 
 /**
  * Extracts only Pascal's navigation geometry, then lets the caller build one
@@ -27,9 +28,10 @@ function fromNavSceneRegistry<T>(
 
   try {
     // Pascal's navigation geometry excludes the large site ground collider.
-    const meshes = Object.values(navSceneRegistry ?? world?.navSceneRegistry ?? {}).flatMap(
-      (entry) => (entry ? [entry.object] : []),
-    )
+    // Closed door leaves are left out too: visitors open doors (doors.ts).
+    const meshes = Object.values(
+      withoutDoorLeaves(navSceneRegistry ?? world?.navSceneRegistry ?? {}),
+    ).flatMap((entry) => (entry ? [entry.object] : []))
     if (meshes.length === 0) return null
 
     const [positions, indices] = getPositionsAndIndices(meshes)

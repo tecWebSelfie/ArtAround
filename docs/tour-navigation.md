@@ -325,6 +325,18 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- `src/lib/pascal/doors.ts`: **doors are passages visitors open.** The map has
+  no locked door, so every doorway is walkable, closed doors included: the
+  editor's navmeshes leave out the closed-leaf collider Pascal adds in a
+  doorway (`withoutDoorLeaves`; the walls keep their cut-outs), as the demo
+  seed's wall gaps already did. Pascal stores a door shut (`swingAngle` 0)
+  and its 3D renderer draws that, while its 2D plan always draws the door
+  symbol open at 90°; so `MapViewer` draws every door open in 3D
+  (`openMuseumDoors`, Pascal's transient `useInteractive` door state, set
+  before the scene mounts and cleared on unmount; the stored map is never
+  changed). A navmesh saved in the editor before this rule still walls off
+  closed doors until the map is saved again: it can only be regenerated in
+  the editor (Pascal's geometry needs a rendered scene), not at boot.
 - `src/components/Scanner.tsx`, `src/lib/app-url.ts`: real scanner and same-origin
   canonical URL parsing. The scanner locks after the first valid decode.
 - `src/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
@@ -537,6 +549,8 @@ position avatar is rendered through Drei Clone.
 Relevant tests:
 
 - `tests/int/navMesh.int.spec.ts`: world transforms and complete/disconnected paths.
+- `tests/int/museum-doors.int.spec.ts`: doors drawn open in 3D and routed through
+  when a map is saved.
 - `tests/int/tour-navigation.int.spec.ts`: cursor, content routing, URL safety/state,
   and object ID/category identification.
 - `tests/e2e/tour-navigation.e2e.spec.ts`: default map,
