@@ -291,7 +291,7 @@ function MuseumRow({
                 download link, which says so in words for screen readers. */}
             <Button
               component="a"
-              href={`/api/qr-sheet?kind=museum&id=${museum.id}&lng=${lng}`}
+              href={`/api/qr-sheet?kind=museum-objects&id=${museum.id}&lng=${lng}`}
               download
               leftSection={<QrCode size={16} aria-hidden />}
               rightSection={<Download size={14} aria-hidden />}

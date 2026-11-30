@@ -11,11 +11,18 @@ import type { QrKind } from '@/lib/qr-museum'
 import { useCloseOnBack } from '@/lib/use-close-on-back'
 
 /**
- * The share action of a tour, object or content page: the link CTA and the
- * scannable code, in one dialog.
+ * What can be shared: the kinds with printable codes (`QrKind`), plus a
+ * subject's page (an artist, a movement, an event), which belongs to no
+ * museum and is never printed.
+ */
+export type ShareKind = QrKind | 'subject'
+
+/**
+ * The share action of a tour, object, content, museum or subject page: the
+ * link CTA and the scannable code, in one dialog.
  *
  * The shared link and the on-screen code are the same plain, language-free URL
- * (`/tour/[id]`…): a visitor passing it to a companion's phone opens the page
+ * (`/tour/[id]`, `/museum/[id]`…): a visitor passing it to a companion's phone opens the page
  * and nothing else; a camera app reads it in the visitor's language through
  * the i18n proxy, the in-app scanner in the app's language (`inLanguage`,
  * QrScanPage). The system share sheet is used when the browser has one, the
@@ -23,7 +30,8 @@ import { useCloseOnBack } from '@/lib/use-close-on-back'
  * Back closes it and keeps the visitor on the page.
  *
  * `printMuseumId` is set only for the staff of the museum that shows the page
- * (`museumAffordances`): they also get the downloads, codes meant to be printed
+ * (`museumAffordances`; on a museum's own page, that museum for its curators
+ * and director): they also get the downloads, codes meant to be printed
  * and put up in the museum. `/api/qr-sheet` builds them (PDF page, SVG, PNG):
  * it adds `?museum=<id>`, so whoever scans one on site gets the app already in
  * that museum (`src/proxy.ts`), and checks the visitor is that museum's staff.
@@ -35,7 +43,7 @@ export function ShareButton({
   printMuseumId,
   size = 'lg',
 }: {
-  kind: QrKind
+  kind: ShareKind
   id: string
   title: string
   printMuseumId?: string | null
@@ -56,6 +64,8 @@ export function ShareButton({
     tour: t('Scan to open this tour'),
     object: t('Scan to open this object'),
     content: t('Scan to open this content'),
+    museum: t('Scan to open this museum'),
+    subject: t('Scan to open this page'),
   }[kind]
   const link = () => `${window.location.origin}/${kind}/${id}`
 
@@ -111,7 +121,7 @@ export function ShareButton({
           <Button fullWidth leftSection={<Share2 size={16} aria-hidden />} onClick={share}>
             {t('Share link')}
           </Button>
-          {printMuseumId && (
+          {printMuseumId && kind !== 'subject' && (
             <>
               <Text size="xs" c="dimmed" ta="center">
                 {t('For printing: the downloaded code opens the app in this museum.')}

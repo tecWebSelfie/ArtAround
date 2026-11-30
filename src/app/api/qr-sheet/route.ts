@@ -13,8 +13,8 @@ import { z } from 'zod'
 
 /**
  * GET `/api/qr-sheet?kind=…&id=…&lng=…&format=…`: the printable QR codes of a
- * tour, object or content (`format=pdf|svg|png`), or every object of a museum
- * (`kind=museum`, PDF labels), for the staff (curator or director) of the
+ * tour, object, content or museum page (`format=pdf|svg|png`), or every object
+ * of a museum (`kind=museum-objects`, PDF labels), for the staff (curator or director) of the
  * museum the item belongs to (`itemMuseums`, the same rule the pages use to
  * show the downloads); everybody else gets 403.
  *
@@ -29,7 +29,7 @@ import { z } from 'zod'
 export const runtime = 'nodejs'
 
 const Query = z.object({
-  kind: z.enum(['tour', 'object', 'content', 'museum']),
+  kind: z.enum(['tour', 'object', 'content', 'museum', 'museum-objects']),
   id: z.string().regex(OBJECT_ID),
   lng: z.enum(i18nConfig.supportedLngs).catch(i18nConfig.fallbackLng),
   format: z.enum(['pdf', 'svg', 'png']).catch('pdf'),
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
   const forbidden = () => NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   try {
-    if (kind === 'museum') {
+    if (kind === 'museum-objects') {
       const [staff, museum] = await Promise.all([
         staffMuseumId([id]),
         payload.findByID({
@@ -122,8 +122,14 @@ export async function GET(request: NextRequest) {
 
     const read = { id, locale, depth: 0, ...viewer }
     const title =
-      kind === 'object'
-        ? (await payload.findByID({ collection: 'objects', select: { name: true }, ...read })).name
+      kind === 'object' || kind === 'museum'
+        ? (
+            await payload.findByID({
+              collection: kind === 'object' ? 'objects' : 'museums',
+              select: { name: true },
+              ...read,
+            })
+          ).name
         : (
             await payload.findByID({
               collection: kind === 'tour' ? 'tours' : 'contents',
@@ -132,7 +138,9 @@ export async function GET(request: NextRequest) {
             })
           ).title
     const sheet = await singleSheet({
-      museum: museums.find((museum) => museum.id === museumId)?.name ?? '',
+      // A museum's own page: its name is the title, not repeated above the code.
+      museum:
+        kind === 'museum' ? '' : (museums.find((museum) => museum.id === museumId)?.name ?? ''),
       hint,
       code: { url, title },
     })

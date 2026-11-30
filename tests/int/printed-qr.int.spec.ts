@@ -60,3 +60,16 @@ describe('a printed QR code next to a work', () => {
     expect(response.cookies.get(MUSEUM_MODE_COOKIE)).toBeUndefined()
   })
 })
+
+describe('a printed QR code of a museum (its entrance poster)', () => {
+  it('opens the museum page in the visitor’s language, locked to that museum', () => {
+    const url = printedCodeUrl(ORIGIN, `museum/${MUSEUM}`, MUSEUM)
+    expect(url).toBe(`${ORIGIN}/museum/${MUSEUM}?museum=${MUSEUM}`)
+
+    const response = scan(url)
+    const location = new URL(response.headers.get('location')!)
+    expect(location.pathname).toBe(`/it/museum/${MUSEUM}`)
+    expect(location.search).toBe('')
+    expect(response.cookies.get(MUSEUM_MODE_COOKIE)?.value).toBe(MUSEUM)
+  })
+})

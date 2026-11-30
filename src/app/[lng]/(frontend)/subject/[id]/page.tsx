@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/navigation/BackButton'
+import { ShareButton } from '@/components/ShareButton'
 import { getT } from '@/i18n.server'
 import { normalizeLocale } from '@/lib/localized'
 import { asViewer, getSession } from '@/lib/session'
@@ -68,7 +69,8 @@ export async function generateMetadata({
  * author and movement (object details) and from the "who's the author?" and
  * "what style is it?" commands. It shows the subject's description, the
  * collection's works linked to it and the contents written about it, with a
- * link to its Wikidata item, the universal identifier behind it. Signed-in
+ * link to its Wikidata item, the universal identifier behind it, and a Share
+ * action for its link or code. Signed-in
  * visitors can write a new content about it (`/content/new?subject=`).
  */
 export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/[id]'>) {
@@ -119,7 +121,14 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
           <Badge variant="light" color="gray">
             {kindLabel}
           </Badge>
-          <Title order={1}>{subject.name}</Title>
+          {/* The tour page's title row: Share at the trailing edge. A subject
+              belongs to no museum, so there is nothing to print. */}
+          <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+            <Title order={1} textWrap="balance">
+              {subject.name}
+            </Title>
+            <ShareButton kind="subject" id={subject.id} title={subject.name} />
+          </Group>
           {subject.description && <Text>{subject.description}</Text>}
           {subject.wikidataId && (
             <Anchor
