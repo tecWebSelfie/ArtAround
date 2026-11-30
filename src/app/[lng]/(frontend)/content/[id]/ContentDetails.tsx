@@ -5,7 +5,7 @@ import { getT } from '@/i18n.server'
 import { formatRating } from '@/lib/rating'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
 import { PictureGrid } from '@/components/mantine/PictureGrid'
-import { pictureSrc, usablePictures } from '@/lib/picture'
+import { pictureSrc, usablePictures, type Picture } from '@/lib/picture'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { isLocked, isPaid } from '@/lib/price'
 import { creditLine, LICENSE_NAME, LICENSE_URL } from '@/lib/content-rights'
@@ -67,7 +67,13 @@ export type ContentDetailsObject = Pick<
 >
 export type ContentDetailsMuseum = Pick<Museum, 'id' | 'name' | 'shortDescription'>
 export type ContentDetailsAuthor = Pick<User, 'id' | 'name' | 'avatar' | 'bio'>
-export type ContentDetailsTour = Pick<Tour, 'id' | 'title' | 'thumbnail' | 'museum'>
+export type ContentDetailsTour = Pick<Tour, 'id' | 'title' | 'thumbnail' | 'museum'> & {
+  /**
+   * A tour without its own thumbnail borrows its first stop's picture, as its
+   * page's cover does (`src/lib/content-details.ts`).
+   */
+  stopPicture?: Picture | null
+}
 export type ContentDetailsRelated = Pick<
   Content,
   'id' | 'title' | 'difficulty' | 'durationSeconds' | 'images'
@@ -228,13 +234,14 @@ export async function ContentDetails({
         <Section title={t('In these tours')}>
           <Stack gap="xs">
             {tours.map((tour) => {
+              // Its own thumbnail, else a stop's picture; the icon only without either.
               const cover = isPopulated(tour.thumbnail) ? tour.thumbnail : null
               const tourMuseum = isPopulated(tour.museum) ? tour.museum.name : null
               return (
                 <LinkRow
                   key={tour.id}
                   href={`/${lng}/tour/${tour.id}` as Route}
-                  image={cover?.url ? (cover.thumbnailURL ?? cover.url) : null}
+                  image={pictureSrc(cover?.url ? cover : tour.stopPicture, 'card')}
                   fallbackIcon={<RouteIcon size={22} aria-hidden />}
                   fallbackColor="grape"
                   title={tour.title}
