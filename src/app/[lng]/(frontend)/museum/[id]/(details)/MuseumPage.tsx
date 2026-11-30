@@ -129,7 +129,11 @@ export default async function MuseumPage({
           </Stack>
         </GridCol>
       </Grid>
+      {/* Below md the tabs start a tier of their own: an extra `md` over the
+          page Stack's gap (the hero's `pb` gives the same from md). The
+          Stack's own gap stays `md`: it is also the back row's. */}
       <ArtaroundTabs
+        className="below-md:mt-(--mantine-spacing-md)"
         defaultValue={openOnInfo ? t('info') : undefined}
         tabs={[
           {
@@ -138,7 +142,10 @@ export default async function MuseumPage({
             panel: (
               // From md the tour deck keeps a phone-like width beside the
               // objects row: at full container width it would grow ~600px tall.
-              <Grid gap={{ base: 'md', md: 'xl' }} align="flex-start">
+              // `xl` between the two carousels at every width: stacked on
+              // phones, the objects row's heading needs a section's distance
+              // from the deck's pager, not a card gap.
+              <Grid gap="xl" align="flex-start">
                 <GridCol span={{ base: 12, md: 5 }}>
                   {/* `tours` is the join over `tours.museum`. */}
                   <ToursCarousel
