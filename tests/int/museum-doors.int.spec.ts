@@ -25,7 +25,8 @@ afterEach(() => useInteractive.setState({ doors: {} }))
 
 describe('museum doors', () => {
   it('draws every door of the map open in 3D, and forgets it when the map goes', () => {
-    const { nodes } = createRealisticMuseumMap('doors')
+    // Stored maps type their nodes as unknown; the mock built them with AnyNode.
+    const nodes = createRealisticMuseumMap('doors').nodes as Record<string, AnyNode>
     const court = doors(nodes).find((door) => door.name === 'Ingresso corte')!
     // The stored door is shut: that is what the 3D map drew.
     expect(court).toMatchObject({ openingKind: 'door', doorType: 'double', swingAngle: 0 })
