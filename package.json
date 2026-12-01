@@ -240,7 +240,8 @@
     },
     "patchedDependencies": {
       "payload-phone-number-plugin": "patches/payload-phone-number-plugin.patch",
-      "@asammad48/react-map-place@0.1.0": "patches/@asammad48__react-map-place@0.1.0.patch"
+      "@asammad48/react-map-place@0.1.0": "patches/@asammad48__react-map-place@0.1.0.patch",
+      "@pascal-app/editor@1.1.6": "patches/@pascal-app__editor@1.1.6.patch"
     }
   },
   "lint-staged": {

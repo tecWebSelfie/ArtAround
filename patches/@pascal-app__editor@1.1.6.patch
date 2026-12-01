@@ -1,0 +1,55 @@
+diff --git a/src/components/editor/index.tsx b/src/components/editor/index.tsx
+index d1b77a194e0bf09fa4fd32639f758156793b81c3..656f0a7e95e870b902b530c923fa295b096c085d 100644
+--- a/src/components/editor/index.tsx
++++ b/src/components/editor/index.tsx
+@@ -36,8 +36,6 @@ import {
+   ParametricViewerRooms,
+   SceneLoader,
+   SceneLoadFailed,
+-  SKY_DOCK_HEIGHT,
+-  SkyControl,
+   Tooltip,
+   TooltipContent,
+   TooltipTrigger,
+@@ -1401,6 +1399,8 @@ const ViewerCanvas = memo(function ViewerCanvas({
+               ) : null}
+               <SelectionPersistenceManager enabled={hasLoadedInitialScene && !showLoader} />
+               <Viewer
++                // ArtAround: no daylight (sun, sky, fog) in the director's editor.
++                daylight={false}
+                 defaultRender={EDITOR_DEFAULT_RENDER}
+                 disablePostFx={disablePostFx}
+                 hoverStyles={EDITOR_HOVER_STYLES}
+@@ -1430,22 +1430,7 @@ const ViewerCanvas = memo(function ViewerCanvas({
+                   viewerSceneSlot={viewerSceneSlot}
+                 />
+               </Viewer>
+-              {!showLoader &&
+-              textures &&
+-              !isMobile &&
+-              !(
+-                isFirstPersonMode ||
+-                isStudioMode ||
+-                isVersionPreviewMode ||
+-                isCaptureMode ||
+-                isPreviewMode
+-              ) ? (
+-                // Beside the compass (which moves to the plan's corner when the plan is on the right).
+-                <SkyControl
+-                  height={SKY_DOCK_HEIGHT.editor}
+-                  style={{ left: planOnRight ? 12 : 52 }}
+-                />
+-              ) : null}
++              {/* ArtAround: no sky or time-of-day control in the director's editor (daylight is off). */}
+             </div>
+             {showLoader && loadingOverlay}
+           </div>
+@@ -1904,6 +1889,8 @@ function EditorContent({
+ 
+   const previewViewerContent = (
+     <Viewer
++      // ArtAround: no daylight (sun, sky, fog) in the director's editor.
++      daylight={false}
+       defaultRender={EDITOR_DEFAULT_RENDER}
+       disablePostFx={disablePostFx}
+       hoverStyles={EDITOR_HOVER_STYLES}

@@ -148,6 +148,16 @@ describe('which meshes of a node count as navigation geometry', () => {
     dispose()
   })
 
+  it('keeps a wall the editor hides with an invisible material (cutaway), but not other hidden meshes', () => {
+    const hidden = new MeshBasicMaterial({ visible: false })
+    const wall = new Mesh(new BoxGeometry(), hidden)
+    const slabHidden = new Mesh(new BoxGeometry(), hidden)
+    const { meshes } = collectNavGeometry(
+      navScene({ wall_a: nodeOf('wall', wall), slab_a: nodeOf('slab', slabHidden) }),
+    )
+    expect(meshes).toEqual([wall])
+  })
+
   it('collects a child node once, with its own node, not with its parent', () => {
     // A work standing on the slab is registered as a node of its own inside
     // the slab's group: it is a navigation obstacle of its own kind (furnish).

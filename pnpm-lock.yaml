@@ -15,6 +15,9 @@ patchedDependencies:
   '@asammad48/react-map-place@0.1.0':
     hash: eaa1f6b994d58e4dc4d20596ae5b78e83eb84f62c0e9c4922b0ab5f2efb5b101
     path: patches/@asammad48__react-map-place@0.1.0.patch
+  '@pascal-app/editor@1.1.6':
+    hash: 93b00d64f94df1163992aa295e7fb0e8d0ab91f74f2aa852724a7abae8de0da1
+    path: patches/@pascal-app__editor@1.1.6.patch
   payload-phone-number-plugin:
     hash: c8e88b6749e59a4af58f4a4fdeccc2421e28976da10e5912b70c3909887df77c
     path: patches/payload-phone-number-plugin.patch
@@ -121,10 +124,10 @@ importers:
         version: 1.1.6(@babel/core@7.29.7)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.2.14)(immer@11.1.21)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(three@0.187.0))(@types/react@19.2.14)(@types/three@0.187.0)(immer@11.1.21)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.2.14)(immer@11.1.21)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(three@0.187.0))(@types/react@19.2.14)(babel-plugin-macros@3.1.0)(immer@11.1.21)(react@19.2.6)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.2.6))
       '@pascal-app/editor':
         specifier: ^1.1.6
-        version: 1.1.6(2e0c96e824019315b2a3b3d73359a3f7)
+        version: 1.1.6(patch_hash=93b00d64f94df1163992aa295e7fb0e8d0ab91f74f2aa852724a7abae8de0da1)(2e0c96e824019315b2a3b3d73359a3f7)
       '@pascal-app/nodes':
         specifier: ^1.1.6
-        version: 1.1.6(65fe0a7c4057b716d81771d91dbbd36f)
+        version: 1.1.6(294fc5933ab74faeb2a64b0935dea0d8)
       '@pascal-app/viewer':
         specifier: ^1.1.6
         version: 1.1.6(edec6fd1ec3ac1507f67e065e1b289af)
@@ -13367,7 +13370,7 @@ snapshots:
       - immer
       - use-sync-external-store
 
-  '@pascal-app/editor@1.1.6(2e0c96e824019315b2a3b3d73359a3f7)':
+  '@pascal-app/editor@1.1.6(patch_hash=93b00d64f94df1163992aa295e7fb0e8d0ab91f74f2aa852724a7abae8de0da1)(2e0c96e824019315b2a3b3d73359a3f7)':
     dependencies:
       '@dnd-kit/core': 6.3.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
@@ -13460,7 +13463,7 @@ snapshots:
     optionalDependencies:
       react: 19.2.6
 
-  '@pascal-app/nodes@1.1.6(65fe0a7c4057b716d81771d91dbbd36f)':
+  '@pascal-app/nodes@1.1.6(294fc5933ab74faeb2a64b0935dea0d8)':
     dependencies:
       '@pascal-app/core': 1.1.6(@babel/core@7.29.7)(@react-three/drei@10.7.9(@react-three/fiber@9.8.2(@types/react@19.2.14)(immer@11.1.21)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(three@0.187.0))(@types/react@19.2.14)(@types/three@0.187.0)(immer@11.1.21)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(three@0.187.0))(@react-three/fiber@9.8.2(@types/react@19.2.14)(immer@11.1.21)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)(three@0.187.0))(@types/react@19.2.14)(babel-plugin-macros@3.1.0)(immer@11.1.21)(react@19.2.6)(three@0.187.0)(use-sync-external-store@1.7.0(react@19.2.6))
       '@pascal-app/viewer': 1.1.6(edec6fd1ec3ac1507f67e065e1b289af)
@@ -13472,7 +13475,7 @@ snapshots:
       three: 0.187.0
       zustand: 5.0.15(@types/react@19.2.14)(immer@11.1.21)(react@19.2.6)(use-sync-external-store@1.7.0(react@19.2.6))
     optionalDependencies:
-      '@pascal-app/editor': 1.1.6(2e0c96e824019315b2a3b3d73359a3f7)
+      '@pascal-app/editor': 1.1.6(patch_hash=93b00d64f94df1163992aa295e7fb0e8d0ab91f74f2aa852724a7abae8de0da1)(2e0c96e824019315b2a3b3d73359a3f7)
 
   '@pascal-app/viewer@1.1.6(edec6fd1ec3ac1507f67e065e1b289af)':
     dependencies:

@@ -21,7 +21,7 @@ import { isDoorNode, isDoorOpen } from './doors'
  * - Nodes: the `structure` and `furnish` categories, except ceilings (a mount
  *   surface, not a floor), elevators and hidden nodes. Windows and doors
  *   marked `openingKind: 'opening'` are bare holes and add nothing.
- * - Meshes: each node's visible meshes, down to (not into) a child node that
+ * - Meshes: each node's visible meshes (walls whatever their material, see below), down to (not into) a child node that
  *   is itself collected; no `cutout`/`collision-mesh` helpers, no hidden
  *   subtrees, no procedural rest pose or moving parts.
  * - Doors: not the frame and leaf meshes, but one box standing in the
@@ -132,6 +132,7 @@ function collectNodeMeshes(
   idOfObject: ReadonlyMap<Object3D, string>,
   visited: WeakSet<Object3D>,
   meshes: Mesh[],
+  ignoreMaterialVisibility: boolean,
 ) {
   const visit = (object: Object3D) => {
     if (visited.has(object)) return
@@ -146,7 +147,7 @@ function collectNodeMeshes(
 
     if (
       isMesh(object) &&
-      isVisibleMaterial(object.material) &&
+      (ignoreMaterialVisibility || isVisibleMaterial(object.material)) &&
       !SKIPPED_MESH_NAMES.has(object.name)
     ) {
       meshes.push(object)
@@ -192,7 +193,10 @@ export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeom
     }
 
     root.updateMatrixWorld(true)
-    collectNodeMeshes(root, id, collectedIds, idOfObject, visited, meshes)
+    // A wall is hidden by its material, not its visibility, whenever the wall
+    // mode (cutaway, translucent, down) or a selection hides it in the editor:
+    // a wall hidden for the view still stands, so it must not leave the navmesh.
+    collectNodeMeshes(root, id, collectedIds, idOfObject, visited, meshes, node.type === 'wall')
   }
 
   return { meshes, dispose: () => owned.forEach((geometry) => geometry.dispose()) }
