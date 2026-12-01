@@ -6,46 +6,28 @@ import {
 import { DEFAULT_QUERY_FILTER, findPath, type Vec3 } from 'navcat'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
-import { editorDoor, isDoorNode, isDoorOpen } from './doors'
+import { collectNavGeometry, type NavScene } from './nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
-import {
-  buildFirstPersonColliderWorldFromRegistry,
-  type NavSceneRegistry,
-} from '@pascal-app/editor'
 import { getPositionsAndIndices } from 'navcat/three'
 
 /**
- * Extracts only Pascal's navigation geometry, then lets the caller build one
- * or both saved visitor profiles from those same triangles.
+ * Extracts the navigation geometry of the mounted scene (`nav-geometry.ts`:
+ * the stored doors, not Pascal's Open/Close preview), then lets the caller
+ * build one or both saved visitor profiles from those same triangles.
+ * `scene` is the seam for specs: a fake registry instead of the mounted one.
  */
-function fromNavSceneRegistry<T>(
-  navSceneRegistry: NavSceneRegistry | undefined,
+function fromNavScene<T>(
+  scene: NavScene | undefined,
   build: (input: SoloNavMeshInput) => T,
 ): T | null {
-  // Pascal poses each door's leaf by the editor's Open/Close state, which
-  // the save stores too (`withEditorDoorStates`).
-  const world = navSceneRegistry
-    ? null
-    : buildFirstPersonColliderWorldFromRegistry({ includeNavSceneRegistry: true })
-
+  const { meshes, dispose } = collectNavGeometry(scene)
   try {
-    // Pascal's navigation geometry excludes the large site ground collider.
-    // A closed door's leaf stays: it blocks the doorway (doors.ts). An open
-    // door's is dropped: Pascal models it as one full-width slab swung 90°
-    // (even a double door's two leaves), a fin into the room that could
-    // close a corridor beside the doorway.
-    const meshes = Object.values(navSceneRegistry ?? world?.navSceneRegistry ?? {}).flatMap(
-      (entry) =>
-        entry && !(isDoorNode(entry.node) && isDoorOpen(editorDoor(entry.node)))
-          ? [entry.object]
-          : [],
-    )
     if (meshes.length === 0) return null
 
     const [positions, indices] = getPositionsAndIndices(meshes)
     return build({ indices, positions })
   } finally {
-    world?.dispose()
+    dispose()
   }
 }
 
@@ -70,35 +52,32 @@ export function sceneMounted(timeoutMs = 60_000) {
 }
 
 /** Generate both visitor profiles from one extraction of Pascal navigation geometry. */
-export function generateMuseumNavMeshesFromSceneRegistry(navSceneRegistry?: NavSceneRegistry) {
-  return fromNavSceneRegistry(navSceneRegistry, (input) => ({
+export function generateMuseumNavMeshesFromSceneRegistry(scene?: NavScene) {
+  return fromNavScene(scene, (input) => ({
     pedestrian: generateSoloNavMesh(input, museumNavMeshOptions).navMesh,
     wheelchair: generateSoloNavMesh(input, wheelchairNavMeshOptions).navMesh,
   }))
 }
 
 export function generateNavMeshFromSceneRegistry(
-  navSceneRegistry?: NavSceneRegistry,
+  scene?: NavScene,
   profile: MuseumNavMeshProfile = 'pedestrian',
 ) {
   const options = profile === 'wheelchair' ? wheelchairNavMeshOptions : museumNavMeshOptions
-  return fromNavSceneRegistry(
-    navSceneRegistry,
-    (input) => generateSoloNavMesh(input, options).navMesh,
-  )
+  return fromNavScene(scene, (input) => generateSoloNavMesh(input, options).navMesh)
 }
 
-export function exportMapNavMeshJson(navSceneRegistry?: NavSceneRegistry) {
-  return JSON.stringify(generateNavMeshFromSceneRegistry(navSceneRegistry))
+export function exportMapNavMeshJson(scene?: NavScene) {
+  return JSON.stringify(generateNavMeshFromSceneRegistry(scene))
 }
 
 export function pascalFindPath(
-  navSceneRegistry: NavSceneRegistry,
+  scene: NavScene,
   start: Vec3,
   end: Vec3,
   halfExtents: Vec3 = [0.5, 0.5, 0.5],
 ) {
-  const navMesh = generateNavMeshFromSceneRegistry(navSceneRegistry)
+  const navMesh = generateNavMeshFromSceneRegistry(scene)
 
   if (!navMesh) {
     console.error('Failed to generate navmesh from scene registry, cannot find map path.')
