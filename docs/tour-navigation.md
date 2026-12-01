@@ -347,7 +347,7 @@ Other shared files:
     demo seed builds its own navmesh the same way: walls cut only at open
     doorways (`scripts/seed-demo-museum.ts`), and the seeded map stores open
     the doors its routes cross (the court's two doors, the accessible
-    toilets'); its emergency exits and main entrance are stored closed.
+    toilets', the main entrance); its emergency exits are stored closed.
   - 3D: Pascal draws the stored state as is.
   - 2D: Pascal's plan always draws a door's symbol open at 90° (it documents
     how the door is hung), so `MuseumFloorplan` marks each closed door

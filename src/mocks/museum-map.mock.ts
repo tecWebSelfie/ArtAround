@@ -205,7 +205,8 @@ export function createRealisticMuseumMap(
   const east = wall('Facciata est', [30, 0], [30, 24], true)
   const north = wall('Facciata nord', [30, 24], [0, 24], true)
   const west = wall('Facciata ovest', [0, 24], [0, 0], true)
-  door(south, 15, 'Ingresso principale', 2.8, 'closed')
+  // Open during the visit; the emergency exits stay shut.
+  door(south, 15, 'Ingresso principale', 2.8, 'open')
   door(north, 5.5, 'Uscita di sicurezza est', 1.4, 'closed')
   door(west, 12, 'Uscita di sicurezza ovest', 1.4, 'closed')
   for (const [index, offset] of [3, 6, 24, 27].entries())

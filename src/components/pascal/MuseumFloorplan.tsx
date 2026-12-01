@@ -172,7 +172,7 @@ function useClosedDoors(nodes: Record<string, AnyNode>): ClosedDoor[] {
 const WORK_RADIUS = 0.65
 const VISITOR_RADIUS = 0.75
 const FLAG_RADIUS = 0.5
-const CLOSED_DOOR_RADIUS = 0.35
+const CLOSED_DOOR_RADIUS = 0.45
 /** The plan's wall fill (Pascal's floor plan), for a closed doorway. */
 const WALL_COLOR = '#3d4652'
 

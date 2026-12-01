@@ -109,7 +109,12 @@ describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
 
   it('stores open the doors visitors walk through', () => {
     const map = createRealisticMuseumMap(MAP_KEY)
-    const names = ['Ingresso corte', 'Ingresso mostra temporanea', 'Accesso servizi']
+    const names = [
+      'Ingresso principale',
+      'Ingresso corte',
+      'Ingresso mostra temporanea',
+      'Accesso servizi',
+    ]
     expect(names.filter((name) => !isDoorOpen(doorNamed(map, name)))).toEqual([])
     // The emergency exits stay shut.
     expect(isDoorOpen(doorNamed(map, 'Uscita di sicurezza est'))).toBe(false)
