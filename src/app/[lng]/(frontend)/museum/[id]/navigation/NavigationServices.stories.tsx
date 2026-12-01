@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn, userEvent } from 'storybook/test'
+import { expect, fn, userEvent, within } from 'storybook/test'
 import { Accessibility, DoorOpen, Info, ShoppingBag, Toilet, Utensils } from 'lucide-react'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
-import { NavigationServices } from './NavigationServices'
+import { NavigationServices, NavigationServicesMenu } from './NavigationServices'
 
 // The services rail over the map: every shortcut in sight, one tap each, its
 // state on `aria-pressed`; on a phone-wide strip the rail scrolls sideways
@@ -146,5 +146,30 @@ export const NoServices: Story = {
   args: { actions: [] },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('group', { name: 'Services' })).not.toBeInTheDocument()
+  },
+}
+
+/**
+ * On a map squeezed to a strip the overlay swaps the rail for one Services
+ * tool in the dock (`NavigationServicesMenu`): same actions, closed on
+ * selection or Escape, focus back on the tool.
+ */
+export const SqueezedMapMenu: Story = {
+  render: (args) => <NavigationServicesMenu {...args} />,
+  play: async ({ canvas, canvasElement, args }) => {
+    const trigger = canvas.getByRole('button', { name: /^Services$/ })
+    await userEvent.click(trigger)
+    const body = within(canvasElement.ownerDocument.body)
+    await expect(body.getByRole('button', { name: 'Wheelchair route' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await userEvent.click(body.getByRole('button', { name: 'Nearest exit' }))
+    await expect(args.actions[0]!.onSelect).toHaveBeenCalledOnce()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(trigger)
+    await userEvent.keyboard('{Escape}')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    await expect(trigger).toHaveFocus()
   },
 }

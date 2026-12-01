@@ -48,6 +48,11 @@ const SCROLLABLE: [file: string, svh: string, dvh: string][] = [
     'max-h-[60dvh]',
   ],
   [
+    'app/[lng]/(frontend)/museum/[id]/navigation/NavigationServices.tsx',
+    'max-h-[50svh]',
+    'max-h-[50dvh]',
+  ],
+  [
     'app/[lng]/(frontend)/museum/[id]/navigation/NearbyWorksNotice.tsx',
     'max-h-[45svh]',
     'max-h-[45dvh]',

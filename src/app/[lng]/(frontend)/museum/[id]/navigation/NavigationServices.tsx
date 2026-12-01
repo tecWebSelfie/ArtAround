@@ -1,9 +1,11 @@
 'use client'
 
-import { Button } from '@mantine/core'
-import type { LucideIcon } from 'lucide-react'
+import { Button, Popover } from '@mantine/core'
+import { MapPin, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NAVIGATION_HIT_AREA } from './navigation-touch'
+import { DockButton } from './DockButton'
+import { NAVIGATION_ACTION_CLASS, NAVIGATION_HIT_AREA } from './navigation-touch'
 
 export type NavigationServiceAction = {
   id: string
@@ -30,7 +32,10 @@ export type NavigationServiceAction = {
  *   screen's edge so a cut pill shows there is more (the category-chip row
  *   of map apps); labels never wrap, so larger text only makes it taller;
  * - from `md` (a mouse can't swipe a rail) the pills wrap instead, within the
- *   width the overlay leaves them.
+ *   width the overlay leaves them;
+ * - on a map squeezed to a strip, with no room for a row above the bottom
+ *   bar, the overlay hides the rail and shows `NavigationServicesMenu` in
+ *   the dock instead (a container query in `NavigationControls`).
  *
  * Each pill shows its service's marker color (`SERVICE_META`, as on the map),
  * filled while it is the destination; `aria-pressed` says the same to
@@ -75,5 +80,65 @@ export function NavigationServices({ actions }: { actions: NavigationServiceActi
         </Button>
       ))}
     </div>
+  )
+}
+
+/**
+ * The rail's stand-in on a map squeezed to a strip (a phone held sideways
+ * with "Where are you?" open, very large text): one Services tool in the
+ * dock opening the same actions, so they stay reachable without covering
+ * the header or the bottom bar. `NavigationControls` shows it only there.
+ */
+export function NavigationServicesMenu({ actions }: { actions: NavigationServiceAction[] }) {
+  const [opened, setOpened] = useState(false)
+  const { t } = useTranslation('tour-navigation')
+  if (!actions.length) return null
+  return (
+    <Popover
+      opened={opened}
+      onChange={setOpened}
+      trapFocus
+      // Beside the tool, not above it: a squeezed map has width to spare but
+      // no height, and above the dock the list would run under the header.
+      position="left-end"
+      withArrow
+      shadow="md"
+      width={280}
+    >
+      <Popover.Target>
+        <DockButton
+          label={t('Services')}
+          icon={<MapPin size={18} aria-hidden />}
+          aria-expanded={opened}
+          onClick={() => setOpened((value) => !value)}
+        />
+      </Popover.Target>
+      <Popover.Dropdown className="max-w-[calc(100vw-2rem)]">
+        {/* svh, not dvh: the cap stays put if the browser collapses its URL
+            bar mid-scroll (svh equals dvh at load). */}
+        <div
+          className="flex max-h-[50svh] flex-col gap-2 overflow-y-auto"
+          role="group"
+          aria-label={t('Services')}
+        >
+          {actions.map(({ id, label, Icon, color, active, onSelect }) => (
+            <Button
+              key={id}
+              variant={active ? 'light' : 'default'}
+              color={color}
+              className={NAVIGATION_ACTION_CLASS}
+              aria-pressed={active}
+              leftSection={<Icon size={20} aria-hidden />}
+              onClick={() => {
+                onSelect()
+                setOpened(false)
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      </Popover.Dropdown>
+    </Popover>
   )
 }

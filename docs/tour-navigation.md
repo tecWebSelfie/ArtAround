@@ -164,8 +164,12 @@ the 3D/2D switch (`NavigationServices`): always in sight, one tap each,
 used to be a popover because a wrapping block of buttons ate the phone's map
 height: the rail shares the line the map switch already takes, stays one line
 below `md` and scrolls sideways to the screen's edge, and wraps from `md`
-within the width the docked panel leaves. The camera frames the journey below
-that row when it shows anything.
+within the width the docked panel leaves. On a map squeezed to a strip (below
+8rem of overlay height, a size container query: a phone held sideways with
+"Where are you?" open, very large text) the top row empties and the same
+actions sit behind one Services tool in the dock (`NavigationServicesMenu`),
+so nothing overlaps the header or the bottom bar. The camera frames the
+journey below the top row when it shows anything.
 Simulator, proximity notices and tour shortcuts share the remaining scrollable
 column. Only an overflowing column owns pan gestures; empty map space stays
 draggable. Actions and stepper controls have minimum 44px targets; long labels
