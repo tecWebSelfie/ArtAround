@@ -479,8 +479,10 @@ e2e specs pass against it):
   doesn't. `next start` also works locally but warns.
 - `next.config.ts` lists Payload's server packages in `serverExternalPackages`,
   as `withPayload` does in dev; bundling them broke `payload.config.ts` while
-  collecting page data. `src/types/pascal-editor-deps.d.ts`
-  declares its untyped imports, because Next typechecks Pascal's shipped source.
+  collecting page data. `@pascal-app/editor` has a pnpm patch
+  (`patches/@pascal-app__editor@1.1.6.patch`: `daylight={false}` on its two `<Viewer>`s and no
+  `SkyControl`, so the director's editor has no sun, sky or time/weather chip) and
+  `src/types/pascal-editor-deps.d.ts` declares its untyped imports, because Next typechecks Pascal's shipped source.
 
 Stories: `DirectionsBar`, `GpsSimulator`, `NavigationSpotlight`, `Assistant/Button`,
 and `TourNavigation` `RouteDirections` / `NearbySuggestion` / `AssistantOff`
