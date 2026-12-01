@@ -54,7 +54,10 @@ const question = (prompt: string, relatedTo: string[]) =>
 
 let author: { id: string }
 let museum: { id: string }
-let [c1, c2, c3]: { id: string }[] = []
+// Set in beforeAll; `!` because TS cannot see the assignment from the hook.
+let c1!: { id: string }
+let c2!: { id: string }
+let c3!: { id: string }
 
 beforeAll(async () => {
   await requireMongoDB()
@@ -74,7 +77,9 @@ beforeAll(async () => {
   })
   const content = (title: string) =>
     make('contents', { title: `${title} ${suffix}`, difficulty: 'easy', body, author: author.id })
-  ;[c1, c2, c3] = [await content('C1'), await content('C2'), await content('C3')]
+  c1 = await content('C1')
+  c2 = await content('C2')
+  c3 = await content('C3')
 }, 60_000)
 
 afterAll(async () => {

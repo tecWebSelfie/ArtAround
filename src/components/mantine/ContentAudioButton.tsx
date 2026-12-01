@@ -88,7 +88,8 @@ function AudioControl({ url }: { url: string }) {
       if (!readingExtras.current || unmounted.current?.signal.aborted) return
       if (nextChunk.current < chunks.length) {
         const index = nextChunk.current
-        await speech.speak(chunks[index]).catch(() => undefined)
+        // `index < chunks.length`, so the chunk exists.
+        await speech.speak(chunks[index] ?? '').catch(() => undefined)
         // A pause stops the player too: only a chunk heard to its end advances.
         if (!readingExtras.current) return
         nextChunk.current = index + 1

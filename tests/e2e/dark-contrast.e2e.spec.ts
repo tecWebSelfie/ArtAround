@@ -77,10 +77,11 @@ test('museum mode applies the museum palette and its foreground stays readable i
     )
     const landmark = switchTrigger?.querySelector('svg') ?? null
     const parse = (color: string) => {
-      const parts = color.match(/rgba?\(([^)]+)\)/)?.[1].split(',') ?? []
-      return parts.slice(0, 3).map((part) => Number.parseFloat(part))
+      const parts = color.match(/rgba?\(([^)]+)\)/)?.[1]?.split(',') ?? []
+      const [r = 0, g = 0, b = 0] = parts.map((part) => Number.parseFloat(part))
+      return [r, g, b] as [number, number, number]
     }
-    const luminance = ([r, g, b]: number[]) => {
+    const luminance = ([r, g, b]: [number, number, number]) => {
       const linear = (channel: number) => {
         const value = channel / 255
         return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4

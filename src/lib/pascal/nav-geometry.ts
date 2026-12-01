@@ -21,9 +21,10 @@ import { isDoorNode, isDoorOpen } from './doors'
  * - Nodes: the `structure` and `furnish` categories, except ceilings (a mount
  *   surface, not a floor), elevators and hidden nodes. Windows and doors
  *   marked `openingKind: 'opening'` are bare holes and add nothing.
- * - Meshes: each node's visible meshes (walls whatever their material, see below), down to (not into) a child node that
- *   is itself collected; no `cutout`/`collision-mesh` helpers, no hidden
- *   subtrees, no procedural rest pose or moving parts.
+ * - Meshes: each node's visible meshes (a wall's whatever its material, see
+ *   below), down to (not into) a child node that is itself collected; no
+ *   `cutout`/`collision-mesh` helpers, no hidden subtrees, no procedural
+ *   rest pose or moving parts.
  * - Doors: not the frame and leaf meshes, but one box standing in the
  *   doorway while the STORED door is closed (see `isDoorOpen`), nothing when
  *   it is open. Pascal's own collider poses the leaf by the transient

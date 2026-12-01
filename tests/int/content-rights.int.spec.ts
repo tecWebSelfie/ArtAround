@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { must } from '@/lib/must'
 import type { CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 import {
   creditLine,
@@ -135,7 +136,7 @@ describe('tours: guardTourContents (NC licences)', () => {
       run(
         guardNonCommercial,
         { author: 'me', contents: ['c1'] },
-        fakeRequest({ contents: [contents[0]] }),
+        fakeRequest({ contents: [must(contents[0])] }),
       ),
     ).resolves.toMatchObject({ contents: ['c1'] })
   })

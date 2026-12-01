@@ -14,8 +14,9 @@ export default async function OpenStepModal({
   const { lng, id: museumId, tourId, stepId } = await params
   const tour = await getNavigationTour(tourId, lng)
   const step = requireTourStep(tour, stepId, { lng, museumId }, await searchParams)
-  if (step === tour.contents.length) notFound()
   const contentOrId = tour.contents[step]
+  // `step` equal to the length is the tour's end, not a stop.
+  if (contentOrId === undefined) notFound()
   const content = await getNavigationDocument(
     'contents',
     typeof contentOrId === 'object' ? contentOrId.id : contentOrId,

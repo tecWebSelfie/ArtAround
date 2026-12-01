@@ -40,7 +40,7 @@ export function MuseumSearch({
   const needle = query.trim().toLocaleLowerCase()
   const shown =
     searchable && needle
-      ? rows.filter((_, index) => keys[index].toLocaleLowerCase().includes(needle))
+      ? rows.filter((_, index) => keys[index]?.toLocaleLowerCase().includes(needle))
       : rows
 
   const search = (next: string) => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { must } from '@/lib/must'
 import { routeStart } from '@/lib/route-start'
 
 /**
@@ -49,7 +50,7 @@ describe('routeStart', () => {
   })
 
   it('skips an entrance whose point cannot be resolved', () => {
-    const unresolved = [{ id: 'entrance-north', point: null }, entrances[1]]
+    const unresolved = [{ id: 'entrance-north', point: null }, must(entrances[1])]
     expect(
       routeStart({
         at: 'entrance-north',

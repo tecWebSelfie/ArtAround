@@ -48,6 +48,7 @@ function toTimeOfDay(value: unknown): string | null {
 }
 
 const Museums = payload.db.collections.museums
+if (!Museums) throw new Error('The museums collection is not registered')
 const museums = await Museums.find({ openingHours: { $exists: true } }, { openingHours: 1 }).lean()
 let changed = 0
 for (const museum of museums as { _id: unknown; openingHours?: Record<string, unknown> }[]) {

@@ -2,6 +2,7 @@ import { expect as baseExpect, test } from '@playwright/test'
 import { showQrToCamera } from '../helpers/qr-camera'
 import { requireTourFixture, tourFixture, SCAN_BUTTON } from '../helpers/tour-fixture'
 import { prepareSoftwareWebGL } from '../helpers/software-webgl'
+import { must } from '@/lib/must'
 
 const expect = baseExpect.configure({ timeout: 30_000 })
 
@@ -22,7 +23,7 @@ for (const target of ['object', 'content'] as const) {
     const base = new URL(tourURL!)
     // The visitor had chosen another destination (Object 3) before scanning:
     // the scan page must bring them back to the same tour state.
-    const destination = tourFixture!.objectIds[2]
+    const destination = must(tourFixture!.objectIds[2])
     base.searchParams.set('to', destination)
     const objectURL = new URL('/api/objects', base)
     objectURL.searchParams.set('where[name][equals]', '[DEV] Tour navigation: Object 1')
@@ -86,7 +87,7 @@ for (const target of ['object', 'content'] as const) {
 // Closing the scanner without scanning returns to the map as it was.
 test('closing the scan page returns to the tour as it was', async ({ page }) => {
   const base = new URL(tourURL!)
-  base.searchParams.set('to', tourFixture!.objectIds[2])
+  base.searchParams.set('to', must(tourFixture!.objectIds[2]))
   await page.goto(base.toString(), { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('main').locator('canvas')).toBeVisible({ timeout: 60_000 })
   await expect(async () => {

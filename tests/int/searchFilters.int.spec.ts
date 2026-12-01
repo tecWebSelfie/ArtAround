@@ -1,4 +1,5 @@
 import type { FilterDefinition } from 'mantine-composite-filters'
+import { must } from '@/lib/must'
 import { describe, expect, it } from 'vitest'
 
 import { activeFiltersToWhere, parseFilterSearchParams } from '@/lib/searchFilters'
@@ -52,7 +53,7 @@ describe('parseFilterSearchParams', () => {
     ]
     const filters = parseFilterSearchParams({ 'filter[tags][=]': ['a', 'b'] }, multi)
     expect(filters).toHaveLength(1)
-    expect(filters[0].value).toEqual(['a', 'b'])
+    expect(must(filters[0]).value).toEqual(['a', 'b'])
   })
 })
 

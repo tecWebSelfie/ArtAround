@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { must } from '@/lib/must'
 import {
   finishedParagraphs,
   inlineParts,
@@ -26,7 +27,7 @@ describe('expansion text', () => {
   })
 
   it('splits a paragraph into text, bold and link parts and reads it as plain words', () => {
-    const [first] = finishedParagraphs(text, true)
+    const first = must(finishedParagraphs(text, true)[0])
     expect(inlineParts(first).map((part) => part.type)).toEqual([
       'text',
       'text',

@@ -1,6 +1,7 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three'
 import { describe, expect, it, vi } from 'vitest'
 import { collectNavGeometry } from '@/lib/pascal/nav-geometry'
+import { must } from '@/lib/must'
 import {
   generateMuseumNavMeshesFromSceneRegistry,
   generateNavMeshFromSceneRegistry,
@@ -66,7 +67,7 @@ describe('navigation geometry used when saving a museum', { timeout: 20_000 }, (
     console.info(`10m navigation surface generated in ${Math.round(performance.now() - started)}ms`)
 
     expect(Object.values(navMesh!.tiles)).toHaveLength(1)
-    const tile = Object.values(navMesh!.tiles)[0]
+    const tile = must(Object.values(navMesh!.tiles)[0])
     expect(tile.polys.length).toBeGreaterThan(0)
     expect(tile.bounds[0]).toBeGreaterThanOrEqual(-5.2)
     expect(tile.bounds[3]).toBeLessThanOrEqual(5.2)

@@ -94,7 +94,7 @@ export const validateQuizQuestions: RelationshipFieldValidation = async (value, 
       req,
     })
     if (otherTours.docs.length) {
-      return `Some tour-specific questions already belong to the quiz of «${otherTours.docs[0].title}»`
+      return `Some tour-specific questions already belong to the quiz of «${otherTours.docs[0]?.title}»`
     }
   }
   return true

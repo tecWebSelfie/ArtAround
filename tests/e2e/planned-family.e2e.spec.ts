@@ -1,8 +1,9 @@
-import { expect as baseExpect, test } from '@playwright/test'
+import { expect as baseExpect, test, type Page } from '@playwright/test'
 import { requireLiveKit } from '../helpers/livekit'
 import { requireTourFixture } from '../helpers/tour-fixture'
 import { MUSEUM_MODE_COOKIE } from '@/lib/museum-cookie'
 import { prepareSoftwareWebGL } from '../helpers/software-webgl'
+import { must } from '@/lib/must'
 
 /** Real public planner + Payload + LiveKit; only the model is the AI SDK mock. */
 const expect = baseExpect.configure({ timeout: 60_000 })
@@ -20,7 +21,10 @@ test('a planned family follows the same works with adult, five-year-old and eigh
     // Software WebGL in the cloud is not a production frame-rate benchmark.
     // Throttle only test-browser animation scheduling; touch/layout stay real.
     for (const context of contexts) await prepareSoftwareWebGL(context)
-    const [host, five, eight] = await Promise.all(contexts.map((context) => context.newPage()))
+    // Three contexts above, so three pages: the tuple type restores what `map` loses.
+    const [host, five, eight] = (await Promise.all(
+      contexts.map((context) => context.newPage()),
+    )) as [Page, Page, Page]
     await host.goto(`${origin}/en/tour/plan`, { waitUntil: 'domcontentloaded' })
     const museum = host.getByRole('combobox', { name: 'Museum', exact: true })
     await expect(async () => {
@@ -103,7 +107,7 @@ test('a planned family follows the same works with adult, five-year-old and eigh
     await host.getByRole('button', { name: 'Open next stop' }).click()
     const versions = await Promise.all(requests)
     expect(versions.map((request) => request.postDataJSON().request.age)).toEqual([5, 8])
-    expect(versions[0].postDataJSON().id).toBe(versions[1].postDataJSON().id)
+    expect(must(versions[0]).postDataJSON().id).toBe(must(versions[1]).postDataJSON().id)
     for (const page of [host, five, eight]) await expect(page.getByRole('dialog')).toBeVisible()
     // A request alone is insufficient: the child must receive readable text.
     for (const page of [five, eight])
@@ -113,7 +117,7 @@ test('a planned family follows the same works with adult, five-year-old and eigh
     // Real audio route + speech job + MongoDB: each child's saved version gets its own file.
     // Only the provider is mocked; requesting a version must never fall back to base speech.
     for (const [index, page] of [five, eight].entries()) {
-      const { id, request: version } = versions[index].postDataJSON()
+      const { id, request: version } = must(versions[index]).postDataJSON()
       const query = new URLSearchParams({ locale: 'en', version: JSON.stringify(version) })
       const audioURL = `${origin}/api/content-audio/${id}?${query}`
       await expect
