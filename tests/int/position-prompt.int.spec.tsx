@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { must } from '@/lib/must'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '@/mocks/i18n'
@@ -29,7 +30,7 @@ describe('useNamedEntrances', () => {
     ]
     const { result } = renderHook(() => useNamedEntrances(markers))
     expect(result.current.map(({ name }) => name)).toEqual(['Main door'])
-    expect(result.current[0].id).toBe(markers[0].id)
+    expect(must(result.current[0]).id).toBe(must(markers[0]).id)
   })
 
   // Regression: nameless entrances were numbered by their place among all

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { must } from '@/lib/must'
 import path from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import type { ParsedBuildJson } from '@pascal-app/core'
@@ -65,28 +66,30 @@ test('map editor awaits navmesh saves and recovers from a rejected save', async 
     await page.keyboard.press('Control+s')
     await expect.poll(() => saves.length, { timeout: 30_000 }).toBe(1)
     const generationAndDispatchMs = Date.now() - started
+    // The poll above guarantees the first save arrived.
+    const saved = must(saves[0])
     console.info(`Navmesh generation and save dispatch: ${generationAndDispatchMs}ms`)
     await testInfo.attach('navmesh-save-timing', {
       body: JSON.stringify({ generationAndDispatchMs }),
       contentType: 'application/json',
     })
     await testInfo.attach('saved-map-and-navmesh', {
-      body: JSON.stringify(saves[0]),
+      body: JSON.stringify(saved),
       contentType: 'application/json',
     })
-    await writeFile(testInfo.outputPath('saved-map-and-navmesh.json'), JSON.stringify(saves[0]))
+    await writeFile(testInfo.outputPath('saved-map-and-navmesh.json'), JSON.stringify(saved))
     await page.screenshot({ path: testInfo.outputPath('navmesh-save.png') })
     console.info(
-      `Saved ${Object.keys(saves[0].map.nodes).length} scene nodes, ${Object.keys(saves[0].navMesh.tiles).length} navigation tiles`,
+      `Saved ${Object.keys(saved.map.nodes).length} scene nodes, ${Object.keys(saved.navMesh.tiles).length} navigation tiles`,
     )
-    expect(saves[0].map.nodes).toBeDefined()
-    expect(saves[0].navMesh).toMatchObject({
+    expect(saved.map.nodes).toBeDefined()
+    expect(saved.navMesh).toMatchObject({
       tiles: expect.any(Object),
       nodes: expect.any(Array),
       origin: expect.any(Array),
     })
-    expect(Object.values(saves[0].navMesh.tiles).some((tile) => tile.polys.length > 0)).toBe(true)
-    expect(saves[0].navMeshWheelchair).toMatchObject({ tiles: expect.any(Object) })
+    expect(Object.values(saved.navMesh.tiles).some((tile) => tile.polys.length > 0)).toBe(true)
+    expect(saved.navMeshWheelchair).toMatchObject({ tiles: expect.any(Object) })
 
     // Editing controls remain usable while onSave's promise is pending.
     const wall = toolbar.getByRole('button', { name: 'Disegna pareti' })

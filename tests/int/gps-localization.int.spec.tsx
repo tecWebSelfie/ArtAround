@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { must } from '@/lib/must'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useRouteGuidance } from '@/app/[lng]/(frontend)/museum/[id]/navigation/use-route-guidance'
@@ -95,11 +96,11 @@ describe('Directions following the route path', () => {
   const rooms = { rooms: [], doors: [], objects: [] }
   const route = (path: [number, number, number][]) => ({
     path,
-    start: path[0],
+    start: must(path[0]),
     end: path.at(-1)!,
     target: null,
     confirmed: true,
-    position: path[0],
+    position: must(path[0]),
   })
   it('keeps the shown step on the same route and restarts on a new one', () => {
     // The map keeps the route object until its destination or start changes

@@ -1,4 +1,5 @@
 import type { AnyNode } from '@pascal-app/core'
+import { must } from '@/lib/must'
 import {
   buildFirstPersonColliderWorldFromRegistry,
   type NavSceneRegistry,
@@ -81,7 +82,7 @@ describe('navigation geometry used when saving a museum', { timeout: 20_000 }, (
       includeNavSceneRegistry: true,
     })
     expect(Object.values(navMesh!.tiles)).toHaveLength(1)
-    const tile = Object.values(navMesh!.tiles)[0]
+    const tile = must(Object.values(navMesh!.tiles)[0])
     expect(tile.polys.length).toBeGreaterThan(0)
     expect(tile.bounds[0]).toBeGreaterThanOrEqual(-5.2)
     expect(tile.bounds[3]).toBeLessThanOrEqual(5.2)

@@ -58,8 +58,8 @@ function observe(api: Record<string, (report: (metric: never) => void, opts?: ob
   // while the page is still open. INP observes interactions from 16 ms (the
   // minimum) instead of 40, so a quick one in a test still counts.
   for (const name of ['onLCP', 'onCLS', 'onFCP', 'onTTFB'])
-    api[name](report, { reportAllChanges: true })
-  api.onINP(report, { reportAllChanges: true, durationThreshold: 16 })
+    api[name]?.(report, { reportAllChanges: true })
+  api.onINP?.(report, { reportAllChanges: true, durationThreshold: 16 })
 }
 
 export async function collectWebVitals(page: Page) {

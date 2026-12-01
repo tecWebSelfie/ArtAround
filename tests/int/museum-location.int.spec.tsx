@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { must } from '@/lib/must'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { usePhotonAutocomplete } from '@asammad48/react-map-place'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
@@ -21,12 +22,13 @@ afterEach(() => {
   server.resetHandlers()
 })
 afterAll(() => server.close())
+const feature = must(MUSEUM_PHOTON_RESPONSE.features[0])
 const response = (name = 'Museum fixture') => ({
   ...MUSEUM_PHOTON_RESPONSE,
   features: [
     {
-      ...MUSEUM_PHOTON_RESPONSE.features[0],
-      properties: { ...MUSEUM_PHOTON_RESPONSE.features[0].properties, name },
+      ...feature,
+      properties: { ...feature.properties, name },
     },
   ],
 })
@@ -77,7 +79,7 @@ describe('Map Place autocomplete integration', () => {
     server.use(http.get(`${endpoint}/api`, () => HttpResponse.json(response())))
     const hook = renderHook(() => usePhotonAutocomplete(options))
     await search(hook, 'Brera')
-    const location = museumLocationFromPlace(hook.result.current.results[0])
+    const location = museumLocationFromPlace(must(hook.result.current.results[0]))
     expect(location).toEqual({
       address: MUSEUM_FULL_ADDRESS,
       city: 'Milano',
@@ -152,12 +154,12 @@ describe('Map Place autocomplete integration', () => {
     await search(hook, 'Milano')
     await search(hook, 'Brera')
     expect(requests).toHaveLength(2)
-    expect(requests[0].searchParams.get('countrycode')).toBe('IT')
-    expect(requests[0].searchParams.has('countrycodes')).toBe(false)
+    expect(must(requests[0]).searchParams.get('countrycode')).toBe('IT')
+    expect(must(requests[0]).searchParams.has('countrycodes')).toBe(false)
     hook.rerender({ longitude: 10, raw: true })
     await waitFor(() => expect(requests).toHaveLength(3))
     await waitFor(() => expect(hook.result.current.results[0]?.raw).toBeDefined())
-    expect(requests[2].searchParams.get('lon')).toBe('10')
+    expect(must(requests[2]).searchParams.get('lon')).toBe('10')
   })
 
   it('reports a timeout as a recoverable error rather than silently empty results', async () => {
