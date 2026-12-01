@@ -100,6 +100,14 @@ export function MapEditor({
 
   const [ready, setReady] = useState(false)
 
+  // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
+  // ancestor, and its menus and tooltips portal to <body>, so the editor
+  // keeps the dark chrome it always had by marking the body while mounted.
+  useEffect(() => {
+    document.body.classList.add('dark')
+    return () => document.body.classList.remove('dark')
+  }, [])
+
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once.
     void loadMuseumPlugins().then(() => setReady(true))
@@ -167,7 +175,7 @@ export function MapEditor({
   return (
     <EditorMuseumContext.Provider value={museumId}>
       <EditorViewerContext.Provider value={viewer}>
-        <Box className="h-dvh">
+        <Box className="dark h-dvh">
           <Editor
             sidebarTabs={[
               {
