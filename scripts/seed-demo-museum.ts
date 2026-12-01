@@ -15,7 +15,7 @@
  * purpose), nothing tests depend on reads this museum.
  *
  * The navmeshes are built here from the map's own walls (split at every
- * doorway) and blocks over a flat floor, because Pascal's navigation geometry
+ * open doorway) and blocks over a flat floor, because Pascal's navigation geometry
  * needs a rendered scene. Saving the map in the editor replaces them with
  * Pascal's (`generateMuseumNavMeshesFromSceneRegistry`).
  */
@@ -39,6 +39,7 @@ import { getPositionsAndIndices } from 'navcat/three'
 import { BoxGeometry, Mesh, PlaneGeometry, type BufferGeometry } from 'three'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
 import { museumNavMeshOptions, wheelchairNavMeshOptions } from '../src/lib/pascal/navmesh-options'
+import { isDoorOpen } from '../src/lib/pascal/doors'
 import { museumNavigationPath } from '../src/lib/pascal/navigation'
 import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
 import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
@@ -46,12 +47,12 @@ import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { MUSEUM, OBJECTS, SUBJECT_CONTENTS, TOURS, type DemoAuthor } from './demo-museum-data'
 
-const MAP_KEY = 'demo_pinacoteca'
+export const MAP_KEY = 'demo_pinacoteca'
 /** Main entrance marker of the realistic map, where every route starts. */
-const ENTRANCE: Vec3 = [15, 0, 1]
+export const ENTRANCE: Vec3 = [15, 0, 1]
 
 /** Walkable floor plus obstacles, approximating what Pascal feeds navcat. */
-function navigationMeshes(map: ParsedBuildJson): Mesh[] {
+export function navigationMeshes(map: ParsedBuildJson): Mesh[] {
   const nodes = Object.values(map.nodes)
   const geometries: BufferGeometry[] = [
     // The building footprint (30 × 24 m), flat: room slabs are 5 cm finishes.
@@ -67,9 +68,10 @@ function navigationMeshes(map: ParsedBuildJson): Mesh[] {
     const { start, end, height = 3.4, thickness = 0.2 } = wall.data
     const [dx, dz] = [end[0] - start[0], end[1] - start[1]]
     const length = Math.hypot(dx, dz)
-    // Every doorway is walkable, closed doors included: visitors open them.
+    // Only open doorways are walkable: a closed door is an obstacle, as in
+    // the navmesh the editor saves (src/lib/pascal/doors.ts).
     const gaps = doors
-      .filter((door) => door.wallId === wall.data.id)
+      .filter((door) => door.wallId === wall.data.id && isDoorOpen(door))
       .map((door) => [door.position[0] - door.width / 2, door.position[0] + door.width / 2])
       .sort(([a], [b]) => a! - b!)
     let from = 0
@@ -102,7 +104,7 @@ function navigationMeshes(map: ParsedBuildJson): Mesh[] {
 }
 
 /** Route length in metres from the entrance through every stop, or the leg that fails. */
-function routeLength(mesh: NavMesh, stops: Vec3[]) {
+export function routeLength(mesh: NavMesh, stops: Vec3[]) {
   let total = 0
   const points = [ENTRANCE, ...stops]
   for (let index = 1; index < points.length; index++) {

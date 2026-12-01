@@ -1,72 +1,160 @@
 /**
- * Doors on the visitor's map: a museum door (`openingKind: 'door'`, stored
- * closed, `swingAngle` 0) is a passage visitors open, so the saved navmesh
- * routes through it and the 3D map draws it open, as the 2D plan's door
- * symbol does. Regression: routes in the Pinacoteca and in "Pompei al MANN"
- * crossed doors the 3D map drew shut ("Ingresso corte", between "Galleria di
- * distribuzione" and "Corte delle sculture"), and a map saved in the editor
- * walled those doors off with Pascal's closed-leaf collider.
+ * Doors: the stored door is the truth (src/lib/pascal/doors.ts). A director
+ * closes a door in the map editor to say visitors can't go through, so a
+ * closed door blocks the saved navmeshes and an open one lets routes through.
+ * Regression: the demo seed (Pinacoteca) cut a navmesh gap at every door,
+ * closed ones included, so routes crossed doors the 3D map drew shut
+ * ("Ingresso corte", between "Galleria di distribuzione" and "Corte delle
+ * sculture", also in "Pompei al MANN"), and the editor's Open/Close of a swing
+ * door shaped the saved navmesh without being saved on the door itself.
  */
 import { DoorNode, useInteractive, type AnyNode } from '@pascal-app/core'
 import type { NavSceneRegistry } from '@pascal-app/editor'
+import type { NavMesh, Vec3 } from 'navcat'
+import { generateSoloNavMesh } from 'navcat/blocks'
+import { getPositionsAndIndices } from 'navcat/three'
 import { BoxGeometry, Mesh, PlaneGeometry } from 'three'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { ENTRANCE, MAP_KEY, navigationMeshes, routeLength } from '../../scripts/seed-demo-museum'
+import { OBJECTS, TOURS } from '../../scripts/demo-museum-data'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
-import { openMuseumDoors } from '@/lib/pascal/doors'
+import { isDoorOpen, withEditorDoorStates } from '@/lib/pascal/doors'
 import { museumNavigationPath } from '@/lib/pascal/navigation'
-import { generateNavMeshFromSceneRegistry } from '@/lib/pascal/utils'
+import { museumNavMeshOptions, wheelchairNavMeshOptions } from '@/lib/pascal/navmesh-options'
+import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
 
 vi.mock('@pascal-app/editor', () => ({ buildFirstPersonColliderWorldFromRegistry: vi.fn() }))
 
-const doors = (nodes: Record<string, AnyNode>) =>
-  Object.values(nodes).filter((node): node is DoorNode => node.type === 'door')
-
 afterEach(() => useInteractive.setState({ doors: {} }))
 
-describe('museum doors', () => {
-  it('draws every door of the map open in 3D, and forgets it when the map goes', () => {
-    // Stored maps type their nodes as unknown; the mock built them with AnyNode.
-    const nodes = createRealisticMuseumMap('doors').nodes as Record<string, AnyNode>
-    const court = doors(nodes).find((door) => door.name === 'Ingresso corte')!
-    // The stored door is shut: that is what the 3D map drew.
-    expect(court).toMatchObject({ openingKind: 'door', doorType: 'double', swingAngle: 0 })
+const box = (size: [number, number, number], at: [number, number, number]) =>
+  new Mesh(new BoxGeometry(...size).translate(...at))
 
-    const close = openMuseumDoors(nodes)
-    const state = useInteractive.getState().doors
-    expect(state[court.id]).toEqual({ swingAngle: Math.PI / 2 })
-    // Every door the navmesh lets visitors through, none left shut.
-    for (const door of doors(nodes).filter((door) => door.openingKind === 'door'))
-      expect(state[door.id]?.swingAngle).toBe(Math.PI / 2)
+/**
+ * Two rooms split by a wall at z = 0 with a 2 m doorway at x ∈ [-1, 1]; the
+ * north room is a 2 m deep corridor. `leaf` is the door's leaf as Pascal's
+ * navigation geometry has it: a 6 cm slab, in the doorway when closed, swung
+ * 90° into the corridor when open (one full-width slab, as Pascal models it).
+ */
+function rooms(door: DoorNode, leaf: Mesh): NavSceneRegistry {
+  const entry = (type: string, object: Mesh) => ({ node: { type } as AnyNode, object })
+  return {
+    'fallback-level:level_doors': entry(
+      'level',
+      new Mesh(new PlaneGeometry(10, 7).rotateX(-Math.PI / 2).translate(0, 0, -1.5)),
+    ),
+    wall_west: entry('wall', box([4, 3, 0.2], [-3, 1.5, 0])),
+    wall_east: entry('wall', box([4, 3, 0.2], [3, 1.5, 0])),
+    wall_north: entry('wall', box([10, 3, 0.2], [0, 1.5, 2])),
+    [door.id]: { node: door, object: leaf },
+  }
+}
 
-    close()
-    expect(useInteractive.getState().doors).toEqual({})
+const closedLeaf = () => box([1.9, 2.35, 0.06], [0, 1.2, 0])
+const openLeaf = () => box([0.06, 2.35, 1.9], [-1, 1.2, 0.95])
+const doubleDoor = (swingAngle: number) =>
+  DoorNode.parse({ id: 'door_court', doorType: 'double', leafCount: 2, width: 2, swingAngle })
+
+describe('saved navmeshes and doors', { timeout: 60_000 }, () => {
+  it('blocks a closed door, in both profiles', () => {
+    const profiles = generateMuseumNavMeshesFromSceneRegistry(rooms(doubleDoor(0), closedLeaf()))!
+    for (const mesh of [profiles.pedestrian, profiles.wheelchair])
+      expect(museumNavigationPath(mesh, [0, 0, -3], [0, 0, 1])).toBeNull()
   })
 
-  it('opens a sliding door by its operation state, not its swing', () => {
-    const sliding = DoorNode.parse({ id: 'door_sliding', doorType: 'sliding' })
-    openMuseumDoors({ [sliding.id]: sliding })
-    expect(useInteractive.getState().doors[sliding.id]).toEqual({ operationState: 1 })
-  })
-
-  it('routes through a closed door leaf when saving the navmesh', { timeout: 20_000 }, () => {
-    // Two rooms split by a wall at z = 0 with a 2 m doorway, and Pascal's
-    // closed-leaf collider (a 6 cm slab) filling the doorway.
-    const floor = new Mesh(new PlaneGeometry(10, 10).rotateX(-Math.PI / 2))
-    const wallWest = new Mesh(new BoxGeometry(4, 3, 0.2).translate(-3, 1.5, 0))
-    const wallEast = new Mesh(new BoxGeometry(4, 3, 0.2).translate(3, 1.5, 0))
-    const leaf = new Mesh(new BoxGeometry(1.9, 2.35, 0.06).translate(0, 1.2, 0))
-    const registry: NavSceneRegistry = {
-      'fallback-level:level_doors': { node: { type: 'level' } as AnyNode, object: floor },
-      wall_west: { node: { type: 'wall' } as AnyNode, object: wallWest },
-      wall_east: { node: { type: 'wall' } as AnyNode, object: wallEast },
-      door_court: { node: { type: 'door' } as AnyNode, object: leaf },
+  it('routes through an open door, its swung leaf no wall across the corridor', () => {
+    const profiles = generateMuseumNavMeshesFromSceneRegistry(
+      rooms(doubleDoor(Math.PI / 2), openLeaf()),
+    )!
+    for (const mesh of [profiles.pedestrian, profiles.wheelchair]) {
+      expect(museumNavigationPath(mesh, [0, 0, -3], [0, 0, 1])).not.toBeNull()
+      // Along the corridor, past the hinge side of the doorway.
+      expect(museumNavigationPath(mesh, [-4, 0, 1], [4, 0, 1])).not.toBeNull()
     }
-    const mesh = generateNavMeshFromSceneRegistry(registry)!
-    expect(museumNavigationPath(mesh, [0, 0, -3], [0, 0, 3])).not.toBeNull()
+  })
 
-    // The walls still divide the rooms: the route goes through the doorway.
-    const path = museumNavigationPath(mesh, [-3, 0, -3], [-3, 0, 3])!
-    expect(path.some(([x, , z]) => Math.abs(z) < 0.5 && Math.abs(x) < 1)).toBe(true)
-    for (const object of [floor, wallWest, wallEast, leaf]) object.geometry.dispose()
+  it('follows the editor Open/Close of a door, and saves it on the door', () => {
+    const door = doubleDoor(0)
+    useInteractive.getState().setDoorOpenState(door.id, { swingAngle: Math.PI / 2 })
+    const profiles = generateMuseumNavMeshesFromSceneRegistry(rooms(door, openLeaf()))!
+    expect(museumNavigationPath(profiles.pedestrian, [-4, 0, 1], [4, 0, 1])).not.toBeNull()
+    const saved = withEditorDoorStates({ nodes: { [door.id]: door } }).nodes[door.id]
+    expect(isDoorOpen(saved as DoorNode)).toBe(true)
+  })
+})
+
+describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
+  type Map = ReturnType<typeof createRealisticMuseumMap>
+  const doorNamed = (map: Map, name: string) =>
+    Object.values(map.nodes as Record<string, AnyNode>).find(
+      (node): node is DoorNode => node.type === 'door' && node.name === name,
+    )!
+  const navMeshes = (map: Map) => {
+    const meshes = navigationMeshes(map)
+    const [positions, indices] = getPositionsAndIndices(meshes)
+    for (const mesh of meshes) mesh.geometry.dispose()
+    return {
+      walking: generateSoloNavMesh({ positions, indices }, museumNavMeshOptions).navMesh,
+      wheelchair: generateSoloNavMesh({ positions, indices }, wheelchairNavMeshOptions).navMesh,
+    }
+  }
+  const position = (title: string) => {
+    const object = OBJECTS.find((o) => o.contents.some((content) => content.title === title))!
+    return [object.position[0], 0, object.position[1]] as Vec3
+  }
+  let seeded: { walking: NavMesh; wheelchair: NavMesh }
+  beforeAll(() => {
+    seeded = navMeshes(createRealisticMuseumMap(MAP_KEY))
+  }, 300_000)
+
+  it('stores open the doors visitors walk through', () => {
+    const map = createRealisticMuseumMap(MAP_KEY)
+    const names = ['Ingresso corte', 'Ingresso mostra temporanea', 'Accesso servizi']
+    expect(names.filter((name) => !isDoorOpen(doorNamed(map, name)))).toEqual([])
+    // The emergency exits stay shut.
+    expect(isDoorOpen(doorNamed(map, 'Uscita di sicurezza est'))).toBe(false)
+  })
+
+  it('routes every demo tour', () => {
+    const unroutable = TOURS.flatMap((tour) => {
+      const stops = tour.stops.map(position)
+      const walking = routeLength(seeded.walking, stops).failedLeg
+      const wheelchair = tour.wheelchairAccessible
+        ? routeLength(seeded.wheelchair, stops).failedLeg
+        : undefined
+      return walking || wheelchair ? [{ tour: tour.title, walking, wheelchair }] : []
+    })
+    expect(unroutable).toEqual([])
+  })
+
+  it('walls off a court whose doors are closed', () => {
+    const map = createRealisticMuseumMap(MAP_KEY)
+    for (const name of ['Ingresso corte', 'Ingresso mostra temporanea'])
+      doorNamed(map, name).swingAngle = 0
+    const { walking } = navMeshes(map)
+    // A work in the "Corte delle sculture" (x 11–19, z 9–17).
+    expect(museumNavigationPath(walking, ENTRANCE, [15, 0, 11.6])).toBeNull()
+    expect(museumNavigationPath(seeded.walking, ENTRANCE, [15, 0, 11.6])).not.toBeNull()
+  })
+})
+
+describe('a destination closed doors cut off', () => {
+  it('says there is no route, even before the visitor says where they are', async () => {
+    // Without a position the route is previewed from an entrance: when no
+    // entrance reaches the destination, the strip said "Where are you?" and
+    // the map drew nothing, as if the way were still to be found.
+    const { directionsStatus } =
+      await import('@/app/[lng]/(frontend)/museum/[id]/navigation/use-tour-navigation')
+    const state = { complete: false, atDestination: false, hasDestination: true, hasSteps: false }
+    expect(directionsStatus({ ...state, positioned: false, routeUnavailable: true })).toBe(
+      'unavailable',
+    )
+    expect(directionsStatus({ ...state, positioned: true, routeUnavailable: true })).toBe(
+      'unavailable',
+    )
+    // A destination the entrance reaches still asks where the visitor is.
+    expect(directionsStatus({ ...state, positioned: false, routeUnavailable: false })).toBe(
+      'no-position',
+    )
   })
 })

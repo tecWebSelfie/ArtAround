@@ -13,7 +13,6 @@ import {
 } from '@pascal-app/core'
 import { RenderErrorBoundary } from '@/components/RenderErrorBoundary'
 import { MapLoading } from '@/components/pascal/MapLoading'
-import { openMuseumDoors } from '@/lib/pascal/doors'
 import { loadableMap } from '@/lib/pascal/loadable-map'
 import { loadMuseumPlugins } from '@/lib/pascal/plugins'
 import { Viewer, type HoverStyles } from '@pascal-app/viewer'
@@ -91,7 +90,6 @@ export function MapViewer({
 
   useEffect(() => {
     let cancelled = false
-    let closeDoors: (() => void) | undefined
 
     // Once per page: this effect runs again for every new `map` object, and
     // Pascal rejects a plugin loaded twice (src/lib/pascal/plugins.ts).
@@ -109,9 +107,6 @@ export function MapViewer({
           const node = AnyNode.safeParse(value)
           nodes[id as AnyNodeId] = (node.success ? node.data : value) as AnyNode
         }
-        // Doors drawn open, as the 2D plan draws them and the navmesh routes
-        // through them: set before the scene mounts, so they build open.
-        closeDoors = openMuseumDoors(nodes)
         setScene(nodes, scene.rootNodeIds as AnyNodeId[], {
           collections: map.collections,
           materials: map.materials,
@@ -128,9 +123,6 @@ export function MapViewer({
 
     return () => {
       cancelled = true
-      // Pascal's door state is a shared store: the map editor must find
-      // the doors as stored.
-      closeDoors?.()
     }
   }, [map, setScene])
 

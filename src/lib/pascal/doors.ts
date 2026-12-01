@@ -3,54 +3,62 @@ import {
   useInteractive,
   type AnyNode,
   type AnyNodeId,
-  type DoorInteractiveState,
   type DoorNode,
 } from '@pascal-app/core'
-import type { NavSceneRegistry } from '@pascal-app/editor'
 
 /**
- * Museum doors on the visitor's map. A door (`openingKind: 'door'`) is a
- * passage visitors open themselves: the map has no notion of a locked door,
- * and the navmeshes route through every doorway, closed doors included
- * (`withoutDoorLeaves` here for maps saved in the editor, the wall gaps of
- * `scripts/seed-demo-museum.ts` for the demo museum). Pascal stores a door
- * shut by default (`swingAngle` 0) and its 3D renderer draws that, while its
- * 2D plan always draws the door symbol open at 90°: so a route crossed doors
- * the 3D map showed closed. The visitor's 3D map therefore shows every door
- * open, as the plan does, through Pascal's transient door state
- * (`useInteractive`), never by rewriting the stored map.
+ * Museum doors. The stored door is the truth for the whole app: a director
+ * closes a door in the map editor to say the way through is not open to
+ * visitors, so a closed door is an obstacle for the saved navmeshes, is drawn
+ * shut on the 3D map (Pascal's renderer reads the stored state) and gets a
+ * closed mark on the 2D plan (`MuseumFloorplan`), whose Pascal door symbol is
+ * always drawn open.
+ *
+ * Where Pascal stores "open": a swing door (hinged, double, French) in
+ * `swingAngle` (0 closed, π/2 fully open), every other kind (sliding,
+ * folding, pocket, barn, garage) in `operationState` (0 to 1).
  */
 
-/** The transient state Pascal's door renderer reads to draw `door` fully open. */
-function openState(door: DoorNode): DoorInteractiveState {
-  // Sliding, folding, pocket and garage doors open by `operationState`;
-  // hinged, double and French doors by their leaves' swing.
-  return isOperationDoorType(door.doorType) ? { operationState: 1 } : { swingAngle: Math.PI / 2 }
+/**
+ * Pascal's own thresholds: its editor toggles a swing door closed from half
+ * its 90° swing (`toggleDoorOpenState`), and its navigation geometry drops an
+ * operation door's leaf from 85% open (`OPERATION_DOOR_COLLIDER_OPEN_THRESHOLD`).
+ */
+const SWING_OPEN_FROM = Math.PI / 4
+const OPERATION_OPEN_FROM = 0.85
+
+export function isDoorNode(node: AnyNode | undefined): node is DoorNode {
+  return node?.type === 'door'
+}
+
+/** Whether visitors can walk through `door` as stored: a leafless opening, or an open door. */
+export function isDoorOpen(door: DoorNode) {
+  if (door.openingKind === 'opening') return true
+  return isOperationDoorType(door.doorType)
+    ? (door.operationState ?? 0) >= OPERATION_OPEN_FROM
+    : (door.swingAngle ?? 0) >= SWING_OPEN_FROM
 }
 
 /**
- * Draws every door of `nodes` open on the 3D map; the returned function puts
- * them back as stored. Called before the scene mounts, so Pascal builds the
- * doors open from the first frame (its door system reads this state on
- * every build).
+ * A door as the editor shows it. Pascal 1.0.4's editor opens and closes a
+ * swing door only through its transient Open/Close action (the door panel
+ * has an "Open" slider for operation doors alone), which it never writes to
+ * the node, while its navigation geometry poses the leaf by that transient
+ * state. The map save folds it into the stored door (`withEditorDoorStates`),
+ * so Open/Close is a stored decision and the navmesh saved with it agrees.
  */
-export function openMuseumDoors(nodes: Record<string, AnyNode>) {
-  const doors = Object.values(nodes).filter((node): node is DoorNode => node.type === 'door')
-  const { setDoorOpenState, removeDoorOpenState } = useInteractive.getState()
-  for (const door of doors) setDoorOpenState(door.id as AnyNodeId, openState(door))
-  return () => {
-    for (const door of doors) removeDoorOpenState(door.id as AnyNodeId)
-  }
+export function editorDoor(door: DoorNode): DoorNode {
+  const state = useInteractive.getState().doors[door.id as AnyNodeId]
+  return state ? { ...door, ...state } : door
 }
 
-/**
- * Pascal's navigation geometry without its door leaves: Pascal adds a closed
- * leaf as a collider filling the doorway, which would wall rooms off from the
- * saved navmeshes. The walls keep their door cut-outs, so a route still has to
- * pass through the doorway.
- */
-export function withoutDoorLeaves(registry: NavSceneRegistry): NavSceneRegistry {
-  return Object.fromEntries(
-    Object.entries(registry).filter(([, entry]) => entry?.node.type !== 'door'),
-  ) as NavSceneRegistry
+/** `scene` with every door as the editor shows it (see `editorDoor`). */
+export function withEditorDoorStates<T extends { nodes: Record<string, unknown> }>(scene: T): T {
+  const nodes = Object.fromEntries(
+    Object.entries(scene.nodes).map(([id, node]) => [
+      id,
+      isDoorNode(node as AnyNode) ? editorDoor(node as DoorNode) : node,
+    ]),
+  )
+  return { ...scene, nodes }
 }

@@ -204,6 +204,10 @@ export function directionsStatus(state: {
   hasSteps: boolean
 }): DirectionsStatus | null {
   if (state.complete) return 'complete'
+  // Not even the previewed route from an entrance reaches the destination
+  // (closed doors on every way there): saying so beats asking where the
+  // visitor is for a route that can't exist.
+  if (!state.positioned && state.routeUnavailable) return 'unavailable'
   if (!state.positioned) return 'no-position'
   // There is no way to give from a place to itself: say where the visitor
   // is instead of searching a route forever.
