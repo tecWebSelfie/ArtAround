@@ -79,14 +79,16 @@ export function MuseumFloorplan({
   return (
     // Its own zoom buttons (no prop turns them off; their inline display
     // needs !important) would sit under the map's control dock: hidden, as
-    // pinch and wheel zoom remain. The compass and the floor picker are off
+    // pinch and wheel zoom remain. The dock is found by its inline bottom
+    // offset and its button children, not by a button's aria-label, which
+    // Pascal translates (Lingui) and so changes with the language. The compass and the floor picker are off
     // too (museums have one floor).
     <Box
       ref={frame}
       pos="absolute"
       inset={0}
       bg="var(--mantine-color-body)"
-      className="[&_div:has(>button[aria-label='Zoom_out'])]:hidden!"
+      className="[&_div[style*='bottom:_16px']:has(>button)]:hidden!"
     >
       {loaded ? (
         <Suspense fallback={loader}>
