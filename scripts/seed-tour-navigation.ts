@@ -262,7 +262,8 @@ const fixtureTour = await payload.find({
   limit: 1,
   depth: 0,
 })
-const tourId = fixtureTour.docs[0]?.id
+const fixtureTourDoc = fixtureTour.docs[0]
+const tourId = fixtureTourDoc?.id
 // Also when it points elsewhere: a fixture museum deleted and recreated
 // (e.g. to reset its map) leaves the tour linked to the old id.
 const linkedMuseum = fixtureTour.docs[0]?.museum
@@ -273,7 +274,7 @@ if (tourId && linkedMuseumId !== museum.id) {
 }
 // A short end-of-tour quiz, so the quiz and the group quiz can be tested.
 // Tour-owned questions (no `relatedTo`): they live and die with this tour.
-if (tourId && !fixtureTour.docs[0].quiz?.questions?.length) {
+if (tourId && !fixtureTourDoc?.quiz?.questions?.length) {
   const questions = await Promise.all(
     [
       {
