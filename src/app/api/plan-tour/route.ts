@@ -125,11 +125,13 @@ export async function POST(request: Request) {
     if (!candidates.length) return NextResponse.json({ error: 'empty' }, { status: 422 })
     const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]))
     const preview = (tour: PreviewTour) => plannedTour(tour, byId, museumId)
-    const cached = previous.docs[0] && preview(previous.docs[0])
+    const previousTour = previous.docs[0]
+    const cached = previousTour && preview(previousTour)
     // Content can be removed, made private or lengthened after planning.
     const reusable =
       cached &&
-      cached.stops.length === previous.docs[0].contents.length &&
+      previousTour &&
+      cached.stops.length === previousTour.contents.length &&
       cached.stops.length > 0 &&
       cached.totalMinutes <= answers.minutes
     if (reusable) return NextResponse.json(cached)

@@ -23,7 +23,7 @@ export type LocalizedState<TSlug extends LocalizedSlug> =
 
 export function normalizeLocale(raw: string | null): TypedLocale | null {
   if (!raw) return null
-  const code = raw.toLowerCase().split(/[-_]/)[0]
+  const code = raw.toLowerCase().split(/[-_]/)[0] ?? ''
   return IsoCodes.validate(code) ? (code as TypedLocale) : null
 }
 

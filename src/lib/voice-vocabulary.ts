@@ -192,8 +192,8 @@ const FILLERS = new Set(
 function trimFillers(words: string[]) {
   let start = 0
   let end = words.length
-  while (start < end && FILLERS.has(words[start])) start++
-  while (end > start && FILLERS.has(words[end - 1])) end--
+  while (start < end && FILLERS.has(words[start] ?? '')) start++
+  while (end > start && FILLERS.has(words[end - 1] ?? '')) end--
   return words.slice(start, end)
 }
 

@@ -153,7 +153,7 @@ export async function uploadModelReference(file: File, requestId: string) {
     const reader = new FileReader()
     reader.onerror = () => reject(reader.error)
     // readAsDataURL always yields a string: `data:<type>;base64,<data>`.
-    reader.onload = () => resolve((reader.result as string).split(',')[1])
+    reader.onload = () => resolve((reader.result as string).split(',')[1] ?? '')
     reader.readAsDataURL(file)
   })
   const { data } = await uploadReferenceImage({

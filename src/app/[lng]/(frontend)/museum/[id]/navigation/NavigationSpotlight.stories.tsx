@@ -40,7 +40,7 @@ const meta = {
       </ModelGenerationProviders>
     ),
   ],
-  args: { commands, nearby: [commands[4]], onRun: fn() },
+  args: { commands, nearby: commands.slice(4, 5), onRun: fn() },
   parameters: { nextjs: { navigation: { segments: [['lng', 'en']] } } },
 } satisfies Meta<typeof NavigationSpotlight>
 export default meta

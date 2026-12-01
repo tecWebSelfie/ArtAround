@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { must } from '@/lib/must'
 import { Document, Font, Page, Path, StyleSheet, Svg, Text, View } from '@react-pdf/renderer'
 import path from 'node:path'
 import QRCode from 'qrcode'
@@ -124,7 +125,7 @@ export async function labelSheet({
           {codes.map((code, index) => (
             <View key={code.url} style={styles.label} wrap={false}>
               {/* 4.4 cm codes: comfortably above the 3 cm minimum. */}
-              <Code {...qrs[index]} size={125} />
+              <Code {...must(qrs[index])} size={125} />
               <View style={styles.labelText}>
                 <Text style={styles.labelTitle}>{code.title}</Text>
                 <Text style={styles.labelHint}>{hint}</Text>

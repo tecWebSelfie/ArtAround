@@ -111,7 +111,9 @@ export function TourQuiz({
     )
   }
 
-  if (index === null) {
+  // Without a question to show (no `?q`, or none left to point at) the intro is the way in.
+  const question = index === null ? undefined : questions[index]
+  if (index === null || !question) {
     return (
       <QuizIntro
         tour={tour}
@@ -128,7 +130,6 @@ export function TourQuiz({
     )
   }
 
-  const question = questions[index]
   const feedback = session.feedback[question.id]
   const chosen = session.choices[question.id]
   const isLast = index === questions.length - 1

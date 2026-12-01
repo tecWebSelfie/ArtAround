@@ -1,3 +1,4 @@
+import { must } from '@/lib/must'
 import {
   createTheme,
   type CSSVariablesResolver,
@@ -99,8 +100,8 @@ export const BRAND_GRADIENT = {
 const AA = 4.5
 
 const contrast = (a: string, b: string) => {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (light + 0.05) / (dark + 0.05)
+  const [first, second] = [luminance(a), luminance(b)]
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
 }
 
 /**
@@ -114,10 +115,10 @@ const contrast = (a: string, b: string) => {
  * does (yellow, lime, orange). The hue stays; only the lightness moves.
  */
 export function lightVariantText(shades: readonly string[]): string {
-  const tint = shades[1]
+  const tint = must(shades[1], 'shade 1')
   const shade = shades.slice(6).find((color) => contrast(color, tint) >= AA)
   if (shade) return shade
-  let color = shades[9]
+  let color = must(shades[9], 'shade 9')
   for (let step = 0; step < 10 && contrast(color, tint) < AA; step++) color = darken(color, 0.1)
   return color
 }

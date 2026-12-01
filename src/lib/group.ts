@@ -145,7 +145,7 @@ export function groupLocation(pathname: string, search: URLSearchParams) {
  * shape, which redirects to the museum one). Other pages don't move the group.
  */
 export function isTourLocation(location: string, tourId: string) {
-  const path = location.split('?')[0]
+  const path = location.split('?')[0] ?? ''
   if (path.startsWith(`/tour/${tourId}/`)) return true
   // `/museum/{museumId}/navigation/tour/{tourId}[/...]`. Parsed here rather
   // than with parseNavigationPathname: tour-navigation pulls in the Pascal

@@ -34,7 +34,7 @@ export function openingHoursRows(hours: Museum['openingHours'], lng: string) {
   const dayName = weekdayNames(lng)
   const time = timeOfDayFormatter(lng)
   return WEEKDAYS.map((day, index) => ({
-    day: dayName[index],
+    day: dayName[index] ?? day,
     ranges: (hours[day] ?? [])
       .map((range) => [time(range.opening), time(range.closing)])
       .filter(([opening, closing]) => opening && closing)
@@ -73,7 +73,8 @@ export function timeOfDayFormatter(lng: string) {
 /** Minutes since midnight of an `HH:mm`, null when malformed. */
 function toMinutes(value: string | null | undefined) {
   if (!value || !TIME_OF_DAY.test(value)) return null
-  const [h, m] = value.split(':').map(Number)
+  // The pattern above guarantees both parts.
+  const [h = 0, m = 0] = value.split(':').map(Number)
   return h * 60 + m
 }
 
@@ -161,7 +162,8 @@ type Range = { opening: number; closing: number }
 
 /** A weekday's valid ranges in minutes, by opening (`weekday` wraps past Sunday). */
 function rangesOf(hours: NonNullable<Museum['openingHours']>, weekday: number): Range[] {
-  return (hours[WEEKDAYS[weekday % 7]] ?? [])
+  const day = WEEKDAYS[weekday % 7]
+  return ((day && hours[day]) || [])
     .map((range) => ({ opening: toMinutes(range.opening), closing: toMinutes(range.closing) }))
     .filter(
       (range): range is Range =>

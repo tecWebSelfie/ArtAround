@@ -55,11 +55,14 @@ export function orderStops(stops: TourStop[], rooms: Room[], start: PolygonPoint
       let index = 0
       if (here) {
         const from = here
+        let closest = Infinity
         left.forEach((stop, i) => {
-          if (distance(from, stop.point) < distance(from, left[index].point)) index = i
+          const d = distance(from, stop.point)
+          if (d < closest) [index, closest] = [i, d]
         })
       }
       const [stop] = left.splice(index, 1)
+      if (!stop) break // `left` is non-empty here
       order.push(stop.id)
       here = stop.point
     }

@@ -205,7 +205,7 @@ function StatusLine({
     const at = time(opens.time)
     if (opens.inDays === 0) return t('opens today at {{time}}', { time: at })
     if (opens.inDays === 1) return t('opens tomorrow at {{time}}', { time: at })
-    const day = rows[(clock.weekday + opens.inDays) % 7].day
+    const day = rows[(clock.weekday + opens.inDays) % 7]?.day ?? ''
     return t('opens {{day}} at {{time}}', { day, time: at })
   }
 

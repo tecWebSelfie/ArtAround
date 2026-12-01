@@ -1,4 +1,5 @@
 import { BackgroundColor, Color, Theme } from '@adobe/leonardo-contrast-colors'
+import { must } from '@/lib/must'
 import chroma from 'chroma-js'
 import { HEX, PRIMARY_SHADE } from '@/lib/museum-color'
 
@@ -26,6 +27,8 @@ import { HEX, PRIMARY_SHADE } from '@/lib/museum-color'
 
 /** Target contrast ratios on white for shades 0…9 (shade 6 clears WCAG AA text). */
 const RATIOS = [1.07, 1.2, 1.4, 1.75, 2.3, 3.2, 4.6, 5.8, 7.5, 10]
+/** One of the fixed `RATIOS` (indexes 0–9 always exist). */
+const baseRatio = (index: number) => must(RATIOS[index], `contrast ratio ${index}`)
 
 /** WCAG AA for normal text, and for the white label on a filled button. */
 export const AA = 4.5
@@ -65,9 +68,10 @@ export function museumPalette(brand: string): MuseumPalette {
     // Shade 6 is the brand color itself; the darker shades are spread between
     // it and a floor close to black so they stay ordered at any starting point.
     ratios[PRIMARY_SHADE] = ratio
-    const top = Math.max(RATIOS[9], ratio + (21 - ratio) * 0.5)
+    const top = Math.max(baseRatio(9), ratio + (21 - ratio) * 0.5)
     for (let i = PRIMARY_SHADE + 1; i < RATIOS.length; i++) {
-      const t = (RATIOS[i] - RATIOS[PRIMARY_SHADE]) / (RATIOS[9] - RATIOS[PRIMARY_SHADE])
+      const t =
+        (baseRatio(i) - baseRatio(PRIMARY_SHADE)) / (baseRatio(9) - baseRatio(PRIMARY_SHADE))
       ratios[i] = ratio + t * (top - ratio)
     }
   }
@@ -84,7 +88,7 @@ export function museumPalette(brand: string): MuseumPalette {
   const background = new BackgroundColor({ name: 'white', colorKeys: [WHITE], ratios: [1] })
   const generated = new Theme({ colors: [color], backgroundColor: background, lightness: 100 })
   const values = generated.contrastColors[1]
-  if (!('values' in values)) throw new Error('Leonardo returned no scale')
+  if (!values || !('values' in values)) throw new Error('Leonardo returned no scale')
   const palette = values.values.map((entry) => String(entry.value).toLowerCase())
   if (exact) palette[PRIMARY_SHADE] = hex
 

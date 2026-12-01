@@ -6,10 +6,14 @@ import type { RailMuseum } from '@/lib/discover'
 
 import { MuseumsRail } from './MuseumsRail'
 
-const museums: RailMuseum[] = ['Galleria Borghese', 'Museo Egizio', 'Uffizi'].map((name, i) => ({
+const museums: RailMuseum[] = [
+  { name: 'Galleria Borghese', city: 'Roma' },
+  { name: 'Museo Egizio', city: 'Torino' },
+  { name: 'Uffizi', city: 'Firenze' },
+].map(({ name, city }, i) => ({
   id: `m${i}`,
   name,
-  city: ['Roma', 'Torino', 'Firenze'][i],
+  city,
   imageUrl: null,
   point: null,
   color: null,

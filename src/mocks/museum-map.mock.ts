@@ -254,12 +254,13 @@ export function createRealisticMuseumMap(
     block(`Vetrina ${index} vetro`, [x, 0.9, 12.5], [1.5, 0.7, 0.9], palette.glass)
     block(`Reperto ${index}`, [x, 0.9, 12.5], [0.3, 0.4, 0.3], palette.bronze)
   }
-  for (const [index, [x, z]] of [
+  const pedestals: [number, number][] = [
     [3, 20],
     [8, 20],
     [15, 13],
     [15, 21],
-  ].entries()) {
+  ]
+  for (const [index, [x, z]] of pedestals.entries()) {
     block(`Piedistallo ${index}`, [x, 0.05, z], [1.3, 0.8, 1.3], palette.stone)
     block(`Scultura ${index}`, [x, 0.85, z], [0.5, 1.4, 0.65], palette.bronze)
   }
@@ -268,12 +269,13 @@ export function createRealisticMuseumMap(
     const finish = index < 2 ? palette.bronze : palette.blue
     block(`Opera ${index}`, [29.63, 1.32, z], [0.04, 1.06, 1.66], finish)
   }
-  for (const [index, [x, z]] of [
+  const benches: [number, number][] = [
     [5.5, 14.8],
     [24.5, 13],
     [24.5, 20],
     [15, 7.5],
-  ].entries()) {
+  ]
+  for (const [index, [x, z]] of benches.entries()) {
     block(`Panca ${index} seduta`, [x, 0.45, z], [2.6, 0.12, 0.65], palette.wood)
     for (const dx of [-0.9, 0.9])
       block(`Panca ${index} gamba ${dx}`, [x + dx, 0.05, z], [0.12, 0.4, 0.5], palette.dark)
