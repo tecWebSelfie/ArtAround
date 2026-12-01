@@ -143,7 +143,8 @@ describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
   })
 })
 
-describe('a destination closed doors cut off', () => {
+// The navigation hooks module is large: a cold import took over Vitest's 5 s.
+describe('a destination closed doors cut off', { timeout: 60_000 }, () => {
   it('says there is no route, even before the visitor says where they are', async () => {
     // Without a position the route is previewed from an entrance: when no
     // entrance reaches the destination, the strip said "Where are you?" and
