@@ -13,6 +13,7 @@ import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
 import type { Museum, Tour, User } from '@/payload-types'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
+import { ShareButton } from '@/components/ShareButton'
 import type { Route } from 'next'
 import type { ReactNode } from 'react'
 import { ProfileMuseumFilter } from './ProfileMuseumFilter'
@@ -293,7 +294,15 @@ function ProfileIdentity({
             </Text>
           </Stack>
         </Group>
-        {accountActions}
+        {/* Share at the trailing edge, as on tour and museum pages: companions
+            planning a visit send each other the authors they follow. Profiles
+            are public (Users `read: anyone`); a profile is never printed.
+            Stacked under the owner's "Sign out", so the name keeps the width
+            it had (side by side they crushed it on a narrow phone). */}
+        <Stack align="flex-end" gap="xs">
+          {accountActions}
+          <ShareButton kind="user" id={user.id} title={user.name.fullName} />
+        </Stack>
       </Group>
       {badges}
     </Stack>

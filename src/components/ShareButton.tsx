@@ -12,13 +12,14 @@ import { useCloseOnBack } from '@/lib/use-close-on-back'
 
 /**
  * What can be shared: the kinds with printable codes (`QrKind`), plus a
- * subject's page (an artist, a movement, an event), which belongs to no
- * museum and is never printed.
+ * subject's page (an artist, a movement, an event) and an author's profile
+ * (companions planning a visit pass each other the authors they trust),
+ * which belong to no museum and are never printed.
  */
-export type ShareKind = QrKind | 'subject'
+export type ShareKind = QrKind | 'subject' | 'user'
 
 /**
- * The share action of a tour, object, content, museum or subject page: the
+ * The share action of a tour, object, content, museum, subject or profile page: the
  * link CTA and the scannable code, in one dialog.
  *
  * The shared link and the on-screen code are the same plain, language-free URL
@@ -66,6 +67,7 @@ export function ShareButton({
     content: t('Scan to open this content'),
     museum: t('Scan to open this museum'),
     subject: t('Scan to open this page'),
+    user: t('Scan to open this profile'),
   }[kind]
   const link = () => `${window.location.origin}/${kind}/${id}`
 
@@ -121,7 +123,7 @@ export function ShareButton({
           <Button fullWidth leftSection={<Share2 size={16} aria-hidden />} onClick={share}>
             {t('Share link')}
           </Button>
-          {printMuseumId && kind !== 'subject' && (
+          {printMuseumId && kind !== 'subject' && kind !== 'user' && (
             <>
               <Text size="xs" c="dimmed" ta="center">
                 {t('For printing: the downloaded code opens the app in this museum.')}
