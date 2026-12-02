@@ -41,6 +41,15 @@
   }
 
   /*
+   * Map overlay's top row (3D/2D switch and services rail,
+   * `NavigationControls`): the pills wrap from md, and stop short of the
+   * docked panel's width (below) so a panel never covers a service.
+   */
+  .topRow {
+    max-width: calc(100% - clamp(26.25rem, 34vw, 30rem) - var(--mantine-spacing-md));
+  }
+
+  /*
    * Contextual modal as a docked side panel. The overlay is not rendered
    * visibly: nothing dims the map, which keeps receiving pointer events
    * because Mantine's `inner` wrapper is already `pointer-events: none` and

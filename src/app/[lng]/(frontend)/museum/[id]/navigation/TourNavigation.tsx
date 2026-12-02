@@ -156,9 +156,12 @@ export const TourNavigationPage = ({
   // The UI over the map, which the camera keeps the journey clear of.
   const header = useRef<HTMLElement>(null)
   const controlsRow = useRef<HTMLDivElement>(null)
+  // The overlay's top row (map view, services rail) sits under the header:
+  // when it shows anything, its bottom edge is how far the UI reaches down.
+  const topRow = useRef<HTMLDivElement>(null)
   const overlays = useMemo(
     () => ({
-      top: header,
+      top: () => (topRow.current?.offsetHeight ? topRow.current : header.current),
       bottom: controlsRow,
       right: dockedPanel,
     }),
@@ -298,6 +301,7 @@ export const TourNavigationPage = ({
             planAvailable={Boolean(museumMap.parsed)}
             asking={asking}
             bottomRowRef={controlsRow}
+            topRowRef={topRow}
           />
         }
       />
