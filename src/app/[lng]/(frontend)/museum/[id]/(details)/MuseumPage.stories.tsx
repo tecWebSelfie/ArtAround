@@ -34,6 +34,8 @@ export const Full: Story = {
   play: async ({ canvas }) => {
     // Regression guard: museum.objects must reach the carousel populated
     await expect(canvas.findByText('Anfora a figure rosse')).resolves.toBeTruthy()
+    // Share sits in the title row, as on the tour page.
+    await expect(canvas.findByRole('button', { name: 'Share' })).resolves.toBeTruthy()
   },
 }
 

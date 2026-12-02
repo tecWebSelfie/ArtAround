@@ -8,8 +8,9 @@ import QRCode from 'qrcode'
  * Printable QR codes for museum staff (`/api/qr-sheet`), drawn with react-pdf.
  *
  * - One code: an A5 page to frame or pin next to the piece (tour, object,
- *   content), with the title, the museum and how to use it.
- * - A museum: an A4 sheet of labels, one per object on its map, to cut out or
+ *   content), with the title, the museum and how to use it; or the museum's
+ *   own page (an entrance poster), titled with the museum alone.
+ * - A museum's objects: an A4 sheet of labels, one per object on its map, to cut out or
  *   print on adhesive paper.
  *
  * Printing rules (DESIGN.md → The Museum Primary Rule, QR codes): black on
@@ -91,7 +92,8 @@ export async function singleSheet({
     <Document title={code.title} author={museum} creator="ArtAround">
       <Page size="A5" style={styles.page}>
         <View style={styles.single}>
-          <Text style={styles.museum}>{museum}</Text>
+          {/* Empty for a museum's own page, whose title is the museum. */}
+          {museum && <Text style={styles.museum}>{museum}</Text>}
           {/* 9 cm: readable from an arm's length, well above the minimum. */}
           <Code {...qr} size={255} />
           <Text style={styles.title}>{code.title}</Text>
