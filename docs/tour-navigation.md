@@ -327,6 +327,36 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- `src/lib/pascal/doors.ts`: **the stored door is the truth.** A director
+  closes a door in the map editor to say visitors can't go through it, so
+  the 3D map, the 2D plan and the routes all follow the stored state.
+  Pascal stores it per door type: a swing door (hinged, double, French) in
+  `swingAngle` (0 closed, π/2 open), sliding, folding, pocket, barn and
+  garage doors in `operationState` (0 to 1); a leafless `opening` is always
+  passable (`isDoorOpen`, with Pascal's own thresholds: half the swing, 85%).
+  In Pascal 1.0.4's editor a director sets the first with the door's
+  **Open/Close** action (the selected door's action menu, or `E` in first
+  person) and the second with the door panel's **Open** slider. Open/Close is
+  transient in Pascal (never written to the node), so the map save folds it
+  into the stored doors (`withEditorDoorStates` in `MapEditor`): what the
+  director sees when saving is what visitors get.
+  - Navmesh: generated at every map save from Pascal's navigation geometry,
+    where a closed door's leaf is a slab across the doorway (an obstacle, in
+    both profiles). An open door's leaf is left out: Pascal models it as one
+    full-width slab swung 90° (even a double door's two leaves), a fin that
+    could close a corridor beside the doorway. Closing a door takes effect
+    on the next save; a stored navmesh is never recomputed at runtime. The
+    demo seed builds its own navmesh the same way: walls cut only at open
+    doorways (`scripts/seed-demo-museum.ts`), and the seeded map stores open
+    the doors its routes cross (the court's two doors, the accessible
+    toilets', the main entrance); its emergency exits are stored closed.
+  - 3D: Pascal draws the stored state as is.
+  - 2D: Pascal's plan always draws a door's symbol open at 90° (it documents
+    how the door is hung), so `MuseumFloorplan` marks each closed door
+    itself: the doorway filled like the wall and a closed-door sign.
+  - A destination no route reaches (closed doors on every way there) shows
+    "No route available" in the directions strip, also while the route is
+    only previewed from an entrance (`directionsStatus`), never a line.
 - `src/components/Scanner.tsx`, `src/lib/app-url.ts`: real scanner and same-origin
   canonical URL parsing. The scanner locks after the first valid decode.
 - `src/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
@@ -539,6 +569,8 @@ position avatar is rendered through Drei Clone.
 Relevant tests:
 
 - `tests/int/navMesh.int.spec.ts`: world transforms and complete/disconnected paths.
+- `tests/int/museum-doors.int.spec.ts`: closed doors block and open ones route, in
+  saved and seeded navmeshes; every demo tour routes; unreachable destination status.
 - `tests/int/tour-navigation.int.spec.ts`: cursor, content routing, URL safety/state,
   and object ID/category identification.
 - `tests/e2e/tour-navigation.e2e.spec.ts`: default map,

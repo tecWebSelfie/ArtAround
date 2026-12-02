@@ -6,6 +6,7 @@ import {
 import { DEFAULT_QUERY_FILTER, findPath, type Vec3 } from 'navcat'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
+import { editorDoor, isDoorNode, isDoorOpen } from './doors'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import {
   buildFirstPersonColliderWorldFromRegistry,
@@ -21,14 +22,23 @@ function fromNavSceneRegistry<T>(
   navSceneRegistry: NavSceneRegistry | undefined,
   build: (input: SoloNavMeshInput) => T,
 ): T | null {
+  // Pascal poses each door's leaf by the editor's Open/Close state, which
+  // the save stores too (`withEditorDoorStates`).
   const world = navSceneRegistry
     ? null
     : buildFirstPersonColliderWorldFromRegistry({ includeNavSceneRegistry: true })
 
   try {
     // Pascal's navigation geometry excludes the large site ground collider.
+    // A closed door's leaf stays: it blocks the doorway (doors.ts). An open
+    // door's is dropped: Pascal models it as one full-width slab swung 90°
+    // (even a double door's two leaves), a fin into the room that could
+    // close a corridor beside the doorway.
     const meshes = Object.values(navSceneRegistry ?? world?.navSceneRegistry ?? {}).flatMap(
-      (entry) => (entry ? [entry.object] : []),
+      (entry) =>
+        entry && !(isDoorNode(entry.node) && isDoorOpen(editorDoor(entry.node)))
+          ? [entry.object]
+          : [],
     )
     if (meshes.length === 0) return null
 
