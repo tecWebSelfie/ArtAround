@@ -1,4 +1,5 @@
 import { BackButton } from '@/components/navigation/BackButton'
+import { ShareButton } from '@/components/ShareButton'
 import { LinkButton } from '@/components/editing/LinkButton'
 import { ArtaroundTabs } from '@/components/mantine/ArtaroundTabs'
 import { DetailCover } from '@/components/mantine/DetailCover'
@@ -99,9 +100,21 @@ export default async function MuseumPage({
         <GridCol span={{ base: 12, md: 7 }}>
           <Stack>
             <Stack gap={4}>
-              <Title order={1} size="h2">
-                {museum.name}
-              </Title>
+              {/* The title row of the tour page: the name, and Share at its
+                  trailing edge (a link or code to the museum page; its
+                  curators and director also get the printable code, an
+                  entrance poster that opens the app in this museum). */}
+              <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+                <Title order={1} size="h2" textWrap="balance">
+                  {museum.name}
+                </Title>
+                <ShareButton
+                  kind="museum"
+                  id={museum.id}
+                  title={museum.name}
+                  printMuseumId={editing?.canManageMap ? museum.id : null}
+                />
+              </Group>
               {museum.location?.city && (
                 <Group gap={4} c="dimmed" fz="sm">
                   <MapPin size={14} aria-hidden />
@@ -129,7 +142,11 @@ export default async function MuseumPage({
           </Stack>
         </GridCol>
       </Grid>
+      {/* Below md the tabs start a tier of their own: an extra `md` over the
+          page Stack's gap (the hero's `pb` gives the same from md). The
+          Stack's own gap stays `md`: it is also the back row's. */}
       <ArtaroundTabs
+        className="below-md:mt-(--mantine-spacing-md)"
         defaultValue={openOnInfo ? t('info') : undefined}
         tabs={[
           {
@@ -138,7 +155,10 @@ export default async function MuseumPage({
             panel: (
               // From md the tour deck keeps a phone-like width beside the
               // objects row: at full container width it would grow ~600px tall.
-              <Grid gap={{ base: 'md', md: 'xl' }} align="flex-start">
+              // `xl` between the two carousels at every width: stacked on
+              // phones, the objects row's heading needs a section's distance
+              // from the deck's pager, not a card gap.
+              <Grid gap="xl" align="flex-start">
                 <GridCol span={{ base: 12, md: 5 }}>
                   {/* `tours` is the join over `tours.museum`. */}
                   <ToursCarousel

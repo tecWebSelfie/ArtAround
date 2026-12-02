@@ -113,12 +113,13 @@ export const WheelchairRoute: Story = {
       },
     },
   },
-  play: async ({ canvas, canvasElement }) => {
-    // Accessibility shares the services panel so the map dock remains reachable.
-    await userEvent.click(canvas.getByRole('button', { name: 'Services' }))
-    await expect(
-      within(canvasElement.ownerDocument.body).getByRole('button', { name: 'Wheelchair route' }),
-    ).toHaveAttribute('aria-pressed', 'true')
+  play: async ({ canvas }) => {
+    // The wheelchair route is on the overlay's services rail, in sight.
+    const services = within(await canvas.findByRole('group', { name: 'Services' }))
+    await expect(services.getByRole('button', { name: 'Wheelchair route' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   },
 }
 
@@ -145,15 +146,13 @@ export const WheelchairRouteWithoutWheelchairMesh: Story = {
       },
     },
   },
-  play: async ({ canvas, canvasElement }) => {
+  play: async ({ canvas }) => {
     // Without a wheelchair mesh the toggle is not offered at all (rather than
     // shown disabled), and a shared `mobility=wheelchair` URL falls back to
     // the standard route.
     await expect(canvas.findByRole('button', { name: 'Search' })).resolves.toBeTruthy()
-    await userEvent.click(canvas.getByRole('button', { name: 'Services' }))
-    await expect(
-      within(canvasElement.ownerDocument.body).queryByRole('button', { name: 'Wheelchair route' }),
-    ).toBeNull()
+    const services = within(await canvas.findByRole('group', { name: 'Services' }))
+    await expect(services.queryByRole('button', { name: 'Wheelchair route' })).toBeNull()
   },
 }
 

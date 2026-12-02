@@ -12,11 +12,12 @@ const i18nProxy = createProxy(i18nConfig)
 
 /**
  * The pages a printed code opens (`printedCodeUrl`, `src/lib/qr-museum.ts`):
- * a tour, a work or a content, language-free or already localized. Other
+ * a tour, a work, a content or a museum's page, language-free or already
+ * localized. Other
  * pages carry their own `?museum=` (the tour editor's `/tour/new?museum=`,
  * the pickers' `/search/contents?pick=tour&museum=`), which must reach them.
  */
-const PRINTED_CODE_PATH = /^(?:\/[a-z]{2})?\/(?:tour|object|content)\/[a-f0-9]{24}\/?$/
+const PRINTED_CODE_PATH = /^(?:\/[a-z]{2})?\/(?:tour|object|content|museum)\/[a-f0-9]{24}\/?$/
 
 /**
  * Printed QR codes (downloaded by museum staff, `ShareButton`) end with
