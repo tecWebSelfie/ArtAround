@@ -1,10 +1,9 @@
-import type { AnyNode } from '@pascal-app/core'
-import type { NavSceneRegistry } from '@pascal-app/editor'
 import { BoxGeometry, Group, Mesh, PlaneGeometry } from 'three'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import { generateNavMeshFromSceneRegistry } from '@/lib/pascal/utils'
 import { museumNavigationPath, objectNavigationPoint } from '@/lib/pascal/navigation'
 import { tourNavigationPath, withNavigationValue } from '@/lib/tour-navigation'
+import { navScene, nodeOf } from './nav-scene'
 
 /**
  * The teleport module (project requirements, extension 18-33: "a teleport
@@ -19,8 +18,6 @@ import { tourNavigationPath, withNavigationValue } from '@/lib/tour-navigation'
  * derives from the saved navigation mesh, which must be next to the work, on
  * the floor, and reachable from the other works.
  */
-vi.mock('@pascal-app/editor', () => ({ buildFirstPersonColliderWorldFromRegistry: vi.fn() }))
-
 const TOUR = tourNavigationPath('it', 'museum1', 'tour1', 2)
 
 describe('teleporting next to a work', () => {
@@ -44,10 +41,7 @@ describe('teleporting next to a work', () => {
 describe('the preset position of each work', () => {
   // A 20 m × 10 m hall with three works standing on the floor.
   const floor = new Mesh(new PlaneGeometry(20, 10).rotateX(-Math.PI / 2))
-  const registry: NavSceneRegistry = {
-    'fallback-level:level_hall': { node: { type: 'level' } as AnyNode, object: floor },
-  }
-  const mesh = generateNavMeshFromSceneRegistry(registry)!
+  const mesh = generateNavMeshFromSceneRegistry(navScene({ slab_hall: nodeOf('slab', floor) }))!
   const works = (
     [
       [-7, -3],

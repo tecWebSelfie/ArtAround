@@ -344,17 +344,23 @@ Other shared files:
   `swingAngle` (0 closed, π/2 open), sliding, folding, pocket, barn and
   garage doors in `operationState` (0 to 1); a leafless `opening` is always
   passable (`isDoorOpen`, with Pascal's own thresholds: half the swing, 85%).
-  In Pascal 1.0.4's editor a director sets the first with the door's
-  **Open/Close** action (the selected door's action menu, or `E` in first
-  person) and the second with the door panel's **Open** slider. Open/Close is
-  transient in Pascal (never written to the node), so the map save folds it
-  into the stored doors (`withEditorDoorStates` in `MapEditor`): what the
-  director sees when saving is what visitors get.
-  - Navmesh: generated at every map save from Pascal's navigation geometry,
-    where a closed door's leaf is a slab across the doorway (an obstacle, in
-    both profiles). An open door's leaf is left out: Pascal models it as one
-    full-width slab swung 90° (even a double door's two leaves), a fin that
-    could close a corridor beside the doorway. Closing a door takes effect
+  In the map editor (Pascal 1.0.7+) a director sets both with the door
+  panel's **Open** slider, which writes the node: swing doors in degrees
+  (0 to 90°, so from 45° on the door counts as open), every other kind as a
+  percentage (from 85%). That is the way to close a room: select its door,
+  drag **Open** to 0. The action menu's Open/Close, `E` in first person and
+  the "swap hinge/swing side" actions only preview the door (Pascal keeps it
+  in `useInteractive.doors` and never writes the node), so nothing here reads
+  them: what the slider stores, saved with the map, is what visitors get.
+  - Navmesh: generated at every map save from the mounted scene's meshes
+    (`src/lib/pascal/nav-geometry.ts`, public Pascal registries only, with the
+    rules of Pascal's walkthrough collider: structure and furnish nodes, no
+    ceilings, elevators, hidden nodes or helper meshes, and not the site
+    ground). A door contributes no meshes of its own: a closed door becomes one
+    box across the doorway (leaf size, 6 cm deep: an obstacle, in both
+    profiles) and an open one nothing (Pascal models an open leaf as one
+    full-width slab swung 90°, even a double door's two leaves, a fin that
+    could close a corridor beside the doorway). Closing a door takes effect
     on the next save; a stored navmesh is never recomputed at runtime. The
     demo seed builds its own navmesh the same way: walls cut only at open
     doorways (`scripts/seed-demo-museum.ts`), and the seeded map stores open
@@ -485,9 +491,10 @@ e2e specs pass against it):
   doesn't. `next start` also works locally but warns.
 - `next.config.ts` lists Payload's server packages in `serverExternalPackages`,
   as `withPayload` does in dev; bundling them broke `payload.config.ts` while
-  collecting page data. `@pascal-app/editor` has a pnpm patch with typing fixes
-  (`patches/@pascal-app__editor.patch`) and `src/types/pascal-editor-deps.d.ts`
-  declares its untyped imports, because Next typechecks Pascal's shipped source.
+  collecting page data. `@pascal-app/editor` has a pnpm patch
+  (`patches/@pascal-app__editor@1.1.6.patch`: `daylight={false}` on its two `<Viewer>`s and no
+  `SkyControl`, so the director's editor has no sun, sky or time/weather chip) and
+  `src/types/pascal-editor-deps.d.ts` declares its untyped imports, because Next typechecks Pascal's shipped source.
 
 Stories: `DirectionsBar`, `GpsSimulator`, `NavigationSpotlight`, `Assistant/Button`,
 and `TourNavigation` `RouteDirections` / `NearbySuggestion` / `AssistantOff`
@@ -578,8 +585,10 @@ position avatar is rendered through Drei Clone.
 
 Relevant tests:
 
-- `tests/int/navMesh.int.spec.ts`: world transforms and complete/disconnected paths.
-- `tests/int/museum-doors.int.spec.ts`: closed doors block and open ones route, in
+- `tests/int/navMesh.int.spec.ts`: world transforms, complete/disconnected paths and
+  which nodes and meshes count as navigation geometry (fake scene: `tests/int/nav-scene.ts`).
+- `tests/int/museum-doors.int.spec.ts`: stored closed doors block and open ones route
+  (the Open/Close preview is ignored), in
   saved and seeded navmeshes; every demo tour routes; unreachable destination status.
 - `tests/int/tour-navigation.int.spec.ts`: cursor, content routing, URL safety/state,
   and object ID/category identification.

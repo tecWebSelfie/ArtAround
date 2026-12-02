@@ -75,6 +75,11 @@ const config: StorybookConfig = {
         // never renders. External, it resolves through the Next.js framework.
         // Read the patched widget ESM directly instead of retaining pre-patch optimized code.
         exclude: ['next/image', '@asammad48/react-map-place'],
+        // The editor's node icons (1.1+) import Next's `match-remote-pattern`,
+        // whose compiled picomatch reads Node's `__dirname` at load. Next's own
+        // bundler defines it; the browser pre-bundle must too, or every story
+        // that imports the editor fails to load.
+        esbuildOptions: { define: { __dirname: '"/"' } },
       },
     }),
 }

@@ -15,13 +15,13 @@ import {
   EditorViewerContext,
   type EditorViewer,
 } from '@/lib/pascal/editor-viewer'
-import { withEditorDoorStates } from '@/lib/pascal/doors'
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { generateMuseumNavMeshesFromSceneRegistry, sceneMounted } from '@/lib/pascal/utils'
 import { payloadSdk } from '@/payload-sdk'
 import { Box } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
+import { snapLevelsToTruePositions } from '@pascal-app/viewer'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
 import { createNavMesh } from 'navcat'
@@ -84,13 +84,23 @@ export function MapEditor({
       // wait for the loader, then for every node's meshes (sceneMounted).
       await sceneReady.current.promise
       await sceneMounted()
-      const navMeshes = generateMuseumNavMeshesFromSceneRegistry()
+      // The navmesh is the building, not the editor's view of it: levels go
+      // back to their real height and visibility for the extraction (a solo
+      // or exploded level view would drop or lift them), then as they were.
+      const restoreLevels = snapLevelsToTruePositions({ readOnly: true })
+      let navMeshes: ReturnType<typeof generateMuseumNavMeshesFromSceneRegistry>
+      try {
+        navMeshes = generateMuseumNavMeshesFromSceneRegistry()
+      } finally {
+        restoreLevels()
+      }
       return payloadSdk.update({
         collection: 'museums',
         id: museumId,
         data: {
-          // Doors as the director left them (Open/Close), as the navmesh reads them.
-          map: withEditorDoorStates(scene),
+          // Doors are saved as stored (the director sets them with the door
+          // panel's "Open" slider), and the navmesh reads those same fields.
+          map: scene,
           navMesh: navMeshes?.pedestrian ?? createNavMesh(),
           navMeshWheelchair: navMeshes?.wheelchair ?? createNavMesh(),
         },
@@ -99,6 +109,17 @@ export function MapEditor({
   })
 
   const [ready, setReady] = useState(false)
+
+  // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
+  // ancestor, and its menus and tooltips portal to <body>, so the editor
+  // keeps the dark chrome it always had by marking the body while mounted.
+  // A body that was already dark (set by something else) stays dark after.
+  useEffect(() => {
+    const { classList } = document.body
+    if (classList.contains('dark')) return
+    classList.add('dark')
+    return () => classList.remove('dark')
+  }, [])
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once.

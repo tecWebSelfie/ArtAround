@@ -4,7 +4,11 @@ import { useState } from 'react'
 import { expect, fn, screen, userEvent, within } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
 import { museumLocationFromPlace } from '@/lib/museum-location'
-import { museumAddressHandler, MUSEUM_FULL_ADDRESS } from '@/mocks/museum-location.mock'
+import {
+  ADDRESS_SUGGESTION_TIMEOUT,
+  museumAddressHandler,
+  MUSEUM_FULL_ADDRESS,
+} from '@/mocks/museum-location.mock'
 import { MuseumAddressAutocomplete } from './MuseumAddressAutocomplete'
 
 /** The hook stays real; MSW replaces only the public Photon service. */
@@ -47,7 +51,9 @@ export const SelectWithKeyboard: Story = {
   play: async ({ canvas, args }) => {
     const input = canvas.getByRole('combobox', { name: /Address/ })
     await userEvent.type(input, 'Brera')
-    await expect(await screen.findByRole('option', { name: /Pinacoteca fixture/ })).toBeVisible()
+    await expect(
+      await screen.findByRole('option', { name: /Pinacoteca fixture/ }, ADDRESS_SUGGESTION_TIMEOUT),
+    ).toBeVisible()
     await userEvent.keyboard('{ArrowDown}{Enter}')
     await expect(input).toHaveValue(MUSEUM_FULL_ADDRESS)
     await expect(args.onSelect).toHaveBeenLastCalledWith(
@@ -99,6 +105,8 @@ export const SavedAddress: Story = {
 export const SuggestionsOpen: Story = {
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole('combobox', { name: /Address/ }), 'Brera')
-    await expect(await screen.findByRole('option', { name: /Pinacoteca fixture/ })).toBeVisible()
+    await expect(
+      await screen.findByRole('option', { name: /Pinacoteca fixture/ }, ADDRESS_SUGGESTION_TIMEOUT),
+    ).toBeVisible()
   },
 }

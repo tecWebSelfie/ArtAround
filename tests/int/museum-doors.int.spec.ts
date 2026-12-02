@@ -9,21 +9,19 @@
  * door shaped the saved navmesh without being saved on the door itself.
  */
 import { DoorNode, useInteractive, type AnyNode } from '@pascal-app/core'
-import type { NavSceneRegistry } from '@pascal-app/editor'
 import type { NavMesh, Vec3 } from 'navcat'
 import { generateSoloNavMesh } from 'navcat/blocks'
 import { getPositionsAndIndices } from 'navcat/three'
-import { BoxGeometry, Mesh, PlaneGeometry } from 'three'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { BoxGeometry, Group, Mesh, PlaneGeometry } from 'three'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { ENTRANCE, MAP_KEY, navigationMeshes, routeLength } from '../../scripts/seed-demo-museum'
 import { OBJECTS, TOURS } from '../../scripts/demo-museum-data'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
-import { isDoorOpen, withEditorDoorStates } from '@/lib/pascal/doors'
+import { isDoorOpen } from '@/lib/pascal/doors'
 import { museumNavigationPath } from '@/lib/pascal/navigation'
 import { museumNavMeshOptions, wheelchairNavMeshOptions } from '@/lib/pascal/navmesh-options'
 import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
-
-vi.mock('@pascal-app/editor', () => ({ buildFirstPersonColliderWorldFromRegistry: vi.fn() }))
+import { navScene, nodeOf } from './nav-scene'
 
 afterEach(() => useInteractive.setState({ doors: {} }))
 
@@ -32,54 +30,81 @@ const box = (size: [number, number, number], at: [number, number, number]) =>
 
 /**
  * Two rooms split by a wall at z = 0 with a 2 m doorway at x ∈ [-1, 1]; the
- * north room is a 2 m deep corridor. `leaf` is the door's leaf as Pascal's
- * navigation geometry has it: a 6 cm slab, in the doorway when closed, swung
- * 90° into the corridor when open (one full-width slab, as Pascal models it).
+ * north room is a 2 m deep corridor. The door node stands in the doorway as
+ * Pascal mounts it (its origin at the middle of the opening, and with meshes
+ * of its own: a frame and a leaf drawn however it is posed, which navigation
+ * must not read, only the stored state).
  */
-function rooms(door: DoorNode, leaf: Mesh): NavSceneRegistry {
-  const entry = (type: string, object: Mesh) => ({ node: { type } as AnyNode, object })
-  return {
-    'fallback-level:level_doors': entry(
-      'level',
+function rooms(door: DoorNode) {
+  const doorRoot = new Group()
+  doorRoot.position.set(0, door.height / 2, 0)
+  doorRoot.add(box([0.06, 2.35, 1.9], [-1, 0, 0.95]))
+  return navScene({
+    slab_floor: nodeOf(
+      'slab',
       new Mesh(new PlaneGeometry(10, 7).rotateX(-Math.PI / 2).translate(0, 0, -1.5)),
     ),
-    wall_west: entry('wall', box([4, 3, 0.2], [-3, 1.5, 0])),
-    wall_east: entry('wall', box([4, 3, 0.2], [3, 1.5, 0])),
-    wall_north: entry('wall', box([10, 3, 0.2], [0, 1.5, 2])),
-    [door.id]: { node: door, object: leaf },
-  }
+    wall_west: nodeOf('wall', box([4, 3, 0.2], [-3, 1.5, 0])),
+    wall_east: nodeOf('wall', box([4, 3, 0.2], [3, 1.5, 0])),
+    wall_north: nodeOf('wall', box([10, 3, 0.2], [0, 1.5, 2])),
+    [door.id]: { node: door, object: doorRoot },
+  })
 }
 
-const closedLeaf = () => box([1.9, 2.35, 0.06], [0, 1.2, 0])
-const openLeaf = () => box([0.06, 2.35, 1.9], [-1, 1.2, 0.95])
-const doubleDoor = (swingAngle: number) =>
-  DoorNode.parse({ id: 'door_court', doorType: 'double', leafCount: 2, width: 2, swingAngle })
+const door = (state: Partial<DoorNode>) =>
+  DoorNode.parse({ id: 'door_court', doorType: 'double', leafCount: 2, width: 2, ...state })
+const profilesOf = (node: DoorNode) => generateMuseumNavMeshesFromSceneRegistry(rooms(node))!
+// From the south room into the corridor, and along the corridor past the hinge side.
+const through = (mesh: NavMesh) => museumNavigationPath(mesh, [0, 0, -3], [0, 0, 1])
+const alongCorridor = (mesh: NavMesh) => museumNavigationPath(mesh, [-4, 0, 1], [4, 0, 1])
 
 describe('saved navmeshes and doors', { timeout: 60_000 }, () => {
   it('blocks a closed door, in both profiles', () => {
-    const profiles = generateMuseumNavMeshesFromSceneRegistry(rooms(doubleDoor(0), closedLeaf()))!
-    for (const mesh of [profiles.pedestrian, profiles.wheelchair])
-      expect(museumNavigationPath(mesh, [0, 0, -3], [0, 0, 1])).toBeNull()
+    const profiles = profilesOf(door({ swingAngle: 0 }))
+    for (const mesh of [profiles.pedestrian, profiles.wheelchair]) expect(through(mesh)).toBeNull()
   })
 
-  it('routes through an open door, its swung leaf no wall across the corridor', () => {
-    const profiles = generateMuseumNavMeshesFromSceneRegistry(
-      rooms(doubleDoor(Math.PI / 2), openLeaf()),
-    )!
+  it('routes through an open door, with no leaf across the corridor', () => {
+    const profiles = profilesOf(door({ swingAngle: Math.PI / 2 }))
     for (const mesh of [profiles.pedestrian, profiles.wheelchair]) {
-      expect(museumNavigationPath(mesh, [0, 0, -3], [0, 0, 1])).not.toBeNull()
-      // Along the corridor, past the hinge side of the doorway.
-      expect(museumNavigationPath(mesh, [-4, 0, 1], [4, 0, 1])).not.toBeNull()
+      expect(through(mesh)).not.toBeNull()
+      expect(alongCorridor(mesh)).not.toBeNull()
     }
   })
 
-  it('follows the editor Open/Close of a door, and saves it on the door', () => {
-    const door = doubleDoor(0)
-    useInteractive.getState().setDoorOpenState(door.id, { swingAngle: Math.PI / 2 })
-    const profiles = generateMuseumNavMeshesFromSceneRegistry(rooms(door, openLeaf()))!
-    expect(museumNavigationPath(profiles.pedestrian, [-4, 0, 1], [4, 0, 1])).not.toBeNull()
-    const saved = withEditorDoorStates({ nodes: { [door.id]: door } }).nodes[door.id]
-    expect(isDoorOpen(saved as DoorNode)).toBe(true)
+  it('reads a swing door as open from half its swing, as the door panel slider stores it', () => {
+    // The slider moves in 5° steps, so partly open values are stored.
+    const degrees = (value: number) => (value * Math.PI) / 180
+    expect(through(profilesOf(door({ swingAngle: degrees(40) })).pedestrian)).toBeNull()
+    expect(through(profilesOf(door({ swingAngle: degrees(45) })).pedestrian)).not.toBeNull()
+  })
+
+  it('follows operation doors by their stored state', () => {
+    const sliding = (operationState: number) =>
+      door({ doorType: 'sliding', leafCount: 1, operationState })
+    expect(through(profilesOf(sliding(0)).pedestrian)).toBeNull()
+    expect(through(profilesOf(sliding(0.8)).pedestrian)).toBeNull()
+    expect(through(profilesOf(sliding(0.85)).pedestrian)).not.toBeNull()
+  })
+
+  it('lets visitors through a leafless opening however it is stored', () => {
+    expect(
+      through(profilesOf(door({ openingKind: 'opening', swingAngle: 0 })).pedestrian),
+    ).not.toBeNull()
+  })
+
+  it('ignores the editor Open/Close preview: a stored closed door still blocks', () => {
+    // Pascal's action menu (and its "swap hinge side") swings the leaf open
+    // transiently, never writing the door.
+    const closed = door({ swingAngle: 0 })
+    useInteractive.getState().setDoorOpenState(closed.id, { swingAngle: Math.PI / 2 })
+    expect(through(profilesOf(closed).pedestrian)).toBeNull()
+  })
+
+  it('ignores the editor Open/Close preview: a stored open door still routes', () => {
+    const open = door({ swingAngle: Math.PI / 2 })
+    useInteractive.getState().setDoorOpenState(open.id, { swingAngle: 0 })
+    expect(through(profilesOf(open).pedestrian)).not.toBeNull()
   })
 })
 

@@ -151,7 +151,11 @@ export function MapViewer({
         <Box
           className={`relative size-full motion-safe:transition-opacity motion-safe:duration-300 ${framedMap === map ? 'opacity-100' : 'opacity-0'}`}
         >
+          {/* `daylight={false}`: Pascal 1.0.7+ draws the colored look with a
+              sun, sky, fog and extra post-processing by default. The visitor
+              map keeps the plain look (and cost) it had before. */}
           <Viewer
+            daylight={false}
             selectionManager={selectionManager}
             onSceneReadyChange={handleSceneReadyChange}
             renderPaused={renderPaused}

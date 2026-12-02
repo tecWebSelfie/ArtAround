@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
 import {
+  ADDRESS_SUGGESTION_TIMEOUT,
   MUSEUM_PHOTON_RESPONSE,
   MUSEUM_FULL_ADDRESS,
   museumAddressHandler,
@@ -61,7 +62,9 @@ export const SaveAddressAndPoint: Story = {
     const input = canvas.getByRole('combobox', { name: /Address/ })
     await userEvent.clear(input)
     await userEvent.type(input, 'Brera')
-    await userEvent.click(await screen.findByRole('option', { name: /Pinacoteca fixture/ }))
+    await userEvent.click(
+      await screen.findByRole('option', { name: /Pinacoteca fixture/ }, ADDRESS_SUGGESTION_TIMEOUT),
+    )
     await expect(input).toHaveValue(MUSEUM_FULL_ADDRESS)
     await expect(canvas.getByLabelText('City')).not.toBeVisible()
     await expect(saved).not.toHaveBeenCalled()
@@ -130,7 +133,9 @@ export const SelectedAddressDraft: Story = {
     const input = canvas.getByRole('combobox', { name: /Address/ })
     await userEvent.clear(input)
     await userEvent.type(input, 'Brera')
-    await userEvent.click(await screen.findByRole('option', { name: /Pinacoteca fixture/ }))
+    await userEvent.click(
+      await screen.findByRole('option', { name: /Pinacoteca fixture/ }, ADDRESS_SUGGESTION_TIMEOUT),
+    )
     await expect(input).toHaveValue(MUSEUM_FULL_ADDRESS)
     await expect(canvas.getByLabelText('City')).not.toBeVisible()
     await expect(saved).not.toHaveBeenCalled()
@@ -186,7 +191,9 @@ export const MissingCityCanBeCompletedManually: Story = {
     const input = canvas.getByRole('combobox', { name: /Address/ })
     await userEvent.clear(input)
     await userEvent.type(input, 'Brera')
-    await userEvent.click(await screen.findByRole('option', { name: /Pinacoteca fixture/ }))
+    await userEvent.click(
+      await screen.findByRole('option', { name: /Pinacoteca fixture/ }, ADDRESS_SUGGESTION_TIMEOUT),
+    )
     await userEvent.click(canvas.getByRole('button', { name: /^Save$/ }))
     await expect(
       (
