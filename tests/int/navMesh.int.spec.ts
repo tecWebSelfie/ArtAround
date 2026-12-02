@@ -159,6 +159,36 @@ describe('which meshes of a node count as navigation geometry', () => {
     expect(meshes).toEqual([wall])
   })
 
+  it("keeps a hidden wall's own meshes, not the hidden meshes of an uncollected door inside it", () => {
+    // Regression: the wall's material exception reached into a bare-opening
+    // door mounted in the wall, whose material-hidden leaf then blocked the gap.
+    const hidden = new MeshBasicMaterial({ visible: false })
+    const wallMesh = new Mesh(new BoxGeometry(), hidden)
+    const wall = nodeOf('wall', wallMesh)
+    const hiddenLeaf = new Mesh(new BoxGeometry(), hidden)
+    const opening = nodeOf('door', hiddenLeaf)
+    opening.node = { type: 'door', openingKind: 'opening', segments: [] }
+    wall.object.add(opening.object)
+    const { meshes } = collectNavGeometry(navScene({ wall_a: wall, door_a: opening }))
+    expect(meshes).toEqual([wallMesh])
+  })
+
+  it('adds no box for a closed door missing its sizes', () => {
+    // Regression: `NaN <= 0` is false, so a door without `frameThickness`
+    // pushed a NaN-sized leaf into the navmesh input.
+    const door = nodeOf('door')
+    door.node = {
+      type: 'door',
+      openingKind: 'door',
+      segments: [{ type: 'panel' }],
+      swingAngle: 0,
+      width: 1,
+      height: 2.1,
+    }
+    const { meshes } = collectNavGeometry(navScene({ door_a: door }))
+    expect(meshes).toEqual([])
+  })
+
   it('collects a child node once, with its own node, not with its parent', () => {
     // A work standing on the slab is registered as a node of its own inside
     // the slab's group: it is a navigation obstacle of its own kind (furnish).

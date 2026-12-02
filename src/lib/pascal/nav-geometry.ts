@@ -115,7 +115,8 @@ function isCollectedNode(node: AnyNode, scene: NavScene) {
 function closedDoorLeaf(root: Object3D, node: DoorNode) {
   const width = node.width - 2 * node.frameThickness
   const height = node.height - node.frameThickness
-  if (width <= 0 || height <= 0) return null
+  // Negated so a missing field (NaN) adds no box either.
+  if (!(width > 0) || !(height > 0)) return null
 
   root.updateWorldMatrix(true, false)
   const geometry = new BoxGeometry(width, height, DOOR_LEAF_COLLIDER_DEPTH)
@@ -135,7 +136,9 @@ function collectNodeMeshes(
   meshes: Mesh[],
   ignoreMaterialVisibility: boolean,
 ) {
-  const visit = (object: Object3D) => {
+  // `ignoreMaterialVisibility` holds for the root node's own meshes only, not
+  // for a non-collected node mounted inside it (a bare-opening door in a wall).
+  const visit = (object: Object3D, ownMeshes: boolean) => {
     if (visited.has(object)) return
     visited.add(object)
 
@@ -148,7 +151,7 @@ function collectNodeMeshes(
 
     if (
       isMesh(object) &&
-      (ignoreMaterialVisibility || isVisibleMaterial(object.material)) &&
+      ((ownMeshes && ignoreMaterialVisibility) || isVisibleMaterial(object.material)) &&
       !SKIPPED_MESH_NAMES.has(object.name)
     ) {
       meshes.push(object)
@@ -157,10 +160,10 @@ function collectNodeMeshes(
     for (const child of object.children) {
       const childId = idOfObject.get(child)
       if (childId && childId !== rootId && collectedIds.has(childId)) continue
-      visit(child)
+      visit(child, ownMeshes && !childId)
     }
   }
-  visit(root)
+  visit(root, true)
 }
 
 /** Collects the navigation meshes of `scene` (the mounted scene by default). */
@@ -193,7 +196,7 @@ export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeom
       continue
     }
 
-    root.updateMatrixWorld(true)
+    root.updateWorldMatrix(true, true)
     // A wall is hidden by its material, not its visibility, whenever the wall
     // mode (cutaway, translucent, down) or a selection hides it in the editor:
     // a wall hidden for the view still stands, so it must not leave the navmesh.

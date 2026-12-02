@@ -21,6 +21,7 @@ import { payloadSdk } from '@/payload-sdk'
 import { Box } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
+import { snapLevelsToTruePositions } from '@pascal-app/viewer'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
 import { createNavMesh } from 'navcat'
@@ -83,7 +84,16 @@ export function MapEditor({
       // wait for the loader, then for every node's meshes (sceneMounted).
       await sceneReady.current.promise
       await sceneMounted()
-      const navMeshes = generateMuseumNavMeshesFromSceneRegistry()
+      // The navmesh is the building, not the editor's view of it: levels go
+      // back to their real height and visibility for the extraction (a solo
+      // or exploded level view would drop or lift them), then as they were.
+      const restoreLevels = snapLevelsToTruePositions({ readOnly: true })
+      let navMeshes: ReturnType<typeof generateMuseumNavMeshesFromSceneRegistry>
+      try {
+        navMeshes = generateMuseumNavMeshesFromSceneRegistry()
+      } finally {
+        restoreLevels()
+      }
       return payloadSdk.update({
         collection: 'museums',
         id: museumId,
@@ -103,9 +113,12 @@ export function MapEditor({
   // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
   // ancestor, and its menus and tooltips portal to <body>, so the editor
   // keeps the dark chrome it always had by marking the body while mounted.
+  // A body that was already dark (set by something else) stays dark after.
   useEffect(() => {
-    document.body.classList.add('dark')
-    return () => document.body.classList.remove('dark')
+    const { classList } = document.body
+    if (classList.contains('dark')) return
+    classList.add('dark')
+    return () => classList.remove('dark')
   }, [])
 
   useEffect(() => {

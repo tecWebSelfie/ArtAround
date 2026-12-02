@@ -88,7 +88,7 @@ export function MuseumFloorplan({
       pos="absolute"
       inset={0}
       bg="var(--mantine-color-body)"
-      className="[&_div[style*='bottom:_16px']:has(>button)]:hidden!"
+      className="[&_div[style*='_right:_16px'][style*='_bottom:_16px']:has(>button)]:hidden!"
     >
       {loaded ? (
         <Suspense fallback={loader}>
