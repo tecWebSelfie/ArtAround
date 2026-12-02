@@ -14,12 +14,14 @@ import { createPortal } from 'react-dom'
 
 /**
  * Pascal's own read-only floor plan (`FloorplanPreview` from
- * `@pascal-app/editor`, the 2D half of its `ViewerStage`): the museum as the
+ * `@pascal-app/viewer/ui`, the 2D half of the editor's `ViewerStage`, which
+ * re-exports it from there): the museum as the
  * live scene draws it (walls, rooms, services, entrances, exits, each through
  * its `floorplan()`), with pan and zoom (drag, pinch, wheel). The 3D map stays
  * mounted underneath, hidden and paused, because routes and directions are
  * computed on its meshes, as `ViewerStage` itself keeps it. Loaded on the
- * first switch only: the editor package is large.
+ * first switch only. Imported from the viewer's UI entry, not the editor's
+ * barrel, so opening the plan no longer downloads the whole editor.
  *
  * `FloorplanPreview` refits its view whenever its scene changes, and has no
  * slot for extra content. So the plan reads the scene store unchanged (it
@@ -30,7 +32,7 @@ import { createPortal } from 'react-dom'
  * never resets the visitor's view.
  */
 const FloorplanPreview = lazy(() =>
-  import('@pascal-app/editor').then((module) => ({ default: module.FloorplanPreview })),
+  import('@pascal-app/viewer/ui').then((module) => ({ default: module.FloorplanPreview })),
 )
 
 /** The map's view (see `useGuidanceSettings`): the 3D model or the floor plan. */
