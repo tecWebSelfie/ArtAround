@@ -1,5 +1,12 @@
 import { http, HttpResponse } from 'msw'
 
+/**
+ * How long a story waits for an address suggestion. The autocomplete debounces
+ * typing by 300 ms before the mocked Photon request, so Testing Library's 1 s
+ * default leaves little room on a loaded CI runner (it timed out there once).
+ */
+export const ADDRESS_SUGGESTION_TIMEOUT = { timeout: 5000 }
+
 export const MUSEUM_FULL_ADDRESS = '28, Via Brera, Milano, 20121, Italia'
 
 /** Synthetic provider data keeps address/map stories deterministic without calling public services. */
