@@ -1,6 +1,6 @@
 'use client'
 
-import { TOUR_GRADIENT } from '@/theme'
+import { BACK_ROW_GAP, TOUR_GRADIENT } from '@/theme'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { useCheckout } from '@/components/payments/useCheckout'
@@ -105,81 +105,85 @@ export default function TourPage({
       <AppShellMain>
         {/* `maw` widens the `sm` container (720px) to 1140px from md only. */}
         <Container size="sm" px="md" py="md" maw={{ md: 1140 }}>
-          {/* Up a level: back where the visitor came from in the app, else
+          {/* `BACK_ROW_GAP` between the back row and the summary pane's
+              cover, as on the museum, content and object pages. */}
+          <Stack gap={BACK_ROW_GAP}>
+            {/* Up a level: back where the visitor came from in the app, else
               (a QR code, a shared link) the tour's museum. */}
-          <BackButton
-            withLanguage
-            href={(museum ? `/${lng}/museum/${museum.id}` : `/${lng}/navigator`) as Route}
-          />
-          {/* Grid lays out with `gap`: below md (full-width columns, `lg`
+            <BackButton
+              withLanguage
+              href={(museum ? `/${lng}/museum/${museum.id}` : `/${lng}/navigator`) as Route}
+            />
+            {/* Grid lays out with `gap`: below md (full-width columns, `lg`
               gap) it stacks exactly like the former single Stack. */}
-          <Grid gap={{ base: 'lg', md: 48 }} align="flex-start">
-            {/* Summary pane: sticky from md, scrolling on its own when a long
+            <Grid gap={{ base: 'lg', md: 48 }} align="flex-start">
+              {/* Summary pane: sticky from md, scrolling on its own when a long
                 description makes it taller than the viewport. */}
-            <GridCol
-              span={{ base: 12, md: 5 }}
-              pos={{ md: 'sticky' }}
-              top={{ md: 'var(--site-pane-top)' }}
-              mah={{ md: 'var(--site-pane-height)' }}
-              className="min-[62em]:overflow-y-auto"
-            >
-              <Stack gap="lg">
-                {museumOffer && <MuseumModeOffer museum={museumOffer} />}
-                {/* Always a cover, height-capped: the tour gradient stands in
+              <GridCol
+                span={{ base: 12, md: 5 }}
+                pos={{ md: 'sticky' }}
+                top={{ md: 'var(--site-pane-top)' }}
+                mah={{ md: 'var(--site-pane-height)' }}
+                className="min-[62em]:overflow-y-auto"
+              >
+                <Stack gap="lg">
+                  {museumOffer && <MuseumModeOffer museum={museumOffer} />}
+                  {/* Always a cover, height-capped: the tour gradient stands in
                     when there is no picture, and the title and badges stay in
                     view. */}
-                <DetailCover pictures={[cover]} fallback="tour" title={tour.title} />
+                  <DetailCover pictures={[cover]} fallback="tour" title={tour.title} />
 
-                <TourHeading
-                  tour={tour}
-                  museum={museum}
-                  author={author}
-                  canDelete={canDelete}
-                  printMuseumId={printMuseumId}
-                  translationNotice={translationNotice}
-                />
+                  <TourHeading
+                    tour={tour}
+                    museum={museum}
+                    author={author}
+                    canDelete={canDelete}
+                    printMuseumId={printMuseumId}
+                    translationNotice={translationNotice}
+                  />
 
-                <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
+                  <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
 
-                {/* The Thumb-Reach Rule: on phones the way forward lives in the
+                  {/* The Thumb-Reach Rule: on phones the way forward lives in the
                     64px footer; from md the same pair sits inline here, right
                     under the figures and above the logistics, which can run
                     long and would push "Start tour" below the fold. */}
-                <ActionFooter size="sm" inlineFrom="md">
-                  <TourActions
-                    price={price}
-                    editHref={editHref}
-                    canEdit={canEdit}
-                    startHref={summary.stops > 0 ? startHref : null}
-                    onUnlock={() => setPurchaseOpen(true)}
-                  />
-                </ActionFooter>
+                  <ActionFooter size="sm" inlineFrom="md">
+                    <TourActions
+                      price={price}
+                      editHref={editHref}
+                      canEdit={canEdit}
+                      startHref={summary.stops > 0 ? startHref : null}
+                      onUnlock={() => setPurchaseOpen(true)}
+                    />
+                  </ActionFooter>
 
-                {/* The visit's practical information (entrance, tickets,
+                  {/* The visit's practical information (entrance, tickets,
                     cloakroom): logistic directions, not a stop (src/lib/tour-logistics.ts). */}
-                {tour.logistics?.trim() && (
-                  <Stack gap={4} component="section">
-                    <Title order={2} size="h4">
-                      {t('Before you go')}
-                    </Title>
-                    <Text size="sm" className="whitespace-pre-line">
-                      {tour.logistics}
-                    </Text>
-                  </Stack>
-                )}
-              </Stack>
-            </GridCol>
+                  {tour.logistics?.trim() && (
+                    <Stack gap={4} component="section">
+                      <Title order={2} size="h4">
+                        {t('Before you go')}
+                      </Title>
+                      <Text size="sm" className="whitespace-pre-line">
+                        {tour.logistics}
+                      </Text>
+                    </Stack>
+                  )}
+                </Stack>
+              </GridCol>
 
-            <GridCol span={{ base: 12, md: 7 }}>
-              <TourStops
-                tour={tour}
-                contents={contents}
-                locked={locked}
-                summary={summary}
-                difficultyLabel={difficultyLabel}
-              />
-            </GridCol>
-          </Grid>
+              <GridCol span={{ base: 12, md: 7 }}>
+                <TourStops
+                  tour={tour}
+                  contents={contents}
+                  locked={locked}
+                  summary={summary}
+                  difficultyLabel={difficultyLabel}
+                />
+              </GridCol>
+            </Grid>
+          </Stack>
         </Container>
       </AppShellMain>
 

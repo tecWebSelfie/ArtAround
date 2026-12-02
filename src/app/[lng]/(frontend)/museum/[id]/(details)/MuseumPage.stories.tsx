@@ -13,6 +13,7 @@ import type { Museum } from '@/payload-types'
 
 import MuseumPage from './MuseumPage'
 import { serverComponentStory } from '@/mocks/server-component'
+import { expectBackRowGap } from '@/mocks/back-row-gap'
 
 // Async Server Component: resolved in a Storybook loader before render (see serverComponentStory).
 // Flat Museum args keep one control per field in the addon panel.
@@ -31,11 +32,13 @@ type Story = StoryObj<typeof meta>
 
 export const Full: Story = {
   args: { ...mockMuseumFull },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     // Regression guard: museum.objects must reach the carousel populated
     await expect(canvas.findByText('Anfora a figure rosse')).resolves.toBeTruthy()
     // Share sits in the title row, as on the tour page.
     await expect(canvas.findByRole('button', { name: 'Share' })).resolves.toBeTruthy()
+    // The reference the other detail pages align to (BACK_ROW_GAP).
+    await expectBackRowGap(canvasElement)
   },
 }
 

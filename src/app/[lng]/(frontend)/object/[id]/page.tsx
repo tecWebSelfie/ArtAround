@@ -15,7 +15,8 @@ import { can, getSession } from '@/lib/session'
 import { loadObjectRelated } from '@/lib/object-related'
 import { ShareButton } from '@/components/ShareButton'
 import { DetailCover } from '@/components/mantine/DetailCover'
-import { Box, Container, Grid, GridCol, Group } from '@mantine/core'
+import { BACK_ROW_GAP } from '@/theme'
+import { Box, Container, Grid, GridCol, Group, Stack } from '@mantine/core'
 import { FilePlus } from 'lucide-react'
 import type { Route } from 'next'
 import type { Metadata } from 'next'
@@ -83,72 +84,79 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
   return (
     // `maw` widens Mantine's `md` container (960px) to 1140px from md only.
     <Container component="main" size="md" py="md" maw={{ md: 1140 }}>
-      {/* Up a level: back where the visitor came from in the app, else (a QR
+      {/* `BACK_ROW_GAP` between the back row and the cover (the media pane
+          from md, the details' inline cover on phones), as on the museum,
+          tour and content pages. */}
+      <Stack gap={BACK_ROW_GAP}>
+        {/* Up a level: back where the visitor came from in the app, else (a QR
           code, a shared link) the work's museum. */}
-      <BackButton
-        withLanguage
-        href={(museumId ? `/${lng}/museum/${museumId}` : `/${lng}/navigator`) as Route}
-      />
-      <Grid gap={{ base: 0, md: 48 }} align="flex-start">
-        {/* Desktop media pane: the cover fills the viewport's height under the
+        <BackButton
+          withLanguage
+          href={(museumId ? `/${lng}/museum/${museumId}` : `/${lng}/navigator`) as Route}
+        />
+        <Grid gap={{ base: 0, md: 48 }} align="flex-start">
+          {/* Desktop media pane: the cover fills the viewport's height under the
             site header (capped, so it stays a picture beside the text, not a
             wall), with the same lightbox and 3D toggle as on phones. */}
-        <GridCol span={{ md: 5 }} visibleFrom="md" pos="sticky" top="var(--site-pane-top)">
-          <DetailCover
-            pictures={[photo]}
-            model={isPopulated(object.model) ? object.model : null}
-            title={object.name}
-            height="min(var(--site-pane-height), 640px)"
-          />
-        </GridCol>
-        <GridCol span={{ base: 12, md: 7 }}>
-          {offer && (
-            <Box mb="md">
-              <MuseumModeOffer museum={offer} />
-            </Box>
-          )}
-          <TranslationNotice collection="objects" id={id} lng={lng} />
-          <EditableSection
-            title={t('Object')}
-            canEdit={canEdit}
-            // Visitors on desktop: no label above the h1 (it read as an eyebrow).
-            hideTitleFrom="md"
-            actions={
-              printMuseumId && (
-                <ShareButton
-                  kind="object"
-                  id={id}
-                  title={object.name}
-                  printMuseumId={printMuseumId}
-                  size="xs"
-                />
-              )
-            }
-            form={source && <ObjectMetadataForm object={{ ...source, id }} thumbnail={thumbnail} />}
-          >
-            {/* The inline cover is the media pane's job from md. */}
-            <ObjectDetailsContent
-              object={object}
-              related={related}
-              subjects={subjects}
-              lightbox
-              coverHiddenFrom="md"
-              headingOrder={1}
+          <GridCol span={{ md: 5 }} visibleFrom="md" pos="sticky" top="var(--site-pane-top)">
+            <DetailCover
+              pictures={[photo]}
+              model={isPopulated(object.model) ? object.model : null}
+              title={object.name}
+              height="min(var(--site-pane-height), 640px)"
             />
-          </EditableSection>
-          {user && (
-            <Group mt="md">
-              <LinkButton
-                href={`/${lng}/content/new?object=${id}` as Route}
-                variant="light"
-                leftSection={<FilePlus size={16} />}
-              >
-                {t('Write a content about this object')}
-              </LinkButton>
-            </Group>
-          )}
-        </GridCol>
-      </Grid>
+          </GridCol>
+          <GridCol span={{ base: 12, md: 7 }}>
+            {offer && (
+              <Box mb="md">
+                <MuseumModeOffer museum={offer} />
+              </Box>
+            )}
+            <TranslationNotice collection="objects" id={id} lng={lng} />
+            <EditableSection
+              title={t('Object')}
+              canEdit={canEdit}
+              // Visitors on desktop: no label above the h1 (it read as an eyebrow).
+              hideTitleFrom="md"
+              actions={
+                printMuseumId && (
+                  <ShareButton
+                    kind="object"
+                    id={id}
+                    title={object.name}
+                    printMuseumId={printMuseumId}
+                    size="xs"
+                  />
+                )
+              }
+              form={
+                source && <ObjectMetadataForm object={{ ...source, id }} thumbnail={thumbnail} />
+              }
+            >
+              {/* The inline cover is the media pane's job from md. */}
+              <ObjectDetailsContent
+                object={object}
+                related={related}
+                subjects={subjects}
+                lightbox
+                coverHiddenFrom="md"
+                headingOrder={1}
+              />
+            </EditableSection>
+            {user && (
+              <Group mt="md">
+                <LinkButton
+                  href={`/${lng}/content/new?object=${id}` as Route}
+                  variant="light"
+                  leftSection={<FilePlus size={16} />}
+                >
+                  {t('Write a content about this object')}
+                </LinkButton>
+              </Group>
+            )}
+          </GridCol>
+        </Grid>
+      </Stack>
     </Container>
   )
 }

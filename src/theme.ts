@@ -72,6 +72,16 @@ export const ACCESSIBILITY_COLOR = 'blue'
 export const NEUTRAL_INITIALS_COLORS = ['indigo', 'violet', 'pink', 'gray']
 
 /**
+ * The space between a detail page's back row (`BackButton`, with the
+ * language switcher on phones) and the page's first block: the cover, or the
+ * museum-mode offer above it. Museum, tour, content and object pages (and
+ * `DetailPageSkeleton`) all use it, so the cover starts at the same height
+ * whichever detail page opens; a story play test (`expectBackRowGap`) holds
+ * the tour and museum pages to it.
+ */
+export const BACK_ROW_GAP = 'md'
+
+/**
  * The tour identity (DESIGN.md → Colors) on every tour mark drawn with
  * Mantine's `gradient` variant (start buttons, tour pills, the search
  * result's tour icon): the strong pair of the `--tour-*` tokens in
