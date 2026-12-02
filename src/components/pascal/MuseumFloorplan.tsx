@@ -1,12 +1,13 @@
 'use client'
 
 import { GHOST_OPACITY } from './Avatar'
+import { isDoorNode, isDoorOpen } from '@/lib/pascal/doors'
 import { groundLevelId } from '@/lib/pascal/museum-plugin/marker-hierarchy'
 import { museumObjectId } from '@/lib/tour-navigation'
 import { DEFAULT_PRIMARY } from '@/theme'
 import { Box, Loader, useMantineTheme } from '@mantine/core'
 import { type AnyNode, useScene } from '@pascal-app/core'
-import { Flag, PersonStanding, type LucideIcon } from 'lucide-react'
+import { DoorClosed, Flag, PersonStanding, type LucideIcon } from 'lucide-react'
 import type { Vec3 } from 'navcat'
 import { lazy, Suspense, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -36,6 +37,8 @@ const FloorplanPreview = lazy(() =>
 export type MapView = '3d' | '2d'
 
 type Work = { id: string; x: number; z: number; src: string }
+/** A closed door's doorway on the plan, from `a` to `b` across a wall `thickness` thick. */
+type ClosedDoor = { id: string; a: [number, number]; b: [number, number]; thickness: number }
 
 export function MuseumFloorplan({
   position,
@@ -66,6 +69,7 @@ export function MuseumFloorplan({
   const nodes = useScene((state) => state.nodes) as Record<string, AnyNode>
   const loaded = useScene((state) => state.rootNodeIds.some((id) => roots.includes(id)))
   const works = useWorks(nodes, catalog)
+  const closedDoors = useClosedDoors(nodes)
   const frame = useRef<HTMLDivElement>(null)
   const loader = (
     <Box className="grid size-full place-items-center">
@@ -97,6 +101,7 @@ export function MuseumFloorplan({
           <PlanLayer
             frame={frame}
             works={works}
+            closedDoors={closedDoors}
             position={position}
             path={path}
             estimated={estimated}
@@ -128,10 +133,48 @@ function useWorks(
   }, [nodes, catalog])
 }
 
+/**
+ * The closed doors (src/lib/pascal/doors.ts). Pascal's plan draws every door
+ * with its symbol open at 90°, whatever its state, so a closed door gets the
+ * plan's own mark here: its doorway filled like the wall around it, and a
+ * closed-door sign, as the 3D map draws it shut and routes go around it.
+ */
+function useClosedDoors(nodes: Record<string, AnyNode>): ClosedDoor[] {
+  return useMemo(() => {
+    const levelId = groundLevelId(nodes)
+    return Object.values(nodes).flatMap((node) => {
+      if (!isDoorNode(node) || isDoorOpen(node)) return []
+      const wall = node.wallId ? nodes[node.wallId] : undefined
+      // Only the level the plan shows.
+      if (wall?.type !== 'wall' || wall.parentId !== levelId) return []
+      const [[x1, z1], [x2, z2]] = [wall.start, wall.end]
+      const length = Math.hypot(x2 - x1, z2 - z1)
+      if (length < 1e-6) return []
+      // `position[0]` runs along the wall from its start (Pascal's door plan).
+      const at = (along: number): [number, number] => [
+        x1 + ((x2 - x1) * along) / length,
+        z1 + ((z2 - z1) * along) / length,
+      ]
+      const along = node.position[0]
+      return [
+        {
+          id: node.id,
+          a: at(along - node.width / 2),
+          b: at(along + node.width / 2),
+          thickness: wall.thickness ?? 0.1,
+        },
+      ]
+    })
+  }, [nodes])
+}
+
 /** Plan sizes in metres: a work's picture, the visitor's and the flag's discs. */
 const WORK_RADIUS = 0.65
 const VISITOR_RADIUS = 0.75
 const FLAG_RADIUS = 0.5
+const CLOSED_DOOR_RADIUS = 0.45
+/** The plan's wall fill (Pascal's floor plan), for a closed doorway. */
+const WALL_COLOR = '#3d4652'
 
 /**
  * The visitor's own layer of the plan, portaled into a `<g>` kept as the last
@@ -144,6 +187,7 @@ const FLAG_RADIUS = 0.5
 function PlanLayer({
   frame,
   works,
+  closedDoors,
   position,
   path,
   estimated,
@@ -151,6 +195,7 @@ function PlanLayer({
 }: {
   frame: React.RefObject<HTMLDivElement | null>
   works: Work[]
+  closedDoors: ClosedDoor[]
   position: Vec3 | null
   path: Vec3[] | null
   estimated: boolean
@@ -187,6 +232,25 @@ function PlanLayer({
           <circle cx={0.5} cy={0.5} r={0.5} />
         </clipPath>
       </defs>
+      {closedDoors.map(({ id, a, b, thickness }) => (
+        <g key={id}>
+          <line
+            x1={a[0]}
+            y1={a[1]}
+            x2={b[0]}
+            y2={b[1]}
+            stroke={WALL_COLOR}
+            strokeWidth={thickness}
+          />
+          <Disc
+            Icon={DoorClosed}
+            x={(a[0] + b[0]) / 2}
+            z={(a[1] + b[1]) / 2}
+            r={CLOSED_DOOR_RADIUS}
+            color={WALL_COLOR}
+          />
+        </g>
+      ))}
       {works.map((work) => (
         <g key={work.id}>
           <circle cx={work.x} cy={work.z} r={WORK_RADIUS} fill="#ffffff" />

@@ -1,6 +1,4 @@
 import { BackButton } from '@/components/navigation/BackButton'
-import { findListedTours } from '@/lib/listed-tours'
-import { withVisitableStops } from '@/lib/tour-summary'
 import { subjectsOfWork } from '@/lib/subjects'
 import { EditableSection } from '@/components/editing/EditableSection'
 import { ObjectMetadataForm } from '@/components/editing/forms/ObjectMetadataForm'
@@ -13,25 +11,12 @@ import { getLocalizedPageDocument } from '@/lib/localized-page'
 import { TranslationNotice } from '@/components/TranslationNotice'
 import { museumAffordances } from '@/lib/qr-museum'
 import { MuseumModeOffer } from '@/components/MuseumModeOffer'
-import { asViewer, can, getSession } from '@/lib/session'
-import { normalizeLocale } from '@/lib/localized'
-import { LinkAnchor } from '@/components/mantine/LinkAnchor'
-import type { Content } from '@/payload-types'
+import { can, getSession } from '@/lib/session'
+import { loadObjectRelated } from '@/lib/object-related'
 import { ShareButton } from '@/components/ShareButton'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { BACK_ROW_GAP } from '@/theme'
-import {
-  Box,
-  Container,
-  Grid,
-  GridCol,
-  Group,
-  List,
-  ListItem,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core'
+import { Box, Container, Grid, GridCol, Group, Stack } from '@mantine/core'
 import { FilePlus } from 'lucide-react'
 import type { Route } from 'next'
 import type { Metadata } from 'next'
@@ -59,8 +44,6 @@ export async function generateMetadata({
 export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>) {
   const { lng, id } = await params
   const { payload, user } = await getSession()
-  const viewer = await asViewer()
-  const locale = normalizeLocale(lng) ?? 'en'
   const canEditPromise = can('objects', id, 'update')
   // Photo included (populated by getLocalizedPageDocument).
   const objectRead = getLocalizedPageDocument('objects', id, lng)
@@ -85,47 +68,13 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
     // Its museum's staff print its QR code; opened from outside the app, the
     // museum's own app is offered.
     museumAffordances('object', id),
-    // What to do next with this work: the contents about it (the localized
-    // read returns their ids only) and the tours that stop at it. Read as the
-    // visitor, so private tours and contents stay hidden.
-    objectRead.then(async (doc) => {
-      const ids = (doc.contents ?? []).map((content) =>
-        typeof content === 'string' ? content : content.id,
-      )
-      if (ids.length === 0) return { contents: [], tours: [] }
-      const [contents, tours] = await Promise.all([
-        payload.find({
-          collection: 'contents',
-          where: { id: { in: ids } },
-          select: { title: true, durationSeconds: true },
-          limit: ids.length,
-          pagination: false,
-          locale,
-          ...viewer,
-        }),
-        findListedTours(payload, {
-          where: { contents: { in: ids } },
-          select: { title: true, contents: true, visitableContents: true },
-          depth: 0,
-          limit: 6,
-          pagination: false,
-          locale,
-        }),
-      ])
-      // `id in` comes back in the database's order: put the contents back in
-      // the object's own (curated) order.
-      const byId = new Map(contents.docs.map((content) => [content.id, content as Content]))
-      return {
-        contents: ids.flatMap((contentId) => byId.get(contentId) ?? []),
-        // Visitable stops only, as every count of a tour.
-        tours: tours.docs.map(withVisitableStops),
-      }
-    }),
+    // What to do next with this work: the contents about it, the tours that
+    // stop at it and its museum, read as the visitor (src/lib/object-related.ts).
+    objectRead.then((doc) => loadObjectRelated(doc, lng)),
   ])
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('editing')
-  const { t: tObject } = await getT('object-details')
   const [object, subjects, canEdit, source, { printMuseumId, offer, museumId }, related] =
     await reads
   // The form's preview reuses the populated photo.
@@ -186,31 +135,13 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
             >
               {/* The inline cover is the media pane's job from md. */}
               <ObjectDetailsContent
-                object={{ ...object, contents: related.contents }}
+                object={object}
+                related={related}
                 subjects={subjects}
                 lightbox
                 coverHiddenFrom="md"
                 headingOrder={1}
               />
-              {related.tours.length > 0 && (
-                <Stack gap={4} mt="md" component="section">
-                  <Title order={2} size="h5">
-                    {tObject('Tours that stop here')}
-                  </Title>
-                  <List size="sm" spacing={4}>
-                    {related.tours.map((tour) => (
-                      <ListItem key={tour.id}>
-                        <LinkAnchor href={`/${lng}/tour/${tour.id}` as Route} size="sm">
-                          {tour.title}
-                        </LinkAnchor>
-                        <Text span size="sm" c="dimmed">
-                          {` · ${tObject('{{count}} stops', { count: tour.contents?.length ?? 0 })}`}
-                        </Text>
-                      </ListItem>
-                    ))}
-                  </List>
-                </Stack>
-              )}
             </EditableSection>
             {user && (
               <Group mt="md">

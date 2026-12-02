@@ -1,6 +1,7 @@
 import type { Payload, TypedLocale } from 'payload'
 import { isPopulated } from '@/lib/isPopulated'
-import { PICTURE_SELECT } from '@/lib/picture'
+import { PICTURE_SELECT, type Picture } from '@/lib/picture'
+import { stopPicture, withVisitableStops } from '@/lib/tour-summary'
 import type { asViewer } from '@/lib/session'
 import type { Content, Object as ArtObject, Tour } from '@/payload-types'
 
@@ -78,4 +79,55 @@ export async function withStopObjects(
       isPopulated(content) ? (byId.get(content.id) ?? content) : content,
     ),
   }
+}
+
+/**
+ * The picture a tour's row shows when the tour has no thumbnail of its own:
+ * the first of its visitable stops that has one (the content's image, else
+ * its work's photo), the same rule as the tour page's cover (`TourPage`).
+ * Used by the rows that list tours (content page, object page). One read for
+ * the stops of every such tour, as the visitor, so a private stop never lends
+ * its picture; tours with a thumbnail need none. The tours need their
+ * `contents` (ids or docs) and `visitableContents`.
+ */
+export async function withStopPictures<
+  T extends Pick<Tour, 'id' | 'thumbnail' | 'contents' | 'visitableContents'>,
+>(
+  payload: Payload,
+  tours: T[],
+  locale: TypedLocale,
+  viewer: Viewer,
+): Promise<(T & { stopPicture: Picture | null })[]> {
+  const idOf = (doc: string | { id: string }) => (typeof doc === 'string' ? doc : doc.id)
+  const stopIds = new Map(
+    tours
+      .filter((tour) => !(isPopulated(tour.thumbnail) && tour.thumbnail.url))
+      .map((tour) => [tour.id, (withVisitableStops(tour).contents ?? []).map(idOf)]),
+  )
+  const ids = [...new Set([...stopIds.values()].flat())]
+  const stops = ids.length
+    ? await payload
+        .find({
+          collection: 'contents',
+          where: { id: { in: ids } },
+          select: { images: true, objects: true },
+          populate: { contentImages: PICTURE_SELECT },
+          depth: 1,
+          limit: ids.length,
+          pagination: false,
+          locale,
+          ...viewer,
+        })
+        // The works come back from the join as ids: fill in their photos.
+        .then(({ docs }) => withContentObjects(payload, docs as Content[], locale, viewer))
+    : []
+  const pictureOf = new Map(stops.map((stop) => [stop.id, stopPicture(stop)]))
+  return tours.map((tour) => ({
+    ...tour,
+    stopPicture:
+      stopIds
+        .get(tour.id)
+        ?.map((stopId) => pictureOf.get(stopId))
+        .find(Boolean) ?? null,
+  }))
 }

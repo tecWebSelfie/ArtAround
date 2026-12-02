@@ -543,7 +543,8 @@ function FrameJourney({
  * the controls' bottom row), handed in by the page that lays it out.
  */
 export type MapOverlays = {
-  top?: RefObject<HTMLElement | null>
+  /** The lowest UI along the top edge (the header, or a row of controls under it). */
+  top?: () => Element | null
   bottom?: RefObject<HTMLElement | null>
   /** The panel docked on the right (desktop), when one is open. */
   right?: () => Element | null
@@ -554,7 +555,7 @@ export type MapOverlays = {
  * moment of framing, so a wrapped title or a larger text size counts.
  */
 function overlayInsets(canvas: DOMRect, overlays: MapOverlays = {}) {
-  const top = overlays.top?.current?.getBoundingClientRect()
+  const top = overlays.top?.()?.getBoundingClientRect()
   const bottom = overlays.bottom?.current?.getBoundingClientRect()
   const right = overlays.right?.()?.getBoundingClientRect()
   return {

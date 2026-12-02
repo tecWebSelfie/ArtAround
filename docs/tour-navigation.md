@@ -128,15 +128,17 @@ and cached build artifacts are not reliable handoff state.
   every stop, flagged "Visitors don't see this stop: replace or remove it".
 - Map interaction opens only museum object items, not walls or other geometry.
 - Canonical QR values are ordinary Next.js paths such as `/object/ID`,
-  `/content/ID` or `/tour/ID`. Printed and shared codes are **language-free**: a
+  `/content/ID`, `/tour/ID` or `/museum/ID` (`/subject/ID` is shared, never
+  printed). Printed and shared codes are **language-free**: a
   camera app opens them through the i18n proxy in the visitor's language, the
   in-app scanner in the app's language (`inLanguage` in `src/lib/app-url.ts`,
   which also replaces the prefix of older `/it/…` codes). Contextual tour modals
   must remain reloadable and shareable. Do not add a separate QR identifier system.
 - Printed codes: museum staff (curator or director, `staffMuseumId` in
   `src/lib/qr-museum.ts`) get downloads in `ShareButton` (SVG, PNG) and a
-  printable PDF (`/api/qr-sheet`: one A5 page, or every object of a museum as
-  A4 labels; react-pdf, Noto Sans for all 24 languages, error correction Q).
+  printable PDF (`/api/qr-sheet`: one A5 page for a tour, object, content or
+  the museum page itself, or every object of a museum as A4 labels,
+  `kind=museum-objects`; react-pdf, Noto Sans for all 24 languages, error correction Q).
   Those codes end with `?museum=<id>`: `src/proxy.ts` sets the museum-mode
   cookie and redirects to the plain URL, so whoever scans one on site gets the
   app in that museum. Codes shown on screen stay plain; opened from outside the
@@ -156,10 +158,20 @@ The overlay uses the measured header and footer heights rather than a fixed
 vertical offset. The footer grows with wrapped directions; the assistant uses
 its intrinsic width. Active directions use a font-relative container layout:
 when narrow, the complete instruction sits above the arrows and assistant
-instead of being squeezed between them. Services, Scan, Search and guidance settings occupy a
+instead of being squeezed between them. Scan, Search and guidance settings occupy a
 persistent wrapping dock. Placed services, the nearest exit and the optional
-wheelchair route live in a keyboard-accessible Services popover; choosing an
-active destination resumes the tour. The popover closes on selection or Escape.
+wheelchair route are a rail of labelled pills on the overlay's top row, beside
+the 3D/2D switch (`NavigationServices`): always in sight, one tap each,
+`aria-pressed` on the active one; tapping the active one resumes the tour. It
+used to be a popover because a wrapping block of buttons ate the phone's map
+height: the rail shares the line the map switch already takes, stays one line
+below `md` and scrolls sideways to the screen's edge, and wraps from `md`
+within the width the docked panel leaves. On a map squeezed to a strip (below
+8rem of overlay height, a size container query: a phone held sideways with
+"Where are you?" open, very large text) the top row empties and the same
+actions sit behind one Services tool in the dock (`NavigationServicesMenu`),
+so nothing overlaps the header or the bottom bar. The camera frames the
+journey below the top row when it shows anything.
 Simulator, proximity notices and tour shortcuts share the remaining scrollable
 column. Only an overflowing column owns pan gestures; empty map space stays
 draggable. Actions and stepper controls have minimum 44px targets; long labels
@@ -325,6 +337,36 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- `src/lib/pascal/doors.ts`: **the stored door is the truth.** A director
+  closes a door in the map editor to say visitors can't go through it, so
+  the 3D map, the 2D plan and the routes all follow the stored state.
+  Pascal stores it per door type: a swing door (hinged, double, French) in
+  `swingAngle` (0 closed, π/2 open), sliding, folding, pocket, barn and
+  garage doors in `operationState` (0 to 1); a leafless `opening` is always
+  passable (`isDoorOpen`, with Pascal's own thresholds: half the swing, 85%).
+  In Pascal 1.0.4's editor a director sets the first with the door's
+  **Open/Close** action (the selected door's action menu, or `E` in first
+  person) and the second with the door panel's **Open** slider. Open/Close is
+  transient in Pascal (never written to the node), so the map save folds it
+  into the stored doors (`withEditorDoorStates` in `MapEditor`): what the
+  director sees when saving is what visitors get.
+  - Navmesh: generated at every map save from Pascal's navigation geometry,
+    where a closed door's leaf is a slab across the doorway (an obstacle, in
+    both profiles). An open door's leaf is left out: Pascal models it as one
+    full-width slab swung 90° (even a double door's two leaves), a fin that
+    could close a corridor beside the doorway. Closing a door takes effect
+    on the next save; a stored navmesh is never recomputed at runtime. The
+    demo seed builds its own navmesh the same way: walls cut only at open
+    doorways (`scripts/seed-demo-museum.ts`), and the seeded map stores open
+    the doors its routes cross (the court's two doors, the accessible
+    toilets', the main entrance); its emergency exits are stored closed.
+  - 3D: Pascal draws the stored state as is.
+  - 2D: Pascal's plan always draws a door's symbol open at 90° (it documents
+    how the door is hung), so `MuseumFloorplan` marks each closed door
+    itself: the doorway filled like the wall and a closed-door sign.
+  - A destination no route reaches (closed doors on every way there) shows
+    "No route available" in the directions strip, also while the route is
+    only previewed from an entrance (`directionsStatus`), never a line.
 - `src/components/Scanner.tsx`, `src/lib/app-url.ts`: real scanner and same-origin
   canonical URL parsing. The scanner locks after the first valid decode.
 - `src/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
@@ -537,6 +579,8 @@ position avatar is rendered through Drei Clone.
 Relevant tests:
 
 - `tests/int/navMesh.int.spec.ts`: world transforms and complete/disconnected paths.
+- `tests/int/museum-doors.int.spec.ts`: closed doors block and open ones route, in
+  saved and seeded navmeshes; every demo tour routes; unreachable destination status.
 - `tests/int/tour-navigation.int.spec.ts`: cursor, content routing, URL safety/state,
   and object ID/category identification.
 - `tests/e2e/tour-navigation.e2e.spec.ts`: default map,

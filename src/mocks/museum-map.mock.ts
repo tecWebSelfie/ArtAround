@@ -99,7 +99,20 @@ export function createRealisticMuseumMap(
     )
   }
 
-  function door(host: WallNode, along: number, name: string, width = 1.6, opening = true) {
+  /**
+   * A passage: a leafless `opening`, or a door stored `open` or `closed`.
+   * The stored state is what the app shows and routes by (a closed door is
+   * an obstacle: src/lib/pascal/doors.ts), so the doors visitors walk
+   * through are stored open, with their leaves swung back (`swingAngle`
+   * 90°, what Pascal's editor sets when it opens a hinged door).
+   */
+  function door(
+    host: WallNode,
+    along: number,
+    name: string,
+    width = 1.6,
+    state: 'opening' | 'open' | 'closed' = 'opening',
+  ) {
     const node = add(
       DoorNode.parse({
         id: `door_${key}_${name}`,
@@ -109,7 +122,8 @@ export function createRealisticMuseumMap(
         position: [along, 1.2, 0],
         width,
         height: 2.4,
-        openingKind: opening ? 'opening' : 'door',
+        openingKind: state === 'opening' ? 'opening' : 'door',
+        swingAngle: state === 'open' ? Math.PI / 2 : 0,
         doorType: width > 1.2 ? 'double' : 'hinged',
         leafCount: width > 1.2 ? 2 : 1,
         threshold: false,
@@ -191,9 +205,10 @@ export function createRealisticMuseumMap(
   const east = wall('Facciata est', [30, 0], [30, 24], true)
   const north = wall('Facciata nord', [30, 24], [0, 24], true)
   const west = wall('Facciata ovest', [0, 24], [0, 0], true)
-  door(south, 15, 'Ingresso principale', 2.8, false)
-  door(north, 5.5, 'Uscita di sicurezza est', 1.4, false)
-  door(west, 12, 'Uscita di sicurezza ovest', 1.4, false)
+  // Open during the visit; the emergency exits stay shut.
+  door(south, 15, 'Ingresso principale', 2.8, 'open')
+  door(north, 5.5, 'Uscita di sicurezza est', 1.4, 'closed')
+  door(west, 12, 'Uscita di sicurezza ovest', 1.4, 'closed')
   for (const [index, offset] of [3, 6, 24, 27].entries())
     window(south, offset, `Vetrata foyer ${index}`)
   for (const [index, offset] of [11, 14, 19, 22].entries())
@@ -204,7 +219,8 @@ export function createRealisticMuseumMap(
   const foyer = wall('Foyer e distribuzione', [0, 6], [30, 6])
   door(foyer, 4, 'Accesso bookshop')
   door(foyer, 15, 'Accesso alle collezioni', 3)
-  door(foyer, 24, 'Accesso servizi', 1.1, false)
+  // The only way into the accessible toilets: open.
+  door(foyer, 24, 'Accesso servizi', 1.1, 'open')
   door(foyer, 28, 'Accesso caffetteria', 1.2)
   wall('Bookshop e ingresso', [8, 0], [8, 6])
   wall('Ingresso e servizi', [22, 0], [22, 6])
@@ -223,8 +239,10 @@ export function createRealisticMuseumMap(
   const courtNorth = wall('Corte nord', [11, 17], [19, 17])
   const courtWest = wall('Corte ovest', [11, 9], [11, 24])
   const courtEast = wall('Corte est', [19, 9], [19, 24])
-  door(courtSouth, 4, 'Ingresso corte', 2.4, false)
-  door(courtNorth, 4, 'Ingresso mostra temporanea', 2.4, false)
+  // The court's only two ways in (from the gallery and the temporary
+  // exhibitions): open, or the court and its works are unreachable.
+  door(courtSouth, 4, 'Ingresso corte', 2.4, 'open')
+  door(courtNorth, 4, 'Ingresso mostra temporanea', 2.4, 'open')
   door(courtWest, 11, 'Scultura e mostra temporanea', 2)
   door(courtEast, 11, 'Arte moderna e mostra temporanea', 2)
   window(courtWest, 4, 'Vetrata corte ovest', 5)

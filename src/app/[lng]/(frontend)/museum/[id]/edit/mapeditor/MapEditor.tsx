@@ -15,6 +15,7 @@ import {
   EditorViewerContext,
   type EditorViewer,
 } from '@/lib/pascal/editor-viewer'
+import { withEditorDoorStates } from '@/lib/pascal/doors'
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { generateMuseumNavMeshesFromSceneRegistry, sceneMounted } from '@/lib/pascal/utils'
 import { payloadSdk } from '@/payload-sdk'
@@ -88,7 +89,8 @@ export function MapEditor({
         collection: 'museums',
         id: museumId,
         data: {
-          map: scene,
+          // Doors as the director left them (Open/Close), as the navmesh reads them.
+          map: withEditorDoorStates(scene),
           navMesh: navMeshes?.pedestrian ?? createNavMesh(),
           navMeshWheelchair: navMeshes?.wheelchair ?? createNavMesh(),
         },

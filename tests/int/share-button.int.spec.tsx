@@ -139,4 +139,44 @@ describe('the page share action', () => {
       )
     }
   })
+
+  // Museum and subject pages share the same dialog. A museum's staff print
+  // its own page's code (an entrance poster); a subject is never printed.
+  it('shares a museum page and offers its staff the printable code', async () => {
+    const { dialog } = await openDialog({
+      kind: 'museum',
+      id: 'museum-1',
+      title: 'A museum',
+      printMuseumId: 'museum-1',
+    })
+    expect(within(dialog).getByText('Scan to open this museum')).toBeTruthy()
+    expect(within(dialog).getByTestId('qr-code').dataset.value).toBe(`${origin}/museum/museum-1`)
+    expect(
+      within(dialog).getByRole('link', { name: 'Download printable PDF' }).getAttribute('href'),
+    ).toBe('/api/qr-sheet?kind=museum&id=museum-1&lng=en&format=pdf')
+  })
+
+  it('shares a subject page without printable downloads', async () => {
+    const { dialog } = await openDialog({
+      kind: 'subject',
+      id: 'subject-1',
+      title: 'An artist',
+      printMuseumId: 'museum-1',
+    })
+    expect(within(dialog).getByText('Scan to open this page')).toBeTruthy()
+    expect(within(dialog).getByTestId('qr-code').dataset.value).toBe(`${origin}/subject/subject-1`)
+    expect(within(dialog).queryByRole('link', { name: 'Download printable PDF' })).toBeNull()
+  })
+
+  it('shares an author profile without printable downloads', async () => {
+    const { dialog } = await openDialog({
+      kind: 'user',
+      id: 'user-1',
+      title: 'An author',
+      printMuseumId: 'museum-1',
+    })
+    expect(within(dialog).getByText('Scan to open this profile')).toBeTruthy()
+    expect(within(dialog).getByTestId('qr-code').dataset.value).toBe(`${origin}/user/user-1`)
+    expect(within(dialog).queryByRole('link', { name: 'Download printable PDF' })).toBeNull()
+  })
 })

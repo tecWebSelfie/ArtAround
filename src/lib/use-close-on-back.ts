@@ -1,0 +1,49 @@
+'use client'
+
+import { useEffect, useId, useRef } from 'react'
+
+/** Key of the history state that marks an entry pushed by an open overlay. */
+const STATE_KEY = '__closeOnBack'
+
+/**
+ * Back closes an open overlay (a Mantine `Modal` or `Drawer`) instead of
+ * leaving the page: the gesture visitors reach for first on phones (Android's
+ * Back, iOS's edge swipe, the browser's button).
+ *
+ * While `opened`, the overlay owns one history entry, pushed on open at the
+ * same URL (no `url` argument: Next's patched `pushState` copies its router
+ * state into it, so the router sees no navigation). Back pops that entry and
+ * `close` runs; the page is still the one below, and the next Back leaves as
+ * usual. Closed any other way (its X, Escape, the overlay, a button), the
+ * entry is taken back with `history.back()`, so no dead step is left in the
+ * history. If something navigated meanwhile (a link inside the overlay,
+ * `router.push`), the current entry is no longer the overlay's and history is
+ * left alone.
+ */
+export function useCloseOnBack(opened: boolean, close: () => void) {
+  const marker = useId()
+  // The latest `close`, without re-pushing an entry when its identity changes.
+  const closeRef = useRef(close)
+  useEffect(() => {
+    closeRef.current = close
+  })
+
+  useEffect(() => {
+    if (!opened) return
+    const isOurs = () =>
+      (window.history.state as Record<string, unknown> | null)?.[STATE_KEY] === marker
+    window.history.pushState({ [STATE_KEY]: marker }, '')
+    let poppedByBack = false
+    const onPopState = () => {
+      if (isOurs()) return
+      poppedByBack = true
+      closeRef.current()
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      window.removeEventListener('popstate', onPopState)
+      // Closed by other means while still on the overlay's entry: drop it.
+      if (!poppedByBack && isOurs()) window.history.back()
+    }
+  }, [opened, marker])
+}

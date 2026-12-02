@@ -78,7 +78,7 @@ export async function MuseumEditActions({
         // opens the app in this museum. A plain download link.
         <Button
           component="a"
-          href={`/api/qr-sheet?kind=museum&id=${museumId}&lng=${editing.lng}`}
+          href={`/api/qr-sheet?kind=museum-objects&id=${museumId}&lng=${editing.lng}`}
           download
           variant="subtle"
           size="xs"

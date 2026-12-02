@@ -6,7 +6,7 @@ import { createContent, mockContentSecond, mockContentThird } from '@/mocks/cont
 import { mockMuseumMinimal } from '@/mocks/museum.mock'
 import { mockObjectFull, mockObjectNoMedia } from '@/mocks/object.mock'
 import { serverComponentStory } from '@/mocks/server-component'
-import { mockTourMinimal, mockTourSecond } from '@/mocks/tour.mock'
+import { mockTourMinimal, mockTourNoThumbnail, mockTourSecond } from '@/mocks/tour.mock'
 import { mockUserAuthor } from '@/mocks/user.mock'
 
 import { Stack } from '@mantine/core'
@@ -113,5 +113,33 @@ export const Private: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.findByText('Private')).resolves.toBeTruthy()
+  },
+}
+
+/**
+ * Every row shows its element's own picture: the tour's thumbnail, else the
+ * first stop's picture (as on the tour page); the icon only without either.
+ */
+export const TourPictures: Story = {
+  args: {
+    content: createContent(),
+    tours: [
+      mockTourSecond,
+      {
+        ...mockTourNoThumbnail,
+        title: 'Borrows a stop',
+        stopPicture: { url: '/icons/building.webp' },
+      },
+      { ...mockTourNoThumbnail, id: 'tour-bare-002', title: 'No picture at all' },
+    ],
+  },
+  play: async ({ canvas }) => {
+    const row = async (name: string) =>
+      (await canvas.findByRole('link', { name: new RegExp(name) })).querySelector('img')
+    await expect((await row(mockTourSecond.title))?.getAttribute('src')).toBe(
+      '/icons/collection.webp',
+    )
+    await expect((await row('Borrows a stop'))?.getAttribute('src')).toBe('/icons/building.webp')
+    await expect(await row('No picture at all')).toBeNull()
   },
 }
