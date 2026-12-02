@@ -47,7 +47,9 @@ Code map:
 | `purchases` | own rows; super admin all                             | super admin (rows come from Stripe)   | super admin                                                                                                  | super admin                                                         |
 | memberships | anyone                                                | roles below the actor's rank          | roles below the actor's rank, never own row                                                                  | roles below the actor's rank, never own row                         |
 
-Super admins bypass all of the above.
+Super admins bypass all of the above. Unlocking a locked account
+(`users` `access.unlock`) is reserved to super admins: Payload's default would
+let any signed-in user clear another account's brute-force lockout.
 
 ### Relations (who owns the link)
 
