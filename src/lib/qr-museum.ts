@@ -17,8 +17,10 @@ import type { Payload } from 'payload'
  *   over `museums.objects`).
  * - A content to the museums of its object (its first one, as everywhere else:
  *   `contentObjectId`).
+ * - A museum to itself: its staff print the museum page's own code (an
+ *   entrance poster, a leaflet), which opens the app in that museum.
  */
-export type QrKind = 'tour' | 'object' | 'content'
+export type QrKind = 'tour' | 'object' | 'content' | 'museum'
 
 export type ItemMuseum = { id: string; name: string }
 
@@ -47,6 +49,15 @@ export const itemMuseums = cache(async function itemMuseums(
 ): Promise<ItemMuseum[]> {
   const local = payload ?? (await getSession()).payload
   try {
+    if (kind === 'museum') {
+      const museum = await local.findByID({
+        collection: 'museums',
+        id,
+        depth: 0,
+        select: { name: true },
+      })
+      return [{ id: museum.id, name: museum.name }]
+    }
     if (kind === 'tour') {
       const tour = await local.findByID({
         collection: 'tours',

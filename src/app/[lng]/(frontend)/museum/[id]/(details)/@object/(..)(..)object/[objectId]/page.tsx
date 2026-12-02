@@ -1,7 +1,7 @@
 import { subjectsOfWork } from '@/lib/subjects'
 import { ObjectDetailsContent } from '@/components/mantine/ObjectDetailsModal'
-import config from '@/payload.config'
-import { getPayload } from 'payload'
+import { getLocalizedPageDocument } from '@/lib/localized-page'
+import { loadObjectRelated } from '@/lib/object-related'
 import { redirect } from 'next/navigation'
 import { navigationModalTarget } from '@/app/[lng]/(frontend)/museum/[id]/navigation/intercept'
 import { ObjectModal as Modal } from './Modal'
@@ -27,16 +27,22 @@ export default async function ObjectModal({
   // there the object belongs over the map, not in this details modal.
   const overMap = await navigationModalTarget('object', objectId, await searchParams)
   if (overMap) redirect(overMap)
-  const payload = await getPayload({ config })
-
-  const object = await payload.findByID({
-    collection: 'objects',
-    id: objectId,
-    depth: 2,
-  })
+  // The same reads as the object page: its localized text and photo, then
+  // what surrounds it, as the visitor (the modal used to read the raw
+  // document with access overridden, listing even private contents).
+  const object = await getLocalizedPageDocument('objects', objectId, lng)
+  const [subjects, related] = await Promise.all([
+    subjectsOfWork(object, lng),
+    loadObjectRelated(object, lng),
+  ])
   return (
     <Modal size="lg" centered>
-      <ObjectDetailsContent object={object} subjects={await subjectsOfWork(object, lng)} />
+      {/* The museum is the page beneath: no row back to it. */}
+      <ObjectDetailsContent
+        object={object}
+        subjects={subjects}
+        related={{ ...related, museum: null }}
+      />
     </Modal>
   )
 }

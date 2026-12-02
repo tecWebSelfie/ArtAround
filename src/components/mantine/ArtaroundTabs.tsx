@@ -83,7 +83,17 @@ export function ArtaroundTabs({
 
   return (
     <MantineTabs variant={variant} value={active} onChange={handleChange} {...rest}>
-      <TabsList ref={setRootRef} grow justify="center" pos="relative">
+      {/* A full-width hairline (the site header's default border) under the
+          tabs: the bar reads as the head of the section below it, which it
+          controls. Drawn as an inset shadow so the moving indicator, painted
+          over the list's background, covers it under the active tab. */}
+      <TabsList
+        ref={setRootRef}
+        grow
+        justify="center"
+        pos="relative"
+        className="shadow-[inset_0_-1px_0_var(--mantine-color-default-border)]"
+      >
         <FloatingIndicator
           // The moving underline takes the primary, scheme-aware: the filled
           // step is a background color and nearly invisible on the dark bar,
@@ -112,8 +122,9 @@ export function ArtaroundTabs({
       {panels.map((tab) => (
         <TabsPanel key={tab.value} value={tab.value}>
           {/* More room above than at the sides: the first panel item (a tour
-              card, a list) must not stick to the tab bar's indicator. */}
-          <Box px="sm" pt="lg" pb="sm">
+              card, a list) starts a section of its own under the tab bar's
+              hairline, not against it. */}
+          <Box px="sm" pt="xl" pb="sm">
             {tab.panel}
           </Box>
         </TabsPanel>

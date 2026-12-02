@@ -25,6 +25,7 @@ import {
   VisuallyHidden,
 } from '@mantine/core'
 import { COVER_HEIGHT } from './detail-cover-height'
+import { BACK_ROW_GAP } from '@/theme'
 
 /** Title plus a short paragraph: the head of every detail page. */
 function TextBlock() {
@@ -55,7 +56,7 @@ export function DetailPageSkeleton({ label }: { label: string }) {
     <Container component="main" size="md" py="md" maw={{ md: 1140 }} aria-busy>
       <VisuallyHidden role="status">{label}</VisuallyHidden>
       {/* BackButton's slot: a `sm` subtle button. */}
-      <Skeleton h={30} w={84} radius="sm" mb="md" />
+      <Skeleton h={30} w={84} radius="sm" mb={BACK_ROW_GAP} />
       <Grid gap={{ base: 'lg', md: 48 }} align="flex-start">
         <GridCol span={{ base: 12, md: 5 }}>
           {/* The phone cover's height, then the desktop media pane's (capped

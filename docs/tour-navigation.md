@@ -128,15 +128,17 @@ and cached build artifacts are not reliable handoff state.
   every stop, flagged "Visitors don't see this stop: replace or remove it".
 - Map interaction opens only museum object items, not walls or other geometry.
 - Canonical QR values are ordinary Next.js paths such as `/object/ID`,
-  `/content/ID` or `/tour/ID`. Printed and shared codes are **language-free**: a
+  `/content/ID`, `/tour/ID` or `/museum/ID` (`/subject/ID` is shared, never
+  printed). Printed and shared codes are **language-free**: a
   camera app opens them through the i18n proxy in the visitor's language, the
   in-app scanner in the app's language (`inLanguage` in `src/lib/app-url.ts`,
   which also replaces the prefix of older `/it/…` codes). Contextual tour modals
   must remain reloadable and shareable. Do not add a separate QR identifier system.
 - Printed codes: museum staff (curator or director, `staffMuseumId` in
   `src/lib/qr-museum.ts`) get downloads in `ShareButton` (SVG, PNG) and a
-  printable PDF (`/api/qr-sheet`: one A5 page, or every object of a museum as
-  A4 labels; react-pdf, Noto Sans for all 24 languages, error correction Q).
+  printable PDF (`/api/qr-sheet`: one A5 page for a tour, object, content or
+  the museum page itself, or every object of a museum as A4 labels,
+  `kind=museum-objects`; react-pdf, Noto Sans for all 24 languages, error correction Q).
   Those codes end with `?museum=<id>`: `src/proxy.ts` sets the museum-mode
   cookie and redirects to the plain URL, so whoever scans one on site gets the
   app in that museum. Codes shown on screen stay plain; opened from outside the
@@ -156,10 +158,20 @@ The overlay uses the measured header and footer heights rather than a fixed
 vertical offset. The footer grows with wrapped directions; the assistant uses
 its intrinsic width. Active directions use a font-relative container layout:
 when narrow, the complete instruction sits above the arrows and assistant
-instead of being squeezed between them. Services, Scan, Search and guidance settings occupy a
+instead of being squeezed between them. Scan, Search and guidance settings occupy a
 persistent wrapping dock. Placed services, the nearest exit and the optional
-wheelchair route live in a keyboard-accessible Services popover; choosing an
-active destination resumes the tour. The popover closes on selection or Escape.
+wheelchair route are a rail of labelled pills on the overlay's top row, beside
+the 3D/2D switch (`NavigationServices`): always in sight, one tap each,
+`aria-pressed` on the active one; tapping the active one resumes the tour. It
+used to be a popover because a wrapping block of buttons ate the phone's map
+height: the rail shares the line the map switch already takes, stays one line
+below `md` and scrolls sideways to the screen's edge, and wraps from `md`
+within the width the docked panel leaves. On a map squeezed to a strip (below
+8rem of overlay height, a size container query: a phone held sideways with
+"Where are you?" open, very large text) the top row empties and the same
+actions sit behind one Services tool in the dock (`NavigationServicesMenu`),
+so nothing overlaps the header or the bottom bar. The camera frames the
+journey below the top row when it shows anything.
 Simulator, proximity notices and tour shortcuts share the remaining scrollable
 column. Only an overflowing column owns pan gestures; empty map space stays
 draggable. Actions and stepper controls have minimum 44px targets; long labels

@@ -7,6 +7,7 @@ import type { Tour } from '@/payload-types'
 import { AppShell } from '@mantine/core'
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect, userEvent, within } from 'storybook/test'
+import { expectBackRowGap } from '@/mocks/back-row-gap'
 import TourPage from './TourPage'
 
 const lockedId =
@@ -70,6 +71,9 @@ export const Default: Story = {
       `/en/museum/${tourMuseumId(mockTourWithContents)}/navigation/tour/${mockTourWithContents.id}`,
     )
     await expect(page.findByRole('link', { name: /Customize tour/ })).resolves.toBeTruthy()
+    // Regression guard: the cover starts the same token under the back row
+    // as on the museum page (it used to touch the row).
+    await expectBackRowGap(canvasElement)
   },
 }
 

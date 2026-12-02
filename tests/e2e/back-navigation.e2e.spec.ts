@@ -62,6 +62,60 @@ test.describe('Back navigation', () => {
     await expect(page.getByLabel('Title')).toHaveValue(marker, { timeout: 30_000 })
   })
 
+  // The share dialog takes one history entry of its own (`useCloseOnBack`):
+  // Back (browser, Android, iOS swipe) closes it on the page it was opened
+  // from, and only the next Back leaves. Before the fix, Back left the page
+  // with the dialog still open.
+  test('Back closes the share dialog, then leaves the page', async () => {
+    const { tourId } = requireTourFixture()
+    test.setTimeout(180_000)
+    await page.goto(`${origin}/en/navigator`, { timeout: 120_000 })
+    const tourUrl = `${origin}/en/tour/${tourId}`
+    await page.goto(tourUrl, { timeout: 120_000 })
+    await page.getByRole('button', { name: 'Share' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Share' })
+    await expect(dialog).toBeVisible()
+    await page.goBack()
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(tourUrl)
+    // The page is still live: the dialog opens again, and Back closes it again.
+    await page.getByRole('button', { name: 'Share' }).click()
+    await expect(dialog).toBeVisible()
+    await page.goBack()
+    await expect(dialog).toBeHidden()
+    await expect(page).toHaveURL(tourUrl)
+    await page.goBack()
+    await expect(page).toHaveURL(`${origin}/en/navigator`)
+  })
+
+  test('closing the share dialog another way leaves no extra history entry', async () => {
+    const { tourId } = requireTourFixture()
+    test.setTimeout(180_000)
+    await page.goto(`${origin}/en/navigator`, { timeout: 120_000 })
+    const tourUrl = `${origin}/en/tour/${tourId}`
+    await page.goto(tourUrl, { timeout: 120_000 })
+    // The tab's place in its history (Navigation API, Chromium).
+    const historyIndex = () =>
+      page.evaluate(
+        () =>
+          (window as { navigation?: { currentEntry?: { index: number } } }).navigation?.currentEntry
+            ?.index,
+      )
+    const tourIndex = await historyIndex()
+    await page.getByRole('button', { name: 'Share' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Share' })
+    await expect(dialog).toBeVisible()
+    await expect.poll(historyIndex).toBe(tourIndex! + 1)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    // The dialog's entry is taken back on close (an async traversal: wait for
+    // it), so one Back leaves the tour.
+    await expect.poll(historyIndex).toBe(tourIndex)
+    await expect(page).toHaveURL(tourUrl)
+    await page.goBack()
+    await expect(page).toHaveURL(`${origin}/en/navigator`)
+  })
+
   test('the quiz way out is a Close: the map, with progress kept', async () => {
     const { tourId, museumId } = requireTourFixture()
     test.setTimeout(180_000)

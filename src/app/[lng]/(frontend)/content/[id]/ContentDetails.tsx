@@ -1,11 +1,10 @@
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
-import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { LockedPriceBadge } from '@/components/mantine/LockedPriceBadge'
 import { getT } from '@/i18n.server'
 import { formatRating } from '@/lib/rating'
-import { filterPopulated, isPopulated } from '@/lib/isPopulated'
+import { isPopulated } from '@/lib/isPopulated'
 import { PictureGrid } from '@/components/mantine/PictureGrid'
-import { pictureSrc, usablePictures } from '@/lib/picture'
+import { usablePictures } from '@/lib/picture'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { isLocked, isPaid } from '@/lib/price'
 import { creditLine, LICENSE_NAME, LICENSE_URL } from '@/lib/content-rights'
@@ -30,21 +29,12 @@ import {
   ListItem,
   Stack,
   Text,
-  ThemeIcon,
   Title,
 } from '@mantine/core'
-import {
-  Baby,
-  EyeOff,
-  BookOpen,
-  ChevronRight,
-  Landmark,
-  LockOpen,
-  Route as RouteIcon,
-  Star,
-} from 'lucide-react'
+import { Baby, EyeOff, ChevronRight, Landmark, LockOpen, Star } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
+import { ContentLinkRow, TourLinkRow, type LinkRowTour } from '@/components/mantine/LinkRow'
 import type { ReactNode } from 'react'
 
 /**
@@ -67,7 +57,7 @@ export type ContentDetailsObject = Pick<
 >
 export type ContentDetailsMuseum = Pick<Museum, 'id' | 'name' | 'shortDescription'>
 export type ContentDetailsAuthor = Pick<User, 'id' | 'name' | 'avatar' | 'bio'>
-export type ContentDetailsTour = Pick<Tour, 'id' | 'title' | 'thumbnail' | 'museum'>
+export type ContentDetailsTour = LinkRowTour & Pick<Tour, 'museum'>
 export type ContentDetailsRelated = Pick<
   Content,
   'id' | 'title' | 'difficulty' | 'durationSeconds' | 'images'
@@ -182,12 +172,6 @@ export async function ContentDetails({
   related = [],
 }: ContentDetailsProps) {
   const { t, lng } = await getT('content-page')
-  // Literal keys so i18next-cli keeps them (DIFFICULTY_LABEL_KEY is dynamic).
-  const difficultyLabel: Record<Difficulty, string> = {
-    easy: t('Easy'),
-    medium: t('Medium'),
-    hard: t('Hard'),
-  }
   const pictures = usablePictures(images)
   const credit = creditLine({
     holder: rightsHolder,
@@ -227,21 +211,14 @@ export async function ContentDetails({
       {tours.length > 0 && (
         <Section title={t('In these tours')}>
           <Stack gap="xs">
-            {tours.map((tour) => {
-              const cover = isPopulated(tour.thumbnail) ? tour.thumbnail : null
-              const tourMuseum = isPopulated(tour.museum) ? tour.museum.name : null
-              return (
-                <LinkRow
-                  key={tour.id}
-                  href={`/${lng}/tour/${tour.id}` as Route}
-                  image={cover?.url ? (cover.thumbnailURL ?? cover.url) : null}
-                  fallbackIcon={<RouteIcon size={22} aria-hidden />}
-                  fallbackColor="grape"
-                  title={tour.title}
-                  subtitle={tourMuseum}
-                />
-              )
-            })}
+            {tours.map((tour) => (
+              <TourLinkRow
+                key={tour.id}
+                lng={lng}
+                tour={tour}
+                subtitle={isPopulated(tour.museum) ? tour.museum.name : null}
+              />
+            ))}
           </Stack>
         </Section>
       )}
@@ -249,36 +226,16 @@ export async function ContentDetails({
       {related.length > 0 && (
         <Section title={t('More about this object')}>
           <Stack gap="xs">
-            {related.map((item) => {
-              // Its own picture, else the object's: they all show the same piece.
-              const image =
-                filterPopulated<ContentImage>(item.images).find((i) => i.url) ?? objectImage
-              return (
-                <LinkRow
-                  key={item.id}
-                  href={`/${lng}/content/${item.id}` as Route}
-                  image={pictureSrc(image, 'card')}
-                  fallbackIcon={<BookOpen size={22} aria-hidden />}
-                  fallbackColor="teal"
-                  title={item.title}
-                >
-                  <Group gap={6}>
-                    <DifficultyBadge difficulty={item.difficulty} size="xs" variant="light">
-                      {difficultyLabel[item.difficulty]}
-                    </DifficultyBadge>
-                    {item.durationSeconds ? (
-                      <DurationBadge
-                        seconds={item.durationSeconds}
-                        lng={lng}
-                        size="xs"
-                        variant="light"
-                        color="gray"
-                      />
-                    ) : null}
-                  </Group>
-                </LinkRow>
-              )
-            })}
+            {/* Without a picture of its own, a sibling shows the object's:
+                they all talk about the same piece. */}
+            {related.map((item) => (
+              <ContentLinkRow
+                key={item.id}
+                lng={lng}
+                content={item}
+                fallbackPicture={objectImage}
+              />
+            ))}
           </Stack>
         </Section>
       )}
@@ -326,64 +283,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       </Title>
       {children}
     </Stack>
-  )
-}
-
-/**
- * One related document as a single link (tour or content): a 56px picture,
- * or the identity-colored icon when it has none, its title and details.
- * Same shape as the tour page's stop rows.
- */
-function LinkRow({
-  href,
-  image,
-  fallbackIcon,
-  fallbackColor,
-  title,
-  subtitle,
-  children,
-}: {
-  href: Route
-  image?: string | null
-  fallbackIcon: ReactNode
-  fallbackColor: string
-  title: string
-  subtitle?: string | null
-  children?: ReactNode
-}) {
-  return (
-    <ProgressLink
-      href={href}
-      className="-mx-2 block rounded-md px-2 py-1 text-inherit no-underline transition-colors hover:bg-(--mantine-color-default-hover)"
-    >
-      <Group gap="sm" wrap="nowrap">
-        {image ? (
-          <Image src={image} alt="" w={56} h={56} radius="md" fit="cover" className="shrink-0" />
-        ) : (
-          <ThemeIcon
-            size={56}
-            radius="md"
-            variant="light"
-            color={fallbackColor}
-            className="shrink-0"
-          >
-            {fallbackIcon}
-          </ThemeIcon>
-        )}
-        <Stack gap={6} miw={0} className="flex-1">
-          <Text fw={600} size="sm" lineClamp={2}>
-            {title}
-          </Text>
-          {subtitle && (
-            <Text size="xs" c="dimmed" lineClamp={1}>
-              {subtitle}
-            </Text>
-          )}
-          {children}
-        </Stack>
-        <ChevronRight size={18} className="shrink-0 text-(--mantine-color-dimmed)" aria-hidden />
-      </Group>
-    </ProgressLink>
   )
 }
 

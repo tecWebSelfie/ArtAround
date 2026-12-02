@@ -1,8 +1,6 @@
 import { BackButton } from '@/components/navigation/BackButton'
-import { findListedTours } from '@/lib/listed-tours'
 import { TranslationNotice } from '@/components/TranslationNotice'
-import { displayName } from '@/lib/display-name'
-import { PICTURE_SELECT, usablePictures } from '@/lib/picture'
+import { usablePictures } from '@/lib/picture'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { DeleteDocumentButton } from '@/components/editing/DeleteDocumentButton'
 import { EditableSection } from '@/components/editing/EditableSection'
@@ -12,174 +10,22 @@ import { ContentDetailsModalContent } from '@/components/mantine/ContentDetailsM
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { getT } from '@/i18n.server'
 import { ContentUnlock } from '@/components/payments/ContentUnlock'
-import { normalizeLocale, resolveLocalized } from '@/lib/localized'
 import { getLocalizedPageDocument } from '@/lib/localized-page'
 import { isPopulated } from '@/lib/isPopulated'
 import { isLocked } from '@/lib/price'
-import { lockedMuseumId } from '@/lib/museum-mode'
+import { loadContentDetails } from '@/lib/content-details'
 import { contentNavigationEntry } from '@/lib/navigation-entry'
 import { museumAffordances } from '@/lib/qr-museum'
 import { MuseumModeOffer } from '@/components/MuseumModeOffer'
-import { asViewer, can, getSession } from '@/lib/session'
+import { can } from '@/lib/session'
 import { ShareButton } from '@/components/ShareButton'
-import type { Content } from '@/payload-types'
 import { AppShellMain, Container, Divider, Stack } from '@mantine/core'
+import { BACK_ROW_GAP } from '@/theme'
 import { Compass } from 'lucide-react'
 import type { Route } from 'next'
-import { ContentDetails, ContentGlance, type ContentDetailsProps } from '../ContentDetails'
+import { ContentDetails, ContentGlance } from '../ContentDetails'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-
-const firstId = (values: readonly (string | { id: string })[] | null | undefined) => {
-  const [first] = values ?? []
-  return typeof first === 'string' ? first : first?.id
-}
-
-/**
- * Loads what `ContentDetails` shows around the text, from the content's own
- * relations (ids at depth 0). Every read goes through `asViewer()`, so access
- * rules hold as for REST, and uses the visitor's locale (Payload falls back to
- * English for untranslated fields). The object's editorial text goes through
- * `resolveLocalized`, the same read the object page makes. Reads are
- * independent and run in parallel; a relation that can't be read (deleted,
- * denied) only hides its section, never the page.
- */
-async function loadContentDetails(
-  content: Content,
-  id: string,
-  lng: string,
-): Promise<Omit<ContentDetailsProps, 'content'>> {
-  const { payload, user } = await getSession()
-  const viewer = await asViewer()
-  const lockedMuseum = await lockedMuseumId()
-  const locale = normalizeLocale(lng) ?? 'en'
-  const objectId = firstId(content.objects?.docs)
-  const authorId = typeof content.author === 'string' ? content.author : content.author?.id
-  const categoryIds = (content.categories ?? []).map((c) => (typeof c === 'string' ? c : c.id))
-  // The work's thumbnail, filled in by the page's localized read.
-  const objectThumbnail =
-    content.objects?.docs?.flatMap((doc) =>
-      typeof doc !== 'string' && doc.id === objectId ? [doc.thumbnail ?? null] : [],
-    )[0] ?? null
-  const rightsMuseumId =
-    typeof content.rightsMuseum === 'string' ? content.rightsMuseum : content.rightsMuseum?.id
-
-  // The object's localized text, or null when there is none to show.
-  const objectRead = objectId
-    ? resolveLocalized(payload, { collection: 'objects', id: objectId, locale, user }).then(
-        (result) => (result.kind !== 'not-found' ? result.doc : null),
-      )
-    : Promise.resolve(null)
-  // Siblings come from the object's authored `contents` list (as on the object
-  // page). Chained onto the object's read, so they load alongside the other
-  // reads below instead of after all of them.
-  const relatedRead = objectRead.then((object) => {
-    const relatedIds = (object?.contents ?? [])
-      .map((c) => (typeof c === 'string' ? c : c.id))
-      .filter((relatedId) => relatedId !== id)
-    return relatedIds.length
-      ? payload.find({
-          collection: 'contents',
-          where: { id: { in: relatedIds } },
-          select: { title: true, difficulty: true, durationSeconds: true, images: true },
-          populate: { contentImages: PICTURE_SELECT },
-          locale,
-          depth: 1,
-          limit: 6,
-          ...viewer,
-        })
-      : null
-  })
-
-  const [object, objectMuseums, author, categories, tours, rightsMuseum, related] =
-    await Promise.all([
-      objectRead,
-      // The museum: a join the depth-0 localized read leaves as ids. (The
-      // work's thumbnail already came with the content, `content.objects`.)
-      objectId
-        ? payload
-            .findByID({
-              collection: 'objects',
-              id: objectId,
-              depth: 1,
-              locale,
-              select: { museums: true },
-              populate: { museums: { name: true, shortDescription: true } },
-              ...viewer,
-            })
-            .catch(() => null)
-        : null,
-      authorId
-        ? payload
-            .findByID({
-              collection: 'users',
-              id: authorId,
-              depth: 1,
-              select: { name: true, username: true, avatar: true, bio: true },
-              // `url` is computed from `filename`.
-              populate: { usersPropics: { url: true, filename: true, alt: true } },
-              ...viewer,
-            })
-            .catch(() => null)
-        : null,
-      categoryIds.length
-        ? payload.find({
-            collection: 'museumCategories',
-            where: { id: { in: categoryIds } },
-            select: { name: true },
-            locale,
-            depth: 0,
-            pagination: false,
-            ...viewer,
-          })
-        : null,
-      findListedTours(payload, {
-        // Museum mode: only the locked museum's tours that include this content.
-        where: {
-          contents: { contains: id },
-          ...(lockedMuseum && { museum: { equals: lockedMuseum } }),
-        },
-        select: { title: true, thumbnail: true, museum: true },
-        populate: {
-          toursThumbnails: PICTURE_SELECT,
-          museums: { name: true },
-        },
-        locale,
-        depth: 1,
-        limit: 6,
-        sort: '-updatedAt',
-      }),
-      // The credit line's holder when it isn't the author (src/lib/content-rights.ts).
-      rightsMuseumId
-        ? payload
-            .findByID({
-              collection: 'museums',
-              id: rightsMuseumId,
-              depth: 0,
-              select: { name: true },
-            })
-            .catch(() => null)
-        : null,
-      relatedRead,
-    ])
-
-  const museum = objectMuseums?.museums?.docs?.find(
-    (doc): doc is Exclude<typeof doc, string> => typeof doc !== 'string',
-  )
-
-  return {
-    object: object && { ...object, thumbnail: objectThumbnail },
-    museum: museum ?? null,
-    author,
-    rightsHolder: rightsMuseum?.name ?? (author ? displayName(author) : null),
-    // `in` queries don't keep the authored order: restore it.
-    categories: categoryIds.flatMap((cid) => categories?.docs.filter((c) => c.id === cid) ?? []),
-    // Populated, in order, by the page's localized read (src/lib/localized-page.ts).
-    images: (content.images ?? []).filter(isPopulated),
-    tours: tours.docs,
-    related: related?.docs ?? [],
-  }
-}
 
 /** The tab names the content; the read is the page's own (React cache). */
 export async function generateMetadata({
@@ -259,7 +105,9 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
     // AppShellMain reserves room for the fixed footer below (64px, layout.tsx).
     <AppShellMain>
       <Container size="md" py="md">
-        <Stack gap="md">
+        {/* `BACK_ROW_GAP` also sets this column's rhythm: the cover then sits
+            as far under the back row as on the other detail pages. */}
+        <Stack gap={BACK_ROW_GAP}>
           {/* Up a level: back where the visitor came from in the app, else
               (a QR code, a shared link) the work it is about, or its museum. */}
           <BackButton withLanguage href={backHref as Route} />
