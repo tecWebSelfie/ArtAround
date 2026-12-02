@@ -167,4 +167,16 @@ describe('the page share action', () => {
     expect(within(dialog).getByTestId('qr-code').dataset.value).toBe(`${origin}/subject/subject-1`)
     expect(within(dialog).queryByRole('link', { name: 'Download printable PDF' })).toBeNull()
   })
+
+  it('shares an author profile without printable downloads', async () => {
+    const { dialog } = await openDialog({
+      kind: 'user',
+      id: 'user-1',
+      title: 'An author',
+      printMuseumId: 'museum-1',
+    })
+    expect(within(dialog).getByText('Scan to open this profile')).toBeTruthy()
+    expect(within(dialog).getByTestId('qr-code').dataset.value).toBe(`${origin}/user/user-1`)
+    expect(within(dialog).queryByRole('link', { name: 'Download printable PDF' })).toBeNull()
+  })
 })

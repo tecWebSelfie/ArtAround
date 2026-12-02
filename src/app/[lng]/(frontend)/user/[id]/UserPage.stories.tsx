@@ -56,6 +56,8 @@ export const Default: Story = {
     await expect(
       canvas.findByRole('heading', { name: mockUserMinimal.name.fullName }),
     ).resolves.toBeTruthy()
+    // Anyone can share a profile, from the identity row.
+    await expect(canvas.findByRole('button', { name: 'Share' })).resolves.toBeTruthy()
   },
 }
 
