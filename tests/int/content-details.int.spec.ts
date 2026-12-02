@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import config from '@/payload.config'
 import type { Content } from '@/payload-types'
 import { requireMongoDB } from '../helpers/mongodb'
+import { must } from '@/lib/must'
 
 /**
  * The content page's related rows ("Written by", "In these tours", "More
@@ -111,7 +112,7 @@ describe('loadContentDetails pictures', () => {
       })
       contents.push(content.id)
     }
-    contentId = contents[0]
+    contentId = must(contents[0])
     await create('objects', { name: `CD work ${suffix}`, contents, museums: [museum.id] })
     const tourThumbnail = await create('toursThumbnails', { alt: 'Tour' }, await png('tour'))
     const tour = await create('tours', {
@@ -130,7 +131,7 @@ describe('loadContentDetails pictures', () => {
     // The works aren't placed on a map, so the tours would count no
     // visitable stop and stay out of lists: without the stored counts they
     // are listed with every stop (`LISTED_TOURS`, `withVisitableStops`).
-    await payload.db.collections.tours.updateMany(
+    await must(payload.db.collections.tours).updateMany(
       { _id: { $in: [tour.id, bare.id] } },
       { $unset: { visitableStops: 1, visitableContents: 1 } },
     )
@@ -164,7 +165,7 @@ describe('loadContentDetails pictures', () => {
 
   it("gives the other contents' images", () => {
     expect(details.related).toHaveLength(1)
-    expect(details.related?.[0].images?.[0]).toMatchObject({
+    expect(details.related?.[0]?.images?.[0]).toMatchObject({
       url: expect.stringContaining('content'),
     })
   })

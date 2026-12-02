@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { must } from '@/lib/must'
 import { http, HttpResponse } from 'msw'
 import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
@@ -71,7 +72,7 @@ export const SaveAddressAndPoint: Story = {
           location: expect.objectContaining({
             address: MUSEUM_FULL_ADDRESS,
             city: 'Milano',
-            latlng: MUSEUM_PHOTON_RESPONSE.features[0].geometry.coordinates,
+            latlng: must(MUSEUM_PHOTON_RESPONSE.features[0]).geometry.coordinates,
             postalCode: '20121',
             country: 'IT',
           }),

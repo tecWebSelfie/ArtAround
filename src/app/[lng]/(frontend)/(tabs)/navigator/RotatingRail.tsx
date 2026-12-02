@@ -32,13 +32,14 @@ const store = createSessionStore<string | null>((stored) =>
 )
 
 /** A new pick, avoiding the previous visit's collection when there is another. */
-function drawRail(ids: string[]) {
+function drawRail(ids: string[]): string | null {
   let last: string | null = null
   try {
     last = window.localStorage.getItem(LAST_KEY)
   } catch {}
   const fresh = ids.length > 1 ? ids.filter((id) => id !== last) : ids
   const pick = fresh[Math.floor(Math.random() * fresh.length)]
+  if (!pick) return null // nothing offered: the caller keeps what it had
   try {
     window.localStorage.setItem(LAST_KEY, pick)
   } catch {}

@@ -1,3 +1,4 @@
+import { must } from '@/lib/must'
 import type { Payload } from 'payload'
 
 /** A MongoDB driver error with this numeric `code`. */
@@ -12,7 +13,7 @@ const onFields = (index: { key: Record<string, unknown> }, fields: string[]) => 
 
 /** Upgrade only the obsolete audio uniqueness constraint; retain files and every other index. */
 export async function ensureContentAudioVariantIndex(payload: Payload) {
-  const collection = payload.db.collections.contentAudio.collection
+  const collection = must(payload.db.collections.contentAudio, 'the contentAudio model').collection
   // A fresh database has no collection yet (NamespaceNotFound, code 26): there
   // is no old index to upgrade, and Payload creates the new one with it.
   const indexes = await collection.indexes().catch((error: unknown) => {

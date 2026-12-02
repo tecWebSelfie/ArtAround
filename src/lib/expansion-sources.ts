@@ -54,6 +54,7 @@ async function wikidataFacts(
   const client = await createMCPClient({ transport: { type: 'http', url: WIKIDATA_MCP_URL } })
   try {
     const tools = await client.tools()
+    if (!tools.search_items || !tools.get_statements) return null // server without the Wikidata tools
     const call = { toolCallId: 'expand', messages: [], context: {} }
     let qid = wikidataId
     let label = query

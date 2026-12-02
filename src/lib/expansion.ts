@@ -73,14 +73,10 @@ export function inlineParts(paragraph: string): InlinePart[] {
     if (match.index > last) {
       parts.push({ type: 'text', text: paragraph.slice(last, match.index), bold: false })
     }
-    if (match[1]) parts.push({ type: 'text', text: match[1], bold: true })
-    else {
-      parts.push({
-        type: 'link',
-        text: match[2],
-        kind: match[3] as 'object' | 'content',
-        id: match[4],
-      })
+    const [, boldText, linkText, kind, id] = match
+    if (boldText) parts.push({ type: 'text', text: boldText, bold: true })
+    else if (linkText && id) {
+      parts.push({ type: 'link', text: linkText, kind: kind as 'object' | 'content', id })
     }
     last = match.index + match[0].length
   }

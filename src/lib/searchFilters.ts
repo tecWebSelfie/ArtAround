@@ -82,8 +82,8 @@ export function parseFilterSearchParams(
     const filterMatch = FILTER_PARAM.exec(rawKey)
     const rangeMatch = RANGE_PARAM.exec(rawKey)
     if (rawKey === 'q') readQuery(values)
-    else if (filterMatch) readFilter(filterMatch[1], filterMatch[2], values)
-    else if (rangeMatch && byKey.has(rangeMatch[1]) && values.length > 0) {
+    else if (filterMatch?.[1] && filterMatch[2]) readFilter(filterMatch[1], filterMatch[2], values)
+    else if (rangeMatch?.[1] && byKey.has(rangeMatch[1]) && values[0] !== undefined) {
       // `<key>_start` / `<key>_end`: paired into one `between` below.
       ;(rangeMatch[2] === 'start' ? rangeStarts : rangeEnds).set(rangeMatch[1], values[0])
     }

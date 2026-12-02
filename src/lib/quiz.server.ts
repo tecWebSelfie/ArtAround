@@ -220,8 +220,8 @@ export function getQuizStats(tourId: string, questionIds: string[]): Promise<Qui
       return {
         attempts,
         bands,
-        correctByQuestion: Object.fromEntries(questionIds.map((id, i) => [id, correct[i]])),
-        answeredByQuestion: Object.fromEntries(questionIds.map((id, i) => [id, answered[i]])),
+        correctByQuestion: Object.fromEntries(questionIds.map((id, i) => [id, correct[i] ?? 0])),
+        answeredByQuestion: Object.fromEntries(questionIds.map((id, i) => [id, answered[i] ?? 0])),
       }
     },
     ['quiz-stats', tourId, ...questionIds],

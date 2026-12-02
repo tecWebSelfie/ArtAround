@@ -72,14 +72,14 @@ export function useNearbySuggestions({
     // (or the same position re-rendering) never repeats them.
     if (room === roomRef.current) return
     roomRef.current = room
-    if (!suggestions.length) return
+    const [first] = suggestions
+    if (!first) return
     for (const suggestion of suggestions) suggested.current.add(suggestion.content.id)
     setHistory((previous) => [...suggestions, ...previous])
     // Do not stack a timed room notification over a sensor-driven notice
     // that disappears as soon as the visitor leaves its range.
     if (!notify) return
 
-    const [first] = suggestions
     notifications.hide(NOTIFICATION_ID)
     notifications.show({
       id: NOTIFICATION_ID,

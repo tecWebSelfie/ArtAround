@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { must } from '@/lib/must'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
 import { museumRooms } from '@/lib/museum-rooms'
 import { buildDirections, stepAtDistance, turnBetween } from '@/lib/tour-directions'
@@ -18,7 +19,9 @@ const foyerToArchaeology: [number, number, number][] = [
 describe('museumRooms', () => {
   it('reads rooms and places doors along their host wall', () => {
     expect(map.rooms.map((room) => room.name)).toContain('Archeologia')
-    expect(map.doors.find((door) => door.name === 'Accesso alle collezioni')?.point).toEqual([15, 6])
+    expect(map.doors.find((door) => door.name === 'Accesso alle collezioni')?.point).toEqual([
+      15, 6,
+    ])
   })
 })
 
@@ -36,7 +39,12 @@ describe('buildDirections', () => {
     const steps = buildDirections(foyerToArchaeology, map, [6.5, 12])
     expect(steps).toMatchObject([
       { kind: 'start', room: 'Foyer e biglietteria' },
-      { kind: 'enter', room: 'Galleria di distribuzione', door: 'Accesso alle collezioni', turn: 'right' },
+      {
+        kind: 'enter',
+        room: 'Galleria di distribuzione',
+        door: 'Accesso alle collezioni',
+        turn: 'right',
+      },
       { kind: 'enter', room: 'Archeologia', door: 'Ingresso archeologia', turn: 'left' },
       { kind: 'arrive', side: 'left' },
     ])
@@ -109,7 +117,7 @@ describe('nearbySuggestions', () => {
     })
     expect(result.room).toBe('Archeologia')
     expect(result.suggestions.map(({ content }) => content.id)).toEqual(['paid'])
-    expect(result.suggestions[0].content.locked).toBe(true)
+    expect(must(result.suggestions[0]).content.locked).toBe(true)
   })
 
   it('does not repeat a suggestion', () => {

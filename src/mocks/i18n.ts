@@ -23,6 +23,7 @@ const files = import.meta.glob<Record<string, string>>('../app/i18n/locales/{en,
 const resources: Resource = {}
 for (const [path, strings] of Object.entries(files)) {
   const [, lng, ns] = path.match(/locales\/(\w+)\/([\w-]+)\.json$/)!
+  if (!lng || !ns) continue
   ;(resources[lng] ??= {})[ns] = strings
 }
 

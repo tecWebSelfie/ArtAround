@@ -59,10 +59,13 @@ export function QrScanner({
       }}
 
       tracker={(codes, ctx) => {
+        // The scanner only calls the tracker with a detection; nothing to draw otherwise.
+        const first = codes[0]
+        if (!first) return
         const {
           rawValue,
           boundingBox: { x, y, width, height },
-        } = codes[0]
+        } = first
 
         let cached = qrCacheRef.current
         if (!cached || cached.value !== rawValue) {

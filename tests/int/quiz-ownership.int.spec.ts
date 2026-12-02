@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { must } from '@/lib/must'
 import type { Field, PayloadRequest, RelationshipField, TabsField, Where } from 'payload'
 
 // Default relationship validation needs a live database; the ownership rules
@@ -26,10 +27,9 @@ type Clause = { and?: Clause[] } & Record<string, { in?: unknown[]; not_equals?:
 function fakeRequest(data: { quizQuestions?: Doc[]; tours?: Doc[] }) {
   const matches = (doc: Doc, where: Clause): boolean => {
     if (where.and) return where.and.every((w) => matches(doc, w))
-    const [[path, op]] = Object.entries(where) as [
-      string,
-      { in?: unknown[]; not_equals?: unknown },
-    ][]
+    const [path, op] = must(
+      (Object.entries(where) as [string, { in?: unknown[]; not_equals?: unknown }][])[0],
+    )
     const value =
       path === 'quiz.questions' ? (doc.quiz as { questions?: string[] })?.questions : doc[path]
     const values = Array.isArray(value) ? value : [value]

@@ -67,6 +67,7 @@ export function distanceAlongPath(samples: PolygonPoint2D[], point: PolygonPoint
   for (let index = 1; index < samples.length; index++) {
     const a = samples[index - 1]
     const b = samples[index]
+    if (!a || !b) continue
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
     // Projection of the point onto segment a→b, clamped to the segment.
     const t =

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { must } from '@/lib/must'
 import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
 import { expect, userEvent } from 'storybook/test'
 import { JoinGroupForm } from './JoinGroupForm'
@@ -36,7 +37,7 @@ export const Empty: Story = {
 /** A code typed in lower case enables Join, which opens its join page. */
 export const TypedCode: Story = {
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getAllByRole('textbox', { name: /joining a group\?/i })[0])
+    await userEvent.click(must(canvas.getAllByRole('textbox', { name: /joining a group\?/i })[0]))
     await userEvent.keyboard('ab3x9k')
     const join = canvas.getByRole('button', { name: 'Join' })
     await expect(join).toBeEnabled()

@@ -587,8 +587,11 @@ function DestinationFlag() {
 function trimPathStart(points: Vec3[], clearance: number): Vec3[] {
   let left = clearance
   for (let index = 1; index < points.length; index++) {
-    const [ax, ay, az] = points[index - 1]
-    const [bx, by, bz] = points[index]
+    const a = points[index - 1]
+    const b = points[index]
+    if (!a || !b) continue
+    const [ax, ay, az] = a
+    const [bx, by, bz] = b
     const length = Math.hypot(bx - ax, bz - az)
     if (length > left) {
       const t = left / length

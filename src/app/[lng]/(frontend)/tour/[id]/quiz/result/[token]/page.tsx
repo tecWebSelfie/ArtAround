@@ -57,9 +57,10 @@ export default async function QuizResultPage({
 
   // One lookup per answer instead of a scan of every question.
   const questionById = new Map(questions.map((q) => [q.id, q]))
-  const review: QuizReviewItem[] = answers.map((given, index) => {
-    const question = questionById.get(questionIds[index])
-    if (!question) return { id: questionIds[index], missing: true, correct: given.correct }
+  const review: QuizReviewItem[] = answers.map((given) => {
+    const questionId = typeof given.question === 'string' ? given.question : given.question.id
+    const question = questionById.get(questionId)
+    if (!question) return { id: questionId, missing: true, correct: given.correct }
     const yourAnswer =
       given.answer === CORRECT_ANSWER
         ? question.correctAnswer
@@ -98,7 +99,7 @@ export default async function QuizResultPage({
               betterThan: betterThanPercent(lower, stats.attempts),
               bands: SCORE_BANDS.map((band, i) => ({
                 label: band.label,
-                visitors: stats.bands[i],
+                visitors: stats.bands[i] ?? 0,
                 own: i === ownBand,
               })),
             }

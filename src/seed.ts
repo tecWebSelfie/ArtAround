@@ -18,6 +18,7 @@ import {
 import { mockMuseumFull } from './mocks/museum.mock'
 import { createRealisticMuseumMap } from './mocks/museum-map.mock'
 import { PROJECT_ACCOUNTS } from './seed-accounts'
+import { must } from '@/lib/must'
 import { placedObjectIds } from '@/lib/tour-navigation'
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { refreshVisitableStops } from '@/lib/visitable-stops'
@@ -227,8 +228,8 @@ try {
       collection: 'permissions',
       data: {
         name: perm.name,
-        permissionFeature: featureIdsByCode[perm.featureCode],
-        permissionAction: actionIdsByCode[perm.actionCode],
+        permissionFeature: must(featureIdsByCode[perm.featureCode]),
+        permissionAction: must(actionIdsByCode[perm.actionCode]),
         sortOrder: 0,
         status: 'active',
         ...(superAdminId ? { createdBy: superAdminId } : {}),
@@ -518,7 +519,7 @@ try {
         body: htmlToRichText(
           '<p>Gian Lorenzo Bernini trasformò il marmo in movimento: il <em>Ratto di Proserpina</em> racconta il mito attraverso panneggi, sguardi e una composizione a spirale che invita il visitatore a girare intorno al gruppo scultoreo.</p>',
         ),
-        categories: [categoryIdBySlug['arte-antica'], categoryIdBySlug['arte-moderna']],
+        categories: [must(categoryIdBySlug['arte-antica']), must(categoryIdBySlug['arte-moderna'])],
         sources: [
           {
             label: 'Galleria Borghese — collezione permanente',
@@ -535,7 +536,7 @@ try {
         body: htmlToRichText(
           '<p>Dipinto da Giuseppe Pellizza da Volpedo nel 1901, <em>Il Quarto Stato</em> è il manifesto visivo delle lotte operaie: una folla che avanza lenta e compatta, costruita con la tecnica divisionista.</p>',
         ),
-        categories: [categoryIdBySlug['arte-contemporanea']],
+        categories: [must(categoryIdBySlug['arte-contemporanea'])],
         sources: [{ label: 'Palazzo Reale di Milano — mostre' }],
       },
     },
@@ -547,7 +548,7 @@ try {
         body: htmlToRichText(
           '<p>Il cannocchiale, il microscopio e la bilancia idrostatica raccontano il metodo galileiano: osservare, misurare, sperimentare. Gli strumenti del Museo Galileo sono anche oggetti di artigianato di altissima qualità.</p>',
         ),
-        categories: [categoryIdBySlug['scienza']],
+        categories: [must(categoryIdBySlug['scienza'])],
         sources: [{ label: 'Museo Galileo — collezione', url: 'https://www.museogalileo.it' }],
         // Paid content: exercises the checkout/entitlement path in the app.
         price: 499,
@@ -561,7 +562,7 @@ try {
         body: htmlToRichText(
           '<p>L\u2019<em>Ercole Farnese</em> è una copia romana da originale greco che ha influenzato scultori e collezionisti per secoli. Il percorso racconta come le sculture Farnese arrivarono a Napoli.</p>',
         ),
-        categories: [categoryIdBySlug['archeologia'], categoryIdBySlug['arte-antica']],
+        categories: [must(categoryIdBySlug['archeologia']), must(categoryIdBySlug['arte-antica'])],
         sources: [{ label: 'MANN — collezione Farnese', url: 'https://mann-napoli.it' }],
       },
     },
@@ -573,7 +574,7 @@ try {
         body: htmlToRichText(
           '<p>Le sale di Palazzo Ducale celebrano il potere della Repubblica: tele del Tintoretto, soffitti dorati e il Ponte dei Sospiri raccontano la storia politica della Serenissima.</p>',
         ),
-        categories: [categoryIdBySlug['arte-moderna']],
+        categories: [must(categoryIdBySlug['arte-moderna'])],
         sources: [{ label: 'Palazzo Ducale — percorso di visita' }],
         price: 299,
       },
@@ -590,7 +591,7 @@ try {
         body: htmlToRichText(
           '<p>Avvicinati alla coscia di Proserpina: le dita di Plutone affondano nella carne come se il marmo cedesse. Bernini aveva poco più di vent\u2019anni e lavorava il blocco con raspe e pomice fino a renderlo morbido alla vista.</p>',
         ),
-        categories: [categoryIdBySlug['arte-moderna']],
+        categories: [must(categoryIdBySlug['arte-moderna'])],
       },
     },
     {
@@ -601,7 +602,7 @@ try {
         body: htmlToRichText(
           '<p>Da vicino la tela si scompone in piccoli tratti di colore puro, accostati senza mescolarli: è l\u2019occhio a ricomporli a distanza. Pellizza scelse questa tecnica per dare alla folla una luce viva e vibrante.</p>',
         ),
-        categories: [categoryIdBySlug['arte-contemporanea']],
+        categories: [must(categoryIdBySlug['arte-contemporanea'])],
       },
     },
     {
@@ -612,7 +613,7 @@ try {
         body: htmlToRichText(
           '<p>Con un tubo di legno e due lenti Galileo vide le montagne della Luna e quattro satelliti attorno a Giove. Il <em>Sidereus Nuncius</em>, pubblicato nel 1610, cambiò in poche pagine il modo di pensare l\u2019universo.</p>',
         ),
-        categories: [categoryIdBySlug['scienza']],
+        categories: [must(categoryIdBySlug['scienza'])],
       },
     },
     {
@@ -623,7 +624,7 @@ try {
         body: htmlToRichText(
           '<p>Ercole non combatte: si appoggia alla clava, stanco dopo le fatiche. Gira intorno alla statua: dietro la schiena nasconde i pomi delle Esperidi, il premio dell\u2019ultima impresa.</p>',
         ),
-        categories: [categoryIdBySlug['archeologia']],
+        categories: [must(categoryIdBySlug['archeologia'])],
       },
     },
     {
@@ -634,7 +635,7 @@ try {
         body: htmlToRichText(
           '<p>Il leone alato di San Marco tiene una zampa sul libro aperto: <em>Pax tibi Marce</em>. Sui monumenti veneziani il libro aperto parla di pace, quello chiuso di guerra.</p>',
         ),
-        categories: [categoryIdBySlug['arte-moderna']],
+        categories: [must(categoryIdBySlug['arte-moderna'])],
       },
     },
   ] satisfies {
@@ -652,7 +653,7 @@ try {
     const created = await payload.create({
       collection: 'contents',
       // `objects: {}` satisfies the generated type of the (read-only) join.
-      data: { ...content.data, objects: {}, author: userIdByEmail[content.authorEmail] },
+      data: { ...content.data, objects: {}, author: must(userIdByEmail[content.authorEmail]) },
     })
     contentIdByTitle[content.data.title] = String(created.id)
     console.log(`Content "${content.data.title}" created`)
@@ -670,10 +671,10 @@ try {
       condition: { state: 'excellent' as const, notes: 'Restaurato nel 2019; superficie stabile.' },
       creditLine: 'Galleria Borghese, Roma',
       rights: 'Immagine e testo: riproduzione consentita per uso didattico.',
-      categories: [categoryIdBySlug['arte-antica'], categoryIdBySlug['arte-moderna']],
+      categories: [must(categoryIdBySlug['arte-antica']), must(categoryIdBySlug['arte-moderna'])],
       contents: [
-        contentIdByTitle['La scultura barocca del Bernini'],
-        contentIdByTitle['Le mani di Plutone'],
+        must(contentIdByTitle['La scultura barocca del Bernini']),
+        must(contentIdByTitle['Le mani di Plutone']),
       ],
     },
     {
@@ -689,10 +690,10 @@ try {
       },
       creditLine: 'Museo del Novecento, Milano',
       rights: 'Pubblico dominio.',
-      categories: [categoryIdBySlug['arte-contemporanea']],
+      categories: [must(categoryIdBySlug['arte-contemporanea'])],
       contents: [
-        contentIdByTitle['Il Quarto Stato e la pittura sociale'],
-        contentIdByTitle['Il divisionismo da vicino'],
+        must(contentIdByTitle['Il Quarto Stato e la pittura sociale']),
+        must(contentIdByTitle['Il divisionismo da vicino']),
       ],
     },
     {
@@ -708,10 +709,10 @@ try {
       },
       creditLine: 'Museo Galileo, Firenze',
       rights: 'CC BY-SA 4.0',
-      categories: [categoryIdBySlug['scienza']],
+      categories: [must(categoryIdBySlug['scienza'])],
       contents: [
-        contentIdByTitle['Galileo e la nascita della scienza moderna'],
-        contentIdByTitle['Guardare il cielo nel 1610'],
+        must(contentIdByTitle['Galileo e la nascita della scienza moderna']),
+        must(contentIdByTitle['Guardare il cielo nel 1610']),
       ],
     },
     {
@@ -724,10 +725,10 @@ try {
       condition: { state: 'good' as const, notes: 'Integrazioni storiche documentate.' },
       creditLine: 'Museo Archeologico Nazionale di Napoli',
       rights: 'Pubblico dominio.',
-      categories: [categoryIdBySlug['archeologia'], categoryIdBySlug['arte-antica']],
+      categories: [must(categoryIdBySlug['archeologia']), must(categoryIdBySlug['arte-antica'])],
       contents: [
-        contentIdByTitle['Il marmo Farnese: dal mito al museo'],
-        contentIdByTitle['Ercole a riposo'],
+        must(contentIdByTitle['Il marmo Farnese: dal mito al museo']),
+        must(contentIdByTitle['Ercole a riposo']),
       ],
     },
     {
@@ -743,10 +744,10 @@ try {
       },
       creditLine: 'Fondazione Musei Civici di Venezia',
       rights: 'Immagine su concessione del museo.',
-      categories: [categoryIdBySlug['arte-moderna']],
+      categories: [must(categoryIdBySlug['arte-moderna'])],
       contents: [
-        contentIdByTitle['Venezia e il mito della Serenissima'],
-        contentIdByTitle['Il leone e il libro'],
+        must(contentIdByTitle['Venezia e il mito della Serenissima']),
+        must(contentIdByTitle['Il leone e il libro']),
       ],
     },
   ] satisfies RequiredDataFromCollectionSlug<'objects'>[]
@@ -884,12 +885,12 @@ try {
   }[]
   const museumIdByKey: Record<string, string> = {}
   for (const museum of demoMuseums) {
-    const objectId = objectIdByName[museum.object]
+    const objectId = must(objectIdByName[museum.object])
     const data: RequiredDataFromCollectionSlug<'museums'> = {
       name: museum.name,
       shortDescription: museum.shortDescription,
       description: htmlToRichText(`<p>${museum.description}</p>`),
-      categories: museum.categories.map((slug) => categoryIdBySlug[slug]),
+      categories: museum.categories.map((slug) => must(categoryIdBySlug[slug])),
       accessibility: {
         isAccessible: true,
         stepFreeEntrance: true,
@@ -1121,10 +1122,10 @@ try {
         title: 'Capolavori della Galleria Borghese',
         description: 'Bernini, Caravaggio e Canova in un unico percorso.',
         contents: [
-          contentIdByTitle['La scultura barocca del Bernini'],
-          contentIdByTitle['Le mani di Plutone'],
+          must(contentIdByTitle['La scultura barocca del Bernini']),
+          must(contentIdByTitle['Le mani di Plutone']),
         ],
-        categories: [categoryIdBySlug['arte-antica'], categoryIdBySlug['arte-moderna']],
+        categories: [must(categoryIdBySlug['arte-antica']), must(categoryIdBySlug['arte-moderna'])],
         durationMinutes: 60,
         distanceMeters: 800,
         wheelchairAccessible: true,
@@ -1137,10 +1138,10 @@ try {
         title: 'Palazzo Reale tra Ottocento e Avanguardia',
         description: 'Dalle sale storiche alle mostre temporanee.',
         contents: [
-          contentIdByTitle['Il Quarto Stato e la pittura sociale'],
-          contentIdByTitle['Il divisionismo da vicino'],
+          must(contentIdByTitle['Il Quarto Stato e la pittura sociale']),
+          must(contentIdByTitle['Il divisionismo da vicino']),
         ],
-        categories: [categoryIdBySlug['arte-contemporanea']],
+        categories: [must(categoryIdBySlug['arte-contemporanea'])],
         durationMinutes: 45,
         distanceMeters: 600,
         wheelchairAccessible: true,
@@ -1153,10 +1154,10 @@ try {
         title: 'Galileo: strumenti e scoperte',
         description: 'Un percorso tra cannocchiali, globi e macchine.',
         contents: [
-          contentIdByTitle['Galileo e la nascita della scienza moderna'],
-          contentIdByTitle['Guardare il cielo nel 1610'],
+          must(contentIdByTitle['Galileo e la nascita della scienza moderna']),
+          must(contentIdByTitle['Guardare il cielo nel 1610']),
         ],
-        categories: [categoryIdBySlug['scienza']],
+        categories: [must(categoryIdBySlug['scienza'])],
         durationMinutes: 75,
         distanceMeters: 950,
         wheelchairAccessible: true,
@@ -1169,10 +1170,10 @@ try {
         title: 'Pompei al MANN',
         description: 'Affreschi, mosaici e sculture dalla città sepolta.',
         contents: [
-          contentIdByTitle['Il marmo Farnese: dal mito al museo'],
-          contentIdByTitle['Ercole a riposo'],
+          must(contentIdByTitle['Il marmo Farnese: dal mito al museo']),
+          must(contentIdByTitle['Ercole a riposo']),
         ],
-        categories: [categoryIdBySlug['archeologia'], categoryIdBySlug['arte-antica']],
+        categories: [must(categoryIdBySlug['archeologia']), must(categoryIdBySlug['arte-antica'])],
         durationMinutes: 90,
         distanceMeters: 1200,
         wheelchairAccessible: true,
@@ -1185,10 +1186,10 @@ try {
         title: 'Itinerario del potere a Palazzo Ducale',
         description: 'Sale istituzionali, Tintoretto e Ponte dei Sospiri.',
         contents: [
-          contentIdByTitle['Venezia e il mito della Serenissima'],
-          contentIdByTitle['Il leone e il libro'],
+          must(contentIdByTitle['Venezia e il mito della Serenissima']),
+          must(contentIdByTitle['Il leone e il libro']),
         ],
-        categories: [categoryIdBySlug['arte-moderna']],
+        categories: [must(categoryIdBySlug['arte-moderna'])],
         durationMinutes: 60,
         distanceMeters: 700,
         wheelchairAccessible: false,
@@ -1214,8 +1215,8 @@ try {
           id: foundId,
           depth: 0,
           data: {
-            ...(existing.museum ? {} : { museum: museumIdByKey[tour.museumKey] }),
-            ...(existing.author ? {} : { author: userIdByEmail[tour.authorEmail] }),
+            ...(existing.museum ? {} : { museum: must(museumIdByKey[tour.museumKey]) }),
+            ...(existing.author ? {} : { author: must(userIdByEmail[tour.authorEmail]) }),
           },
         })
         console.log(`Tour "${tour.data.title}" already exists, museum/author backfilled`)
@@ -1231,8 +1232,8 @@ try {
       collection: 'tours',
       data: {
         ...tour.data,
-        museum: museumIdByKey[tour.museumKey],
-        author: userIdByEmail[tour.authorEmail],
+        museum: must(museumIdByKey[tour.museumKey]),
+        author: must(userIdByEmail[tour.authorEmail]),
       },
     })
     tourIdByTitle[tour.data.title] = String(created.id)
@@ -1243,8 +1244,8 @@ try {
   // One membership per demo user: alternating Director/Curator roles. The
   // unique (user, museum) index keeps re-seeds idempotent.
   const membershipSeed = demoUsers.map((user, index) => ({
-    user: userIdByEmail[user.email],
-    museum: museumIdByKey[demoMuseums[index].key],
+    user: must(userIdByEmail[user.email]),
+    museum: must(museumIdByKey[must(demoMuseums[index]).key]),
     role: index % 2 === 0 ? MUSEUM_FUNCTION_DIRECTOR : MUSEUM_FUNCTION_CURATOR,
   }))
   for (const membership of membershipSeed) {
@@ -1266,8 +1267,8 @@ try {
   // (`src/access/entitlements.ts`): a direct content purchase, a tour purchase
   // that unlocks the tour's paid content, and a refund that unlocks nothing.
   // Buyers are not the authors, who can always read their own contents.
-  const galileoContent = contentIdByTitle['Galileo e la nascita della scienza moderna']
-  const veniceContent = contentIdByTitle['Venezia e il mito della Serenissima']
+  const galileoContent = must(contentIdByTitle['Galileo e la nascita della scienza moderna'])
+  const veniceContent = must(contentIdByTitle['Venezia e il mito della Serenissima'])
   const purchaseSeed = [
     {
       buyer: 'davide@example.com',
@@ -1281,7 +1282,7 @@ try {
       buyer: 'chiara@example.com',
       target: {
         relationTo: 'tours' as const,
-        value: tourIdByTitle['Itinerario del potere a Palazzo Ducale'],
+        value: must(tourIdByTitle['Itinerario del potere a Palazzo Ducale']),
       },
       unlockedContents: [veniceContent],
       productTitle: 'Itinerario del potere a Palazzo Ducale',
@@ -1292,7 +1293,7 @@ try {
       buyer: 'anna@example.com',
       target: {
         relationTo: 'tours' as const,
-        value: tourIdByTitle['Galileo: strumenti e scoperte'],
+        value: must(tourIdByTitle['Galileo: strumenti e scoperte']),
       },
       unlockedContents: [galileoContent],
       productTitle: 'Galileo: strumenti e scoperte',
@@ -1308,7 +1309,7 @@ try {
       collection: 'purchases',
       data: {
         ...purchase,
-        user: userIdByEmail[buyer],
+        user: must(userIdByEmail[buyer]),
         stripeSessionID,
         stripePaymentIntentID: `pi_seed_demo_${index + 1}`,
         currency: 'eur',

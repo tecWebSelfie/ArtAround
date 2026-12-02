@@ -37,7 +37,7 @@ async function groupCookieFor(tourId: string, token: string) {
   const cookie = join.headers
     .getSetCookie()
     .map((line) => line.split(';')[0])
-    .find((pair) => pair.startsWith('aa-group-tour='))
+    .find((pair) => pair?.startsWith('aa-group-tour='))
   expect(cookie).toBeTruthy()
   return cookie!
 }

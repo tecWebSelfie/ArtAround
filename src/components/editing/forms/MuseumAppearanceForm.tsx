@@ -200,7 +200,7 @@ function ThemePreview({
           <Text size="sm">{t('Your color')}</Text>
         </Group>
         <Group gap="xs">
-          <ColorSwatch color={result.palette[PRIMARY_SHADE]} size={22} aria-hidden />
+          <ColorSwatch color={result.palette[PRIMARY_SHADE] ?? brand} size={22} aria-hidden />
           <Text size="sm">{t('Used for buttons and links')}</Text>
         </Group>
       </Group>

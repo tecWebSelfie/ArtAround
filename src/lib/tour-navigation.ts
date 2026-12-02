@@ -66,6 +66,8 @@ export function parseNavigationPathname(pathname: string) {
     )
   if (!match) return null
   const [, lng, museumId, tourId, step] = match
+  // Both are mandatory groups of the pattern; the check narrows their type.
+  if (!lng || !museumId) return null
   return { lng, museumId, tourId: tourId ?? null, step: step ?? null }
 }
 

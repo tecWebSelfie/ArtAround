@@ -35,8 +35,11 @@ type Vec3 = [number, number, number]
 export function samplePath(path: Vec3[]): PolygonPoint2D[] {
   const samples: PolygonPoint2D[] = []
   for (let index = 1; index < path.length; index++) {
-    const [ax, , az] = path[index - 1]
-    const [bx, , bz] = path[index]
+    const a = path[index - 1]
+    const b = path[index]
+    if (!a || !b) continue
+    const [ax, , az] = a
+    const [bx, , bz] = b
     const count = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / SAMPLE_METRES))
     for (let step = 0; step < count; step++) {
       const t = step / count
@@ -97,6 +100,11 @@ export function buildDirections(
     if (index === 0) return { kind: 'start', room: leg.room, metres, from: leg.from }
     const previous = legs[index - 1]
     const entry = leg.samples[0]
+    const previousEntry = previous?.samples[0]
+    // Every leg holds at least one sample and `index > 0` has a previous leg.
+    if (!previous || !entry || !previousEntry) {
+      return { kind: 'start', room: leg.room, metres, from: leg.from }
+    }
     const door = map.doors
       .map((candidate) => ({
         candidate,
@@ -109,7 +117,7 @@ export function buildDirections(
       room: leg.room ?? '',
       door: door?.name ?? null,
       turn: turnBetween(
-        direction(previous.samples[0], previous.samples.at(-1)!),
+        direction(previousEntry, previous.samples.at(-1)!),
         direction(entry, leg.samples.at(-1)!),
       ),
       metres,
@@ -119,7 +127,7 @@ export function buildDirections(
 
   // 3. Arrival: which side the destination is on, from the last metre walked.
   const end = samples.at(-1)!
-  const beforeEnd = samples[Math.max(0, samples.length - 3)]
+  const beforeEnd = samples[Math.max(0, samples.length - 3)] ?? end
   const side =
     target && Math.hypot(target[0] - end[0], target[1] - end[1]) > 0.3
       ? turnBetween(direction(beforeEnd, end), direction(end, target))

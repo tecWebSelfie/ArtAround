@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { must } from '@/lib/must'
 import { museumClock, openingHoursRows, openingStatus, TIME_OF_DAY } from '@/lib/opening-hours'
 
 // Museum opening hours are the museum's wall clock (`HH:mm`): shown in the
@@ -13,11 +14,11 @@ describe('openingHoursRows', () => {
   }
 
   it('keeps the museum times, in the visitor’s notation', () => {
-    expect(openingHoursRows(hours, 'it')[1]).toEqual({
+    expect(must(openingHoursRows(hours, 'it')[1])).toEqual({
       day: 'martedì',
       ranges: '09:00–13:00, 14:30–19:00',
     })
-    expect(openingHoursRows(hours, 'en')[1].ranges).toBe('9:00 AM–1:00 PM, 2:30 PM–7:00 PM')
+    expect(must(openingHoursRows(hours, 'en')[1]).ranges).toBe('9:00 AM–1:00 PM, 2:30 PM–7:00 PM')
   })
 
   it('reads a day without ranges as closed and skips malformed times', () => {
@@ -26,7 +27,7 @@ describe('openingHoursRows', () => {
       'en',
     )
     expect(rows[0]).toMatchObject({ day: 'Monday', ranges: '' })
-    expect(rows[2].ranges).toBe('')
+    expect(must(rows[2]).ranges).toBe('')
   })
 
   it('shows nothing when the museum entered no hours', () => {
@@ -48,7 +49,7 @@ describe('openingStatus', () => {
     friday: [{ opening: '20:00', closing: '01:00' }],
   }
   const at = (weekday: number, time: string) => {
-    const [h, m] = time.split(':').map(Number)
+    const [h = 0, m = 0] = time.split(':').map(Number)
     return { weekday, minutes: h * 60 + m }
   }
 

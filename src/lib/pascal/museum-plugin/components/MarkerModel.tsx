@@ -39,7 +39,8 @@ export function TintedModel({
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh
         const source = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
-        mesh.material = tinted(source, color)
+        // An empty material array has nothing to tint: keep the mesh as is.
+        if (source) mesh.material = tinted(source, color)
       }
     })
     return clone

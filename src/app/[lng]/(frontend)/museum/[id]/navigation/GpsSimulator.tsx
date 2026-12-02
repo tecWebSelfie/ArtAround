@@ -103,8 +103,11 @@ export function GpsSimulator({ onMove }: { onMove: (east: number, north: number)
     let east = 0
     let north = 0
     for (const key of held.current) {
-      east += ARROWS[key][0]
-      north += ARROWS[key][1]
+      // Only keys of ARROWS are ever held (see the key handler); skip any other.
+      const arrow = ARROWS[key]
+      if (!arrow) continue
+      east += arrow[0]
+      north += arrow[1]
     }
     const length = Math.hypot(east, north) || 1
     vector.current = { east: east / length, north: north / length }

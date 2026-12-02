@@ -110,7 +110,7 @@ export async function removeContentsFromTours({
       data: {
         contents,
         directions: (tour.directions ?? []).filter(
-          (row) => !gone.has(relationshipIds([row.content])[0]),
+          (row) => !gone.has(relationshipIds([row.content])[0] ?? ''),
         ),
         ...(tour.quiz ? { quiz: { questions: quizQuestions } } : {}),
         ...visitableFields(ids),

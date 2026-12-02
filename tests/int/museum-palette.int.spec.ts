@@ -1,4 +1,5 @@
 import chroma from 'chroma-js'
+import { must } from '@/lib/must'
 import { describe, expect, it } from 'vitest'
 import {
   AA,
@@ -43,6 +44,9 @@ const ratio = (a: string, b: string) => chroma.contrast(a, b)
 // Each palette costs a few ms (Leonardo solves the contrast curve): derive the
 // grid's palettes once and share them across the checks below, instead of
 // recomputing ~150 of them per test (that alone was ~4 s of the int suite).
+/** A shade of a palette; a palette always has ten, so a miss is a test bug. */
+const shade = (palette: readonly string[], index: number) => must(palette[index])
+
 const samplePalettes = samples.map((hex) => ({ hex, palette: museumPalette(hex).palette }))
 
 describe('museumPalette', () => {
@@ -52,8 +56,8 @@ describe('museumPalette', () => {
       for (const shade of palette) expect(shade).toMatch(/^#[0-9a-f]{6}$/)
       // Shade 0 → 9 only gets darker (never lighter).
       for (let i = 1; i < 10; i++) {
-        expect(chroma(palette[i]).luminance(), `${hex} shade ${i}`).toBeLessThanOrEqual(
-          chroma(palette[i - 1]).luminance() + 1e-6,
+        expect(chroma(shade(palette, i)).luminance(), `${hex} shade ${i}`).toBeLessThanOrEqual(
+          chroma(shade(palette, i - 1)).luminance() + 1e-6,
         )
       }
     }
@@ -61,29 +65,35 @@ describe('museumPalette', () => {
 
   it('keeps shade 6 readable on white for any brand color (buttons, links, focus)', () => {
     for (const { hex, palette } of samplePalettes) {
-      expect(contrastOnWhite(palette[PRIMARY_SHADE]), `${hex}`).toBeGreaterThanOrEqual(AA - 0.05)
+      expect(contrastOnWhite(shade(palette, PRIMARY_SHADE)), `${hex}`).toBeGreaterThanOrEqual(
+        AA - 0.05,
+      )
     }
   })
 
   it('keeps the light variant readable: shade 9 on shades 1 and 2, shade 1 apart from white', () => {
     for (const { hex, palette } of samplePalettes) {
-      expect(ratio(palette[9], palette[1]), `${hex} 9 on 1`).toBeGreaterThanOrEqual(AA)
-      expect(ratio(palette[9], palette[2]), `${hex} 9 on 2`).toBeGreaterThanOrEqual(AA)
-      expect(contrastOnWhite(palette[1]), `${hex} shade 1`).toBeGreaterThan(1.02)
+      expect(ratio(shade(palette, 9), shade(palette, 1)), `${hex} 9 on 1`).toBeGreaterThanOrEqual(
+        AA,
+      )
+      expect(ratio(shade(palette, 9), shade(palette, 2)), `${hex} 9 on 2`).toBeGreaterThanOrEqual(
+        AA,
+      )
+      expect(contrastOnWhite(shade(palette, 1)), `${hex} shade 1`).toBeGreaterThan(1.02)
     }
   })
 
   it('makes the hover shade (7) visibly different from shade 6 unless already near black', () => {
     for (const { hex, palette } of samplePalettes) {
-      if (contrastOnWhite(palette[PRIMARY_SHADE]) > 15) continue
-      expect(ratio(palette[7], palette[6]), `${hex}`).toBeGreaterThan(1.03)
+      if (contrastOnWhite(shade(palette, PRIMARY_SHADE)) > 15) continue
+      expect(ratio(shade(palette, 7), shade(palette, 6)), `${hex}`).toBeGreaterThan(1.03)
     }
   })
 
   it('uses the brand color as is when it already clears AA', () => {
     const navy = museumPalette('#1b2a4a')
     expect(navy.adjusted).toBe(false)
-    expect(navy.palette[PRIMARY_SHADE]).toBe('#1b2a4a')
+    expect(shade(navy.palette, PRIMARY_SHADE)).toBe('#1b2a4a')
 
     const blue = museumPalette('#1c7ed6')
     // Mantine blue.7 is ~4.1:1, so it must be corrected; a darker one must not.
@@ -95,10 +105,12 @@ describe('museumPalette', () => {
     for (const hex of ['#fab005', '#15aabf', '#94d82d', '#a5d8ff']) {
       const result = museumPalette(hex)
       expect(result.adjusted, `${hex}`).toBe(true)
-      expect(contrastOnWhite(result.palette[PRIMARY_SHADE])).toBeGreaterThanOrEqual(AA - 0.05)
+      expect(contrastOnWhite(shade(result.palette, PRIMARY_SHADE))).toBeGreaterThanOrEqual(
+        AA - 0.05,
+      )
       // Hue stays close (a readable yellow is an ochre, so allow some drift).
       const drift = Math.abs(
-        chroma(hex).oklch()[2] - chroma(result.palette[PRIMARY_SHADE]).oklch()[2],
+        chroma(hex).oklch()[2] - chroma(shade(result.palette, PRIMARY_SHADE)).oklch()[2],
       )
       expect(Math.min(drift, 360 - drift), `${hex}`).toBeLessThan(25)
     }
