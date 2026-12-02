@@ -263,7 +263,7 @@ function ProfileIdentity({
   const StatusIcon = STATUS_ICON[user.highestStatus ?? 'none']
   return (
     <Stack gap="sm">
-      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+      <Group justify="space-between" align="center" wrap="nowrap" gap="sm">
         <Group align="center" gap="xs" wrap="nowrap" miw={0}>
           <Indicator
             color="transparent"
@@ -297,6 +297,7 @@ function ProfileIdentity({
         {/* Share at the trailing edge, as on tour and museum pages: companions
             planning a visit send each other the authors they follow. Profiles
             are public (Users `read: anyone`); a profile is never printed.
+            Centred on the row, so it lines up with the avatar, name and handle.
             Stacked under the owner's "Sign out", so the name keeps the width
             it had (side by side they crushed it on a narrow phone). */}
         <Stack align="flex-end" gap="xs">
