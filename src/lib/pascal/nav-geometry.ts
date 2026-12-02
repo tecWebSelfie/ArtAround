@@ -16,7 +16,9 @@ import { isDoorNode, isDoorOpen } from './doors'
  * collider (`buildFirstPersonColliderWorldFromRegistry`, which we patched to
  * hand out the per-node meshes); since 1.1.1 that code is private to
  * `@pascal-app/viewer`, so this walks the public registries instead
- * (`sceneRegistry`, `nodeRegistry`, `useScene`) and follows the same rules:
+ * (`sceneRegistry`, `nodeRegistry`, `useScene`) and follows the same rules
+ * as `@pascal-app/viewer`'s `dist/components/viewer/first-person/
+ * build-collider-world.js` (checked against 1.1.6: compare it on upgrades):
  *
  * - Nodes: the `structure` and `furnish` categories, except ceilings (a mount
  *   surface, not a floor), elevators and hidden nodes. Windows and doors
@@ -126,46 +128,6 @@ function closedDoorLeaf(root: Object3D, node: DoorNode) {
   return new Mesh(geometry)
 }
 
-/** The visible meshes of one node, stopping at the other collected nodes it holds. */
-function collectNodeMeshes(
-  root: Object3D,
-  rootId: string,
-  collectedIds: ReadonlySet<string>,
-  idOfObject: ReadonlyMap<Object3D, string>,
-  visited: WeakSet<Object3D>,
-  meshes: Mesh[],
-  ignoreMaterialVisibility: boolean,
-) {
-  // `ignoreMaterialVisibility` holds for the root node's own meshes only, not
-  // for a non-collected node mounted inside it (a bare-opening door in a wall).
-  const visit = (object: Object3D, ownMeshes: boolean) => {
-    if (visited.has(object)) return
-    visited.add(object)
-
-    // An idle procedural joint tree draws a merged rest pose that already
-    // holds its moving parts; its hidden "split" group holds the same static
-    // parts without them, and is the one that counts.
-    if (object.userData.pascalProceduralRest) return
-    if (!object.visible && !object.userData.pascalProceduralSplit) return
-    if (object.userData.proceduralMotion) return
-
-    if (
-      isMesh(object) &&
-      ((ownMeshes && ignoreMaterialVisibility) || isVisibleMaterial(object.material)) &&
-      !SKIPPED_MESH_NAMES.has(object.name)
-    ) {
-      meshes.push(object)
-    }
-
-    for (const child of object.children) {
-      const childId = idOfObject.get(child)
-      if (childId && childId !== rootId && collectedIds.has(childId)) continue
-      visit(child, ownMeshes && !childId)
-    }
-  }
-  visit(root, true)
-}
-
 /** Collects the navigation meshes of `scene` (the mounted scene by default). */
 export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeometry {
   const meshes: Mesh[] = []
@@ -179,7 +141,36 @@ export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeom
     if (node && isCollectedNode(node, scene)) collectedIds.add(id)
   }
 
+  // The visible meshes of one node, stopping at the other collected nodes it
+  // holds. `keepHiddenMaterial` (a wall's) holds for the node's own meshes
+  // only, not for an uncollected node mounted inside it (a bare-opening door).
   const visited = new WeakSet<Object3D>()
+  const visit = (object: Object3D, keepHiddenMaterial: boolean) => {
+    if (visited.has(object)) return
+    visited.add(object)
+
+    // An idle procedural joint tree draws a merged rest pose that already
+    // holds its moving parts; its hidden "split" group holds the same static
+    // parts without them, and is the one that counts.
+    if (object.userData.pascalProceduralRest) return
+    if (!object.visible && !object.userData.pascalProceduralSplit) return
+    if (object.userData.proceduralMotion) return
+
+    if (
+      isMesh(object) &&
+      (keepHiddenMaterial || isVisibleMaterial(object.material)) &&
+      !SKIPPED_MESH_NAMES.has(object.name)
+    ) {
+      meshes.push(object)
+    }
+
+    for (const child of object.children) {
+      const childId = idOfObject.get(child)
+      if (childId && collectedIds.has(childId)) continue
+      visit(child, keepHiddenMaterial && !childId)
+    }
+  }
+
   for (const id of collectedIds) {
     const node = scene.nodes[id as AnyNodeId]
     const root = scene.objects.get(id)
@@ -200,7 +191,7 @@ export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeom
     // A wall is hidden by its material, not its visibility, whenever the wall
     // mode (cutaway, translucent, down) or a selection hides it in the editor:
     // a wall hidden for the view still stands, so it must not leave the navmesh.
-    collectNodeMeshes(root, id, collectedIds, idOfObject, visited, meshes, node.type === 'wall')
+    visit(root, node.type === 'wall')
   }
 
   return { meshes, dispose: () => owned.forEach((geometry) => geometry.dispose()) }

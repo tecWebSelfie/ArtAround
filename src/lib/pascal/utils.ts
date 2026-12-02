@@ -3,7 +3,6 @@ import {
   wheelchairNavMeshOptions,
   type MuseumNavMeshProfile,
 } from './navmesh-options'
-import { DEFAULT_QUERY_FILTER, findPath, type Vec3 } from 'navcat'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
 import { collectNavGeometry, type NavScene } from './nav-geometry'
@@ -65,30 +64,4 @@ export function generateNavMeshFromSceneRegistry(
 ) {
   const options = profile === 'wheelchair' ? wheelchairNavMeshOptions : museumNavMeshOptions
   return fromNavScene(scene, (input) => generateSoloNavMesh(input, options).navMesh)
-}
-
-export function exportMapNavMeshJson(scene?: NavScene) {
-  return JSON.stringify(generateNavMeshFromSceneRegistry(scene))
-}
-
-export function pascalFindPath(
-  scene: NavScene,
-  start: Vec3,
-  end: Vec3,
-  halfExtents: Vec3 = [0.5, 0.5, 0.5],
-) {
-  const navMesh = generateNavMeshFromSceneRegistry(scene)
-
-  if (!navMesh) {
-    console.error('Failed to generate navmesh from scene registry, cannot find map path.')
-    return
-  }
-
-  /* find a path */
-  const pathFindingResult = findPath(navMesh, start, end, halfExtents, DEFAULT_QUERY_FILTER)
-
-  console.log(
-    'path:',
-    pathFindingResult.path.map((p) => p.position),
-  )
 }

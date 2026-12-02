@@ -188,7 +188,7 @@ export function MapEditor({
   return (
     <EditorMuseumContext.Provider value={museumId}>
       <EditorViewerContext.Provider value={viewer}>
-        <Box className="dark h-dvh">
+        <Box className="h-dvh">
           <Editor
             sidebarTabs={[
               {
