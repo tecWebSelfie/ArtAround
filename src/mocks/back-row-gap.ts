@@ -16,7 +16,7 @@ export async function expectBackRowGap(canvasElement: HTMLElement) {
   // (Mantine's inline `<style>` for responsive props) and climbs out of
   // wrappers the row ends.
   const next = nextRenderedBlock(row)
-  expect(next, 'a block after the back row').toBeTruthy()
+  await expect(next, 'a block after the back row').toBeTruthy()
 
   const probe = document.createElement('div')
   probe.style.height = `var(--mantine-spacing-${BACK_ROW_GAP})`
@@ -25,7 +25,7 @@ export async function expectBackRowGap(canvasElement: HTMLElement) {
   probe.remove()
 
   const gap = next!.getBoundingClientRect().top - row.getBoundingClientRect().bottom
-  expect(Math.round(gap)).toBe(Math.round(expected))
+  await expect(Math.round(gap)).toBe(Math.round(expected))
 }
 
 function nextRenderedBlock(element: Element): Element | null {
