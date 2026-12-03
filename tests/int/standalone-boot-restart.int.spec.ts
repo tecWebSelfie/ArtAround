@@ -9,9 +9,11 @@
  * CSS/JS that answered 500 and never hydrated ("client-side exception").
  *
  * These specs run the real boot script in a throwaway standalone-shaped
- * folder whose seed, reindex and server are stubs, and check the two
- * invariants: a restart signal takes the server down with the boot, and a
- * boot never leaves an earlier server of the same folder running.
+ * folder whose seed, reindex and server are stubs, and check the
+ * invariants: a restart signal takes the server down with the boot, a boot
+ * never leaves an earlier server of the same folder running, and a deploy's
+ * restart request (`deploy-build-id`, the 29 Nov 2026 NFS regression: the
+ * container's nodemon never saw CI's writes) brings up the new build.
  */
 import { spawn, type ChildProcess } from 'node:child_process'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -60,7 +62,7 @@ function serverPid(label: string) {
 function startBoot(label: string) {
   const boot = spawn(process.execPath, ['scripts/standalone-boot.mjs'], {
     cwd: root,
-    env: { ...process.env, SERVER_LABEL: label, NODE_OPTIONS: '' },
+    env: { ...process.env, SERVER_LABEL: label, NODE_OPTIONS: '', BOOT_RESTART_POLL_MS: '100' },
     stdio: 'ignore',
   })
   spawned.push(boot)
@@ -70,6 +72,8 @@ function startBoot(label: string) {
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), 'boot-restart-'))
   mkdirSync(path.join(root, 'scripts'))
+  mkdirSync(path.join(root, '.next'))
+  writeFileSync(path.join(root, '.next/BUILD_ID'), 'build-1')
   copyFileSync(bootSource, path.join(root, 'scripts/standalone-boot.mjs'))
   writeFileSync(path.join(root, 'scripts/standalone-seed.mjs'), '')
   writeFileSync(path.join(root, 'scripts/standalone-reindex.mjs'), '')
@@ -77,7 +81,9 @@ beforeEach(() => {
   // SIGUSR2 (terminate) is left alone, as Next leaves it.
   writeFileSync(
     path.join(root, 'server.js'),
-    `require('fs').writeFileSync('server-' + process.env.SERVER_LABEL + '.pid', String(process.pid))
+    `const fs = require('fs')
+fs.writeFileSync('server-' + process.env.SERVER_LABEL + '.pid', String(process.pid))
+fs.writeFileSync('serving', fs.readFileSync('.next/BUILD_ID', 'utf8'))
 process.on('SIGTERM', () => process.exit(0))
 setInterval(() => {}, 1000)
 `,
@@ -120,5 +126,29 @@ describe.runIf(linux)('standalone boot restarts', { timeout: 30_000 }, () => {
     expect(await waitFor(() => serverPid('second') > 0)).toBe(true)
     expect(await waitFor(() => !alive(orphan.pid!)), 'the orphan must be stopped').toBe(true)
     expect(alive(serverPid('second'))).toBe(true)
+  })
+
+  it("restarts the server on the deploy's restart request, without any file watcher", async () => {
+    const boot = startBoot('first')
+    expect(await waitFor(() => serverPid('first') > 0)).toBe(true)
+    const first = serverPid('first')
+    const serving = () => readFileSync(path.join(root, 'serving'), 'utf8')
+    expect(serving()).toBe('build-1')
+
+    // A request for the build already running changes nothing.
+    writeFileSync(path.join(root, 'deploy-build-id'), 'build-1\n')
+    await new Promise((r) => setTimeout(r, 500))
+    expect(alive(first)).toBe(true)
+
+    // What CI does: copy the new build, then name it in the request.
+    writeFileSync(path.join(root, '.next/BUILD_ID'), 'build-2')
+    writeFileSync(path.join(root, 'deploy-build-id'), 'build-2\n')
+
+    expect(await waitFor(() => !alive(first)), 'the old server must stop').toBe(true)
+    expect(await waitFor(() => serverPid('first') !== first && alive(serverPid('first')))).toBe(
+      true,
+    )
+    expect(serving()).toBe('build-2')
+    expect(alive(boot.pid!), 'the boot keeps running').toBe(true)
   })
 })

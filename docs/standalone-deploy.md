@@ -23,8 +23,8 @@ container's single entrypoint is then
 (the boot moves into the standalone root by itself, so the working directory
 it starts from does not matter). The deploy folder is watched by a container
 running nodemon on Node 22, which recreates the process when a copy makes
-that necessary: the `rsync` alone brings the new build up, no restart by
-hand. Later — to present the project, and arbitrarily before that — a plain
+that necessary. The deploy folder is on NFS, so the restart CI asks for
+goes through a file the boot polls rather than nodemon's watch (below). Later — to present the project, and arbitrarily before that — a plain
 Node 22 container will be launched on the same folder.
 
 CI deploys this way on every green push to `db-populate`: the `deploy` job
@@ -42,9 +42,21 @@ deploy by hand.
 The CI deploy copies in two passes around the restart: an rsync without
 `--delete` (the running server still renders pages listing the previous
 build's chunks; deleting them first answers those 500, pages that never
-hydrate), a `touch` of `server.js`, a wait until the live HTML carries the
+hydrate), a restart request, a wait until the live HTML carries the
 new build ID (`"b":"<id>"`, compared with `.next/BUILD_ID`), and only then
-the `--delete` pass. A deploy whose app never comes back on the new build
+the `--delete` pass.
+
+The restart request is the file `deploy-build-id` in the deploy folder,
+holding the new build's ID: the boot reads it every five seconds and, when
+it names a build other than the running one, stops the server and runs seed,
+reindex and server again on the new files. Nodemon's own watch can't be relied
+on: the deploy folder is on NFS and CI writes it from another machine, and
+inotify only reports local writes, so from 29 Nov 2026 every deploy kept
+serving the old build until restarted by hand. (CI still touches `server.js`
+too, for a setup where nodemon does see it.) The loop itself is the boot
+script the container started with: a change to `scripts/standalone-boot.mjs`
+takes effect at the next container or nodemon restart, so the first deploy
+that ships a boot change still needs one restart by hand. A deploy whose app never comes back on the new build
 goes red and keeps the old files, so the site stays up on the old build.
 
 The boot survives nodemon's restarts: nodemon stops it with `SIGUSR2`, which

@@ -155,16 +155,61 @@ const steps = [
     ? [{ script: 'scripts/standalone-tts-check.mjs', timeoutMs: 120_000 }]
     : []),
 ]
-for (const { script, timeoutMs } of steps) {
-  const code = await run(script, timeoutMs)
-  // A stop during the seed or reindex must not go on to start the server.
-  if (stopping) process.exit(code)
-  if (code !== 0) console.error(`[boot] ${script} failed (exit ${code}); starting the app anyway`)
+/**
+ * The deploy's restart request. The deploy folder is on NFS and CI writes it
+ * from another machine, so the container's nodemon never hears of the copy
+ * (inotify sees local writes only): from 29 Nov 2026 every deploy delivered
+ * a complete build that kept serving the old one until restarted by hand.
+ * After its rsync, CI writes the new build's ID to this file
+ * (.github/workflows/tests.yml); the boot reads it every few seconds, which
+ * NFS answers fresh (close-to-open consistency), and restarts the server
+ * when it names a build other than the one running.
+ */
+const RESTART_REQUEST = 'deploy-build-id'
+const RESTART_POLL_MS = Number(process.env.BOOT_RESTART_POLL_MS) || 5_000
+const readTrimmed = (file) => {
+  try {
+    return readFileSync(file, 'utf8').trim()
+  } catch {
+    return ''
+  }
 }
 
-// The server is the container's long-lived process: its exit code becomes the
-// container's, so a restart policy sees crashes (a requested stop exits 0).
-await stopStaleServers()
-if (stopping) process.exit(0)
-const code = await run('server.js')
-process.exit(stopping ? 0 : code)
+let restartRequested = false
+
+/** Stops the running server once the deploy asks for a build other than `running`. */
+function watchRestartRequest(running) {
+  return setInterval(() => {
+    const requested = readTrimmed(RESTART_REQUEST)
+    if (!requested || requested === running || restartRequested || stopping) return
+    console.log(`[boot] deploy requested build ${requested} (running ${running}): restarting`)
+    restartRequested = true
+    child?.kill('SIGTERM')
+  }, RESTART_POLL_MS)
+}
+
+// One cycle per build: seed → reindex → server, then again from the seed when
+// the deploy asks for a new build. Each step is a fresh `node` process, so the
+// new build's seed, reindex and server run; only this loop stays the version
+// the container started with, until the container itself restarts.
+for (;;) {
+  const running = readTrimmed('.next/BUILD_ID')
+  for (const { script, timeoutMs } of steps) {
+    const code = await run(script, timeoutMs)
+    // A stop during the seed or reindex must not go on to start the server.
+    if (stopping) process.exit(code)
+    if (code !== 0) console.error(`[boot] ${script} failed (exit ${code}); starting the app anyway`)
+  }
+
+  // The server is the container's long-lived process: its exit code becomes
+  // the container's, so a restart policy sees crashes (a requested stop or
+  // restart exits 0).
+  await stopStaleServers()
+  if (stopping) process.exit(0)
+  const watcher = watchRestartRequest(running)
+  const code = await run('server.js')
+  clearInterval(watcher)
+  if (stopping) process.exit(0)
+  if (!restartRequested) process.exit(code)
+  restartRequested = false
+}
