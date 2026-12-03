@@ -331,19 +331,29 @@ jobs:
           stats=$(rsync -azc --stats --exclude='.env*' \
             .next/standalone/ "$SSH_USER@$SSH_HOST:$DEPLOY_FOLDER/")
           echo "$stats"
+          # rsync groups thousands with commas ("2,107"): drop them.
           transferred=$(echo "$stats" \
-            | sed -n 's/^Number of regular files transferred: \([0-9]*\).*/\1/p')
+            | sed -n 's/^Number of regular files transferred: \([0-9,]*\).*/\1/p' | tr -d ,)
           if [ "${transferred:-0}" -gt 0 ]; then
             # server.js is a plain .js at the standalone root, outside any
             # dot directory: only its mtime changes, and only when the
             # bundle really did.
             ssh "$SSH_USER@$SSH_HOST" "touch '$DEPLOY_FOLDER/server.js'"
-            echo "restart requested: $transferred file(s) transferred"
-          else
-            echo "nothing transferred, no restart"
+            echo "touched server.js: $transferred file(s) transferred"
           fi
+          # The touch reaches nodemon only through inotify, which never sees
+          # this write: the deploy folder is on NFS and this host is not the
+          # container's (every deploy from 29 Nov 2026 kept serving the old
+          # build until restarted by hand). The boot reads this file every
+          # few seconds instead and restarts the server when it names
+          # another build (scripts/standalone-boot.mjs). Written on every
+          # deploy, after the copy is complete, and renamed into place so the
+          # boot never reads half an ID; a build already running is a no-op.
+          build_id=$(cat .next/BUILD_ID)
+          ssh "$SSH_USER@$SSH_HOST" "echo '$build_id' > '$DEPLOY_FOLDER/deploy-build-id.tmp' && mv '$DEPLOY_FOLDER/deploy-build-id.tmp' '$DEPLOY_FOLDER/deploy-build-id'"
+          echo "restart requested: build $build_id"
 
-      # A touched server.js is only a request: nothing in the pipeline saw
+      # The restart request is only a request: nothing in the pipeline saw
       # whether the app came back on the new build, and twice it did not
       # (23 and 25 Nov 2026: an orphaned server.js kept the port and served
       # the previous build). The served HTML carries the build ID in its
@@ -384,5 +394,6 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           DEPLOY_FOLDER: ${{ vars.DEPLOY_FOLDER }}
         run: |
-          rsync -azc --stats --delete --exclude='.env*' \
+          # deploy-build-id is the boot's restart request, written above.
+          rsync -azc --stats --delete --exclude='.env*' --exclude=deploy-build-id \
             .next/standalone/ "$SSH_USER@$SSH_HOST:$DEPLOY_FOLDER/"
