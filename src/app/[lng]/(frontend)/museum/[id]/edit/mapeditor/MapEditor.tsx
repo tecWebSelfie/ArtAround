@@ -8,7 +8,8 @@ import { MuseumServicesPanel } from '@/components/pascal/MuseumServicesPanel'
 import { MuseumServicesToolbar } from '@/components/pascal/MuseumServicesToolbar'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { loadableMap } from '@/lib/pascal/loadable-map'
-import { loadMuseumPlugins } from '@/lib/pascal/plugins'
+import { loadMuseumEditorPlugins } from '@/lib/pascal/plugins'
+import { builtinPlugin } from '@pascal-app/nodes'
 import { CREATE_PARAM, PLACE_PARAM } from '@/lib/museum-picker'
 import {
   EditorMuseumContext,
@@ -122,8 +123,9 @@ export function MapEditor({
   }, [])
 
   useEffect(() => {
-    // Shared with the map viewer: the registry accepts each plugin once.
-    void loadMuseumPlugins().then(() => setReady(true))
+    // Shared with the map viewer: the registry accepts each plugin once (and
+    // reloads the page if the viewer's render-only flavor got there first).
+    void loadMuseumEditorPlugins(builtinPlugin).then(() => setReady(true))
   }, [])
 
   // Reuse the hydrated query result: a fresh `findByID` here would duplicate

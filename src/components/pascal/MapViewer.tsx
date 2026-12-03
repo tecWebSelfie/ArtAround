@@ -14,7 +14,7 @@ import {
 import { RenderErrorBoundary } from '@/components/RenderErrorBoundary'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { loadableMap } from '@/lib/pascal/loadable-map'
-import { loadMuseumPlugins } from '@/lib/pascal/plugins'
+import { loadMuseumViewerPlugins } from '@/lib/pascal/plugins'
 import { Viewer, type HoverStyles } from '@pascal-app/viewer'
 import { CameraControls, type CameraControlsImpl } from '@react-three/drei'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -93,7 +93,7 @@ export function MapViewer({
 
     // Once per page: this effect runs again for every new `map` object, and
     // Pascal rejects a plugin loaded twice (src/lib/pascal/plugins.ts).
-    void loadMuseumPlugins()
+    void loadMuseumViewerPlugins()
       .then(() => {
         if (cancelled) return
         // Legacy markers and asset URLs repaired (setScene drops root markers).

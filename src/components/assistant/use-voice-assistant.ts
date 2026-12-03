@@ -1,6 +1,7 @@
 'use client'
 
-import { MicVAD, utils } from '@ricky0123/vad-web'
+import type { MicVAD } from '@ricky0123/vad-web'
+import { loadVadModule, prewarmVad } from '@/lib/vad-module'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AssistantState } from './AssistantButton'
 import type { useSpeech } from './use-speech'
@@ -21,7 +22,8 @@ export type AssistantTurn = { transcript: string; reply: string; commandId: stri
  * `@ricky0123/vad-web`) is what closes the mic by itself, so the assistant
  * never keeps listening to people nearby.
  *
- * The detector is created once, on the first tap, and reused. Creating it on
+ * The detector is created once, on the first tap, and reused (its library
+ * is only prefetched on mount, see src/lib/vad-module.ts). Creating it on
  * mount (as `useMicVAD` does) downloaded ~16 MB for visitors who never talk,
  * and under React Strict Mode's double mount two detectors initialised the
  * ONNX runtime at once and neither finished.
@@ -60,6 +62,8 @@ export function useVoiceAssistant({
     const { commands, context, language, speech, onTurn, onError } = latest.current
     setThinking(true)
     try {
+      // Already loaded: the detector that recorded this audio came from it.
+      const { utils } = await loadVadModule()
       const form = new FormData()
       form.append('audio', new Blob([utils.encodeWAV(audio)], { type: 'audio/wav' }), 'turn.wav')
       form.append('commands', JSON.stringify(commands))
@@ -78,28 +82,35 @@ export function useVoiceAssistant({
   }, [])
 
   const getDetector = useCallback(() => {
-    detector.current ??= MicVAD.new({
-      startOnLoad: false,
-      model: 'v5',
-      // Copied into public/vad by scripts/copy-vad-assets.mjs (postinstall).
-      baseAssetPath: '/vad/',
-      onnxWASMBasePath: '/vad/',
-      // Silence that ends a turn: long enough for a pause between words.
-      redemptionMs: 900,
-      onFrameProcessed: (probabilities) => {
-        micLevel.current = probabilities.isSpeech
-      },
-      onSpeechEnd: async (audio) => {
-        // Close the mic first: one request per tap.
-        const vad = await detector.current
-        await vad?.pause()
-        setListening(false)
-        micLevel.current = 0
-        await sendTurn(audio)
-      },
-    })
+    // The library loads on demand (src/lib/vad-module.ts), usually prewarmed.
+    detector.current ??= loadVadModule().then(({ MicVAD }) =>
+      MicVAD.new({
+        startOnLoad: false,
+        model: 'v5',
+        // Copied into public/vad by scripts/copy-vad-assets.mjs (postinstall).
+        baseAssetPath: '/vad/',
+        onnxWASMBasePath: '/vad/',
+        // Silence that ends a turn: long enough for a pause between words.
+        redemptionMs: 900,
+        onFrameProcessed: (probabilities) => {
+          micLevel.current = probabilities.isSpeech
+        },
+        onSpeechEnd: async (audio) => {
+          // Close the mic first: one request per tap.
+          const vad = await detector.current
+          await vad?.pause()
+          setListening(false)
+          micLevel.current = 0
+          await sendTurn(audio)
+        },
+      }),
+    )
     return detector.current
   }, [sendTurn])
+
+  // Mounted only while the assistant is on: fetch the detection library in
+  // idle time so the first tap waits only for the model and the microphone.
+  useEffect(() => prewarmVad(), [])
 
   // Release the microphone and the model when the assistant is switched off.
   useEffect(

@@ -13,20 +13,20 @@ there is no separate "extension SDK".
 
 ## Quick Reference
 
-| Task | Solution | Details |
-| ---- | -------- | ------- |
-| Ship custom kinds | `Plugin` object + `loadPlugin()` | [plugin-authoring.md](reference/plugin-authoring.md#plugin-shape) |
-| Define a node kind | `NodeDefinition` (schema + contributions) | [node-definition.md](reference/node-definition.md) |
-| 3D look, no interactivity | `geometry(node, ctx)` pure builder | [node-definition.md](reference/node-definition.md#three-checkbox-model) |
-| Per-frame behavior | `system: { module, priority }` | [node-definition.md](reference/node-definition.md#three-checkbox-model) |
-| Placement / drag UX | `tool`, `affordanceTools`, `floorplanAffordances` | [node-definition.md](reference/node-definition.md#tools-and-affordances) |
-| 2D plan rendering | `floorplan()`, `floorplanScope` | [node-definition.md](reference/node-definition.md#floorplan) |
-| Inspector UI for a kind | `inspectorExtensions` on the plugin | [node-definition.md](reference/node-definition.md#inspector-extensions) |
-| Load external plugins at boot | `setPluginDiscovery()` → `discoverPlugins()` | [plugin-authoring.md](reference/plugin-authoring.md#discovery) |
-| Gate kinds per scene | `installedPlugins` in scene JSON | [plugin-authoring.md](reference/plugin-authoring.md#install-gate) |
-| Render maps in this app | `MapViewer` pattern | [project-integration.md](reference/project-integration.md) |
-| Validate incoming map JSON | `validateBuildJson()` | [project-integration.md](reference/project-integration.md) |
-| New in 1.0.4 (`placementNotice`, `mechanism`, `batchable`, …) | version addendum | [v1.0.4.md](reference/v1.0.4.md) |
+| Task                                                          | Solution                                          | Details                                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| Ship custom kinds                                             | `Plugin` object + `loadPlugin()`                  | [plugin-authoring.md](reference/plugin-authoring.md#plugin-shape)        |
+| Define a node kind                                            | `NodeDefinition` (schema + contributions)         | [node-definition.md](reference/node-definition.md)                       |
+| 3D look, no interactivity                                     | `geometry(node, ctx)` pure builder                | [node-definition.md](reference/node-definition.md#three-checkbox-model)  |
+| Per-frame behavior                                            | `system: { module, priority }`                    | [node-definition.md](reference/node-definition.md#three-checkbox-model)  |
+| Placement / drag UX                                           | `tool`, `affordanceTools`, `floorplanAffordances` | [node-definition.md](reference/node-definition.md#tools-and-affordances) |
+| 2D plan rendering                                             | `floorplan()`, `floorplanScope`                   | [node-definition.md](reference/node-definition.md#floorplan)             |
+| Inspector UI for a kind                                       | `inspectorExtensions` on the plugin               | [node-definition.md](reference/node-definition.md#inspector-extensions)  |
+| Load external plugins at boot                                 | `setPluginDiscovery()` → `discoverPlugins()`      | [plugin-authoring.md](reference/plugin-authoring.md#discovery)           |
+| Gate kinds per scene                                          | `installedPlugins` in scene JSON                  | [plugin-authoring.md](reference/plugin-authoring.md#install-gate)        |
+| Render maps in this app                                       | `MapViewer` pattern                               | [project-integration.md](reference/project-integration.md)               |
+| Validate incoming map JSON                                    | `validateBuildJson()`                             | [project-integration.md](reference/project-integration.md)               |
+| New in 1.0.4 (`placementNotice`, `mechanism`, `batchable`, …) | version addendum                                  | [v1.0.4.md](reference/v1.0.4.md)                                         |
 
 ## Minimal Plugin
 
@@ -65,8 +65,8 @@ export const beaconDefinition: NodeDefinition<typeof BeaconNode> = {
   schemaVersion: 1, // bump when the schema shape changes
   schema: BeaconNode,
   category: '...', // NodeCategory — copy from a sibling kind
-  defaults: () => ({ /* every field except id/type */ }),
-  capabilities: { /* movable, selectable, duplicable, ... */ },
+  defaults: () => ({/* every field except id/type */}),
+  capabilities: {/* movable, selectable, duplicable, ... */},
   geometry: buildBeaconGeometry, // pure: (node, ctx) => Object3D
 }
 ```
@@ -78,10 +78,13 @@ export const beaconDefinition: NodeDefinition<typeof BeaconNode> = {
 - Museum maps are stored as Pascal JSON in `Museums.map`
   (`src/collections/Museums.ts:121`) and validated on read with
   `validateBuildJson()` (`TourNavigation.tsx:43`).
-- `src/components/pascal/MapViewer.tsx` is the only renderer: loads
-  `builtinPlugin`, parses each node with `AnyNode.parse()`, calls
+- `src/components/pascal/MapViewer.tsx` is the only renderer: loads the
+  render-only `renderPlugin` (`@pascal-app/nodes/render`, no editor code)
+  through `loadMuseumViewerPlugins()`; the map editor loads the full
+  `builtinPlugin` through `loadMuseumEditorPlugins()` (`src/lib/pascal/plugins.ts`:
+  never both in one page). It parses each node with `AnyNode.parse()`, calls
   `setScene(nodes, rootNodeIds, { collections, materials, installedPlugins,
-  hasExplicitPluginInstallState })`, then mounts `<Viewer>`.
+hasExplicitPluginInstallState })`, then mounts `<Viewer>`.
 - To show custom kinds in-app you must do **both**: `loadPlugin(customPlugin)`
   in `MapViewer` (or app bootstrap) **and** include the plugin id in the map's
   `installedPlugins`, or `isNodeKindEnabled()` hides the kind.
