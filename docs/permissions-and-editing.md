@@ -173,6 +173,10 @@ read-only in the admin and denied to every client write (field access
 `create`/`update: false`, and the `syncVisitableStops` hook drops whatever a
 save carries first), so only the server writes them.
 
+`tours.generation` (planner metadata and the `requestKey` `/api/plan-tour` reuses) is
+super-admin-only on `create` and `update`, so a client can't plant a tour as a cached plan;
+the planner writes it through the Local API.
+
 - **One definition.** `computeVisitableContentIds`
   (`src/lib/visitable-stops.ts`) builds navigation's own inputs (placed objects
   `museumPlacedObjects`, the objects that list each stop, readable stops) and

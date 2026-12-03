@@ -468,7 +468,14 @@ export const Tour: CollectionConfig = {
               // listed or searched (`LISTED_TOURS`, src/lib/visibility.ts).
               name: 'generation',
               type: 'group',
-              access: { update: ({ req }) => isSuperAdmin(req) },
+              // `create` too: Payload's field `update` access doesn't apply on create, so
+              // without it any user could POST a tour carrying another visitor's
+              // `requestKey` and have `/api/plan-tour` serve it to them (N64). The server
+              // writes it through the Local API, which overrides access.
+              access: {
+                create: ({ req }) => isSuperAdmin(req),
+                update: ({ req }) => isSuperAdmin(req),
+              },
               fields: [
                 { name: 'generated', type: 'checkbox', defaultValue: false },
                 { name: 'model', type: 'text' },
