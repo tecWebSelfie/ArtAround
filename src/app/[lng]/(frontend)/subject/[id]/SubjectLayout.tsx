@@ -117,9 +117,13 @@ export async function SubjectLayout({ view }: { view: SubjectView }) {
   )
 }
 
-/** Back and the language switcher as dark translucent pills over a picture. */
+/**
+ * Back as a dark translucent pill over a picture. Its fixed background
+ * replaces Mantine's subtle hover, so the pill darkens on hover itself, as
+ * the language switcher beside it does.
+ */
 const ON_PICTURE_CONTROLS =
-  '[&_.mantine-Button-root]:rounded-full [&_.mantine-Button-root]:bg-black/50 [&_.mantine-Button-root]:text-white [&_.mantine-Button-root]:backdrop-blur-sm'
+  '[&_.mantine-Button-root]:rounded-full [&_.mantine-Button-root]:bg-black/50 [&_.mantine-Button-root]:text-white [&_.mantine-Button-root]:backdrop-blur-sm [&_.mantine-Button-root]:transition-colors [&_.mantine-Button-root:hover]:bg-black/75'
 
 /**
  * The phone cover. Without a picture the kind's icon fills it and the text

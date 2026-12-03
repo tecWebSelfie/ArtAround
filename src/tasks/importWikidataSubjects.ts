@@ -162,6 +162,52 @@ async function findOrCreateSubject(
   return String(created.id)
 }
 
+/**
+ * Gives every subject that has a Q-id but no image its Commons image (P18),
+ * in one Wikidata request per 50 subjects. For databases imported before
+ * subjects had images: the seed runs it on every boot (the deploy's only
+ * way to run a data task), so production subjects get their pictures without
+ * re-importing their works. An image already set is never replaced. Subjects
+ * whose item has no P18 are asked again on the next run: one batched request,
+ * cheaper than storing a "none" marker.
+ */
+export async function backfillSubjectImages(
+  payload: PayloadRequest['payload'],
+  fetchImpl: FetchImpl = fetch,
+): Promise<number> {
+  const { docs } = await payload.find({
+    collection: 'subjects',
+    where: { wikidataId: { exists: true } },
+    select: { wikidataId: true, image: true },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const missing = docs.filter((subject) => subject.wikidataId && !subject.image)
+  if (missing.length === 0) return 0
+  // Only the claims are needed: one language keeps the answer small.
+  const entities = await getWikidataEntities(
+    missing.map((subject) => subject.wikidataId!),
+    ['en'],
+    fetchImpl,
+  )
+  let filled = 0
+  for (const subject of missing) {
+    const entity = entities.get(subject.wikidataId!)
+    const image = entity && imageFile(entity)
+    if (!image) continue
+    await payload.update({
+      collection: 'subjects',
+      id: subject.id,
+      data: { image },
+      depth: 0,
+      overrideAccess: true,
+    })
+    filled++
+  }
+  return filled
+}
+
 export const importWikidataSubjectsTask: TaskConfig<'importWikidataSubjects'> = {
   slug: 'importWikidataSubjects',
   label: 'Link a work to its author, movement and events from Wikidata',

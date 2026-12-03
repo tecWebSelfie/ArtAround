@@ -6,7 +6,7 @@ import {
   recordedWikidataFetch,
   searchWikidata,
 } from '@/lib/wikidata'
-import { importWikidataSubjects } from '@/tasks/importWikidataSubjects'
+import { backfillSubjectImages, importWikidataSubjects } from '@/tasks/importWikidataSubjects'
 import { commonsFilePage, commonsFileUrl } from '@/lib/commons'
 
 /**
@@ -64,8 +64,11 @@ function fakeRequest(work: { wikidataId?: string }) {
   const req = {
     payload: {
       findByID: async () => ({ id: 'o1', ...work }),
-      find: async ({ where }: { where: { wikidataId: { equals: string } } }) => ({
-        docs: subjects.filter((s) => s.wikidataId === where.wikidataId.equals),
+      // By Q-id (the import), or every subject that has one (the backfill).
+      find: async ({ where }: { where: { wikidataId: { equals?: string; exists?: true } } }) => ({
+        docs: subjects.filter((s) =>
+          where.wikidataId.exists ? !!s.wikidataId : s.wikidataId === where.wikidataId.equals,
+        ),
       }),
       create: async ({
         collection,
@@ -169,5 +172,28 @@ describe('importWikidataSubjects', () => {
       subjects: 0,
     })
     expect(writes).toEqual([])
+  })
+})
+
+describe('backfillSubjectImages', () => {
+  it('gives subjects without a picture their Commons image, leaving set ones alone', async () => {
+    const { req, writes, subjects } = fakeRequest({})
+    subjects.push(
+      { id: 'raphael', wikidataId: 'Q5597' },
+      // No P18 on Wikidata: nothing to write.
+      { id: 'style', wikidataId: 'Q1474884' },
+      // Already has one (or staff chose it): never replaced.
+      { id: 'set', wikidataId: 'Q5597', image: 'Chosen.jpg' },
+      { id: 'local', name: 'No Q-id' },
+    )
+    expect(await backfillSubjectImages(req.payload, fakeFetch)).toBe(1)
+    expect(writes).toEqual([
+      expect.objectContaining({
+        op: 'update',
+        collection: 'subjects',
+        id: 'raphael',
+        data: { image: 'Raffaello Sanzio.jpg' },
+      }),
+    ])
   })
 })

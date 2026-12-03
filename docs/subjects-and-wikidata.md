@@ -36,8 +36,12 @@ requirement; `docs/plan/requisiti-18-33.md`, point 5).
   (P135) and significant events (P793), one level only, reuses subjects with
   the same Q-id and creates the others with their names and descriptions in
   every app language Wikidata has (the translator fills the rest) and their
-  image (P18). A reused subject without an image gets it then, so subjects
-  imported before images were fill in on their works' next import.
+  image (P18). A reused subject without an image gets it then.
+- Subjects imported before images existed get theirs on every boot:
+  the seed runs `backfillSubjectImages` (`src/tasks/importWikidataSubjects.ts`),
+  one online `wbgetentities` request per 50 subjects without an image. An
+  image already set is never replaced; Wikidata unreachable only logs a
+  warning, and the next boot tries again.
 - A merged item: Wikidata follows the redirect and the work stores the current
   id.
 - `src/lib/wikidata.ts` is the client (`wbsearchentities`, `wbgetentities`),
