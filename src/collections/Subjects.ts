@@ -90,6 +90,17 @@ export const Subjects: CollectionConfig = {
     // Universal identifier; the current id when Wikidata merged the item.
     wikidataIdField('Wikidata item, e.g. Q5597 for Raphael.'),
     {
+      // A Commons file name, not an upload: shown from Commons through
+      // next/image with its attribution (src/lib/commons.ts).
+      name: 'image',
+      type: 'text',
+      required: false,
+      admin: {
+        description:
+          'Wikimedia Commons file name, e.g. "Raffaello Sanzio.jpg". Filled from Wikidata (P18) on import.',
+      },
+    },
+    {
       // Contents about this subject (an item about an artist, a style…).
       name: 'contents',
       type: 'relationship',

@@ -20,6 +20,14 @@ requirement; `docs/plan/requisiti-18-33.md`, point 5).
   `src/fields/wikidataId.ts`), not an index: most documents have no Q-id.
 - Only the Q-id is stored, no other identifiers (ULAN, AAT, VIAF): they stay
   one Wikidata request away.
+- `subjects.image`: the item's Wikimedia Commons image (P18; a portrait for a
+  person) as a file name, never copied into our uploads (the deploy folder's
+  disk quota). The subject page shows it through `next/image`
+  (`upload.wikimedia.org` in `next.config.ts` `remotePatterns`; URL and file
+  page in `src/lib/commons.ts`), so our server fetches, resizes and caches
+  it and visitors' browsers never contact Wikimedia; the credit line links
+  the file's Commons page (author, licence). Without one, or when Commons
+  can't be reached, the kind's icon stands in (`SubjectPicture`).
 
 ## Import
 
@@ -27,7 +35,9 @@ requirement; `docs/plan/requisiti-18-33.md`, point 5).
   (queue `wikidata`, every 10 s). It reads the work's author (P170), movement
   (P135) and significant events (P793), one level only, reuses subjects with
   the same Q-id and creates the others with their names and descriptions in
-  every app language Wikidata has (the translator fills the rest).
+  every app language Wikidata has (the translator fills the rest) and their
+  image (P18). A reused subject without an image gets it then, so subjects
+  imported before images were fill in on their works' next import.
 - A merged item: Wikidata follows the redirect and the work stores the current
   id.
 - `src/lib/wikidata.ts` is the client (`wbsearchentities`, `wbgetentities`),

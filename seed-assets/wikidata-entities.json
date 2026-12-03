@@ -43,7 +43,8 @@
       "hu": { "value": "itáliai festő" }
     },
     "claims": {
-      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Guido Reni - Self-portrait 2.jpg" } } }]
     }
   },
   "Q1103801": {
@@ -157,7 +158,8 @@
       "de": { "value": "zweite Phase der Renaissance" },
       "nl": { "value": "korte periode van ongeveer 1495 tot 1520" },
       "sv": { "value": "konstnärligt stilbildande epok" }
-    }
+    },
+    "claims": { "P18": [{ "mainsnak": { "datavalue": { "value": "God2-Sistine Chapel.png" } } }] }
   },
   "Q16038421": {
     "id": "Q16038421",
@@ -347,6 +349,9 @@
       "cs": { "value": "italský malíř" },
       "el": { "value": "Ιταλός ζωγράφος" },
       "sv": { "value": "italiensk målare och guldsmed" }
+    },
+    "claims": {
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Ritratto di Francesco Francia.jpg" } } }]
     }
   },
   "Q27345212": {
@@ -413,6 +418,9 @@
       "mt": { "value": "pittur Barokk minn Bologna, l-Italja (1557-1602)" },
       "hu": { "value": "olasz festő és rézmetsző" },
       "el": { "value": "Ιταλός ζωγράφος" }
+    },
+    "claims": {
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Carracci Self-portrait.jpg" } } }]
     }
   },
   "Q320118": {
@@ -453,6 +461,9 @@
       "sv": { "value": "nE" },
       "en": { "value": "Italian painter (1581–1641)" },
       "ga": { "value": "péintéir Iodálach (1581–1641)" }
+    },
+    "claims": {
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Dominique zampieri bm 116.jpg" } } }]
     }
   },
   "Q3213771": {
@@ -522,7 +533,8 @@
       "da": { "value": "italiensk maler (1591–1666)" }
     },
     "claims": {
-      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Self-portrait by Guercino.jpg" } } }]
     }
   },
   "Q3685503": {
@@ -593,7 +605,16 @@
       "hu": { "value": "olasz barokk festő" }
     },
     "claims": {
-      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }],
+      "P18": [
+        {
+          "mainsnak": {
+            "datavalue": {
+              "value": "Emilian School, 17th-century - Portrait of Ludovico Carracci.jpg"
+            }
+          }
+        }
+      ]
     }
   },
   "Q3842737": {
@@ -768,6 +789,13 @@
       "P135": [
         { "mainsnak": { "datavalue": { "value": { "id": "Q610687" } } }, "rank": "normal" },
         { "mainsnak": { "datavalue": { "value": { "id": "Q1474884" } } }, "rank": "normal" }
+      ],
+      "P18": [
+        {
+          "mainsnak": {
+            "datavalue": { "value": "Vecellio di Gregorio Tiziano - autoritratto.jpg" }
+          }
+        }
       ]
     }
   },
@@ -822,7 +850,8 @@
       "P135": [
         { "mainsnak": { "datavalue": { "value": { "id": "Q1404472" } } }, "rank": "normal" },
         { "mainsnak": { "datavalue": { "value": { "id": "Q1474884" } } }, "rank": "normal" }
-      ]
+      ],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Raffaello Sanzio.jpg" } } }]
     }
   },
   "Q5827": {
@@ -873,7 +902,8 @@
       "P135": [
         { "mainsnak": { "datavalue": { "value": { "id": "Q2478178" } } }, "rank": "normal" },
         { "mainsnak": { "datavalue": { "value": { "id": "Q4692" } } }, "rank": "normal" }
-      ]
+      ],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Pietro Perugino 031.jpg" } } }]
     }
   },
   "Q60840797": {
@@ -955,7 +985,8 @@
       "P135": [
         { "mainsnak": { "datavalue": { "value": { "id": "Q979160" } } }, "rank": "normal" },
         { "mainsnak": { "datavalue": { "value": { "id": "Q46825" } } }, "rank": "normal" }
-      ]
+      ],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Uffizi Giotto.jpg" } } }]
     }
   },
   "Q7824": {
@@ -1002,7 +1033,8 @@
       "et": { "value": "Itaalia maalikunstnik" }
     },
     "claims": {
-      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Annibale Carracci - Self-portrait.jpg" } } }]
     }
   },
   "Q891532": {
@@ -1074,7 +1106,8 @@
       "P135": [
         { "mainsnak": { "datavalue": { "value": { "id": "Q1474884" } } }, "rank": "normal" },
         { "mainsnak": { "datavalue": { "value": { "id": "Q131808" } } }, "rank": "normal" }
-      ]
+      ],
+      "P18": [{ "mainsnak": { "datavalue": { "value": "Parmigianino Selfportrait.jpg" } } }]
     }
   },
   "Q979160": {
@@ -1108,6 +1141,7 @@
       "da": { "value": "kulturel bevægelse forud for den italienske renæssance" },
       "nl": { "value": "stijlperiode" },
       "mt": { "value": "moviment kulturali ta' qabel ir-Rinaxximent Taljan" }
-    }
+    },
+    "claims": { "P18": [{ "mainsnak": { "datavalue": { "value": "San miniato.jpg" } } }] }
   }
 }

@@ -98,6 +98,14 @@ const nextConfig: NextConfig = {
         hostname: 'byrpxoiotywskoojsrzd.supabase.co',
         pathname: '/storage/v1/object/public/items/**',
       },
+      // Subjects' pictures, referenced on Wikimedia Commons by file name
+      // (src/lib/commons.ts): fetched, resized and cached by our server, so
+      // visitors' browsers never contact Wikimedia.
+      {
+        protocol: 'https',
+        hostname: 'upload.wikimedia.org',
+        pathname: '/wikipedia/commons/**',
+      },
     ],
   },
   webpack: (webpackConfig) => {

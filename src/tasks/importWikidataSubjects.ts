@@ -1,6 +1,7 @@
 import {
   claimIds,
   getWikidataEntities,
+  imageFile,
   localizedTexts,
   SUBJECT_PROPERTIES,
   type SubjectKind,
@@ -26,7 +27,8 @@ type FetchImpl = typeof fetch
  * significant events (P793), one level deep — the author's own teacher is
  * not imported. A subject that already exists (same Q-id) is reused;
  * otherwise it is created with its name and description in every app
- * language Wikidata has, so those need no machine translation.
+ * language Wikidata has, so those need no machine translation, and its
+ * Commons image (P18) when it has one.
  *
  * If Wikidata has merged the work's item into another, the work's
  * `wikidataId` is updated to the current id. Queued by the `objects` hook
@@ -102,6 +104,7 @@ async function findOrCreateSubject(
   entity: Parameters<typeof localizedTexts>[0],
 ): Promise<string | null> {
   const { payload } = req
+  const image = imageFile(entity)
   const { docs } = await payload.find({
     collection: 'subjects',
     where: { wikidataId: { equals: wikidataId } },
@@ -110,7 +113,22 @@ async function findOrCreateSubject(
     overrideAccess: true,
     req,
   })
-  if (docs[0]) return String(docs[0].id)
+  const existing = docs[0]
+  if (existing) {
+    // Subjects imported before pictures were get theirs on the next import;
+    // one already set (or chosen by staff) is left alone.
+    if (image && !existing.image) {
+      await payload.update({
+        collection: 'subjects',
+        id: existing.id,
+        data: { image },
+        depth: 0,
+        overrideAccess: true,
+        req,
+      })
+    }
+    return String(existing.id)
+  }
 
   const texts = localizedTexts(entity, LANGUAGES)
   // English first (the source locale), else any language Wikidata has.
@@ -124,6 +142,7 @@ async function findOrCreateSubject(
       wikidataId,
       name: source.name,
       description: source.description?.slice(0, 500),
+      image,
       importedFromWikidata: true,
     },
     overrideAccess: true,
