@@ -26,7 +26,7 @@ async function lockedVictim() {
     sandbox.user('qa1202-victim'),
     sandbox.user('qa1202-atk'),
   ])
-  const username = victim.email.split('@')[0]
+  const username = victim.email.split('@')[0]!
   await badLogins(username, 5)
   const locked = await call('POST', '/api/users/login', {
     body: { username, password: 'Passw0rd!x' },

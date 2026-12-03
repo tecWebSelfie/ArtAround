@@ -41,7 +41,7 @@ describe('the group cookie of a private tour', () => {
     })
     const cookie = join.headers
       .getSetCookie()
-      .map((line) => line.split(';')[0])
+      .map((line) => line.split(';')[0]!)
       .find((pair) => pair.startsWith('aa-group-tour='))!
     expect((await call('GET', `/api/tours/${tourId}`, { cookie })).status).toBe(200)
 

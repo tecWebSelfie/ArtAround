@@ -110,7 +110,7 @@ describe('quiz attempts and the deletion of their tour or user', () => {
     const admin = await sandbox.admin()
     const before = await attemptsOf(`where[token][equals]=${token}`)
     expect(before).toHaveLength(1)
-    expect(before[0].user).toBe(author.id)
+    expect(before[0]!.user).toBe(author.id)
 
     expect((await call('DELETE', `/api/users/${author.id}`, { token: admin })).status).toBe(200)
 

@@ -51,7 +51,7 @@ describe('opening a room with only the group cookie', () => {
     })
     const cookie = join.headers
       .getSetCookie()
-      .map((line) => line.split(';')[0])
+      .map((line) => line.split(';')[0]!)
       .find((pair) => pair.startsWith('aa-group-tour='))!
     expect(cookie).toBeTruthy()
     expect((await call('GET', `/api/tours/${tourId}`, { cookie })).status).toBe(200)

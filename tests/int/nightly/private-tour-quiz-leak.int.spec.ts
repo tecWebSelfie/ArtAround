@@ -113,7 +113,7 @@ describe('quiz of a private tour', () => {
         const res = await fetch(BASE + path, { headers: cookie ? { cookie } : {} })
         const html = await res.text()
         expect(html).not.toContain(tour.title)
-        expect(html).not.toContain(tour.questions[0].prompt)
+        expect(html).not.toContain(tour.questions[0]!.prompt)
         expect(res.status).toBe(404)
       }
     }
@@ -123,7 +123,7 @@ describe('quiz of a private tour', () => {
     const author = await sandbox.user('quizowner')
     const [open, tour] = await Promise.all([quizTour(author, false), quizTour(author, true)])
     const ids = await actionIds(open.tourId)
-    const [q1] = tour.questions
+    const [q1] = tour.questions as [(typeof tour.questions)[number]]
     // The option keys are the HMACs the page would have sent.
     const check = await action(ids.check, tour.tourId, {
       tourId: tour.tourId,
@@ -139,7 +139,10 @@ describe('quiz of a private tour', () => {
     const author = await sandbox.user('quizowner')
     const [open, tour] = await Promise.all([quizTour(author, false), quizTour(author, true)])
     const ids = await actionIds(open.tourId)
-    const [q1, q2] = tour.questions
+    const [q1, q2] = tour.questions as [
+      (typeof tour.questions)[number],
+      (typeof tour.questions)[number],
+    ]
     const submit = await action(ids.submit, tour.tourId, {
       tourId: tour.tourId,
       lng: 'en',
@@ -165,7 +168,7 @@ describe('quiz of a private tour', () => {
     const mine = await quizTour(other, false)
     const patch = await call('PATCH', `/api/tours/${mine.tourId}`, {
       token: other.token,
-      body: { quiz: { questions: [priv.questions[0].id] } },
+      body: { quiz: { questions: [priv.questions[0]!.id] } },
     })
     expect(patch.status).toBe(400)
     expect(JSON.stringify(patch.json)).not.toContain(priv.title)

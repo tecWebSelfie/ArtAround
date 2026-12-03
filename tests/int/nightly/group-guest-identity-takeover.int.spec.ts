@@ -31,7 +31,7 @@ afterAll(async () => {
 })
 
 const subOf = (jwt: string) =>
-  JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString()).sub
+  JSON.parse(Buffer.from(jwt.split('.')[1]!, 'base64url').toString()).sub
 
 describe('guest identity of a group room', () => {
   it('cannot be claimed by another device that has read it', async () => {

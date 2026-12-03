@@ -52,7 +52,7 @@ test('a guest ignores a host path that is not a location of the group tour', asy
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'X-Host-Key': key,
+          'X-Host-Key': key!,
           'X-Guest-Id': 'qa-host-0001',
         },
         body: JSON.stringify({ room_name: roomCode, participant_name: 'Host' }),

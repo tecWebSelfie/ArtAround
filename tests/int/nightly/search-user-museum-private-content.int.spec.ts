@@ -39,7 +39,7 @@ describe('people search in museum mode', () => {
       body: { description: 'qa profile' },
     })
     expect(save.status).toBe(200)
-    const username = owner.email.split('@')[0]
+    const username = owner.email.split('@')[0]!
 
     // Control: the people search finds the user outside museum mode (their id is in a link).
     expect(await page(username)).toContain(owner.id)
