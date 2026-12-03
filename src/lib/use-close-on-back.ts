@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 /** Key of the history state that marks an entry pushed by an open overlay. */
 const STATE_KEY = '__closeOnBack'
@@ -19,9 +19,13 @@ const STATE_KEY = '__closeOnBack'
  * history. If something navigated meanwhile (a link inside the overlay,
  * `router.push`), the current entry is no longer the overlay's and history is
  * left alone.
+ *
+ * The entry's marker is a fresh nonce per push, not something stable like
+ * `useId()` (identical on every page load): a reload keeps the old entry's
+ * state, so with a stable marker Back after "open, reload, open again" would
+ * land on that stale entry, take it for the overlay's own and not close.
  */
 export function useCloseOnBack(opened: boolean, close: () => void) {
-  const marker = useId()
   // The latest `close`, without re-pushing an entry when its identity changes.
   const closeRef = useRef(close)
   useEffect(() => {
@@ -30,6 +34,8 @@ export function useCloseOnBack(opened: boolean, close: () => void) {
 
   useEffect(() => {
     if (!opened) return
+    // Unique to this open, so an entry left over from before a reload never matches.
+    const marker = crypto.randomUUID()
     const isOurs = () =>
       (window.history.state as Record<string, unknown> | null)?.[STATE_KEY] === marker
     window.history.pushState({ [STATE_KEY]: marker }, '')
@@ -45,5 +51,5 @@ export function useCloseOnBack(opened: boolean, close: () => void) {
       // Closed by other means while still on the overlay's entry: drop it.
       if (!poppedByBack && isOurs()) window.history.back()
     }
-  }, [opened, marker])
+  }, [opened])
 }
