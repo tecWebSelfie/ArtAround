@@ -146,3 +146,24 @@ describe('flat work on the map', () => {
     expect(upgradeDefaultModelNode(node, painting)).toBe(node)
   })
 })
+
+// Regression: the jobs read rule listed the Mint workflows by hand, so the
+// browser never saw a flat work's job finish and the modal kept waiting
+// (the model was saved in 20 s).
+describe('model jobs the requester may read', () => {
+  it('include every model workflow, the flat work’s too', async () => {
+    const { MODEL_WORKFLOWS } = await import('@/lib/model-generation')
+    const jobs = (await (await import('@/payload.config')).default).collections.find(
+      (collection) => collection.slug === 'payload-jobs',
+    )!
+    const rule = await (jobs.access.read as (args: unknown) => unknown)({
+      req: { user: { id: 'user' } },
+    })
+    expect(rule).toEqual({
+      and: [
+        { workflowSlug: { in: [...MODEL_WORKFLOWS] } },
+        { 'input.requestedBy': { equals: 'user' } },
+      ],
+    })
+  })
+})

@@ -38,6 +38,7 @@ import { sv } from '@payloadcms/translations/languages/sv'
 import IsoCodes from 'iso-639-1'
 import { mintEndpoints } from './endpoints/mint'
 import { generateObjectModelWorkflow } from './jobs/generateObjectModelWorkflow'
+import { MODEL_WORKFLOWS } from './lib/model-generation'
 import {
   finalizeObjectModelWorkflow,
   flatArtworkModelWorkflow,
@@ -330,7 +331,9 @@ export default buildConfig({
           req.user
             ? {
                 and: [
-                  { workflowSlug: { in: ['interactiveObjectModel', 'finalizeObjectModel'] } },
+                  // Every model workflow (`MODEL_WORKFLOWS`): the modal and the
+                  // notifier follow the user's jobs through this rule.
+                  { workflowSlug: { in: [...MODEL_WORKFLOWS] } },
                   { 'input.requestedBy': { equals: String(req.user.id) } },
                 ],
               }
