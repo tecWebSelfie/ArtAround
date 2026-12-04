@@ -35,7 +35,8 @@ export const NeedsModel: Story = {
 export const Ready: Story = {
   parameters: { msw: { handlers: modelGenerationHandlers('ready') } },
   play: async ({ canvas }) => {
-    await expect(canvas.findByRole('img', { name: 'Attic amphora' })).resolves.toBeVisible()
+    // The tile is one button named by the object (its thumbnail is decorative).
+    await expect(canvas.findByRole('button', { name: 'Attic amphora' })).resolves.toBeVisible()
   },
 }
 export const Empty: Story = {

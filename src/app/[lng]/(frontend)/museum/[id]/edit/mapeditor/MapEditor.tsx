@@ -7,6 +7,7 @@ import { MuseumCreationToolbar } from '@/components/pascal/MuseumCreationToolbar
 import { MuseumServicesPanel } from '@/components/pascal/MuseumServicesPanel'
 import { MuseumServicesToolbar } from '@/components/pascal/MuseumServicesToolbar'
 import { MapLoading } from '@/components/pascal/MapLoading'
+import { ModelGenerationNotifier } from '@/components/pascal/ModelGenerationNotifier'
 import { loadableMap } from '@/lib/pascal/loadable-map'
 import { loadMuseumEditorPlugins } from '@/lib/pascal/plugins'
 import { builtinPlugin } from '@pascal-app/nodes'
@@ -111,16 +112,7 @@ export function MapEditor({
 
   const [ready, setReady] = useState(false)
 
-  // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
-  // ancestor, and its menus and tooltips portal to <body>, so the editor
-  // keeps the dark chrome it always had by marking the body while mounted.
-  // A body that was already dark (set by something else) stays dark after.
-  useEffect(() => {
-    const { classList } = document.body
-    if (classList.contains('dark')) return
-    classList.add('dark')
-    return () => classList.remove('dark')
-  }, [])
+  useDarkEditorScheme()
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
@@ -190,7 +182,10 @@ export function MapEditor({
   return (
     <EditorMuseumContext.Provider value={museumId}>
       <EditorViewerContext.Provider value={viewer}>
-        <Box className="h-dvh">
+        {/* `map-editor` scopes the globals.css rule hiding Pascal's Plugins entry. */}
+        {/* Generations go on after their modal closes: this tells the user when one is ready. */}
+        <ModelGenerationNotifier onOpen={openGeneration} />
+        <Box className="map-editor h-dvh">
           <Editor
             sidebarTabs={[
               {
@@ -231,4 +226,44 @@ export function MapEditor({
       </EditorViewerContext.Provider>
     </EditorMuseumContext.Provider>
   )
+}
+
+/**
+ * The editor's dark scheme, for Pascal and Mantine alike, while it is mounted.
+ */
+function useDarkEditorScheme() {
+  // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
+  // ancestor, and its menus and tooltips portal to <body>, so the editor
+  // keeps the dark chrome it always had by marking the body while mounted.
+  // A body that was already dark (set by something else) stays dark after.
+  // Mantine follows suit: its panels, modals and notifications would
+  // otherwise stay light (the visitor's system scheme) over the dark editor,
+  // light cards and saturated buttons on the neutral chrome. Only the
+  // attribute is set, not Mantine's stored preference (`setColorScheme`
+  // would keep the rest of the app dark after a closed tab). Mantine's
+  // provider writes the attribute too (after this effect on the first mount,
+  // and on a system scheme change), so an observer puts dark back and keeps
+  // the provider's latest value to restore when the editor unmounts.
+  useEffect(() => {
+    const { classList } = document.body
+    const root = document.documentElement
+    const attribute = 'data-mantine-color-scheme'
+    let restore = root.getAttribute(attribute)
+    const forceDark = () => {
+      const current = root.getAttribute(attribute)
+      if (current === 'dark') return
+      restore = current
+      root.setAttribute(attribute, 'dark')
+    }
+    forceDark()
+    const observer = new MutationObserver(forceDark)
+    observer.observe(root, { attributes: true, attributeFilter: [attribute] })
+    const addedDark = !classList.contains('dark')
+    if (addedDark) classList.add('dark')
+    return () => {
+      observer.disconnect()
+      if (addedDark) classList.remove('dark')
+      if (restore) root.setAttribute(attribute, restore)
+    }
+  }, [])
 }

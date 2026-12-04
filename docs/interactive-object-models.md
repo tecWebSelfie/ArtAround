@@ -1,9 +1,13 @@
 # Interactive object models
 
-The map editor's Mantine button opens Pascal's existing ItemsPanel. Ready objects
-use Pascal's built-in cards and placement tool. Objects without models appear in
-an adjacent collapsible list with Generate actions. Create and Generate open the
-same Mantine modal, using useForm, Dropzone, and notifications.
+The map editor's "Objects" panel (`ObjectCatalogPanel`) is our own Mantine
+panel: full-width "Create a new object" and "Browse the catalog" buttons, a
+search field, the collapsible "Needs a model" list with Generate actions, and
+a grid of object tiles. It no longer wraps Pascal's `ItemsPanel`, whose
+category row (a two-letter tile for our one category) and Library / Community
+/ Mine chips can't be turned off; a tile still calls Pascal's
+`activateCatalogItem()`, so placement is Pascal's own flow. Create and
+Generate open the same Mantine modal, using useForm and Dropzone.
 
 ## Flow
 
@@ -23,7 +27,13 @@ same Mantine modal, using useForm, Dropzone, and notifications.
    preview job. The endpoint derives the Mint operation ID from that job.
 6. Finalization approves Mint, waits for the final model and settled credits,
    then reuses `persistMintModelAssets` to save the GLB and link `Object.model`.
-7. When the final job completes, the client invalidates the object and catalog
+7. `ModelGenerationNotifier`, mounted once by the editor, polls the user's
+   running model jobs (`startedModelJobsOptions`) and shows a Mantine
+   notification when one moves on: "Preview ready" (the generation waits for
+   the user's review: no final model until they approve), "Model ready", or a
+   failure with Mint's message. Its button reopens the object's modal, which
+   resumes at the job's current step. The modal itself shows no notification.
+8. When the final job completes, the client invalidates the object and catalog
    queries. Position calls Pascal's `activateCatalogItem()` with the saved asset.
    Pascal owns cursor placement, commit, cancel, undo, and scene-node creation.
    The editor's existing save callback persists the museum map.
@@ -75,12 +85,21 @@ changes, update `DEFAULT_MODEL_DIMENSIONS` in `object-assets.ts`.
 - The narrow `/api/mint/v1` bridge uses generated SDK calls with server-only
   credentials for reference uploads and fresh operation/model reads.
 
+## Credits
+
+`startMintModelGeneration` checks Mint's `totalAvailable` credits (the monthly
+allowance plus the top-up balance) against the estimate's `requiredToStart`,
+and refuses estimates above a fixed cap. It used to take the minimum with
+`monthlyRemaining`, which is 0 for an account with top-up credits and no
+monthly plan, so every generation failed and objects kept the standee.
+
 ## Runtime and retry behavior
 
 Payload's existing in-process autoRun checks the interactive queue every five
 seconds as a backup to the browser's immediate runner request. The deployed
 Next.js process must stay running. Closing the modal does not cancel server work;
-reopening restores the latest job. At preview, Mint waits for user approval.
+reopening restores the latest job, and the notifier tells the user when to come
+back. At preview, Mint waits for user approval.
 After approval, finalization can finish while the editor is closed.
 
 Stable command IDs deduplicate retries; Mint idempotency keys protect remote

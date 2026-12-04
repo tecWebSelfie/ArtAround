@@ -15,6 +15,8 @@ import type { Object as MuseumObject } from '@/payload-types'
 
 export const objectLibraryKey = ['object-library'] as const
 export const objectModelJobKey = (objectId: string) => ['object-model-job', objectId] as const
+/** Prefix of `startedModelJobsOptions`: a new generation command refreshes it. */
+export const startedModelJobsKey = ['started-model-jobs'] as const
 
 export function objectLibraryOptions(search = '', page = 1) {
   return queryOptions({
@@ -106,6 +108,47 @@ export function modelGenerationOptions(objectId: string, queryClient: QueryClien
   })
 }
 
+/**
+ * The signed-in user's model jobs still running or changed since `since`,
+ * for `ModelGenerationNotifier` (running ones include generations started
+ * before a reload). Payload only returns the requester's own interactive
+ * jobs. Polled while one is still running; idle otherwise, until a new
+ * command (`modelGenerationMutationOptions`) refreshes it.
+ */
+export function startedModelJobsOptions(since: string) {
+  return queryOptions({
+    queryKey: [...startedModelJobsKey, since],
+    staleTime: 0,
+    queryFn: async ({ signal }) =>
+      (
+        await payloadSdk.find(
+          {
+            collection: 'payload-jobs',
+            depth: 0,
+            limit: 20,
+            sort: '-createdAt',
+            where: {
+              and: [
+                { workflowSlug: { in: [...MODEL_WORKFLOWS] } },
+                {
+                  or: [
+                    {
+                      and: [{ completedAt: { exists: false } }, { hasError: { not_equals: true } }],
+                    },
+                    { updatedAt: { greater_than_equal: since } },
+                  ],
+                },
+              ],
+            },
+          },
+          { signal },
+        )
+      ).docs as ObjectModelJob[],
+    refetchInterval: (query) =>
+      query.state.data?.some((job) => !job.completedAt && !job.hasError) ? 3_000 : false,
+  })
+}
+
 export function modelGenerationMutationOptions(queryClient: QueryClient) {
   return mutationOptions({
     mutationKey: ['object-model-generation'],
@@ -127,6 +170,7 @@ export function modelGenerationMutationOptions(queryClient: QueryClient) {
     onSuccess: (job) => {
       queryClient.setQueryData([...objectModelJobKey(job.input.objectId), undefined], job)
       queryClient.setQueryData([...objectModelJobKey(job.input.objectId), String(job.id)], job)
+      void queryClient.invalidateQueries({ queryKey: startedModelJobsKey })
       // Built-in runner starts queued work now; autoRun is the server-side backup.
       // Its HTTP response waits for execution, so don't await it in the mutation.
       void payloadSdk

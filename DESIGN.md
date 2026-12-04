@@ -553,7 +553,9 @@ The museum color is its own section on the museum's Info tab, director only (`Mu
 
 ### Museum services toolbar and panel (staff map editor)
 
-This is the right-hand mirror of the creation toolbar: a vertical `Paper` with a `role="group"` label holding 44px `ActionIcon`s in marker colors. Service icons are `default` at rest and `light` with `aria-pressed` when they filter the panel; a `Divider` separates them from the entrance/exit placement tools. The sidebar panel lists service cards with the unplaced ones first. Each card has a round marker-colored action, filled when the service still needs placing and light with `MapPinPlus` once placed, an opening-hours field, and a subtle red remove.
+This is the right-hand mirror of the creation toolbar: a vertical `Paper` with a `role="group"` label holding 44px `ActionIcon`s in marker colors. Service icons are `default` and open the sidebar panel at that service's section (they don't filter it); a `Divider` separates them from the entrance/exit placement tools. The sidebar panel lists every service, one section per type (marker-colored icon, `sm` 600 title, count badge, `default` add action), the unplaced ones first in each. Each card has a round marker-colored action with the service's own icon, filled when the service still needs placing and light once placed, an opening-hours field, and a subtle red remove. The creation toolbar sits on the left, centered in the band below Pascal's level selector (which the host can't move) and above the compass.
+
+**The Dark Editor Rule.** While the map editor is mounted, Mantine is dark too (`data-mantine-color-scheme` forced on `<html>`, restored on leaving; never the stored preference), so its panels, modals and notifications match Pascal's dark-neutral chrome. Editor panels use `default`/`subtle` buttons; the primary fill is kept for the one main action of a modal. Pascal's Plugins side-menu entry is hidden (globals.css, `.map-editor`): staff can't install plugins.
 
 ### Directions strip (`DirectionsBar`)
 

@@ -5,19 +5,19 @@ import { museumPickerHref } from '@/lib/museum-picker'
 import { useEditorMuseum, useEditorViewer } from '@/lib/pascal/editor-viewer'
 import { objectAsset, placeableObjectAsset } from '@/lib/pascal/object-assets'
 import type { Object as MuseumObject } from '@/payload-types'
-import { Button, Group, Pagination } from '@mantine/core'
+import type { AssetInput } from '@pascal-app/core'
+import { Button, Image, Pagination, Stack, Text, TextInput } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useModals } from '@mantine/modals'
-import { Search } from 'lucide-react'
+import { Library, Plus, Search, Sparkles } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
 import { useParams } from 'next/navigation'
-import { activateCatalogItem, ItemsPanel } from '@pascal-app/editor'
+import { activateCatalogItem, useEditor } from '@pascal-app/editor'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ObjectModelGeneration } from './ObjectModelGeneration'
-import styles from './object-catalog.module.css'
 
 /**
  * Opens the new-object / generate-model modal; "Position" puts the result in
@@ -49,6 +49,14 @@ export function useObjectGeneration() {
   }
 }
 
+/**
+ * The editor's "Objects" panel: create or browse objects, search them, list
+ * the ones still without a Mint model, and pick one to place. Our own grid
+ * rather than Pascal's `ItemsPanel`: that panel always shows a category row
+ * (a two-letter "OB"/"OG" tile for our single category) and Library /
+ * Community / Mine chips that mean nothing here, and has no prop to drop them.
+ * Picking a tile is still Pascal's flow (`activateCatalogItem`).
+ */
 export function ObjectCatalogPanel() {
   const { t } = useTranslation('map-editor')
   const { lng } = useParams<{ lng: string }>()
@@ -57,6 +65,7 @@ export function ObjectCatalogPanel() {
   const [debouncedSearch] = useDebouncedValue(search, 300)
   const [page, setPage] = useState(1)
   const library = useQuery(objectLibraryOptions(debouncedSearch, page))
+  const selectedId = useEditor((state) => state.selectedItem?.id)
   const objects = library.data?.docs ?? []
   // Every object is placeable: without a Mint model (failed, pending or never
   // generated) it is placed as the default info standee, and the model swaps in
@@ -66,86 +75,96 @@ export function ObjectCatalogPanel() {
   const missing = objects.filter((object) => !objectAsset(object))
   const openGeneration = useObjectGeneration()
   return (
-    <section className={styles.panel} aria-label={t('Object catalog')}>
-      <header className={styles.header}>
-        <h2>{t('Objects')}</h2>
-        <Group gap="xs">
-          <Button size="xs" onClick={() => openGeneration()} type="button">
-            {t('Create a new object')}
-          </Button>
-          {/* The full-page catalog (filters, descriptions, "On show"): picking
+    // The editor's panel header already names the tab, so no heading here.
+    <section className="flex h-full min-h-0 flex-col" aria-label={t('Object catalog')}>
+      <Stack gap="xs" p="sm" className="shrink-0">
+        {/* One full-width row each: the labels never clip in a narrow sidebar. */}
+        <Button
+          fullWidth
+          variant="default"
+          leftSection={<Plus size={16} aria-hidden />}
+          onClick={() => openGeneration()}
+          type="button"
+        >
+          {t('Create a new object')}
+        </Button>
+        {/* The full-page catalog (filters, descriptions, "On show"): picking
             an object there comes back here with it in hand. */}
-          {museumId && (
-            <Button
-              size="xs"
-              variant="light"
-              component={ProgressLink}
-              href={museumPickerHref(lng, museumId) as Route}
-              leftSection={<Search size={14} aria-hidden />}
-            >
-              {t('Browse the catalog')}
-            </Button>
-          )}
-        </Group>
-      </header>
-      {library.isPending ? (
-        <p className={styles.header} role="status">
-          {t('Loading objects…')}
-        </p>
-      ) : null}
-      {library.isError ? (
-        <p className={styles.header} role="alert">
-          {t('Could not load objects.')}{' '}
-          <Button variant="default" onClick={() => library.refetch()} type="button">
-            {t('Retry')}
+        {museumId && (
+          <Button
+            fullWidth
+            variant="subtle"
+            color="gray"
+            component={ProgressLink}
+            href={museumPickerHref(lng, museumId) as Route}
+            leftSection={<Library size={16} aria-hidden />}
+          >
+            {t('Browse the catalog')}
           </Button>
-        </p>
-      ) : null}
-      {missing.length > 0 ? (
-        <details className={styles.needs} open>
-          <summary>
-            {t('Needs a model')} ({missing.length})
-          </summary>
-          <ul className={styles.list}>
-            {missing.map((object) => (
-              <li key={object.id}>
-                <span>{object.name}</span>
-                <Button
-                  aria-label={t('Generate model for {{name}}', { name: object.name })}
-                  size="xs"
-                  variant="light"
-                  onClick={() => openGeneration(object)}
-                  type="button"
-                >
-                  {t('Generate model')}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-      <div className={styles.catalog}>
-        <ItemsPanel
-          showSourceFilter
-          leadingTile={
-            <Button size="xs" onClick={() => openGeneration()} type="button">
-              {t('Create a new object')}
-            </Button>
-          }
-          items={assets}
-          functionTree={[{ slug: 'museum-objects', name: t('Objects'), children: [] }]}
-          onSearchChange={(value) => {
-            setSearch(value)
+        )}
+        <TextInput
+          aria-label={t('Search objects')}
+          placeholder={t('Search objects')}
+          leftSection={<Search size={14} aria-hidden />}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.currentTarget.value)
             setPage(1)
           }}
-          searchResults={library.isFetching ? null : assets}
-          emptyState={
-            <p className={styles.header}>{t('No models ready to position. Create one above.')}</p>
-          }
+        />
+      </Stack>
+      {library.isError ? (
+        <Text role="alert" size="sm" px="sm" pb="sm">
+          {t('Could not load objects.')}{' '}
+          <Button size="xs" variant="default" onClick={() => library.refetch()} type="button">
+            {t('Retry')}
+          </Button>
+        </Text>
+      ) : null}
+      <div className="min-h-0 flex-1 overflow-y-auto border-(--mantine-color-default-border) border-t">
+        {missing.length > 0 ? (
+          // Open while short; a long list starts folded so the tiles below stay in reach.
+          <details
+            className="border-(--mantine-color-default-border) border-b p-(--mantine-spacing-sm)"
+            open={missing.length <= 5}
+          >
+            <summary className="cursor-pointer font-semibold text-sm">
+              {t('Needs a model')} ({missing.length})
+            </summary>
+            <ul className="m-0 mt-(--mantine-spacing-xs) list-none p-0">
+              {missing.map((object) => (
+                <li
+                  key={object.id}
+                  className="flex items-center justify-between gap-(--mantine-spacing-sm) py-(--mantine-spacing-xs)"
+                >
+                  <Text size="sm" className="min-w-0 [overflow-wrap:anywhere]">
+                    {object.name}
+                  </Text>
+                  <Button
+                    aria-label={t('Generate model for {{name}}', { name: object.name })}
+                    size="xs"
+                    variant="default"
+                    className="shrink-0"
+                    leftSection={<Sparkles size={14} aria-hidden />}
+                    onClick={() => openGeneration(object)}
+                    type="button"
+                  >
+                    {t('Generate model')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+        <ObjectTiles
+          assets={assets}
+          loading={library.isPending}
+          failed={library.isError}
+          selectedId={selectedId}
         />
       </div>
       {library.data && library.data.totalPages > 1 ? (
-        <nav className={styles.footer} aria-label={t('Object pages')}>
+        <nav className="shrink-0 p-(--mantine-spacing-sm)" aria-label={t('Object pages')}>
           <Pagination
             total={library.data.totalPages}
             value={page}
@@ -169,5 +188,61 @@ export function ObjectCatalogPanel() {
         </nav>
       ) : null}
     </section>
+  )
+}
+
+/**
+ * The objects to place, as Pascal's own tile look (square thumbnail, name
+ * below) in a grid that fits as many columns as the sidebar's width allows.
+ */
+function ObjectTiles({
+  assets,
+  loading,
+  failed,
+  selectedId,
+}: {
+  assets: AssetInput[]
+  loading: boolean
+  failed: boolean
+  /** The catalog item in Pascal's hand, if any. */
+  selectedId?: string
+}) {
+  const { t } = useTranslation('map-editor')
+  if (loading)
+    return (
+      <Text role="status" size="sm" c="dimmed" p="sm">
+        {t('Loading objects…')}
+      </Text>
+    )
+  if (assets.length === 0)
+    return failed ? null : (
+      <Text size="sm" c="dimmed" p="sm">
+        {t('No models ready to position. Create one above.')}
+      </Text>
+    )
+  return (
+    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-(--mantine-spacing-xs) p-(--mantine-spacing-sm)">
+      {assets.map((asset) => (
+        <li key={asset.id}>
+          <button
+            type="button"
+            aria-pressed={selectedId === asset.id}
+            onClick={() => activateCatalogItem(asset)}
+            className="flex w-full cursor-pointer flex-col gap-1.5 rounded-(--mantine-radius-md) border-0 bg-transparent p-1.5 text-start text-(--mantine-color-text) transition-colors hover:bg-(--mantine-color-default-hover) aria-pressed:bg-(--mantine-color-default-hover) aria-pressed:outline-2 aria-pressed:outline-(--mantine-primary-color-filled) focus-visible:outline-2 focus-visible:outline-(--mantine-primary-color-filled)"
+          >
+            {/* Decorative: the name below already labels the button. */}
+            <Image
+              alt=""
+              src={asset.thumbnail}
+              loading="lazy"
+              radius="sm"
+              fit="cover"
+              className="aspect-square w-full bg-(--mantine-color-default)"
+            />
+            <span className="line-clamp-2 text-xs font-medium">{asset.name}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }

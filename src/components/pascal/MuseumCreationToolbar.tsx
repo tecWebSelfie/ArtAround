@@ -17,7 +17,6 @@ import {
 } from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import styles from './museum-creation-toolbar.module.css'
 
 export function MuseumCreationToolbar() {
   const { t } = useTranslation('map-editor')
@@ -66,77 +65,93 @@ export function MuseumCreationToolbar() {
   if (readOnly || hidden) return null
 
   return (
-    <Paper className={styles.toolbar} role="group" aria-label={t('Museum creation tools')}>
-      <Tooltip label={t('Select objects')} position="right">
-        <ActionIcon
-          aria-label={t('Select objects')}
-          aria-pressed={toolMode.mode === 'select'}
-          variant={toolMode.mode === 'select' ? 'light' : 'default'}
-          size={44}
-          type="button"
-          onClick={() => armToolMode({ mode: 'select' })}
-        >
-          <MousePointer2 size={20} />
-        </ActionIcon>
-      </Tooltip>
-      {buildingTools.map(({ tool, label, Icon }) => (
-        <Tooltip key={tool} label={label} position="right">
+    // Centered in the band below Pascal's floating level selector (pinned at
+    // the scene's top left, growing with each level, and not movable by the
+    // host) and above the compass: well clear of the selector instead of
+    // touching it. Only the toolbar takes pointer events; it scrolls when the
+    // band is shorter than it (a low window).
+    <div className="pointer-events-none absolute top-36 bottom-16 left-3 flex items-center">
+      <Paper
+        withBorder
+        shadow="xs"
+        radius="md"
+        className="pointer-events-auto flex max-h-full flex-col gap-1.5 overflow-y-auto p-1.5 [&>*]:shrink-0"
+        role="group"
+        aria-label={t('Museum creation tools')}
+      >
+        <Tooltip label={t('Select objects')} position="right">
           <ActionIcon
-            aria-label={label}
-            aria-pressed={toolMode.mode === 'build' && toolMode.tool === tool}
-            variant={toolMode.mode === 'build' && toolMode.tool === tool ? 'light' : 'default'}
+            aria-label={t('Select objects')}
+            aria-pressed={toolMode.mode === 'select'}
+            variant={toolMode.mode === 'select' ? 'light' : 'default'}
             size={44}
             type="button"
-            disabled={!levelId}
-            onClick={() => armToolMode({ mode: 'build', tool })}
+            onClick={() => armToolMode({ mode: 'select' })}
           >
-            <Icon size={20} />
+            <MousePointer2 size={20} />
           </ActionIcon>
         </Tooltip>
-      ))}
-      <FileButton
-        accept="image/svg+xml,image/png,image/jpeg,image/webp"
-        disabled={!levelId || floorplan.isPending}
-        resetRef={resetFile}
-        inputProps={{ 'aria-label': t('Choose a floorplan file') }}
-        onChange={(file) => {
-          if (file) floorplan.mutate(file)
-        }}
-      >
-        {(props) => (
-          <Tooltip label={t('Add a floorplan (SVG or image)')} position="right">
+        {buildingTools.map(({ tool, label, Icon }) => (
+          <Tooltip key={tool} label={label} position="right">
             <ActionIcon
-              {...props}
-              aria-label={t('Add a floorplan (SVG or image)')}
-              variant="default"
+              aria-label={label}
+              aria-pressed={toolMode.mode === 'build' && toolMode.tool === tool}
+              variant={toolMode.mode === 'build' && toolMode.tool === tool ? 'light' : 'default'}
               size={44}
               type="button"
               disabled={!levelId}
-              loading={floorplan.isPending}
+              onClick={() => armToolMode({ mode: 'build', tool })}
             >
-              <ImageUp size={20} />
+              <Icon size={20} />
             </ActionIcon>
           </Tooltip>
-        )}
-      </FileButton>
-      <Tooltip label={t('Add object to the map')} position="right">
-        <ActionIcon
-          aria-label={t('Add object to the map')}
-          variant="default"
-          size={44}
-          type="button"
-          disabled={!levelId}
-          onClick={() => {
-            armToolMode({ mode: 'select' })
-            showSidebarPanel('items')
+        ))}
+        <FileButton
+          accept="image/svg+xml,image/png,image/jpeg,image/webp"
+          disabled={!levelId || floorplan.isPending}
+          resetRef={resetFile}
+          inputProps={{ 'aria-label': t('Choose a floorplan file') }}
+          onChange={(file) => {
+            if (file) floorplan.mutate(file)
           }}
         >
-          <Amphora size={20} />
-        </ActionIcon>
-      </Tooltip>
-      {floorplan.isError ? (
-        <p role="alert">{t('Could not upload the floorplan. Try again.')}</p>
-      ) : null}
-    </Paper>
+          {(props) => (
+            <Tooltip label={t('Add a floorplan (SVG or image)')} position="right">
+              <ActionIcon
+                {...props}
+                aria-label={t('Add a floorplan (SVG or image)')}
+                variant="default"
+                size={44}
+                type="button"
+                disabled={!levelId}
+                loading={floorplan.isPending}
+              >
+                <ImageUp size={20} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+        </FileButton>
+        <Tooltip label={t('Add object to the map')} position="right">
+          <ActionIcon
+            aria-label={t('Add object to the map')}
+            variant="default"
+            size={44}
+            type="button"
+            disabled={!levelId}
+            onClick={() => {
+              armToolMode({ mode: 'select' })
+              showSidebarPanel('items')
+            }}
+          >
+            <Amphora size={20} />
+          </ActionIcon>
+        </Tooltip>
+        {floorplan.isError ? (
+          <p role="alert" className="m-0 max-w-44 text-xs">
+            {t('Could not upload the floorplan. Try again.')}
+          </p>
+        ) : null}
+      </Paper>
+    </div>
   )
 }

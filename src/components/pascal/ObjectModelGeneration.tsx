@@ -17,9 +17,8 @@ import type { AssetInput } from '@pascal-app/core'
 import { useForm, type UseFormReturnType } from '@mantine/form'
 import { Button, Image, TextInput, Textarea } from '@mantine/core'
 import { Dropzone } from '@mantine/dropzone'
-import { notifications } from '@mantine/notifications'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './object-catalog.module.css'
 
@@ -84,15 +83,6 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
       },
     },
   })
-
-  useEffect(() => {
-    if (finished)
-      notifications.show({
-        id: `model-ready-${job?.id}`,
-        title: t('Model ready'),
-        message: t('Your object is ready to position on the map.'),
-      })
-  }, [finished, job?.id, t])
 
   // New reference images make a new request (a new id for the endpoint's dedupe).
   const chooseReferences = (files: File[]) => {
@@ -338,7 +328,14 @@ function GenerationStatus({
               ? t('Creating and saving your model…')
               : t('Preparing your preview…')}
           </strong>
-          <p className={styles.hint}>{t('You can close this window. Processing will continue.')}</p>
+          {/* `ModelGenerationNotifier` (mounted by the editor) keeps this promise. */}
+          <p className={styles.hint}>
+            {job?.workflowSlug === 'finalizeObjectModel'
+              ? t('You can close this window: we will let you know when the model is ready.')
+              : t(
+                  'You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.',
+                )}
+          </p>
         </div>
       ) : null}
     </>
