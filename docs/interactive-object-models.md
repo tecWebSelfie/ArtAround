@@ -25,9 +25,12 @@ interactive flow and the workflow's own persistence pass
 
 The workflow then:
 
-1. stands down (the job completes, no error) when starting would leave fewer
-   than `AUTOMATIC_GENERATION_CREDIT_RESERVE` (500) Mint credits: those stay
-   for the generations staff ask for;
+1. stands down (the job completes, no error) when the model's whole
+   estimated cost (`estimatedTotal`, ~800 credits for a `standard` model,
+   not the ~173 `requiredToStart`) would leave fewer than
+   `AUTOMATIC_GENERATION_CREDIT_RESERVE` (500) Mint credits: those stay for
+   the generations staff ask for (an automatic model started against the
+   smaller figure once used up the credits a curator's approval needed);
 2. skips an object that got a model since it was queued;
 3. adds the work's Wikidata reference (below), searching the object's name;
 4. starts Mint, polls, and persists the model like before.
@@ -150,6 +153,13 @@ changes, update `DEFAULT_MODEL_DIMENSIONS` in `object-assets.ts`.
   queued work; it cannot create a job from arbitrary workflow input.
 - The narrow `/api/mint/v1` bridge uses generated SDK calls with server-only
   credentials for reference uploads and fresh operation/model reads.
+- Reference uploads (the curator's images through the bridge, the Wikidata
+  picture in the workflows) go through `uploadMintReferenceImage`
+  (`src/lib/mint/reference-image.ts`): Mint answers an upload with an
+  operation whose resource is the image, not with the image the generated
+  types promise, so the URL is read from the image once the operation has
+  succeeded. Reading `thumbnailUrl` off the answer silently dropped every
+  reference picture.
 
 ## Credits
 

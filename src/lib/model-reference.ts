@@ -1,5 +1,4 @@
-import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { uploadReferenceImage } from '@/lib/pascal/mint/client'
+import { uploadMintReferenceImage } from '@/lib/mint/reference-image'
 import { zGenerateModelBody, zUploadReferenceImageBody } from '@/lib/pascal/mint/client/zod.gen'
 import {
   artworkById,
@@ -43,18 +42,16 @@ export async function withWikidataReference(
     if (work.image && !generation.imageUrl && !generation.sourceImages?.length) {
       const image = await downloadCommonsImage(work.image, fetchImpl)
       if (image) {
-        const { data } = await uploadReferenceImage({
-          client: mintServerClient,
-          // Stable per picture: retries and later generations reuse the asset.
-          headers: { 'Idempotency-Key': `wikidata:${work.id}:${work.image}`.slice(0, 255) },
-          body: zUploadReferenceImageBody.parse({
+        const uploaded = await uploadMintReferenceImage(
+          zUploadReferenceImageBody.parse({
             base64Data: image.bytes.toString('base64'),
             fileName: work.image.slice(0, 160),
             contentType: image.contentType,
           }),
-          throwOnError: true,
-        })
-        imageUrl = data.thumbnailUrl ?? undefined
+          // Stable per picture: retries and later generations reuse the asset.
+          `wikidata:${work.id}:${work.image}`.slice(0, 255),
+        )
+        imageUrl = uploaded.url
       }
     }
     req.payload.logger.info({

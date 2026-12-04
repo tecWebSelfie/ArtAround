@@ -7,6 +7,8 @@ import { generateObjectModelWorkflow } from '@/jobs/generateObjectModelWorkflow'
 
 const mint = vi.hoisted(() => ({
   uploadReferenceImage: vi.fn(),
+  getReferenceImage: vi.fn(),
+  getOperation: vi.fn(),
   getUsage: vi.fn(),
   estimatePricing: vi.fn(),
 }))
@@ -161,6 +163,40 @@ describe('Wikidata reference of a generation', () => {
     expect(generation.imageUrl).toBe('https://mint.example/ref.jpg')
   })
 
+  // Regression: Mint answers an upload with an operation whose resource is
+  // the image, not with the image itself, so `thumbnailUrl` was missing and
+  // the picture was silently left out of both real generations.
+  it('reads the uploaded picture from the operation Mint answers with', async () => {
+    mint.uploadReferenceImage.mockResolvedValue({
+      data: {
+        object: 'operation',
+        id: 'op-upload',
+        type: 'reference_image_upload',
+        status: 'succeeded',
+        resource: { type: 'reference_image', id: 'ref-1' },
+      },
+    })
+    mint.getReferenceImage.mockResolvedValue({
+      data: {
+        object: 'asset',
+        type: 'reference_image',
+        id: 'ref-1',
+        url: 'https://cdn.mint.example/ref-1',
+        thumbnailUrl: 'https://cdn.mint.example/ref-1',
+      },
+    })
+    const { generation } = await withWikidataReference(
+      req,
+      { id: 'o', name: 'Mona Lisa' },
+      { prompt: 'Mona Lisa.' },
+      { search: true, fetchImpl: fakeFetch },
+    )
+    expect(mint.getReferenceImage).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { referenceImageId: 'ref-1' } }),
+    )
+    expect(generation.imageUrl).toBe('https://cdn.mint.example/ref-1')
+  })
+
   it('does not search unless asked (the interactive flow uses only a chosen item)', async () => {
     const { generation } = await withWikidataReference(
       req,
@@ -222,15 +258,27 @@ describe('automatic generation workflow', () => {
     const handler = generateObjectModelWorkflow.handler as WorkflowHandler<'generateObjectModel'>
     await handler(h.args as unknown as Parameters<typeof handler>[0])
   }
+  // Mint's real estimate for an `auto` standard model: a small sum to start,
+  // the whole cost by the end.
   const credits = (available: number) => {
     mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: available } } })
     mint.estimatePricing.mockResolvedValue({
-      data: { credits: { requiredToStart: 173, estimatedTotal: 173 } },
+      data: { credits: { requiredToStart: 173, estimatedTotal: 798 } },
     })
   }
 
   it('stands down, without failing, when it would eat into the credit reserve', async () => {
     credits(600)
+    const h = harness({ name: 'A vase' })
+    await run(h)
+    expect(h.tasks.startMintModelGeneration).not.toHaveBeenCalled()
+  })
+
+  // Regression: the reserve was checked against the credits needed to start
+  // (173), so with 1261 available a generation that cost 798 started, and
+  // a curator's approval then failed with "billing_required".
+  it('counts the whole cost of the model against the reserve, not the start', async () => {
+    credits(1261)
     const h = harness({ name: 'A vase' })
     await run(h)
     expect(h.tasks.startMintModelGeneration).not.toHaveBeenCalled()

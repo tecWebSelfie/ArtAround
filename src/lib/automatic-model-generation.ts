@@ -53,16 +53,18 @@ export const queueAutomaticModelGeneration: CollectionAfterChangeHook<Object> = 
 }
 
 /**
- * Mint credits an automatic generation must leave untouched: they stay for
- * the generations staff ask for (with a preview). About three models at the
- * `standard` preset (~173 credits each).
+ * Mint credits an automatic generation must leave untouched once it is
+ * paid for: they stay for the generations staff ask for (with a preview).
+ * A `standard` model costs about 800 credits in all (Mint's estimate, 2026-12).
  */
 export const AUTOMATIC_GENERATION_CREDIT_RESERVE = 500
 
 /**
  * Whether an automatic generation may start: Mint's available credits
- * (monthly allowance plus top-ups) minus what it needs to start must stay at
- * or above the reserve. Estimating is free; the start task checks again.
+ * (monthly allowance plus top-ups) minus the model's whole estimated cost
+ * must stay at or above the reserve. Not the credits needed to start (~173):
+ * the rest is charged as the model is made, and a curator's approval then
+ * fails for lack of credits ("billing_required"). Estimating is free.
  */
 export async function automaticGenerationCredits() {
   const [{ data: usage }, { data: estimate }] = await Promise.all([
@@ -78,7 +80,7 @@ export async function automaticGenerationCredits() {
     }),
   ])
   const available = usage.credits.totalAvailable
-  const required = estimate.credits.requiredToStart
+  const required = estimate.credits.estimatedTotal
   return {
     affordable: available - required >= AUTOMATIC_GENERATION_CREDIT_RESERVE,
     available,
