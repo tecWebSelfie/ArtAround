@@ -4,6 +4,7 @@ import {
   INTERACTIVE_MODEL_QUEUE,
   MODEL_WORKFLOWS,
   modelGenerationCommand,
+  type ModelGenerationCommand,
   objectGenerationPrompt,
 } from '@/lib/model-generation'
 import { uploadReferenceImage } from '@/lib/pascal/mint/client'
@@ -119,19 +120,8 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       const canSteer = await canUpdateDoc(req, 'objects', object.id)
       const parsed = modelGenerationCommand.safeParse(await req.json?.())
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
-      if (!canSteer && parsed.data.action === 'revise') {
-        return Response.json(
-          { error: 'Only the object owner can revise a generated preview' },
-          { status: 403 },
-        )
-      }
-      // An existing model is replaced only by those who manage the object.
-      if (!canSteer && parsed.data.action === 'start' && object.model) {
-        return Response.json(
-          { error: 'Only the object owner can regenerate its model' },
-          { status: 403 },
-        )
-      }
+      const refused = canSteer ? null : nonOwnerRefusal(parsed.data.action, object)
+      if (refused) return refused
       // Non-owners' client `generation` (prompt, reference images) is dropped;
       // it is rebuilt below from the object document once the job is new.
       let command =
@@ -141,16 +131,10 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       const requestedBy = String(req.user.id)
       const existing = await pendingJob(req, object.id, requestedBy, command.requestId)
       if (existing) return Response.json(existing, { status: 202 })
-      // A flat work (a painting, a fresco…) is built from its own picture,
-      // not by Mint, and has no preview to review (`src/lib/flat-artwork.ts`).
-      if (command.action === 'start' && (await isFlatArtwork(req, object))) {
-        const job = await req.payload.jobs.queue({
-          workflow: 'flatArtworkModel',
-          queue: INTERACTIVE_MODEL_QUEUE,
-          input: { objectId: object.id, requestedBy, requestId: command.requestId },
-        })
-        return Response.json(job, { status: 202 })
-      }
+      const flat =
+        command.action === 'start' &&
+        (await queueFlatArtwork(req, object, requestedBy, command.requestId))
+      if (flat) return Response.json(flat, { status: 202 })
       if (!canSteer && command.action === 'start') {
         // Only after dedupe, so a repeated request never re-uploads to Mint.
         command = { ...command, generation: await objectOnlyGeneration(req, object) }
@@ -179,6 +163,26 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
     },
   },
 ]
+
+/**
+ * What a non-owner may not do: revise a preview, or replace an existing
+ * model (only those who manage the object regenerate it).
+ */
+function nonOwnerRefusal(action: ModelGenerationCommand['action'], object: MuseumObject) {
+  if (action === 'revise') {
+    return Response.json(
+      { error: 'Only the object owner can revise a generated preview' },
+      { status: 403 },
+    )
+  }
+  if (action === 'start' && object.model) {
+    return Response.json(
+      { error: 'Only the object owner can regenerate its model' },
+      { status: 403 },
+    )
+  }
+  return null
+}
 
 /**
  * This user's job for the object that answers this request already: the same
@@ -239,17 +243,30 @@ async function previewOperation(req: PayloadRequest, objectId: string, previewJo
 }
 
 /**
- * Whether the object's chosen work is flat, with a picture. Wikidata failing
- * leaves it to Mint: the curator reviews a preview before anything is saved.
+ * A flat work (a painting, a fresco…) is built from its own picture, not by
+ * Mint, and has no preview to review (`src/lib/flat-artwork.ts`): its job,
+ * queued when the object's chosen work is flat with a picture, else null.
+ * Wikidata failing leaves it to Mint: the curator reviews a preview before
+ * anything is saved.
  */
-async function isFlatArtwork(req: PayloadRequest, object: MuseumObject) {
-  if (!object.wikidataId) return false
+async function queueFlatArtwork(
+  req: PayloadRequest,
+  object: MuseumObject,
+  requestedBy: string,
+  requestId: string,
+) {
+  if (!object.wikidataId) return null
   try {
-    return Boolean(await flatArtworkOf(object))
+    if (!(await flatArtworkOf(object))) return null
   } catch (error) {
     req.payload.logger.warn({ msg: 'Flat artwork check skipped', objectId: object.id, error })
-    return false
+    return null
   }
+  return req.payload.jobs.queue({
+    workflow: 'flatArtworkModel',
+    queue: INTERACTIVE_MODEL_QUEUE,
+    input: { objectId: object.id, requestedBy, requestId },
+  })
 }
 
 /** A non-owner's generation: the object document's own prompt and thumbnail. */

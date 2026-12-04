@@ -27,11 +27,9 @@ export async function flatArtworkOf(
   object: { name: string; wikidataId?: string | null },
   { search = false, fetchImpl = fetch }: { search?: boolean; fetchImpl?: Fetch } = {},
 ): Promise<FlatArtwork | null> {
-  const work = object.wikidataId
-    ? await artworkById(object.wikidataId, fetchImpl)
-    : search
-      ? await findArtwork(object.name, fetchImpl)
-      : null
+  let work: ArtworkReference | null = null
+  if (object.wikidataId) work = await artworkById(object.wikidataId, fetchImpl)
+  else if (search) work = await findArtwork(object.name, fetchImpl)
   return work?.surface && work.image ? (work as FlatArtwork) : null
 }
 
