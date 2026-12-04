@@ -31,7 +31,21 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import { Baby, EyeOff, ChevronRight, Landmark, LockOpen, Star } from 'lucide-react'
+import {
+  Amphora,
+  Baby,
+  EyeOff,
+  BookOpen,
+  ChevronRight,
+  Images,
+  Landmark,
+  Library,
+  LockOpen,
+  Route as RouteIcon,
+  Star,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
 import { ContentLinkRow, TourLinkRow, type LinkRowTour } from '@/components/mantine/LinkRow'
@@ -184,32 +198,32 @@ export async function ContentDetails({
   return (
     <Stack gap="xl">
       {pictures.length > 0 && (
-        <Section title={t('Pictures')}>
+        <Section title={t('Pictures')} icon={Images}>
           {/* Tapping a picture opens them all full screen (PictureLightbox). */}
           <PictureGrid pictures={pictures} />
         </Section>
       )}
 
       {sources.length > 0 && (
-        <Section title={t('Sources')}>
+        <Section title={t('Sources')} icon={Library}>
           <SourcesList sources={sources} />
         </Section>
       )}
 
       {object && (
-        <Section title={t('About the object')}>
+        <Section title={t('About the object')} icon={Amphora}>
           <ObjectCard object={object} museum={museum} image={objectImage} />
         </Section>
       )}
 
       {author && (
-        <Section title={t('Written by')}>
+        <Section title={t('Written by')} icon={UserRound}>
           <AuthorLink author={author} lng={lng} />
         </Section>
       )}
 
       {tours.length > 0 && (
-        <Section title={t('In these tours')}>
+        <Section title={t('In these tours')} icon={RouteIcon}>
           <Stack gap="xs">
             {tours.map((tour) => (
               <TourLinkRow
@@ -224,7 +238,7 @@ export async function ContentDetails({
       )}
 
       {related.length > 0 && (
-        <Section title={t('More about this object')}>
+        <Section title={t('More about this object')} icon={BookOpen}>
           <Stack gap="xs">
             {/* Without a picture of its own, a sibling shows the object's:
                 they all talk about the same piece. */}
@@ -275,12 +289,29 @@ export async function ContentDetails({
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * One block below the text. The heading leads with its kind's icon (the same
+ * ones the global search uses: `Route` for tours, `BookOpen` for contents,
+ * `UserRound` for people, `Amphora` for works), dimmed like the museum info
+ * blocks, so a visitor scrolling past can tell the sections apart by shape.
+ */
+function Section({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string
+  icon: LucideIcon
+  children: ReactNode
+}) {
   return (
     <Stack gap="sm" component="section">
-      <Title order={2} size="h4">
-        {title}
-      </Title>
+      <Group gap="xs" wrap="nowrap">
+        <Icon size={20} aria-hidden className="shrink-0 text-(--mantine-color-dimmed)" />
+        <Title order={2} size="h4">
+          {title}
+        </Title>
+      </Group>
       {children}
     </Stack>
   )

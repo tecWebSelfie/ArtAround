@@ -67,6 +67,8 @@ export function DetailCover({
    * The card's height, `COVER_HEIGHT` by default. The object page's desktop
    * media pane passes a taller, viewport-bound one: there the cover stands
    * beside the text instead of above it, so the fold rule doesn't apply.
+   * An ancestor's `--detail-cover-height` wins over it, so a page can change
+   * the height at a breakpoint without rendering a second cover.
    */
   height?: string
 }) {
@@ -115,7 +117,14 @@ export function DetailCover({
   }
 
   return (
-    <Paper radius="lg" pos="relative" h={height} className="overflow-hidden">
+    // `--detail-cover-height`, set by an ancestor, overrides `height` (the
+    // content page sets it from md, where one cover moves into a side pane).
+    <Paper
+      radius="lg"
+      pos="relative"
+      h={`var(--detail-cover-height, ${height})`}
+      className="overflow-hidden"
+    >
       {media}
 
       {(modelUrl || showPhotosButton) && (
