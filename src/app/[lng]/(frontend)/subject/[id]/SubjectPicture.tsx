@@ -36,7 +36,8 @@ export function SubjectPicture({
   kind: Subject['kind']
   /** `next/image` sizes: how wide the parent is at each breakpoint. */
   sizes: string
-  radius?: MantineRadius | 0
+  /** A theme radius or a number (0: the phone cover, edge to edge). */
+  radius?: MantineRadius
   /** The first thing on the page: load it before the rest. */
   priority?: boolean
 }) {
