@@ -55,9 +55,9 @@ export const queueAutomaticModelGeneration: CollectionAfterChangeHook<Object> = 
 /**
  * Whether an automatic generation may start: Mint's available credits
  * (monthly allowance plus top-ups) must cover the model's whole estimated
- * cost (about 800 credits for a `standard` model, 2026-12), with no reserve
+ * cost (about 250 credits for a `fast` model, 2026-12), with no reserve
  * kept back (the maintainer's choice: a project has no other spending to
- * protect). Not the credits needed to start (~173): the rest is charged as
+ * protect). Not the credits needed to start (~123): the rest is charged as
  * the model is made, and Mint then pauses it ("billing_required"). Estimating
  * is free.
  */

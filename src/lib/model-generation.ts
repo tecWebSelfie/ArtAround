@@ -3,8 +3,13 @@ import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/clie
 import type { Job } from 'payload'
 
 export const INTERACTIVE_MODEL_QUEUE = 'interactive-models'
-/** Mint's preset for every generation (`standard` is the most it may use). */
-export const MINT_GENERATION_PRESET = 'standard' as const
+/**
+ * Mint's preset for every generation. `fast` (~250 credits, ~20k triangles,
+ * ~2 MB) was as faithful as `standard` (~800 credits, 3-4 MB) for a museum
+ * piece, and `production` (~45 MB, 1.4M triangles) is too heavy for a phone
+ * and the deploy (compared on the bust of Nefertiti, 2026-12).
+ */
+export const MINT_GENERATION_PRESET = 'fast' as const
 export const MODEL_WORKFLOWS = ['interactiveObjectModel', 'finalizeObjectModel'] as const
 export type ObjectModelJob = Job<(typeof MODEL_WORKFLOWS)[number]>
 

@@ -26,8 +26,8 @@ interactive flow and the workflow's own persistence pass
 The workflow then:
 
 1. stands down (the job completes, no error) unless Mint's available
-   credits cover the model's whole estimated cost (`estimatedTotal`, ~800
-   credits for a `standard` model, not the ~173 `requiredToStart`: Mint
+   credits cover the model's whole estimated cost (`estimatedTotal`, ~250
+   credits for a `fast` model, not the ~123 `requiredToStart`: Mint
    charges the rest as it builds, and pauses a model it can't pay for). No
    reserve is kept back for the generations staff ask for;
 2. skips an object that got a model since it was queued;
@@ -40,8 +40,9 @@ The workflow then:
 the item's English label and description to Mint's prompt and, unless the
 generation already has reference images, uploads its Commons picture (P18,
 `Special:FilePath?width=1024`, fetched with our Wikimedia user agent) to Mint
-as `imageUrl`. Best effort: Wikidata, Commons or the upload failing leave the
-generation as it was.
+as `imageUrl`. Best effort: Wikidata failing leaves the generation as it
+was; Commons failing, or Mint refusing the picture (a classical nude is a
+422 content-policy problem), leaves only the picture out.
 
 - The item is the object's own `wikidataId`. The creation modal's "Link a
   known work" field (`WikidataMatchField`, actions in

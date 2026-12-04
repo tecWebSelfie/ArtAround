@@ -92,9 +92,9 @@ afterAll(async () => {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  // Mint's real estimate for an `auto` standard model (2026-12).
+  // Mint's real estimate for an `auto` fast model (2026-12).
   mint.estimatePricing.mockResolvedValue({
-    data: { credits: { requiredToStart: 173, estimatedTotal: 798 } },
+    data: { credits: { requiredToStart: 123, estimatedTotal: 248 } },
   })
   mint.uploadReferenceImage.mockResolvedValue({
     data: { thumbnailUrl: 'https://mint.example/mona-lisa.jpg' },
@@ -119,7 +119,7 @@ describe('automatic model generation on Payload', () => {
 
   it('stands down without the credits for a whole model, without failing the job', async () => {
     const object = await newObject('Automatic flow credits')
-    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 600 } } })
+    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 200 } } })
     const [job] = await automaticJobs(String(object.id))
     await payload.jobs.runByID({ id: job!.id })
     const done = await payload.findByID({ collection: 'payload-jobs', id: job!.id })

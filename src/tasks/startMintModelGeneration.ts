@@ -10,7 +10,8 @@ import { TaskConfig } from 'payload'
 /**
  * Cost guard. The curator never sees Mint numbers — the UI shows a plain
  * spinner. This cap exists only so a bug (or a pathological prompt) cannot
- * silently fire an expensive `production` run. `standard` is the max preset.
+ * silently fire an expensive run. `fast` (~123 credits to start) is the
+ * preset (`MINT_GENERATION_PRESET`).
  */
 const GENERATION_PRESET = MINT_GENERATION_PRESET
 const MAX_CREDITS_REQUIRED_TO_START = 1_000

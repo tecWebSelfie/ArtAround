@@ -197,6 +197,27 @@ describe('Wikidata reference of a generation', () => {
     expect(generation.imageUrl).toBe('https://cdn.mint.example/ref-1')
   })
 
+  // Regression: Mint refuses some works' pictures (a classical nude, as
+  // Venus de Milo's: a 422 content-policy problem), and the whole reference
+  // was dropped, the work's Wikidata description with it.
+  it("keeps the work's description when Mint refuses its picture", async () => {
+    mint.uploadReferenceImage.mockRejectedValue({
+      type: 'https://api.mint.gg/problems/content-policy-blocked',
+      status: 422,
+    })
+    const { generation, wikidataId } = await withWikidataReference(
+      req,
+      { id: 'o', name: 'Mona Lisa' },
+      { prompt: 'Mona Lisa.' },
+      { search: true, fetchImpl: fakeFetch },
+    )
+    expect(generation.prompt).toBe(
+      'Mona Lisa.\nArtwork: Mona Lisa, oil painting by Leonardo da Vinci.',
+    )
+    expect(generation.imageUrl).toBeUndefined()
+    expect(wikidataId).toBe('Q12418')
+  })
+
   it('does not search unless asked (the interactive flow uses only a chosen item)', async () => {
     const { generation } = await withWikidataReference(
       req,
@@ -258,20 +279,20 @@ describe('automatic generation workflow', () => {
     const handler = generateObjectModelWorkflow.handler as WorkflowHandler<'generateObjectModel'>
     await handler(h.args as unknown as Parameters<typeof handler>[0])
   }
-  // Mint's real estimate for an `auto` standard model: a small sum to start,
+  // Mint's real estimate for an `auto` fast model: a small sum to start,
   // the whole cost by the end.
   const credits = (available: number) => {
     mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: available } } })
     mint.estimatePricing.mockResolvedValue({
-      data: { credits: { requiredToStart: 173, estimatedTotal: 798 } },
+      data: { credits: { requiredToStart: 123, estimatedTotal: 248 } },
     })
   }
 
-  // Regression: credits were checked against the sum needed to start (173),
-  // so a generation that cost 798 started and Mint paused it halfway
+  // Regression: credits were checked against the sum needed to start,
+  // so a generation that cost its whole estimate started and Mint paused it halfway
   // ("billing_required"), failing a curator's approval too.
   it('stands down, without failing, when the credits cover the start but not the model', async () => {
-    credits(500)
+    credits(200)
     const h = harness({ name: 'A vase' })
     await run(h)
     expect(h.tasks.startMintModelGeneration).not.toHaveBeenCalled()
@@ -279,7 +300,7 @@ describe('automatic generation workflow', () => {
 
   // No reserve is kept back: the credits for one whole model are enough.
   it('starts when the credits just cover the whole model', async () => {
-    credits(800)
+    credits(250)
     const h = harness({ name: 'A vase' })
     await run(h)
     expect(h.tasks.startMintModelGeneration).toHaveBeenCalledTimes(1)

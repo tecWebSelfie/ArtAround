@@ -13,8 +13,10 @@
   font-size: 0.875rem;
   margin: 0;
 }
+/* Mantine's error red (red.6) is 3.3:1 on white: too light for running text.
+   Same steps as the planner's validation (DESIGN.md): red.8 light, red.4 dark. */
 .error {
-  color: var(--mantine-color-error);
+  color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4));
   font-size: 0.875rem;
   margin: 0;
   overflow-wrap: anywhere;
