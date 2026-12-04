@@ -37,7 +37,8 @@ export function useObjectGeneration() {
   const { t } = useTranslation('map-editor')
   const modals = useModals()
   const viewer = useEditorViewer()
-  return function openGeneration(object?: MuseumObject) {
+  // `regenerate` opens straight on the form that replaces the saved model.
+  return function openGeneration(object?: MuseumObject, { regenerate = false } = {}) {
     const modalId = modals.openModal({
       title: object?.name ?? t('Create a new object'),
       size: 'lg',
@@ -48,6 +49,7 @@ export function useObjectGeneration() {
         <ObjectModelGeneration
           viewer={viewer}
           object={object}
+          regenerate={regenerate}
           onPosition={(asset) => {
             modals.closeModal(modalId)
             activateCatalogItem(asset)
@@ -88,7 +90,7 @@ export function ObjectCatalogPanel() {
       objectAsset(object) &&
       canSteerObject(viewer, object.createdBy) &&
       !(typeof object.model === 'object' && object.model?.userGenerated)
-        ? () => openGeneration(object)
+        ? () => openGeneration(object, { regenerate: true })
         : undefined,
   }))
   // Objects still on the default model also stay listed with a Generate action.
@@ -268,11 +270,12 @@ function ObjectTiles({
               <ActionIcon
                 aria-label={t('Regenerate model for {{name}}', { name: asset.name })}
                 variant="default"
-                size="sm"
+                // 28px: a comfortable target over the thumbnail's corner.
+                size="md"
                 className="absolute top-2.5 right-2.5"
                 onClick={regenerate}
               >
-                <RefreshCw size={14} aria-hidden />
+                <RefreshCw size={16} aria-hidden />
               </ActionIcon>
             </Tooltip>
           ) : null}

@@ -56,10 +56,15 @@ export const ReadyForItsManager: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Regenerate model for Attic amphora' }),
     )
+    // Straight to the form that replaces it, the current model shown aside.
     const dialog = await within(document.body).findByRole('dialog')
     await expect(
-      within(dialog).findByRole('button', { name: 'Regenerate model' }),
+      within(dialog).findByRole('textbox', { name: /Describe the object/ }),
     ).resolves.toBeVisible()
+    await expect(within(dialog).getByText('Current model')).toBeVisible()
+    await expect(
+      within(dialog).getByRole('button', { name: 'Keep the current model' }),
+    ).toBeVisible()
   },
 }
 export const Empty: Story = {

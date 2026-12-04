@@ -12,16 +12,19 @@ import { errorMessage } from '@/components/editing/saving'
 import { canSteerObject, type EditorViewer } from '@/lib/pascal/editor-viewer'
 import { objectAsset } from '@/lib/pascal/object-assets'
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
+import type { ObjectModelJob } from '@/lib/model-generation'
 import type { Object as MuseumObject } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
 import { useForm, type UseFormReturnType } from '@mantine/form'
-import { Button, Image, TextInput, Textarea } from '@mantine/core'
+import { Button, TextInput, Textarea } from '@mantine/core'
 import { Dropzone } from '@mantine/dropzone'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './object-catalog.module.css'
-import { WikidataMatchField } from './WikidataMatchField'
+import { useWikidataMatch, WikidataMatchField } from './WikidataMatchField'
+import { CurrentModel, ReadyModel } from './SavedModel'
+import { GenerationStatus, PreviewReview } from './GenerationSteps'
 
 /** One reference image is the model's main view; several are its sources. */
 function referenceGuidance(urls: string[]) {
@@ -30,25 +33,10 @@ function referenceGuidance(urls: string[]) {
 }
 
 /**
- * The generation's state and actions: the object (created on first submit),
- * the job the endpoint queued, its Mint preview, the form, and the two
- * actions (start a preview; approve or revise it).
+ * Where the observed job stands, and its Mint preview once ready to review
+ * (the preview image comes from the live operation, else the job's output).
  */
-function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer: EditorViewer }) {
-  const { t } = useTranslation('map-editor')
-  const client = useQueryClient()
-  const [objectId, setObjectId] = useState(object?.id ?? '')
-  const [jobId, setJobId] = useState<string>()
-  const [references, setReferences] = useState<Array<{ file: File; requestId: string }>>([])
-  // The owner asked to replace the saved model: the form shows again.
-  const [regenerating, setRegenerating] = useState(false)
-  const submissionId = useRef(crypto.randomUUID())
-  const revisionId = useRef(crypto.randomUUID())
-  const create = useMutation(createObjectOptions(client))
-  const command = useMutation(modelGenerationMutationOptions(client))
-  const currentObject = useQuery(modelObjectOptions(objectId))
-  const generation = useQuery(modelGenerationOptions(objectId, client, jobId))
-  const job = generation.data
+function useJobState(job: ObjectModelJob | null | undefined) {
   const pending = Boolean(job && !job.completedAt && !job.hasError)
   const previewReady = Boolean(
     job?.completedAt && !job.hasError && job.workflowSlug === 'interactiveObjectModel',
@@ -62,6 +50,39 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
   )
   const assets = operation.data?.assets ?? previewTask?.operation.assets
   const previewImage = assets?.previewImageUrl ?? assets?.thumbnailUrl
+  return { job, pending, previewReady, finished, operation, previewImage }
+}
+
+/**
+ * The generation's state and actions: the object (created on first submit),
+ * the job the endpoint queued, its Mint preview, the form, and the two
+ * actions (start a preview; approve or revise it).
+ */
+function useModelGeneration({
+  object,
+  viewer,
+  regenerate: startRegenerating = false,
+}: {
+  object?: MuseumObject
+  viewer: EditorViewer
+  regenerate?: boolean
+}) {
+  const { t } = useTranslation('map-editor')
+  const client = useQueryClient()
+  const [objectId, setObjectId] = useState(object?.id ?? '')
+  const [jobId, setJobId] = useState<string>()
+  const [references, setReferences] = useState<Array<{ file: File; requestId: string }>>([])
+  // The owner asked to replace the saved model: the form shows again.
+  const [regenerating, setRegenerating] = useState(startRegenerating)
+  const submissionId = useRef(crypto.randomUUID())
+  const revisionId = useRef(crypto.randomUUID())
+  const create = useMutation(createObjectOptions(client))
+  const command = useMutation(modelGenerationMutationOptions(client))
+  const currentObject = useQuery(modelObjectOptions(objectId))
+  const generation = useQuery(modelGenerationOptions(objectId, client, jobId))
+  const { job, pending, previewReady, finished, operation, previewImage } = useJobState(
+    generation.data,
+  )
   const savedObject = currentObject.data ?? object
   // A brand-new object is created by (hence owned by) the viewer.
   const canSteer = !objectId || canSteerObject(viewer, savedObject?.createdBy)
@@ -71,8 +92,6 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
       name: object?.name ?? '',
       prompt: object?.description ?? object?.name ?? '',
       feedback: '',
-      // A new object's Wikidata item, confirmed in `WikidataMatchField`.
-      wikidataId: '',
     },
     onValuesChange: () => {
       submissionId.current = crypto.randomUUID()
@@ -95,14 +114,15 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
     submissionId.current = crypto.randomUUID()
   }
 
-  async function submit(values: typeof form.values) {
+  // `wikidataId`: a new object's item, from `WikidataMatchField`.
+  async function submit(values: typeof form.values, wikidataId = '') {
     try {
       const created = objectId
         ? null
         : await create.mutateAsync({
             name: values.name.trim(),
             description: values.prompt.slice(0, 500),
-            ...(values.wikidataId ? { wikidataId: values.wikidataId } : {}),
+            ...(wikidataId ? { wikidataId } : {}),
           })
       const targetId = objectId || created!.id
       if (created) {
@@ -159,25 +179,23 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
     }
   }
 
-  // Which part of the flow shows: the saved model, the preview to review,
-  // a retry for a failed save, or the form that starts a generation.
-  const finalizing = job?.workflowSlug === 'finalizeObjectModel'
-  const view = {
-    asset: asset && !regenerating && (!pending || finished) ? asset : null,
-    savingModel: finished && !asset,
-    retrySave: Boolean(job?.hasError && finalizing),
-    // A failed or finished earlier job doesn't block a regeneration.
-    form:
-      (!asset && !pending && !previewReady && !finalizing) ||
-      (regenerating && !pending && !command.isPending),
+  const view = generationView({
+    asset,
+    job,
+    pending,
+    previewReady,
+    finished,
+    regenerating,
+    commandPending: command.isPending,
     existingName: objectId ? (currentObject.data?.name ?? object?.name ?? '') : null,
     // Only those who manage the object replace its model, and never one
     // uploaded by hand (the server refuses both too).
     canRegenerate: Boolean(canSteer && asset && !uploadedModel(savedObject)),
-  }
+  })
 
   return {
     view,
+    replacing: view.replacing,
     objectId,
     generation,
     job,
@@ -192,8 +210,55 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
     chooseReferences,
     submit,
     review,
-    regenerate: () => setRegenerating(true),
+    startRegeneration: () => setRegenerating(true),
     cancelRegeneration: () => setRegenerating(false),
+  }
+}
+
+/**
+ * Which part of the flow shows: the saved model, the preview to review, a
+ * retry for a failed save, or the form that starts a generation.
+ */
+function generationView({
+  asset,
+  job,
+  pending,
+  previewReady,
+  finished,
+  regenerating,
+  commandPending,
+  existingName,
+  canRegenerate,
+}: {
+  asset: AssetInput | null
+  job: { hasError?: boolean | null; workflowSlug?: string | null } | null | undefined
+  pending: boolean
+  previewReady: boolean
+  finished: boolean
+  regenerating: boolean
+  commandPending: boolean
+  existingName: string | null
+  canRegenerate: boolean
+}) {
+  const finalizing = job?.workflowSlug === 'finalizeObjectModel'
+  // A new model is on its way for an object that has one: the saved model
+  // stays in place (and on the map) until the new one is approved, so it
+  // shows only as "Current model", without actions, beside the form or the
+  // preview. Derived from the job, so reopening the window mid-review shows
+  // the same thing.
+  const replacing = Boolean(asset) && (regenerating || pending || previewReady)
+  return {
+    replacing,
+    asset: asset && !replacing ? asset : null,
+    current: replacing ? asset : null,
+    savingModel: finished && !asset,
+    retrySave: Boolean(job?.hasError && finalizing),
+    // A failed or finished earlier job doesn't block a regeneration.
+    form:
+      (!asset && !pending && !previewReady && !finalizing) ||
+      (regenerating && !pending && !previewReady && !commandPending),
+    existingName,
+    canRegenerate,
   }
 }
 
@@ -214,16 +279,20 @@ export function ObjectModelGeneration({
   object,
   onPosition,
   viewer,
+  regenerate,
 }: {
   object?: MuseumObject
   /** Puts the saved model in hand (the map editor); omitted elsewhere. */
   onPosition?: (asset: AssetInput) => void
   viewer: EditorViewer
+  /** Opens on the form that replaces the saved model ("Regenerate" entry points). */
+  regenerate?: boolean
 }) {
   const id = useId()
   const { t } = useTranslation('map-editor')
   const {
     view,
+    replacing,
     objectId,
     generation,
     job,
@@ -238,9 +307,9 @@ export function ObjectModelGeneration({
     chooseReferences,
     submit,
     review,
-    regenerate,
+    startRegeneration,
     cancelRegeneration,
-  } = useModelGeneration({ object, viewer })
+  } = useModelGeneration({ object, viewer, regenerate })
   return (
     <div className={styles.form}>
       <GenerationStatus
@@ -255,12 +324,15 @@ export function ObjectModelGeneration({
         <ReadyModel
           asset={view.asset}
           onPosition={onPosition}
-          onRegenerate={view.canRegenerate ? regenerate : undefined}
+          onRegenerate={view.canRegenerate ? startRegeneration : undefined}
         />
       )}
 
+      {view.current && <CurrentModel asset={view.current} />}
+
       {previewReady ? (
         <PreviewReview
+          replacing={replacing}
           image={previewImage}
           imageFailed={operation.isError}
           feedback={
@@ -319,108 +391,6 @@ export function ObjectModelGeneration({
   )
 }
 
-/** Where the generation job stands: loading, unreachable, failed, or running. */
-function GenerationStatus({
-  loading,
-  failed,
-  onRetry,
-  job,
-  pending,
-}: {
-  loading: boolean
-  failed: boolean
-  onRetry: () => void
-  job:
-    { hasError?: boolean | null; error?: unknown; workflowSlug?: string | null } | null | undefined
-  pending: boolean
-}) {
-  const { t } = useTranslation('map-editor')
-  return (
-    <>
-      {loading ? <p role="status">{t('Checking generation status…')}</p> : null}
-      {failed ? (
-        <p className={styles.error} role="alert">
-          {t('Could not load generation status.')}{' '}
-          <Button variant="default" onClick={onRetry} type="button">
-            {t('Retry')}
-          </Button>
-        </p>
-      ) : null}
-      {job?.hasError ? (
-        <p className={styles.error} role="alert">
-          {errorMessage(job.error)}
-        </p>
-      ) : null}
-      {pending ? (
-        <div className={styles.status} role="status">
-          <strong>
-            {job?.workflowSlug === 'finalizeObjectModel'
-              ? t('Creating and saving your model…')
-              : t('Preparing your preview…')}
-          </strong>
-          {/* `ModelGenerationNotifier` (mounted by the editor) keeps this promise. */}
-          <p className={styles.hint}>
-            {job?.workflowSlug === 'finalizeObjectModel'
-              ? t('You can close this window: we will let you know when the model is ready.')
-              : t(
-                  'You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.',
-                )}
-          </p>
-        </div>
-      ) : null}
-    </>
-  )
-}
-
-/**
- * The preview to review before the final model: approve it, or (the owner
- * only) describe a change and revise it.
- */
-function PreviewReview({
-  image,
-  imageFailed,
-  feedback,
-  busy,
-  onApprove,
-  onRevise,
-  canRevise,
-}: {
-  image: string | null | undefined
-  imageFailed: boolean
-  feedback: ReactNode
-  busy: boolean
-  onApprove: () => void
-  onRevise?: () => void
-  canRevise: boolean
-}) {
-  const { t } = useTranslation('map-editor')
-  return (
-    <section className={styles.preview} aria-label={t('Model preview')}>
-      {image ? (
-        <Image alt={t('Generated object preview')} src={image} width={512} height={512} />
-      ) : (
-        <p role="status">
-          {imageFailed
-            ? t('Could not load the preview image. Try reopening this window.')
-            : t('Loading preview…')}
-        </p>
-      )}
-      <p className={styles.hint}>{t('Review this preview before creating the final 3D model.')}</p>
-      {feedback}
-      <div className={styles.actions}>
-        <Button loading={busy} onClick={onApprove} type="button">
-          {t('Approve and create model')}
-        </Button>
-        {onRevise ? (
-          <Button variant="default" disabled={busy || !canRevise} onClick={onRevise} type="button">
-            {t('Revise preview')}
-          </Button>
-        ) : null}
-      </div>
-    </section>
-  )
-}
-
 /** The owner's own description and reference images for the generation. */
 function SteeringFields({
   prompt,
@@ -462,7 +432,7 @@ function SteeringFields({
   )
 }
 
-type GenerationValues = { name: string; prompt: string; feedback: string; wikidataId: string }
+type GenerationValues = { name: string; prompt: string; feedback: string }
 
 /**
  * Starts a generation: a new object's title (or the existing object's name),
@@ -485,7 +455,7 @@ function GenerationForm({
   existingName: string | null
   canSteer: boolean
   form: UseFormReturnType<GenerationValues>
-  onSubmit: (values: GenerationValues) => Promise<void>
+  onSubmit: (values: GenerationValues, wikidataId: string) => Promise<void>
   references: { file: File; requestId: string }[]
   onReferences: (files: File[]) => void
   busy: boolean
@@ -493,10 +463,14 @@ function GenerationForm({
   onCancel?: () => void
 }) {
   const { t } = useTranslation('map-editor')
+  const work = useWikidataMatch(existingName === null ? form.values.name : '')
   return (
     <details open>
       <summary>{existingName === null ? t('Create a new object') : t('Generate a model')}</summary>
-      <form className={styles.form} onSubmit={(event) => form.onSubmit(onSubmit)(event)}>
+      <form
+        className={styles.form}
+        onSubmit={(event) => form.onSubmit((values) => onSubmit(values, work.id))(event)}
+      >
         {existingName === null ? (
           <>
             <TextInput
@@ -506,11 +480,7 @@ function GenerationForm({
               maxLength={200}
               {...form.getInputProps('name')}
             />
-            <WikidataMatchField
-              title={form.values.name}
-              value={form.values.wikidataId}
-              onChange={(value) => form.setFieldValue('wikidataId', value)}
-            />
+            <WikidataMatchField match={work} />
           </>
         ) : (
           <strong>{existingName}</strong>
@@ -552,47 +522,5 @@ function GenerationForm({
         </div>
       </form>
     </details>
-  )
-}
-
-/**
- * The saved model: its thumbnail, "Position" (in the map editor) and, for
- * those who manage the object, "Regenerate model" (a new preview to review).
- */
-function ReadyModel({
-  asset,
-  onPosition,
-  onRegenerate,
-}: {
-  asset: AssetInput
-  onPosition?: (asset: AssetInput) => void
-  onRegenerate?: () => void
-}) {
-  const { t } = useTranslation('map-editor')
-  return (
-    <div className={styles.preview}>
-      {/* Square box sized up front (`.preview img`), so the text and the
-          button below don't jump when the picture arrives. */}
-      {asset.thumbnail ? (
-        <Image alt={asset.name} src={asset.thumbnail} width={512} height={512} />
-      ) : null}
-      <p>
-        {onPosition
-          ? t('Your object is ready to position on the map.')
-          : t('This object has its 3D model.')}
-      </p>
-      <div className={styles.actions}>
-        {onPosition ? (
-          <Button onClick={() => onPosition(asset)} type="button">
-            {t('Position')}
-          </Button>
-        ) : null}
-        {onRegenerate ? (
-          <Button variant="default" onClick={onRegenerate} type="button">
-            {t('Regenerate model')}
-          </Button>
-        ) : null}
-      </div>
-    </div>
   )
 }

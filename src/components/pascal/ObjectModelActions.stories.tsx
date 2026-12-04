@@ -29,9 +29,12 @@ export const RegenerateGeneratedModel: Story = {
   parameters: { msw: { handlers: modelGenerationHandlers('ready') } },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Regenerate 3D model' }))
+    // Straight to the form that replaces the model.
     const dialog = await within(document.body).findByRole('dialog')
-    await userEvent.click(await within(dialog).findByRole('button', { name: 'Regenerate model' }))
-    await expect(within(dialog).getByRole('textbox', { name: /Describe the object/ })).toBeVisible()
+    await expect(
+      within(dialog).findByRole('textbox', { name: /Describe the object/ }),
+    ).resolves.toBeVisible()
+    await expect(within(dialog).getByText('Current model')).toBeVisible()
     await expect(within(dialog).queryByRole('button', { name: 'Position' })).not.toBeInTheDocument()
   },
 }

@@ -132,3 +132,39 @@ export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetc
 /** The text added to Mint's prompt: what the work is, per Wikidata. */
 export const artworkPromptLine = (work: ArtworkReference) =>
   [work.label, work.description].filter(Boolean).join(', ')
+
+/** What the creation modal shows of a chosen item, in the curator's language. */
+export type WorkPreview = {
+  id: string
+  label: string
+  description?: string
+  /** A small Commons rendition of its picture (P18), if it has one. */
+  imageUrl?: string
+}
+
+/**
+ * A chosen item's label, description and picture, so the curator sees what
+ * will be linked and used (`WikidataMatchField`). Any item, not only works
+ * of art: the curator may have chosen something else.
+ */
+export async function workPreview(
+  id: string,
+  language: string,
+  fetchImpl: Fetch = fetch,
+): Promise<WorkPreview | null> {
+  if (!WIKIDATA_ID.test(id)) return null
+  const languages = [...new Set([language, 'en'])]
+  const entity = (await getWikidataEntities([id], languages, fetchImpl)).get(id)
+  if (!entity) return null
+  const text = (field: 'labels' | 'descriptions') =>
+    languages.map((code) => entity[field]?.[code]?.value).find(Boolean)
+  const image = entity.claims?.P18?.find((claim) => claim.rank !== 'deprecated')?.mainsnak
+    ?.datavalue?.value as unknown
+  return {
+    id: entity.id,
+    label: text('labels') ?? entity.id,
+    description: text('descriptions'),
+    // 250px is one of Commons' standard thumbnail widths (served from cache).
+    imageUrl: typeof image === 'string' ? commonsImageUrl(image, 250) : undefined,
+  }
+}

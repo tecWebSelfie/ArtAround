@@ -38,7 +38,7 @@ export function ObjectModelActions({
   const [opening, setOpening] = useState(false)
 
   const open = useCallback(
-    (object: MuseumObject) => {
+    (object: MuseumObject, regenerate = false) => {
       modals.openModal({
         title: object.name,
         size: 'lg',
@@ -46,7 +46,7 @@ export function ObjectModelActions({
         // A model saved meanwhile shows in the page's 3D view.
         onClose: () => router.refresh(),
         // No "Position" here: placing belongs to the map editor.
-        children: <ObjectModelGeneration viewer={viewer} object={object} />,
+        children: <ObjectModelGeneration viewer={viewer} object={object} regenerate={regenerate} />,
       })
     },
     [modals, router, t, viewer],
@@ -56,7 +56,8 @@ export function ObjectModelActions({
     setOpening(true)
     try {
       // The source-locale document (the modal's prompt is its description).
-      open(await client.fetchQuery({ ...modelObjectOptions(objectId), staleTime: 0 }))
+      // "Regenerate" opens straight on the form that replaces the model.
+      open(await client.fetchQuery({ ...modelObjectOptions(objectId), staleTime: 0 }), hasModel)
     } finally {
       setOpening(false)
     }
@@ -75,7 +76,11 @@ export function ObjectModelActions({
       >
         {hasModel ? t('Regenerate 3D model') : t('Generate 3D model')}
       </Button>
-      <ModelGenerationNotifier onOpen={open} placeable={false} onModelSaved={router.refresh} />
+      <ModelGenerationNotifier
+        onOpen={(object) => open(object)}
+        placeable={false}
+        onModelSaved={router.refresh}
+      />
     </>
   )
 }

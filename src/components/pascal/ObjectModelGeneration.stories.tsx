@@ -123,34 +123,30 @@ export const SavedModel: Story = {
 }
 
 // The new object's title is looked up on Wikidata (`./actions` is mocked:
-// "Mona Lisa" finds the painting and a film); nothing is chosen until the
-// curator picks the work, which is then saved on the object.
+// "Mona Lisa" finds the painting and a film, the painting being the exact
+// work): the painting is preselected, shown on a card to check, and saved
+// on the object.
 let createdWith: Record<string, unknown> | undefined
+const createCapture = [
+  http.post('*/api/objects/create-for-model', async ({ request }) => {
+    createdWith = (await request.json()) as Record<string, unknown>
+    return HttpResponse.json(objectWithoutModel, { status: 201 })
+  }),
+  ...modelGenerationHandlers(),
+]
 export const NewObjectWithWikidata: Story = {
-  parameters: {
-    msw: {
-      handlers: [
-        http.post('*/api/objects/create-for-model', async ({ request }) => {
-          createdWith = (await request.json()) as Record<string, unknown>
-          return HttpResponse.json(objectWithoutModel, { status: 201 })
-        }),
-        ...modelGenerationHandlers(),
-      ],
-    },
-  },
+  parameters: { msw: { handlers: createCapture } },
   play: async ({ canvas }) => {
     createdWith = undefined
     await userEvent.type(canvas.getByRole('textbox', { name: /Object title/ }), 'Mona Lisa')
-    const field = canvas.getByRole('combobox', { name: 'Work on Wikidata (optional)' })
-    await expect(field).toHaveValue("Don't use Wikidata")
+    const field = canvas.getByRole('combobox', { name: 'Link a known work (optional)' })
+    await waitFor(() => expect(field).toHaveValue('Mona Lisa · oil painting by Leonardo da Vinci'))
     await expect(
-      canvas.findByText('Choose the work to use its description and picture for the model.'),
+      canvas.findByText('Found on Wikidata: check that it is the right work.'),
     ).resolves.toBeVisible()
-    await userEvent.click(field)
-    await userEvent.click(
-      await within(document.body).findByRole('option', {
-        name: 'Mona Lisa · oil painting by Leonardo da Vinci',
-      }),
+    await expect(canvas.findByRole('link', { name: 'View on Wikidata' })).resolves.toHaveAttribute(
+      'href',
+      'https://www.wikidata.org/wiki/Q12418',
     )
     await userEvent.type(
       canvas.getByRole('textbox', { name: /Describe the object/ }),
@@ -161,6 +157,73 @@ export const NewObjectWithWikidata: Story = {
       canvas.findByRole('img', { name: 'Generated object preview' }),
     ).resolves.toBeVisible()
     await expect(createdWith).toMatchObject({ name: 'Mona Lisa', wikidataId: 'Q12418' })
+  },
+}
+// The curator turns the preselected work down: it is not chosen again.
+export const DeclinePreselectedWork: Story = {
+  parameters: { msw: { handlers: createCapture } },
+  play: async ({ canvas }) => {
+    createdWith = undefined
+    await userEvent.type(canvas.getByRole('textbox', { name: /Object title/ }), 'Mona Lisa')
+    const field = canvas.getByRole('combobox', { name: /Link a known work/ })
+    await waitFor(() => expect(field).toHaveValue('Mona Lisa · oil painting by Leonardo da Vinci'))
+    await userEvent.click(field)
+    await userEvent.click(
+      await within(document.body).findByRole('option', { name: "Don't use Wikidata" }),
+    )
+    await expect(field).toHaveValue("Don't use Wikidata")
+    await expect(canvas.queryByRole('link', { name: 'View on Wikidata' })).not.toBeInTheDocument()
+    await userEvent.type(canvas.getByRole('textbox', { name: /Describe the object/ }), ' A copy.')
+    await userEvent.click(canvas.getByRole('button', { name: 'Generate preview' }))
+    await expect(
+      canvas.findByRole('img', { name: 'Generated object preview' }),
+    ).resolves.toBeVisible()
+    await expect(createdWith).not.toHaveProperty('wikidataId')
+  },
+}
+// An ambiguous title preselects nothing; a Wikidata outage says so.
+export const AmbiguousAndOffline: Story = {
+  parameters: { msw: { handlers: modelGenerationHandlers() } },
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('textbox', { name: /Object title/ })
+    await userEvent.type(title, 'Mona Lisa copy')
+    await expect(
+      canvas.findByText('Choose the work to link it, or keep “Don’t use Wikidata”.'),
+    ).resolves.toBeVisible()
+    const field = canvas.getByRole('combobox', { name: /Link a known work/ })
+    await expect(field).toHaveValue("Don't use Wikidata")
+    await userEvent.clear(title)
+    await userEvent.type(title, 'Offline vase')
+    await expect(
+      canvas.findByText("Couldn't reach Wikidata. You can continue without it.", undefined, {
+        timeout: 5000,
+      }),
+    ).resolves.toBeVisible()
+  },
+}
+// Regression: a work chosen for one title stayed chosen (and was saved,
+// with its author and movement) after the title changed.
+export const RetitledAfterChoosingWork: Story = {
+  parameters: { msw: { handlers: createCapture } },
+  play: async ({ canvas }) => {
+    createdWith = undefined
+    const title = canvas.getByRole('textbox', { name: /Object title/ })
+    await userEvent.type(title, 'Mona Lisa film')
+    const field = canvas.getByRole('combobox', { name: /Link a known work/ })
+    await userEvent.click(field)
+    await userEvent.click(
+      await within(document.body).findByRole('option', { name: /oil painting by Leonardo/ }),
+    )
+    await userEvent.clear(title)
+    await userEvent.type(title, 'Attic amphora')
+    await waitFor(() => expect(field).toHaveValue("Don't use Wikidata"))
+    await userEvent.type(canvas.getByRole('textbox', { name: /Describe the object/ }), 'A vase.')
+    await userEvent.click(canvas.getByRole('button', { name: 'Generate preview' }))
+    await expect(
+      canvas.findByRole('img', { name: 'Generated object preview' }),
+    ).resolves.toBeVisible()
+    await expect(createdWith).toMatchObject({ name: 'Attic amphora' })
+    await expect(createdWith).not.toHaveProperty('wikidataId')
   },
 }
 // Its owner replaces a generated model: a new preview to review, or back
@@ -177,6 +240,14 @@ export const RegenerateSavedModel: Story = {
     await expect(
       canvas.findByRole('img', { name: 'Generated object preview' }),
     ).resolves.toBeVisible()
+    // Regression: the current model came back beside the new preview, with
+    // its own "Position" and "Regenerate model".
+    await expect(canvas.queryByRole('button', { name: 'Position' })).not.toBeInTheDocument()
+    await expect(canvas.queryByRole('button', { name: 'Regenerate model' })).not.toBeInTheDocument()
+    await expect(canvas.getByText('Current model')).toBeVisible()
+    await expect(
+      canvas.getByRole('button', { name: 'Approve and replace the model' }),
+    ).toBeVisible()
   },
 }
 // Anyone else sees the model, never "Regenerate model".

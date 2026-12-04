@@ -41,11 +41,18 @@ generation already has reference images, uploads its Commons picture (P18,
 as `imageUrl`. Best effort: Wikidata, Commons or the upload failing leave the
 generation as it was.
 
-- The item is the object's own `wikidataId`. The creation modal's "Work on
-  Wikidata" field (`WikidataMatchField`) looks the typed title up and lets
-  the curator confirm one result ("Don't use Wikidata" is the default); the
-  chosen id is saved on the object, which also links its author and movement.
-- Only the automatic flow searches an object without one (`findArtwork`,
+- The item is the object's own `wikidataId`. The creation modal's "Link a
+  known work" field (`WikidataMatchField`, actions in
+  `src/components/pascal/actions.ts`) looks the typed title up as it is
+  typed. The one exact work (the `findArtwork` rule below) is preselected,
+  so leaving the field alone gives the same model as the automatic flow; an
+  ambiguous title preselects nothing. A card shows the chosen item's
+  picture, description and Wikidata link to check it; "Don't use Wikidata"
+  turns it down (not preselected again for that title). Editing the title
+  clears the choice. The chosen id is saved on the object, which also links
+  its author and movement. A Wikidata outage is said as such, not as "no
+  match".
+- The automatic flow searches an object without one itself (`findArtwork`,
   `src/lib/wikidata-artwork.ts`): an item counts only if its label or alias
   (English or Italian) is exactly the object's name, its `instance of` is a
   work-of-art class, and it is the only such item. "Mona Lisa" or "Il Quarto
@@ -58,7 +65,11 @@ Those who manage the object (its owner or a super admin, the `objects`
 update rule) can replace a generated model with the interactive flow:
 "Regenerate model" in the modal and on its catalog tile in the editor, and
 "Regenerate 3D model" (or "Generate 3D model" when it has none) on the object
-page (`ObjectModelActions`, which also mounts the notifier there). The
+page (`ObjectModelActions`, which also mounts the notifier there). Those
+entry points open straight on the form. While the new model is generated
+and reviewed, the saved one stays in place (and on the map): the modal shows
+it only as a small "Current model", without actions, beside the form or the
+preview, and the approve button says "Approve and replace the model". The
 endpoint refuses a start for an object that has a model to anyone else, and a
 hand-uploaded model is never offered for regeneration.
 

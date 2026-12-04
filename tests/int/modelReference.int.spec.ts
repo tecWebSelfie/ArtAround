@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PayloadRequest, WorkflowHandler } from 'payload'
-import { artworkById, commonsImageUrl, findArtwork } from '@/lib/wikidata-artwork'
+import { artworkById, commonsImageUrl, findArtwork, workPreview } from '@/lib/wikidata-artwork'
+import { lookUpWikidataWork } from '@/components/pascal/actions'
 import { withWikidataReference } from '@/lib/model-reference'
 import { generateObjectModelWorkflow } from '@/jobs/generateObjectModelWorkflow'
 
@@ -11,6 +12,8 @@ const mint = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
 vi.mock('@/lib/pascal/mint/client', () => mint)
+const session = vi.hoisted(() => ({ getSession: vi.fn() }))
+vi.mock('@/lib/session', () => session)
 
 // A recorded slice of Wikidata: the painting, a film and an actress that
 // share its name, and two paintings with the same generic title.
@@ -104,6 +107,40 @@ describe('finding a work on Wikidata', () => {
     expect(commonsImageUrl('Mona Lisa, by Leonardo.jpg')).toBe(
       'https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa%2C_by_Leonardo.jpg?width=1024',
     )
+  })
+})
+
+describe("the creation modal's work lookup", () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fakeFetch)
+    session.getSession.mockResolvedValue({ user: { id: 'curator' } })
+  })
+
+  it('preselects the exact work, with the same rule as the automatic flow', async () => {
+    const lookup = await lookUpWikidataWork('Mona Lisa', 'en')
+    expect(lookup.match).toBe('Q12418')
+    expect(lookup.results.map((result) => result.id)).toContain('Q12418')
+  })
+
+  it('preselects nothing for an ambiguous title', async () => {
+    const lookup = await lookUpWikidataWork('Madonna and Child', 'en')
+    expect(lookup).toMatchObject({ match: null, results: [{ id: 'Q1' }, { id: 'Q2' }] })
+  })
+
+  it('reaches Wikidata only for signed-in users', async () => {
+    session.getSession.mockResolvedValue({ user: null })
+    expect(await lookUpWikidataWork('Mona Lisa', 'en')).toEqual({ results: [], match: null })
+    expect(fakeFetch).not.toHaveBeenCalled()
+  })
+
+  it('shows the chosen item with a small Commons picture', async () => {
+    expect(await workPreview('Q12418', 'it', fakeFetch)).toEqual({
+      id: 'Q12418',
+      label: 'Mona Lisa',
+      description: 'oil painting by Leonardo da Vinci',
+      imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa.jpg?width=250',
+    })
+    expect((await workPreview('Q574057', 'en', fakeFetch))?.imageUrl).toBeUndefined()
   })
 })
 

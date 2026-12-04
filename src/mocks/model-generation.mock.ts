@@ -139,7 +139,10 @@ export function modelGenerationHandlers(
     const job = mockModelJob(phase)
     jobs.set(String(job.id), job)
   }
-  const currentObject = () => (phase === 'ready' ? objectWithModel : objectWithoutModel)
+  // An object that has a model keeps it while a new one is generated (a
+  // regeneration replaces it only once the new one is approved).
+  const hadModel = initialPhase === 'ready'
+  const currentObject = () => (phase === 'ready' || hadModel ? objectWithModel : objectWithoutModel)
   const page = (docs: unknown[]) => ({
     docs,
     totalDocs: docs.length,
