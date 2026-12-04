@@ -35,10 +35,21 @@ function outcome(job: ObjectModelJob): Outcome | null {
  * notification that matters most. Each notification reopens the object's
  * generation modal (`onOpen`), which resumes at the job's current step.
  *
- * Mounted once by the editor. Jobs already finished when it mounts are
+ * Mounted once by the editor, and by the object page for its managers
+ * (`ObjectModelActions`). Jobs already finished when it mounts are
  * recorded silently; only changes seen afterwards notify.
  */
-export function ModelGenerationNotifier({ onOpen }: { onOpen: (object: MuseumObject) => void }) {
+export function ModelGenerationNotifier({
+  onOpen,
+  placeable = true,
+  onModelSaved,
+}: {
+  onOpen: (object: MuseumObject) => void
+  /** In the map editor a saved model is placed; elsewhere it is only shown. */
+  placeable?: boolean
+  /** A model was saved (e.g. the object page refreshes its 3D view). */
+  onModelSaved?: () => void
+}) {
   const { t } = useTranslation('map-editor')
   const client = useQueryClient()
   const [since] = useState(() => new Date(Date.now() - CLOCK_SLACK_MS).toISOString())
@@ -67,6 +78,7 @@ export function ModelGenerationNotifier({ onOpen }: { onOpen: (object: MuseumObj
           client.invalidateQueries({ queryKey: objectLibraryKey }),
           client.invalidateQueries({ queryKey: ['model-object', objectId] }),
         ])
+        onModelSaved?.()
       }
       const object = await client.fetchQuery(modelObjectOptions(objectId)).catch(() => null)
       const name = object?.name ?? t('Your object')
@@ -78,8 +90,10 @@ export function ModelGenerationNotifier({ onOpen }: { onOpen: (object: MuseumObj
         },
         model: {
           title: t('Model ready: {{name}}', { name }),
-          message: t('Your object is ready to position on the map.'),
-          action: t('Position'),
+          message: placeable
+            ? t('Your object is ready to position on the map.')
+            : t('This object has its 3D model.'),
+          action: placeable ? t('Position') : t('Open'),
         },
         failed: {
           title: t('Model generation failed: {{name}}', { name }),
@@ -115,7 +129,7 @@ export function ModelGenerationNotifier({ onOpen }: { onOpen: (object: MuseumObj
     }
     // `onOpen` may be a new function each render: harmless, `seen` keeps
     // every outcome to one notification.
-  }, [jobs, client, t, onOpen])
+  }, [jobs, client, t, onOpen, placeable, onModelSaved])
 
   return null
 }

@@ -21,6 +21,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './object-catalog.module.css'
+import { WikidataMatchField } from './WikidataMatchField'
 
 /** One reference image is the model's main view; several are its sources. */
 function referenceGuidance(urls: string[]) {
@@ -39,6 +40,8 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
   const [objectId, setObjectId] = useState(object?.id ?? '')
   const [jobId, setJobId] = useState<string>()
   const [references, setReferences] = useState<Array<{ file: File; requestId: string }>>([])
+  // The owner asked to replace the saved model: the form shows again.
+  const [regenerating, setRegenerating] = useState(false)
   const submissionId = useRef(crypto.randomUUID())
   const revisionId = useRef(crypto.randomUUID())
   const create = useMutation(createObjectOptions(client))
@@ -68,6 +71,8 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
       name: object?.name ?? '',
       prompt: object?.description ?? object?.name ?? '',
       feedback: '',
+      // A new object's Wikidata item, confirmed in `WikidataMatchField`.
+      wikidataId: '',
     },
     onValuesChange: () => {
       submissionId.current = crypto.randomUUID()
@@ -97,6 +102,7 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
         : await create.mutateAsync({
             name: values.name.trim(),
             description: values.prompt.slice(0, 500),
+            ...(values.wikidataId ? { wikidataId: values.wikidataId } : {}),
           })
       const targetId = objectId || created!.id
       if (created) {
@@ -120,6 +126,7 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
         },
       })
       setJobId(String(queued.id))
+      setRegenerating(false)
     } catch (error) {
       form.setFieldError('prompt', errorMessage(error))
     }
@@ -156,11 +163,17 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
   // a retry for a failed save, or the form that starts a generation.
   const finalizing = job?.workflowSlug === 'finalizeObjectModel'
   const view = {
-    asset: asset && (!pending || finished) ? asset : null,
+    asset: asset && !regenerating && (!pending || finished) ? asset : null,
     savingModel: finished && !asset,
     retrySave: Boolean(job?.hasError && finalizing),
-    form: !asset && !pending && !previewReady && !finalizing,
+    // A failed or finished earlier job doesn't block a regeneration.
+    form:
+      (!asset && !pending && !previewReady && !finalizing) ||
+      (regenerating && !pending && !command.isPending),
     existingName: objectId ? (currentObject.data?.name ?? object?.name ?? '') : null,
+    // Only those who manage the object replace its model, and never one
+    // uploaded by hand (the server refuses both too).
+    canRegenerate: Boolean(canSteer && asset && !uploadedModel(savedObject)),
   }
 
   return {
@@ -179,7 +192,14 @@ function useModelGeneration({ object, viewer }: { object?: MuseumObject; viewer:
     chooseReferences,
     submit,
     review,
+    regenerate: () => setRegenerating(true),
+    cancelRegeneration: () => setRegenerating(false),
   }
+}
+
+/** Whether the object's model was uploaded by hand (it is never regenerated). */
+function uploadedModel(object: MuseumObject | undefined) {
+  return typeof object?.model === 'object' && Boolean(object.model?.userGenerated)
 }
 
 /**
@@ -196,7 +216,8 @@ export function ObjectModelGeneration({
   viewer,
 }: {
   object?: MuseumObject
-  onPosition: (asset: AssetInput) => void
+  /** Puts the saved model in hand (the map editor); omitted elsewhere. */
+  onPosition?: (asset: AssetInput) => void
   viewer: EditorViewer
 }) {
   const id = useId()
@@ -217,6 +238,8 @@ export function ObjectModelGeneration({
     chooseReferences,
     submit,
     review,
+    regenerate,
+    cancelRegeneration,
   } = useModelGeneration({ object, viewer })
   return (
     <div className={styles.form}>
@@ -228,7 +251,13 @@ export function ObjectModelGeneration({
         pending={pending}
       />
 
-      {view.asset && <ReadyModel asset={view.asset} onPosition={onPosition} />}
+      {view.asset && (
+        <ReadyModel
+          asset={view.asset}
+          onPosition={onPosition}
+          onRegenerate={view.canRegenerate ? regenerate : undefined}
+        />
+      )}
 
       {previewReady ? (
         <PreviewReview
@@ -272,6 +301,7 @@ export function ObjectModelGeneration({
           references={references}
           onReferences={chooseReferences}
           busy={form.submitting || command.isPending}
+          onCancel={view.canRegenerate ? cancelRegeneration : undefined}
         />
       ) : null}
       {Object.entries({
@@ -432,7 +462,7 @@ function SteeringFields({
   )
 }
 
-type GenerationValues = { name: string; prompt: string; feedback: string }
+type GenerationValues = { name: string; prompt: string; feedback: string; wikidataId: string }
 
 /**
  * Starts a generation: a new object's title (or the existing object's name),
@@ -448,6 +478,7 @@ function GenerationForm({
   references,
   onReferences,
   busy,
+  onCancel,
 }: {
   idPrefix: string
   /** The object's name, or null for a new object (its title is asked). */
@@ -458,6 +489,8 @@ function GenerationForm({
   references: { file: File; requestId: string }[]
   onReferences: (files: File[]) => void
   busy: boolean
+  /** Back to the saved model, when this form replaces it. */
+  onCancel?: () => void
 }) {
   const { t } = useTranslation('map-editor')
   return (
@@ -465,13 +498,20 @@ function GenerationForm({
       <summary>{existingName === null ? t('Create a new object') : t('Generate a model')}</summary>
       <form className={styles.form} onSubmit={(event) => form.onSubmit(onSubmit)(event)}>
         {existingName === null ? (
-          <TextInput
-            id={`${idPrefix}-name`}
-            label={t('Object title')}
-            required
-            maxLength={200}
-            {...form.getInputProps('name')}
-          />
+          <>
+            <TextInput
+              id={`${idPrefix}-name`}
+              label={t('Object title')}
+              required
+              maxLength={200}
+              {...form.getInputProps('name')}
+            />
+            <WikidataMatchField
+              title={form.values.name}
+              value={form.values.wikidataId}
+              onChange={(value) => form.setFieldValue('wikidataId', value)}
+            />
+          </>
         ) : (
           <strong>{existingName}</strong>
         )}
@@ -500,21 +540,33 @@ function GenerationForm({
             )}
           </p>
         )}
-        <Button loading={busy} type="submit">
-          {t('Generate preview')}
-        </Button>
+        <div className={styles.actions}>
+          <Button loading={busy} type="submit">
+            {t('Generate preview')}
+          </Button>
+          {onCancel ? (
+            <Button variant="default" onClick={onCancel} type="button">
+              {t('Keep the current model')}
+            </Button>
+          ) : null}
+        </div>
       </form>
     </details>
   )
 }
 
-/** The saved model, ready to place: its thumbnail and the "Position" action. */
+/**
+ * The saved model: its thumbnail, "Position" (in the map editor) and, for
+ * those who manage the object, "Regenerate model" (a new preview to review).
+ */
 function ReadyModel({
   asset,
   onPosition,
+  onRegenerate,
 }: {
   asset: AssetInput
-  onPosition: (asset: AssetInput) => void
+  onPosition?: (asset: AssetInput) => void
+  onRegenerate?: () => void
 }) {
   const { t } = useTranslation('map-editor')
   return (
@@ -524,10 +576,23 @@ function ReadyModel({
       {asset.thumbnail ? (
         <Image alt={asset.name} src={asset.thumbnail} width={512} height={512} />
       ) : null}
-      <p>{t('Your object is ready to position on the map.')}</p>
-      <Button onClick={() => onPosition(asset)} type="button">
-        {t('Position')}
-      </Button>
+      <p>
+        {onPosition
+          ? t('Your object is ready to position on the map.')
+          : t('This object has its 3D model.')}
+      </p>
+      <div className={styles.actions}>
+        {onPosition ? (
+          <Button onClick={() => onPosition(asset)} type="button">
+            {t('Position')}
+          </Button>
+        ) : null}
+        {onRegenerate ? (
+          <Button variant="default" onClick={onRegenerate} type="button">
+            {t('Regenerate model')}
+          </Button>
+        ) : null}
+      </div>
     </div>
   )
 }

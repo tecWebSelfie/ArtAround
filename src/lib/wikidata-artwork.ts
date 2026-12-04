@@ -1,0 +1,134 @@
+import {
+  claimIds,
+  getWikidataEntities,
+  searchWikidata,
+  WIKIDATA_ID,
+  WIKIMEDIA_USER_AGENT,
+  type WikidataEntity,
+} from '@/lib/wikidata'
+
+/**
+ * A work's Wikidata item as a reference for its 3D model: its English label
+ * and description sharpen Mint's prompt, and its picture (P18, on Wikimedia
+ * Commons) becomes the reference image. Used by both generation flows
+ * (`src/lib/model-reference.ts`):
+ *
+ * - an object whose `wikidataId` someone chose (the object form, or the
+ *   creation modal's Wikidata field) uses that item;
+ * - the automatic flow, for an object without one, searches the object's
+ *   name, conservatively (`findArtwork`): only a work of art whose label or
+ *   alias is exactly the name, and only if it is the only such work. A
+ *   generic title ("Vase", "Portrait of a woman") matches many works or
+ *   none, and then nothing is used: the model comes from the text alone.
+ *   A found item is never saved on the object (that would import its author
+ *   and movement): it only steers the model.
+ */
+
+/** `instance of` (P31) classes that make an item a physical work of art. */
+const ARTWORK_CLASSES = new Set([
+  'Q838948', // work of art
+  'Q3305213', // painting
+  'Q18573970', // panel painting
+  'Q860861', // sculpture
+  'Q179700', // statue
+  'Q241045', // bust
+  'Q245117', // relief
+  'Q134194', // fresco
+  'Q144960', // altarpiece
+  'Q1278452', // polyptych
+  'Q79218', // triptych
+  'Q133067', // mosaic
+  'Q93184', // drawing
+  'Q184296', // tapestry
+  'Q191851', // vase
+  'Q11060274', // print
+  'Q4502142', // visual artwork
+])
+
+/** Languages the name is searched in: the source text, and the maintainers' own. */
+const SEARCH_LANGUAGES = ['en', 'it']
+
+export type ArtworkReference = {
+  id: string
+  label: string
+  description?: string
+  /** Commons file name of the item's picture (P18), if it has one. */
+  image?: string
+}
+
+const normalize = (text: string) => text.normalize('NFKC').trim().toLocaleLowerCase()
+
+type Fetch = typeof fetch
+
+/** The item's English texts and picture, if it is a work of art at all. */
+function asArtwork(entity: WikidataEntity): ArtworkReference | null {
+  if (!claimIds(entity, 'P31').some((id) => ARTWORK_CLASSES.has(id))) return null
+  const image = entity.claims?.P18?.find((claim) => claim.rank !== 'deprecated')?.mainsnak
+    ?.datavalue?.value as unknown
+  return {
+    id: entity.id,
+    label: entity.labels?.en?.value ?? entity.id,
+    description: entity.descriptions?.en?.value,
+    image: typeof image === 'string' ? image : undefined,
+  }
+}
+
+/** A chosen item (`objects.wikidataId`), when it is a work of art. */
+export async function artworkById(
+  id: string,
+  fetchImpl: Fetch = fetch,
+): Promise<ArtworkReference | null> {
+  if (!WIKIDATA_ID.test(id)) return null
+  const entity = (await getWikidataEntities([id], ['en'], fetchImpl)).get(id)
+  return entity ? asArtwork(entity) : null
+}
+
+/**
+ * The one work of art named exactly `name` (label or alias, in a search
+ * language), or null when there is none or more than one.
+ */
+export async function findArtwork(
+  name: string,
+  fetchImpl: Fetch = fetch,
+): Promise<ArtworkReference | null> {
+  const wanted = normalize(name)
+  if (wanted.length < 3) return null
+  const exact = new Set<string>()
+  for (const language of SEARCH_LANGUAGES) {
+    for (const result of await searchWikidata(name, language, fetchImpl)) {
+      const matched = [result.label, result.match].filter(Boolean) as string[]
+      if (matched.some((text) => normalize(text) === wanted)) exact.add(result.id)
+    }
+  }
+  if (exact.size === 0) return null
+  const entities = await getWikidataEntities([...exact], ['en'], fetchImpl)
+  const works = [...entities.values()].flatMap((entity) => asArtwork(entity) ?? [])
+  // Merged items come back once under their current id.
+  const unique = [...new Map(works.map((work) => [work.id, work])).values()]
+  return unique.length === 1 ? unique[0]! : null
+}
+
+/** The picture's address, scaled by Commons to a reference-friendly width. */
+export const commonsImageUrl = (file: string, width = 1024) =>
+  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(
+    file.replaceAll(' ', '_'),
+  )}?width=${width}`
+
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024
+
+/** The picture's bytes (Mint can't be relied on to fetch Commons itself). */
+export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetch) {
+  const response = await fetchImpl(commonsImageUrl(file), {
+    headers: { 'User-Agent': WIKIMEDIA_USER_AGENT },
+    signal: AbortSignal.timeout(15_000),
+  })
+  const contentType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? ''
+  if (!response.ok || !IMAGE_TYPES.includes(contentType)) return null
+  const bytes = Buffer.from(await response.arrayBuffer())
+  return bytes.byteLength > IMAGE_MAX_BYTES ? null : { bytes, contentType }
+}
+
+/** The text added to Mint's prompt: what the work is, per Wikidata. */
+export const artworkPromptLine = (work: ArtworkReference) =>
+  [work.label, work.description].filter(Boolean).join(', ')

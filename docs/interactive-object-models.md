@@ -7,14 +7,68 @@ a grid of object tiles. It no longer wraps Pascal's `ItemsPanel`, whose
 category row (a two-letter tile for our one category) and Library / Community
 / Mine chips can't be turned off; a tile still calls Pascal's
 `activateCatalogItem()`, so placement is Pascal's own flow. Create and
-Generate open the same Mantine modal, using useForm and Dropzone.
+Generate open the same Mantine modal, using useForm and Dropzone. A tile
+whose object has a generated model also carries "Regenerate model" for those
+who manage the object (see Regeneration).
+
+## Automatic generation
+
+Whoever adds a work does nothing: its model appears in the app some minutes
+later. `queueAutomaticModelGeneration` (`src/lib/automatic-model-generation.ts`,
+the `objects` afterChange hook) queues `generateObjectModel` (default queue,
+every five minutes, Mint's `auto` mode, no review, no notification) once: when
+the object is created, or edited while it still has no model. An object with a
+model keeps it: editing its text neither spends credits nor replaces it. A
+generation still pending for the object is not queued twice, and the
+interactive flow and the workflow's own persistence pass
+`skipMintModelGeneration`.
+
+The workflow then:
+
+1. stands down (the job completes, no error) when starting would leave fewer
+   than `AUTOMATIC_GENERATION_CREDIT_RESERVE` (500) Mint credits: those stay
+   for the generations staff ask for;
+2. skips an object that got a model since it was queued;
+3. adds the work's Wikidata reference (below), searching the object's name;
+4. starts Mint, polls, and persists the model like before.
+
+## Wikidata reference
+
+`withWikidataReference` (`src/lib/model-reference.ts`, both workflows) appends
+the item's English label and description to Mint's prompt and, unless the
+generation already has reference images, uploads its Commons picture (P18,
+`Special:FilePath?width=1024`, fetched with our Wikimedia user agent) to Mint
+as `imageUrl`. Best effort: Wikidata, Commons or the upload failing leave the
+generation as it was.
+
+- The item is the object's own `wikidataId`. The creation modal's "Work on
+  Wikidata" field (`WikidataMatchField`) looks the typed title up and lets
+  the curator confirm one result ("Don't use Wikidata" is the default); the
+  chosen id is saved on the object, which also links its author and movement.
+- Only the automatic flow searches an object without one (`findArtwork`,
+  `src/lib/wikidata-artwork.ts`): an item counts only if its label or alias
+  (English or Italian) is exactly the object's name, its `instance of` is a
+  work-of-art class, and it is the only such item. "Mona Lisa" or "Il Quarto
+  Stato" match; "Madonna and Child", "Vaso" or "David" match none. A found
+  item is never saved on the object: it only steers the model.
+
+## Regeneration
+
+Those who manage the object (its owner or a super admin, the `objects`
+update rule) can replace a generated model with the interactive flow:
+"Regenerate model" in the modal and on its catalog tile in the editor, and
+"Regenerate 3D model" (or "Generate 3D model" when it has none) on the object
+page (`ObjectModelActions`, which also mounts the notifier there). The
+endpoint refuses a start for an object that has a model to anyone else, and a
+hand-uploaded model is never offered for regeneration.
 
 ## Flow
 
 1. TanStack Query reads objects through the Payload SDK. `objectAsset()` adapts
    saved models to `AssetInput` with `source: 'library'`.
-2. For a new object, the create command saves its title and description while
-   suppressing automatic model generation for that request. Image uploads use
+2. For a new object, the create command saves its title, description and the
+   Wikidata item chosen in the modal while suppressing automatic model
+   generation for that request. Image uploads use
    Mint's generated SDK and stable upload idempotency keys.
 3. The generation command queues `interactiveObjectModel` and returns the job
    immediately. The browser starts Payload's built-in jobs runner and polls the
@@ -27,7 +81,8 @@ Generate open the same Mantine modal, using useForm and Dropzone.
    preview job. The endpoint derives the Mint operation ID from that job.
 6. Finalization approves Mint, waits for the final model and settled credits,
    then reuses `persistMintModelAssets` to save the GLB and link `Object.model`.
-7. `ModelGenerationNotifier`, mounted once by the editor, polls the user's
+7. `ModelGenerationNotifier`, mounted once by the editor (and by the object
+   page for its managers), polls the user's
    running model jobs (`startedModelJobsOptions`) and shows a Mantine
    notification when one moves on: "Preview ready" (the generation waits for
    the user's review: no final model until they approve), "Model ready", or a
@@ -116,6 +171,11 @@ reads currently use source-English titles; future localized reads should use the
 project's existing localized endpoint contract.
 
 ## Verification
+
+`automaticModelGeneration`, `automaticModelGenerationFlow` (real Payload and
+MongoDB, Mint and Wikidata faked) and `modelReference` cover the automatic
+rules, the credit reserve and the Wikidata matching; `object-model.e2e`
+covers the object page's action with generation answered in the browser.
 
 Focused integration tests mock Mint and cover preview waiting, revisions,
 approval recovery, persistence, settled credits, duplicate submissions,

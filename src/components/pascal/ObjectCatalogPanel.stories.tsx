@@ -5,6 +5,7 @@ import { modelGenerationHandlers } from '@/mocks/model-generation.mock'
 import { ObjectCatalogPanel } from './ObjectCatalogPanel'
 import { http, HttpResponse } from 'msw'
 import { objectWithoutModel } from '@/mocks/model-generation.mock'
+import { EditorViewerContext } from '@/lib/pascal/editor-viewer'
 
 const meta = {
   title: 'Museum Map/Object Catalog',
@@ -37,6 +38,28 @@ export const Ready: Story = {
   play: async ({ canvas }) => {
     // The tile is one button named by the object (its thumbnail is decorative).
     await expect(canvas.findByRole('button', { name: 'Attic amphora' })).resolves.toBeVisible()
+    // Without a viewer who manages it, no regeneration.
+    await expect(canvas.queryByRole('button', { name: /Regenerate model/ })).not.toBeInTheDocument()
+  },
+}
+// Its managers can regenerate a placed object's model from its tile.
+export const ReadyForItsManager: Story = {
+  parameters: { msw: { handlers: modelGenerationHandlers('ready') } },
+  decorators: [
+    (Story) => (
+      <EditorViewerContext.Provider value={{ id: 'user-001', isSuperAdmin: true }}>
+        <Story />
+      </EditorViewerContext.Provider>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Regenerate model for Attic amphora' }),
+    )
+    const dialog = await within(document.body).findByRole('dialog')
+    await expect(
+      within(dialog).findByRole('button', { name: 'Regenerate model' }),
+    ).resolves.toBeVisible()
   },
 }
 export const Empty: Story = {

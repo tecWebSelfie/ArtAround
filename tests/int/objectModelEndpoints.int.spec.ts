@@ -124,4 +124,27 @@ describe('thin generation command endpoint', () => {
       }),
     )
   })
+  it("lets only the object's managers regenerate a model it already has", async () => {
+    asNonOwner()
+    const req = request({ action: 'start', requestId })
+    req.payload.findByID.mockResolvedValueOnce({ id: 'object', name: 'A vase', model: 'model' })
+    expect((await call(req)).status).toBe(403)
+    expect(req.payload.jobs.queue).not.toHaveBeenCalled()
+  })
+  it('lets the owner regenerate a model the object already has', async () => {
+    const req = request({ action: 'start', requestId, generation: { prompt: 'A blue vase' } })
+    req.payload.findByID.mockResolvedValueOnce({ id: 'object', name: 'A vase', model: 'model' })
+    expect((await call(req)).status).toBe(202)
+  })
+  it('saves the Wikidata item chosen while creating an object', async () => {
+    const req = request({ name: 'Mona Lisa', description: 'A portrait.', wikidataId: 'Q12418' })
+    expect((await call(req, '/create-for-model')).status).toBe(201)
+    expect(req.payload.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ wikidataId: 'Q12418' }) }),
+    )
+  })
+  it('rejects a malformed Wikidata id on creation', async () => {
+    const req = request({ name: 'Mona Lisa', wikidataId: 'https://wikidata.org/x' })
+    expect((await call(req, '/create-for-model')).status).toBe(400)
+  })
 })

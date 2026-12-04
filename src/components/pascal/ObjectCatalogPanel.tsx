@@ -2,14 +2,23 @@
 
 import { objectLibraryOptions } from '@/lib/model-generation-client'
 import { museumPickerHref } from '@/lib/museum-picker'
-import { useEditorMuseum, useEditorViewer } from '@/lib/pascal/editor-viewer'
+import { canSteerObject, useEditorMuseum, useEditorViewer } from '@/lib/pascal/editor-viewer'
 import { objectAsset, placeableObjectAsset } from '@/lib/pascal/object-assets'
 import type { Object as MuseumObject } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
-import { Button, Image, Pagination, Stack, Text, TextInput } from '@mantine/core'
+import {
+  ActionIcon,
+  Button,
+  Image,
+  Pagination,
+  Stack,
+  Text,
+  TextInput,
+  Tooltip,
+} from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useModals } from '@mantine/modals'
-import { Library, Plus, Search, Sparkles } from 'lucide-react'
+import { Library, Plus, RefreshCw, Search, Sparkles } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
 import { useParams } from 'next/navigation'
@@ -59,6 +68,7 @@ export function useObjectGeneration() {
  */
 export function ObjectCatalogPanel() {
   const { t } = useTranslation('map-editor')
+  const openGeneration = useObjectGeneration()
   const { lng } = useParams<{ lng: string }>()
   const museumId = useEditorMuseum()
   const [search, setSearch] = useState('')
@@ -70,10 +80,19 @@ export function ObjectCatalogPanel() {
   // Every object is placeable: without a Mint model (failed, pending or never
   // generated) it is placed as the default info standee, and the model swaps in
   // on a later map save once it exists (see `object-assets.ts`).
-  const assets = objects.map(placeableObjectAsset)
+  const viewer = useEditorViewer()
+  const tiles = objects.map((object) => ({
+    asset: placeableObjectAsset(object),
+    // Its managers may replace a generated model (never a hand-uploaded one).
+    regenerate:
+      objectAsset(object) &&
+      canSteerObject(viewer, object.createdBy) &&
+      !(typeof object.model === 'object' && object.model?.userGenerated)
+        ? () => openGeneration(object)
+        : undefined,
+  }))
   // Objects still on the default model also stay listed with a Generate action.
   const missing = objects.filter((object) => !objectAsset(object))
-  const openGeneration = useObjectGeneration()
   return (
     // The editor's panel header already names the tab, so no heading here.
     <section className="flex h-full min-h-0 flex-col" aria-label={t('Object catalog')}>
@@ -157,7 +176,7 @@ export function ObjectCatalogPanel() {
           </details>
         ) : null}
         <ObjectTiles
-          assets={assets}
+          tiles={tiles}
           loading={library.isPending}
           failed={library.isError}
           selectedId={selectedId}
@@ -196,12 +215,13 @@ export function ObjectCatalogPanel() {
  * below) in a grid that fits as many columns as the sidebar's width allows.
  */
 function ObjectTiles({
-  assets,
+  tiles,
   loading,
   failed,
   selectedId,
 }: {
-  assets: AssetInput[]
+  /** Each object to place, and how to regenerate its model when allowed. */
+  tiles: { asset: AssetInput; regenerate?: () => void }[]
   loading: boolean
   failed: boolean
   /** The catalog item in Pascal's hand, if any. */
@@ -214,7 +234,7 @@ function ObjectTiles({
         {t('Loading objects…')}
       </Text>
     )
-  if (assets.length === 0)
+  if (tiles.length === 0)
     return failed ? null : (
       <Text size="sm" c="dimmed" p="sm">
         {t('No models ready to position. Create one above.')}
@@ -222,8 +242,8 @@ function ObjectTiles({
     )
   return (
     <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-(--mantine-spacing-xs) p-(--mantine-spacing-sm)">
-      {assets.map((asset) => (
-        <li key={asset.id}>
+      {tiles.map(({ asset, regenerate }) => (
+        <li key={asset.id} className="relative">
           <button
             type="button"
             aria-pressed={selectedId === asset.id}
@@ -241,6 +261,21 @@ function ObjectTiles({
             />
             <span className="line-clamp-2 text-xs font-medium">{asset.name}</span>
           </button>
+          {/* Beside the tile's button (a button can't hold another), over
+              the thumbnail's corner. */}
+          {regenerate ? (
+            <Tooltip label={t('Regenerate model')}>
+              <ActionIcon
+                aria-label={t('Regenerate model for {{name}}', { name: asset.name })}
+                variant="default"
+                size="sm"
+                className="absolute top-2.5 right-2.5"
+                onClick={regenerate}
+              >
+                <RefreshCw size={14} aria-hidden />
+              </ActionIcon>
+            </Tooltip>
+          ) : null}
         </li>
       ))}
     </ul>

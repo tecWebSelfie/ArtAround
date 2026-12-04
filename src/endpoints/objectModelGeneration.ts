@@ -12,6 +12,7 @@ import type { Object as MuseumObject } from '@/payload-types'
 import { canUpdateDoc } from '@/lib/doc-access'
 import type { Endpoint, Job, PayloadRequest } from 'payload'
 import { z } from 'zod'
+import { WIKIDATA_ID } from '@/lib/wikidata'
 
 const REFERENCE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const REFERENCE_MAX_BYTES = 5 * 1024 * 1024
@@ -76,6 +77,9 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
         .object({
           name: z.string().trim().min(1).max(200),
           description: z.string().trim().max(500).optional(),
+          // The work's Wikidata item, chosen in the creation modal: it links
+          // the author and movement, and the generation uses its picture.
+          wikidataId: z.string().regex(WIKIDATA_ID).optional(),
         })
         .safeParse(await req.json?.())
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
@@ -106,6 +110,7 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
         overrideAccess: false,
       })
       // Any signed-in user may generate a missing model, but only the owner
+      // may replace an existing one (regenerate), and only the owner
       // (the collection's own update rule, asked through `canUpdateDoc`) may
       // steer it. Everyone else gets a model derived solely from what the
       // object document already says, so a non-owner can't turn the object
@@ -116,6 +121,13 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       if (!canSteer && parsed.data.action === 'revise') {
         return Response.json(
           { error: 'Only the object owner can revise a generated preview' },
+          { status: 403 },
+        )
+      }
+      // An existing model is replaced only by those who manage the object.
+      if (!canSteer && parsed.data.action === 'start' && object.model) {
+        return Response.json(
+          { error: 'Only the object owner can regenerate its model' },
           { status: 403 },
         )
       }

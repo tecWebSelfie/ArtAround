@@ -3,6 +3,7 @@ import { INTERACTIVE_MODEL_QUEUE } from '@/lib/model-generation'
 import { approveOperation, getOperation, reviseOperation } from '@/lib/pascal/mint/client'
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
+import { withWikidataReference } from '@/lib/model-reference'
 import type { Field, WorkflowConfig } from 'payload'
 
 const identityFields: Field[] = [
@@ -24,7 +25,7 @@ export const interactiveObjectModelWorkflow: WorkflowConfig<'interactiveObjectMo
     payloadMintJSONField('revision', zReviseOperationBody),
     payloadMintJSONField('generation', zGenerateModelBody),
   ],
-  handler: async ({ job, tasks, inlineTask }) => {
+  handler: async ({ job, tasks, inlineTask, req }) => {
     const input = job.input
     const context = await tasks.loadObjectGenerationContext('load-context', {
       input: { objectId: input.objectId, prompt: input.prompt },
@@ -49,10 +50,28 @@ export const interactiveObjectModelWorkflow: WorkflowConfig<'interactiveObjectMo
         : await tasks.startMintModelGeneration('start-mint', {
             input: {
               objectId: input.objectId,
-              prompt: context.prompt,
               review: true,
               requestId: input.requestId,
-              generation: input.generation,
+              // The work's chosen Wikidata item (if any) sharpens the prompt
+              // and, without uploaded references, gives the picture.
+              ...(await inlineTask('wikidata-reference', {
+                retries: 1,
+                task: async () => {
+                  const object = await req.payload.findByID({
+                    collection: 'objects',
+                    id: input.objectId,
+                    depth: 0,
+                    select: { name: true, wikidataId: true },
+                    req,
+                  })
+                  const { generation } = await withWikidataReference(
+                    req,
+                    { id: input.objectId, name: object.name, wikidataId: object.wikidataId },
+                    zGenerateModelBody.parse({ ...input.generation, prompt: context.prompt }),
+                  )
+                  return { output: { prompt: generation.prompt, generation } }
+                },
+              })),
             },
           })
     await tasks.pollMintModelOperation('wait-preview', {

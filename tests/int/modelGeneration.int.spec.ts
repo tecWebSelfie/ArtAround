@@ -56,7 +56,13 @@ function harness(action = 'start') {
         requestId: 'request',
       },
     },
-    req: {},
+    // The object under generation: no Wikidata item, so no network.
+    req: {
+      payload: {
+        findByID: vi.fn().mockResolvedValue({ id: 'object', name: 'A marble statue' }),
+        logger: { info: vi.fn(), warn: vi.fn() },
+      },
+    },
     tasks,
     inlineTask: async (_id: string, options: { task: () => Promise<{ output: unknown }> }) =>
       (await options.task()).output,
@@ -88,7 +94,9 @@ describe('two-phase model workflows', () => {
     await run(h)
     expect(h.tasks.startMintModelGeneration).toHaveBeenCalledWith(
       'start-mint',
-      expect.objectContaining({ input: expect.objectContaining({ review: true }) }),
+      expect.objectContaining({
+        input: expect.objectContaining({ review: true, prompt: 'A marble statue' }),
+      }),
     )
     expect(h.tasks.pollMintModelOperation).toHaveBeenCalledWith('wait-preview', {
       input: { stage: 'preview', objectId: 'object', mintOperationId: 'mint-operation' },

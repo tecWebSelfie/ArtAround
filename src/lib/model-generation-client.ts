@@ -49,7 +49,7 @@ export function modelObjectOptions(objectId: string) {
 export function createObjectOptions(queryClient: QueryClient) {
   return mutationOptions({
     mutationKey: ['create-object-for-model'],
-    mutationFn: async (data: { name: string; description?: string }) => {
+    mutationFn: async (data: { name: string; description?: string; wikidataId?: string }) => {
       const response = await payloadSdk.request({
         method: 'POST',
         path: '/objects/create-for-model',

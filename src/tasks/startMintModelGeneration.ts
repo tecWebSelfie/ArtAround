@@ -1,4 +1,5 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
+import { MINT_GENERATION_PRESET } from '@/lib/model-generation'
 import { estimatePricing, generateModel, getOperation, getUsage } from '@/lib/pascal/mint/client'
 import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
@@ -10,7 +11,7 @@ import { TaskConfig } from 'payload'
  * spinner. This cap exists only so a bug (or a pathological prompt) cannot
  * silently fire an expensive `production` run. `standard` is the max preset.
  */
-const GENERATION_PRESET = 'standard' as const
+const GENERATION_PRESET = MINT_GENERATION_PRESET
 const MAX_CREDITS_REQUIRED_TO_START = 1_000
 
 /**

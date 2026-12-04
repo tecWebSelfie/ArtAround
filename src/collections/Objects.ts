@@ -17,6 +17,7 @@ import {
 } from '@/lib/search/sync'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
+import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
 import { Object } from '@/payload-types'
 import type { Access, Field, PayloadRequest, RelationshipFieldValidation } from 'payload'
 import { extractID, relationship } from 'payload/shared'
@@ -289,32 +290,8 @@ export const Objects: CollectionConfig = {
           req,
         })
       },
-      async ({ req, doc, previousDoc, operation, context }) => {
-        // The workflow's persist step links the model back onto the object —
-        // that update must not requeue this hook.
-        if (context.skipMintModelGeneration) return
-        //starts model generation after object creation or update
-        if (operation === 'create' || operation === 'update') {
-          //skip if name and description are unchanged
-          if (
-            doc.name === previousDoc?.name &&
-            doc.description === previousDoc?.description &&
-            doc.thumbnail === previousDoc?.thumbnail
-          ) {
-            return
-          }
-          //skip if model already exists and was intentionally uploaded by user
-          if (doc.model && doc.model !== previousDoc?.model) return
-
-          await req.payload.jobs.queue({
-            workflow: 'generateObjectModel',
-            input: {
-              objectId: String(doc.id),
-            },
-            req,
-          })
-        }
-      },
+      // The automatic 3D model, generated once (src/lib/automatic-model-generation.ts).
+      queueAutomaticModelGeneration,
       // Indexes the work (name, artist, description, the museums showing it).
       searchSyncAfterChange('objects'),
     ] satisfies CollectionAfterChangeHook<Object>[],

@@ -3,6 +3,8 @@ import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/clie
 import type { Job } from 'payload'
 
 export const INTERACTIVE_MODEL_QUEUE = 'interactive-models'
+/** Mint's preset for every generation (`standard` is the most it may use). */
+export const MINT_GENERATION_PRESET = 'standard' as const
 export const MODEL_WORKFLOWS = ['interactiveObjectModel', 'finalizeObjectModel'] as const
 export type ObjectModelJob = Job<(typeof MODEL_WORKFLOWS)[number]>
 

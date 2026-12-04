@@ -1,3 +1,5 @@
+import { automaticGenerationCredits } from '@/lib/automatic-model-generation'
+import { type Generation, withWikidataReference } from '@/lib/model-reference'
 import { WorkflowConfig } from 'payload'
 
 /**
@@ -14,15 +16,13 @@ import { WorkflowConfig } from 'payload'
  *   4. persistMintModelAssets      — fresh artifact URLs → download →
  *     objectsModels (userGenerated: false) + objectsThumbnails → link object
  *
- * Cueing rules live on the `objects` afterChange hook (src/collections/Objects.ts):
- * it queues this workflow whenever an object is created/edited and its
- * prompt-relevant fields changed, unless a human-uploaded model exists.
+ * Cueing rules live in `queueAutomaticModelGeneration`
+ * (src/lib/automatic-model-generation.ts): once, for an object without a
+ * model. Nobody reviews this run, so it stands down below a credit reserve,
+ * and it looks the work up on Wikidata (`withWikidataReference`).
  *
- * Reference images: the Mint `imageUrl` / `sourceImages` parameters require
- * *public* HTTPS URLs. Payload upload files are behind app auth (and, in dev,
- * behind localhost), so image-guided generation is deliberately not wired yet —
- * enabling it means uploading curator images to Mint first via
- * `uploadReferenceImage`, then passing the returned URL.
+ * Reference image: the work's Wikidata picture when there is one, uploaded
+ * to Mint first (`uploadReferenceImage`), since Mint needs a public URL.
  */
 export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> = {
   slug: 'generateObjectModel',
@@ -34,7 +34,7 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     { name: 'prompt', type: 'text', required: false },
   ],
   queue: 'default',
-  handler: async ({ job, tasks, req }) => {
+  handler: async ({ job, tasks, inlineTask, req }) => {
     // Step 1 — resolve context / guards. Typed via the TaskConfig generics.
     // Task results resolve directly to their typed output shapes.
     const context = await tasks.loadObjectGenerationContext('load-context', {
@@ -52,9 +52,56 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     // Caller-supplied prompt (if any) wins over the derived one.
     const prompt = job.input.prompt?.trim() || context.prompt
 
+    // Nobody asked for this run: it never eats the credits kept for the
+    // generations staff ask for (and fails no one when it stands down).
+    const credits = await inlineTask('credit-reserve', {
+      retries: 2,
+      task: async () => ({ output: await automaticGenerationCredits() }),
+    })
+    if (!credits.affordable) {
+      req.payload.logger.warn({
+        msg: 'Automatic model generation skipped: Mint credits are below the reserve',
+        objectId: job.input.objectId,
+        ...credits,
+      })
+      return
+    }
+
+    // The work's Wikidata item, searched by name when the object has none
+    // (conservatively: only an exact, unique work of art), sharpens the
+    // prompt and gives the reference picture. Cached like any task output.
+    const reference = await inlineTask('wikidata-reference', {
+      retries: 1,
+      task: async () => {
+        const object = await req.payload.findByID({
+          collection: 'objects',
+          id: job.input.objectId,
+          depth: 0,
+          select: { name: true, wikidataId: true, model: true },
+          req,
+        })
+        // A model arrived since this run was queued (an upload, or one
+        // generated with a preview): it is kept, never overwritten.
+        if (object.model) return { output: { generation: null as Generation | null } }
+        const { generation } = await withWikidataReference(
+          req,
+          { id: job.input.objectId, name: object.name, wikidataId: object.wikidataId },
+          { prompt },
+          { search: true },
+        )
+        return { output: { generation } }
+      },
+    })
+
+    if (!reference.generation) return
+
     // Step 2 — estimate + start (cached on retry; no double charge).
     const generation = await tasks.startMintModelGeneration('start-mint', {
-      input: { objectId: job.input.objectId, prompt },
+      input: {
+        objectId: job.input.objectId,
+        prompt: reference.generation.prompt,
+        generation: reference.generation,
+      },
     })
 
     // Step 3 — poll. Throws on Mint-side failure; job retries re-poll.
@@ -71,7 +118,7 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     await tasks.persistMintModelAssets('persist-assets', {
       input: {
         objectId: job.input.objectId,
-        prompt,
+        prompt: reference.generation.prompt,
         mintModelId: operation.mintModelId,
         mintOperationId: operation.mintOperationId,
       },
