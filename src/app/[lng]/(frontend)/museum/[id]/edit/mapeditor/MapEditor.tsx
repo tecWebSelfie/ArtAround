@@ -20,7 +20,7 @@ import {
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { generateMuseumNavMeshesFromSceneRegistry, sceneMounted } from '@/lib/pascal/utils'
 import { payloadSdk } from '@/payload-sdk'
-import { Box } from '@mantine/core'
+import { Box, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
@@ -112,7 +112,7 @@ export function MapEditor({
 
   const [ready, setReady] = useState(false)
 
-  useDarkEditorScheme()
+  useEditorColorScheme()
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
@@ -229,41 +229,20 @@ export function MapEditor({
 }
 
 /**
- * The editor's dark scheme, for Pascal and Mantine alike, while it is mounted.
+ * Pascal's chrome in the app's color scheme, while the editor is mounted.
  */
-function useDarkEditorScheme() {
-  // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
-  // ancestor, and its menus and tooltips portal to <body>, so the editor
-  // keeps the dark chrome it always had by marking the body while mounted.
-  // A body that was already dark (set by something else) stays dark after.
-  // Mantine follows suit: its panels, modals and notifications would
-  // otherwise stay light (the visitor's system scheme) over the dark editor,
-  // light cards and saturated buttons on the neutral chrome. Only the
-  // attribute is set, not Mantine's stored preference (`setColorScheme`
-  // would keep the rest of the app dark after a closed tab). Mantine's
-  // provider writes the attribute too (after this effect on the first mount,
-  // and on a system scheme change), so an observer puts dark back and keeps
-  // the provider's latest value to restore when the editor unmounts.
+function useEditorColorScheme() {
+  // Pascal sets no theme of its own: its chrome (and the menus and tooltips
+  // it portals to <body>) follows a `.dark` ancestor. Mantine's computed
+  // scheme (the visitor's system scheme, `defaultColorScheme="auto"`) is the
+  // one source of truth, so the body gets `.dark` exactly when Mantine is
+  // dark, and Pascal and Mantine's panels, modals and notifications always
+  // match. A body that was already dark (set by something else) stays so.
+  const scheme = useComputedColorScheme('dark')
   useEffect(() => {
     const { classList } = document.body
-    const root = document.documentElement
-    const attribute = 'data-mantine-color-scheme'
-    let restore = root.getAttribute(attribute)
-    const forceDark = () => {
-      const current = root.getAttribute(attribute)
-      if (current === 'dark') return
-      restore = current
-      root.setAttribute(attribute, 'dark')
-    }
-    forceDark()
-    const observer = new MutationObserver(forceDark)
-    observer.observe(root, { attributes: true, attributeFilter: [attribute] })
-    const addedDark = !classList.contains('dark')
-    if (addedDark) classList.add('dark')
-    return () => {
-      observer.disconnect()
-      if (addedDark) classList.remove('dark')
-      if (restore) root.setAttribute(attribute, restore)
-    }
-  }, [])
+    if (scheme !== 'dark' || classList.contains('dark')) return
+    classList.add('dark')
+    return () => classList.remove('dark')
+  }, [scheme])
 }
