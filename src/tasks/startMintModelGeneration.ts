@@ -93,7 +93,11 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
       throwOnError: true,
     })
 
-    const available = Math.min(usage.credits.totalAvailable, usage.credits.monthlyRemaining)
+    // `totalAvailable` already sums the monthly allowance and the top-up
+    // balance (Mint: "credits currently available to start new work"). Capping
+    // it by `monthlyRemaining` made an account with top-up credits and no
+    // monthly plan (monthlyRemaining 0) refuse every generation.
+    const available = usage.credits.totalAvailable
     if (estimate.credits.requiredToStart > MAX_CREDITS_REQUIRED_TO_START) {
       throw new Error(
         `Mint generation estimate ${estimate.credits.requiredToStart} credits exceeds the ${MAX_CREDITS_REQUIRED_TO_START} credit cap`,

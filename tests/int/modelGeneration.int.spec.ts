@@ -6,6 +6,7 @@ import {
   finalizeObjectModelWorkflow,
 } from '@/jobs/interactiveObjectModelWorkflow'
 import { pollMintModelOperation } from '@/tasks/pollMintModelOperation'
+import { startMintModelGeneration } from '@/tasks/startMintModelGeneration'
 import { modelGenerationCommand } from '@/lib/model-generation'
 import {
   objectAsset,
@@ -19,6 +20,9 @@ const mint = vi.hoisted(() => ({
   getOperation: vi.fn(),
   approveOperation: vi.fn(),
   reviseOperation: vi.fn(),
+  getUsage: vi.fn(),
+  estimatePricing: vi.fn(),
+  generateModel: vi.fn(),
 }))
 vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
 vi.mock('@/lib/pascal/mint/client', () => mint)
@@ -165,6 +169,41 @@ describe('Mint waiting task', () => {
     mint.getOperation.mockResolvedValue({ data: operation('billing_required') })
     await expect(poll('preview')).rejects.toThrow('billing_required')
     expect(mint.approveOperation).not.toHaveBeenCalled()
+  })
+})
+
+async function start() {
+  const handler = startMintModelGeneration.handler
+  if (typeof handler !== 'function') throw new Error('Expected task function')
+  return handler({
+    input: { objectId: 'object', prompt: 'Mona Lisa', review: false },
+    job: { id: 'job' },
+    req: { payload: { logger: { info: vi.fn() } } },
+  } as unknown as Parameters<TaskHandler<'startMintModelGeneration'>>[0])
+}
+const usage = (totalAvailable: number, monthlyRemaining: number) => ({
+  data: { credits: { totalAvailable, monthlyRemaining } },
+})
+describe('Mint start task', () => {
+  beforeEach(() => {
+    mint.estimatePricing.mockResolvedValue({
+      data: { credits: { requiredToStart: 173, estimatedTotal: 798 } },
+    })
+    mint.generateModel.mockResolvedValue({ data: operation('queued') })
+  })
+  // Regression: an account with top-up credits and no monthly plan (Mint
+  // reports monthlyRemaining 0) failed every generation with "0 available".
+  it('starts on top-up credits when there is no monthly allowance', async () => {
+    mint.getUsage.mockResolvedValue(usage(1966, 0))
+    await expect(start()).resolves.toMatchObject({
+      output: { mintOperationId: 'mint-operation' },
+    })
+    expect(mint.generateModel).toHaveBeenCalledTimes(1)
+  })
+  it('refuses to start without enough available credits', async () => {
+    mint.getUsage.mockResolvedValue(usage(100, 100))
+    await expect(start()).rejects.toThrow('173 credits, 100 available')
+    expect(mint.generateModel).not.toHaveBeenCalled()
   })
 })
 
