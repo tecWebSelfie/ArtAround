@@ -1,7 +1,35 @@
 import { automaticGenerationCredits } from '@/lib/automatic-model-generation'
 import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
 import { type Generation, withWikidataReference } from '@/lib/model-reference'
-import { WorkflowConfig } from 'payload'
+import type { PayloadRequest, WorkflowConfig } from 'payload'
+
+/**
+ * What the automatic flow looks the work up with: its name and Wikidata id,
+ * plus the artist and the museums exhibiting it, which tell same-named works
+ * apart (`findArtwork`); `model` to keep one that arrived meanwhile.
+ */
+async function workLookup(req: PayloadRequest, objectId: string) {
+  const [object, { docs: museums }] = await Promise.all([
+    req.payload.findByID({
+      collection: 'objects',
+      id: objectId,
+      depth: 0,
+      select: { name: true, wikidataId: true, model: true, artist: true },
+      req,
+    }),
+    // Only their names: a museum document carries its whole map.
+    req.payload.find({
+      collection: 'museums',
+      where: { objects: { equals: objectId } },
+      select: { name: true },
+      depth: 0,
+      limit: 20,
+      pagination: false,
+      req,
+    }),
+  ])
+  return { ...object, museumNames: museums.map((museum) => museum.name) }
+}
 
 /**
  * Workflow that turns a museum object into an AI-generated 3D model via the
@@ -58,13 +86,7 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     const flat = await inlineTask('flat-artwork', {
       retries: 2,
       task: async () => {
-        const object = await req.payload.findByID({
-          collection: 'objects',
-          id: job.input.objectId,
-          depth: 0,
-          select: { name: true, wikidataId: true, model: true },
-          req,
-        })
+        const object = await workLookup(req, job.input.objectId)
         if (object.model) return { output: { handled: true } }
         const work = await flatArtworkOf(object, { search: true })
         if (!work) return { output: { handled: false } }
@@ -94,24 +116,19 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     }
 
     // The work's Wikidata item, searched by name when the object has none
-    // (conservatively: only an exact, unique work of art), sharpens the
+    // (conservatively: only an exact work of art, unique or told apart by
+    // its artist or museum), sharpens the
     // prompt and gives the reference picture. Cached like any task output.
     const reference = await inlineTask('wikidata-reference', {
       retries: 1,
       task: async () => {
-        const object = await req.payload.findByID({
-          collection: 'objects',
-          id: job.input.objectId,
-          depth: 0,
-          select: { name: true, wikidataId: true, model: true },
-          req,
-        })
+        const object = await workLookup(req, job.input.objectId)
         // A model arrived since this run was queued (an upload, or one
         // generated with a preview): it is kept, never overwritten.
         if (object.model) return { output: { generation: null as Generation | null } }
         const { generation } = await withWikidataReference(
           req,
-          { id: job.input.objectId, name: object.name, wikidataId: object.wikidataId },
+          { ...object, id: job.input.objectId },
           { prompt },
           { search: true },
         )

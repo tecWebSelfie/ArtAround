@@ -59,8 +59,16 @@ was; Commons failing, or Mint refusing the picture (a classical nude is a
   `src/lib/wikidata-artwork.ts`): an item counts only if its label or alias
   (English or Italian) is exactly the object's name, its `instance of` is a
   work-of-art class, and it is the only such item. "Mona Lisa" or "Il Quarto
-  Stato" match; "Madonna and Child", "Vaso" or "David" match none. A found
-  item is never saved on the object: it only steers the model.
+  Stato" match; "Madonna and Child", "Vaso" or "David" match none. Several
+  such items are told apart by the object's `artist` (the item's creator,
+  P170: "Las Meninas" by Velázquez, not Picasso's) and, if still tied, by the
+  museums exhibiting it (collection or location, P195/P276: van Gogh's
+  "Sunflowers" in the National Gallery); names match word by word, without
+  accents, in any of a few languages. Still more than one, or none left:
+  nothing is used (van Gogh's "The Starry Night" is a painting and a
+  drawing). The creation modal's preselection keeps the plain rule: there
+  the curator picks. A found item is never saved on the object: it only
+  steers the model.
 
 ## Flat works (paintings)
 

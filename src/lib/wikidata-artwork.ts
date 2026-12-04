@@ -18,9 +18,11 @@ import {
  *   creation modal's Wikidata field) uses that item;
  * - the automatic flow, for an object without one, searches the object's
  *   name, conservatively (`findArtwork`): only a work of art whose label or
- *   alias is exactly the name, and only if it is the only such work. A
- *   generic title ("Vase", "Portrait of a woman") matches many works or
- *   none, and then nothing is used: the model comes from the text alone.
+ *   alias is exactly the name, and only if it is the only such work, or the
+ *   only one by the object's artist (or, still tied, in a museum exhibiting
+ *   it): "The Kiss" by Klimt, not Hayez's. A generic title ("Vase",
+ *   "Portrait of a woman") still matches many works or none, and then
+ *   nothing is used: the model comes from the text alone.
  *   A found item is never saved on the object (that would import its author
  *   and movement): it only steers the model.
  */
@@ -145,13 +147,81 @@ export async function artworkById(
   return entity ? asArtwork(entity) : null
 }
 
+/** What the object says about its work, to tell same-named works apart. */
+export type ArtworkHints = {
+  /** The object's `artist`, matched against the work's creator (P170). */
+  artist?: string | null
+  /** Museums exhibiting the object, matched against its collection or location (P195, P276). */
+  museumNames?: readonly string[]
+}
+
+/** Languages a creator's or museum's name is compared in (`mul`: names written the same everywhere). */
+const HINT_LANGUAGES = ['mul', 'en', 'it', 'es', 'fr', 'de', 'nl']
+
+/** A name's words, without case or accents ("Velázquez" is "velazquez"). */
+const words = (text: string) =>
+  normalize(text)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+
+/**
+ * Whether one of an item's labels names the same thing as `hint`: all the
+ * words of one are in the other ("Van Gogh" and "Vincent van Gogh", "Prado"
+ * and "Museo del Prado").
+ */
+function names(entity: WikidataEntity | undefined, hint: string) {
+  const wanted = words(hint)
+  if (!entity || !wanted.length) return false
+  return Object.values(entity.labels ?? {}).some(({ value }) => {
+    const label = words(value)
+    if (!label.length) return false
+    const contains = (outer: string[], inner: string[]) =>
+      inner.every((word) => outer.includes(word))
+    return contains(label, wanted) || contains(wanted, label)
+  })
+}
+
+/**
+ * The works among same-named ones that match the object's hints: its
+ * artist first, then (still more than one) a museum exhibiting it. A hint
+ * that matches none leaves none: the object is then about another work.
+ */
+async function narrowByHints(
+  works: { work: ArtworkReference; entity: WikidataEntity }[],
+  { artist, museumNames = [] }: ArtworkHints,
+  fetchImpl: Fetch,
+) {
+  const linked = (entity: WikidataEntity, properties: string[]) =>
+    properties.flatMap((property) => claimIds(entity, property))
+  const related = await getWikidataEntities(
+    works.flatMap(({ entity }) => linked(entity, ['P170', 'P195', 'P276'])),
+    HINT_LANGUAGES,
+    fetchImpl,
+  )
+  const matching = (pool: typeof works, properties: string[], hint: string) =>
+    pool.filter(({ entity }) =>
+      linked(entity, properties).some((id) => names(related.get(id), hint)),
+    )
+  let pool = works
+  if (artist?.trim()) pool = matching(pool, ['P170'], artist)
+  if (pool.length > 1 && museumNames.length) {
+    pool = museumNames.flatMap((museum) => matching(pool, ['P195', 'P276'], museum))
+    pool = [...new Map(pool.map((item) => [item.work.id, item])).values()]
+  }
+  return pool.map(({ work }) => work)
+}
+
 /**
  * The one work of art named exactly `name` (label or alias, in a search
- * language), or null when there is none or more than one.
+ * language), or null when there is none or more than one, after `hints`
+ * have told same-named works apart.
  */
 export async function findArtwork(
   name: string,
   fetchImpl: Fetch = fetch,
+  hints: ArtworkHints = {},
 ): Promise<ArtworkReference | null> {
   const wanted = normalize(name)
   if (wanted.length < 3) return null
@@ -164,10 +234,16 @@ export async function findArtwork(
   }
   if (exact.size === 0) return null
   const entities = await getWikidataEntities([...exact], ['en'], fetchImpl)
-  const works = [...entities.values()].flatMap((entity) => asArtwork(entity) ?? [])
+  const works = [...entities.values()].flatMap((entity) => {
+    const work = asArtwork(entity)
+    return work ? [{ work, entity }] : []
+  })
   // Merged items come back once under their current id.
-  const unique = [...new Map(works.map((work) => [work.id, work])).values()]
-  return unique.length === 1 ? unique[0]! : null
+  const unique = [...new Map(works.map((item) => [item.work.id, item])).values()]
+  if (unique.length === 1) return unique[0]!.work
+  if (unique.length === 0 || (!hints.artist?.trim() && !hints.museumNames?.length)) return null
+  const narrowed = await narrowByHints(unique, hints, fetchImpl)
+  return narrowed.length === 1 ? narrowed[0]! : null
 }
 
 /** The picture's address, scaled by Commons to a reference-friendly width. */

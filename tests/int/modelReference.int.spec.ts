@@ -28,6 +28,17 @@ const entity = (id: string, label: string, p31: string, description?: string, im
     ...(image ? { P18: [{ mainsnak: { datavalue: { value: image } } }] } : {}),
   },
 })
+/** A painting with its creator (P170) and collection (P195). */
+function work(id: string, label: string, description: string, creator: string, museum: string) {
+  const painting = entity(id, label, 'Q3305213', description, `${id}.jpg`)
+  const link = (target: string) => [{ mainsnak: { datavalue: { value: { id: target } } } }]
+  return { ...painting, claims: { ...painting.claims, P170: link(creator), P195: link(museum) } }
+}
+/** A person or a museum, with its labels by language. */
+const named = (id: string, labels: Record<string, string>) => ({
+  id,
+  labels: Object.fromEntries(Object.entries(labels).map(([lang, value]) => [lang, { value }])),
+})
 const ENTITIES: Record<string, object> = {
   Q12418: entity(
     'Q12418',
@@ -40,6 +51,18 @@ const ENTITIES: Record<string, object> = {
   Q6395568: entity('Q6395568', 'Mona Lisa', 'Q5', 'Filipino film actress'),
   Q1: entity('Q1', 'Madonna and Child', 'Q3305213'),
   Q2: entity('Q2', 'Madonna and Child', 'Q3305213'),
+  // Same-named works by different artists, and by one artist in two museums.
+  Q698487: work('Q698487', 'The Kiss', 'painting by Gustav Klimt', 'Q34661', 'Q303139'),
+  Q1195035: work('Q1195035', 'The Kiss', 'painting by Francesco Hayez', 'Q333398', 'Q150066'),
+  Q21948567: work('Q21948567', 'Sunflowers', 'in the National Gallery', 'Q5582', 'Q180788'),
+  Q9213165: work('Q9213165', 'Sunflowers', 'in the Met', 'Q5582', 'Q160236'),
+  Q34661: named('Q34661', { en: 'Gustav Klimt' }),
+  Q333398: named('Q333398', { en: 'Francesco Hayez' }),
+  Q5582: named('Q5582', { en: 'Vincent van Gogh' }),
+  Q303139: named('Q303139', { en: 'Belvedere', de: 'Österreichische Galerie Belvedere' }),
+  Q150066: named('Q150066', { en: 'Brera Art Gallery', it: 'Pinacoteca di Brera' }),
+  Q180788: named('Q180788', { en: 'National Gallery' }),
+  Q160236: named('Q160236', { en: 'Metropolitan Museum of Art' }),
 }
 const SEARCH: Record<string, { id: string; label: string; match?: { text: string } }[]> = {
   'mona lisa': [
@@ -53,6 +76,14 @@ const SEARCH: Record<string, { id: string; label: string; match?: { text: string
     { id: 'Q2', label: 'Madonna and Child' },
   ],
   vaso: [{ id: 'Q191851', label: 'vase' }],
+  'the kiss': [
+    { id: 'Q698487', label: 'The Kiss' },
+    { id: 'Q1195035', label: 'The Kiss' },
+  ],
+  sunflowers: [
+    { id: 'Q21948567', label: 'Sunflowers' },
+    { id: 'Q9213165', label: 'Sunflowers' },
+  ],
 }
 const fakeFetch = vi.fn(async (input: string | URL | Request) => {
   const url = new URL(input instanceof Request ? input.url : String(input))
@@ -95,6 +126,26 @@ describe('finding a work on Wikidata', () => {
 
   it('uses nothing for a title many works share', async () => {
     expect(await findArtwork('Madonna and Child', fakeFetch)).toBeNull()
+  })
+
+  it('tells same-named works apart by the object’s artist', async () => {
+    const hayez = await findArtwork('The Kiss', fakeFetch, { artist: 'Hayez' })
+    expect(hayez?.id).toBe('Q1195035')
+    // Accents and word order aside, the artist's own name.
+    const klimt = await findArtwork('The Kiss', fakeFetch, { artist: 'Klimt, Gustav' })
+    expect(klimt?.id).toBe('Q698487')
+    // No artist, or one who painted none of them: nothing.
+    expect(await findArtwork('The Kiss', fakeFetch)).toBeNull()
+    expect(await findArtwork('The Kiss', fakeFetch, { artist: 'Rodin' })).toBeNull()
+  })
+
+  it('tells one artist’s same-named works apart by the museum exhibiting the object', async () => {
+    const hints = { artist: 'Van Gogh', museumNames: ['The Metropolitan Museum of Art'] }
+    expect((await findArtwork('Sunflowers', fakeFetch, hints))?.id).toBe('Q9213165')
+    expect(await findArtwork('Sunflowers', fakeFetch, { artist: 'Van Gogh' })).toBeNull()
+    // A museum whose name is in another language on Wikidata.
+    const brera = await findArtwork('The Kiss', fakeFetch, { museumNames: ['Pinacoteca di Brera'] })
+    expect(brera?.id).toBe('Q1195035')
   })
 
   it('uses nothing when the name only matches something that is not a work of art', async () => {
@@ -269,6 +320,8 @@ describe('automatic generation workflow', () => {
         payload: {
           logger: { info: vi.fn(), warn: vi.fn() },
           findByID: vi.fn().mockResolvedValue({ id: 'o', ...object }),
+          // The museums exhibiting it: none.
+          find: vi.fn().mockResolvedValue({ docs: [] }),
         },
       },
       tasks,

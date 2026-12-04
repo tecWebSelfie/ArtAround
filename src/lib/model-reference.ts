@@ -5,6 +5,7 @@ import {
   artworkPromptLine,
   downloadCommonsImage,
   findArtwork,
+  type ArtworkHints,
 } from '@/lib/wikidata-artwork'
 import type { PayloadRequest } from 'payload'
 import type { z } from 'zod'
@@ -21,13 +22,13 @@ type Fetch = typeof fetch
  *
  * The item is the object's own `wikidataId`; only with `search` (the
  * automatic flow, where nobody is asked) is the name looked up
- * conservatively (`findArtwork`). Best effort: Wikidata down or no match
+ * conservatively (`findArtwork`, with the object's artist and museums). Best effort: Wikidata down or no match
  * leave the generation as it was; a picture Commons can't serve or Mint
  * refuses is left out, the description kept.
  */
 export async function withWikidataReference(
   req: PayloadRequest,
-  object: { id: string; name: string; wikidataId?: string | null },
+  object: { id: string; name: string; wikidataId?: string | null } & ArtworkHints,
   generation: Generation,
   { search = false, fetchImpl = fetch }: { search?: boolean; fetchImpl?: Fetch } = {},
 ): Promise<{ generation: Generation; wikidataId?: string }> {
@@ -35,7 +36,7 @@ export async function withWikidataReference(
     const work = object.wikidataId
       ? await artworkById(object.wikidataId, fetchImpl)
       : search
-        ? await findArtwork(object.name, fetchImpl)
+        ? await findArtwork(object.name, fetchImpl, object)
         : null
     if (!work) return { generation }
     const prompt = `${generation.prompt}\nArtwork: ${artworkPromptLine(work)}.`.slice(0, 8000)

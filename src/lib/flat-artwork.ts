@@ -1,6 +1,7 @@
 import { buildFlatArtworkModel, TEXTURE_SIZE } from '@/lib/flat-artwork-model'
 import {
   artworkById,
+  type ArtworkHints,
   type ArtworkReference,
   downloadCommonsImage,
   findArtwork,
@@ -20,16 +21,16 @@ export type FlatArtwork = ArtworkReference & {
  * picture on Commons: its model is then built from the picture
  * (`src/lib/flat-artwork-model.ts`), not by Mint. The object's own
  * `wikidataId`, or (`search`, the automatic flow) the one work named
- * exactly like it. Wikidata errors are thrown: a painting must not fall
+ * exactly like it (its artist and museums tell same-named works apart). Wikidata errors are thrown: a painting must not fall
  * through to Mint (and spend credits on a scene) because Wikidata hiccuped.
  */
 export async function flatArtworkOf(
-  object: { name: string; wikidataId?: string | null },
+  object: { name: string; wikidataId?: string | null } & ArtworkHints,
   { search = false, fetchImpl = fetch }: { search?: boolean; fetchImpl?: Fetch } = {},
 ): Promise<FlatArtwork | null> {
   let work: ArtworkReference | null = null
   if (object.wikidataId) work = await artworkById(object.wikidataId, fetchImpl)
-  else if (search) work = await findArtwork(object.name, fetchImpl)
+  else if (search) work = await findArtwork(object.name, fetchImpl, object)
   return work?.surface && work.image ? (work as FlatArtwork) : null
 }
 

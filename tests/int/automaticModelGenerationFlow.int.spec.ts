@@ -47,7 +47,24 @@ const NEFERTITI = {
     P18: [{ mainsnak: { datavalue: { value: 'Nefertiti.jpg' } } }],
   },
 }
-const WORKS: Record<string, object> = { Q12418: MONA_LISA, Q582172: NEFERTITI }
+/** Two paintings named "Las Meninas", told apart by their painter (P170). */
+const meninas = (id: string, creator: string) => ({
+  id,
+  labels: { en: { value: 'Las Meninas' } },
+  claims: {
+    P31: [{ mainsnak: { datavalue: { value: { id: 'Q3305213' } } } }],
+    P18: [{ mainsnak: { datavalue: { value: `${id}.jpg` } } }],
+    P170: [{ mainsnak: { datavalue: { value: { id: creator } } } }],
+  },
+})
+const WORKS: Record<string, object> = {
+  Q12418: MONA_LISA,
+  Q582172: NEFERTITI,
+  Q174705: meninas('Q174705', 'Q297'),
+  Q2302468: meninas('Q2302468', 'Q5593'),
+  Q297: { id: 'Q297', labels: { en: { value: 'Diego Velázquez' } } },
+  Q5593: { id: 'Q5593', labels: { en: { value: 'Pablo Picasso' } } },
+}
 /** Wikidata and Commons as the workflow sees them: a painting and a bust. */
 const fakeWikimedia = vi.fn(async (input: string | URL | Request) => {
   const url = new URL(input instanceof Request ? input.url : String(input))
@@ -62,11 +79,11 @@ const fakeWikimedia = vi.fn(async (input: string | URL | Request) => {
   }
   if (url.searchParams.get('action') === 'wbsearchentities') {
     const search = url.searchParams.get('search')
-    const work = Object.values(WORKS).find(
+    const works = Object.values(WORKS).filter(
       (entity) => (entity as typeof MONA_LISA).labels.en.value === search,
-    ) as typeof MONA_LISA | undefined
+    ) as (typeof MONA_LISA)[]
     return Response.json({
-      search: work ? [{ id: work.id, label: search, match: { text: search } }] : [],
+      search: works.map((work) => ({ id: work.id, label: search, match: { text: search } })),
     })
   }
   const ids = url.searchParams.get('ids')?.split('|') ?? []
@@ -93,10 +110,10 @@ async function automaticJobs(objectId: string) {
   return docs
 }
 
-async function newObject(name: string) {
+async function newObject(name: string, artist?: string) {
   const object = await payload.create({
     collection: 'objects',
-    data: { name, description: 'A portrait.' },
+    data: { name, artist, description: 'A portrait.' },
     overrideAccess: true,
   })
   created.push(String(object.id))
@@ -211,5 +228,19 @@ describe('automatic model generation on Payload', () => {
     expect(model.mounting?.height).toBeGreaterThan(0.794)
     expect(model.mounting?.height).toBeLessThan(0.794 + 0.1)
     expect(saved.thumbnail).toBeTruthy()
+  })
+
+  // Same-named works used to leave the automatic flow with nothing (Mint
+  // modelled the title as any object): the object's artist picks the work.
+  it('tells same-named paintings apart by the object’s artist', async () => {
+    const object = await newObject('Las Meninas', 'Velazquez')
+    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 0 } } })
+    const [job] = await automaticJobs(String(object.id))
+    await payload.jobs.runByID({ id: job!.id })
+    expect(mint.generateModel).not.toHaveBeenCalled()
+    const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 1 })
+    const model = saved.model as ObjectsModel
+    createdModels.push(String(model.id))
+    expect(model).toMatchObject({ wikidataId: 'Q174705', mounting: { attachTo: 'wall-side' } })
   })
 })
