@@ -2,6 +2,7 @@
 
 import { WIKIDATA_ID, wikidataUrl } from '@/lib/wikidata'
 import type { WorkPreview } from '@/lib/wikidata-artwork'
+import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { Anchor, Group, Image, Paper, Select, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
@@ -137,7 +138,16 @@ function WorkCard({ work }: { work: WorkPreview }) {
     <Paper withBorder p="sm" radius="md">
       <Group gap="sm" wrap="nowrap" align="flex-start">
         {work.imageUrl ? (
-          <Image src={work.imageUrl} alt="" w={56} h={56} radius="md" fit="cover" />
+          <Image
+            src={work.imageUrl}
+            // A picture Commons can't serve right now still keeps its frame.
+            fallbackSrc={PLACEHOLDER_IMAGE}
+            alt=""
+            w={56}
+            h={56}
+            radius="md"
+            fit="cover"
+          />
         ) : null}
         <Stack gap={2}>
           <Text size="sm" fw={600}>

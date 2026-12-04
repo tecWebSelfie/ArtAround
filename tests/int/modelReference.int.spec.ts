@@ -138,7 +138,10 @@ describe("the creation modal's work lookup", () => {
       id: 'Q12418',
       label: 'Mona Lisa',
       description: 'oil painting by Leonardo da Vinci',
-      imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa.jpg?width=250',
+      // Regression: the `Special:FilePath` redirect answers browsers 429; the
+      // direct thumbnail (hashed path, standard width) loads.
+      imageUrl:
+        'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mona_Lisa.jpg/250px-Mona_Lisa.jpg',
     })
     expect((await workPreview('Q574057', 'en', fakeFetch))?.imageUrl).toBeUndefined()
   })

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   claimIds,
   getWikidataEntities,
@@ -133,6 +134,19 @@ export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetc
 export const artworkPromptLine = (work: ArtworkReference) =>
   [work.label, work.description].filter(Boolean).join(', ')
 
+/**
+ * A picture's direct Commons thumbnail, for browsers: `Special:FilePath`
+ * redirects them, and Wikimedia answers those redirects 429 under load,
+ * while the thumbnail itself (its path hashed from the file name, at one
+ * of the standard widths) is served from cache.
+ */
+export function commonsThumbnailUrl(file: string, width: 120 | 250 | 330 | 500 = 250) {
+  const name = file.replaceAll(' ', '_')
+  const hash = createHash('md5').update(name).digest('hex')
+  const path = encodeURIComponent(name)
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${hash[0]}/${hash.slice(0, 2)}/${path}/${width}px-${path}`
+}
+
 /** What the creation modal shows of a chosen item, in the curator's language. */
 export type WorkPreview = {
   id: string
@@ -164,7 +178,6 @@ export async function workPreview(
     id: entity.id,
     label: text('labels') ?? entity.id,
     description: text('descriptions'),
-    // 250px is one of Commons' standard thumbnail widths (served from cache).
-    imageUrl: typeof image === 'string' ? commonsImageUrl(image, 250) : undefined,
+    imageUrl: typeof image === 'string' ? commonsThumbnailUrl(image) : undefined,
   }
 }
