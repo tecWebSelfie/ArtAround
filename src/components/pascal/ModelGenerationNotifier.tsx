@@ -1,6 +1,6 @@
 'use client'
 
-import { errorMessage } from '@/components/editing/saving'
+import { modelErrorMessage } from './model-error'
 import {
   modelObjectOptions,
   objectLibraryKey,
@@ -97,7 +97,7 @@ export function ModelGenerationNotifier({
         },
         failed: {
           title: t('Model generation failed: {{name}}', { name }),
-          message: errorMessage(job.error),
+          message: modelErrorMessage(t, job.error),
           action: t('Open'),
         },
       }[result]

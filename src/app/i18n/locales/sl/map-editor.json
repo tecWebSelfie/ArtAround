@@ -52,6 +52,7 @@
   "Loading objects…": "Nalaganje predmetov …",
   "Loading preview…": "Nalaganje predogleda …",
   "Loading saved model…": "Nalaganje shranjenega modela …",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Predogled modela",
   "Model ready: {{name}}": "",

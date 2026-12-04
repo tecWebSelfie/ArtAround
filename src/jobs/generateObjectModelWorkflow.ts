@@ -18,7 +18,8 @@ import { WorkflowConfig } from 'payload'
  *
  * Cueing rules live in `queueAutomaticModelGeneration`
  * (src/lib/automatic-model-generation.ts): once, for an object without a
- * model. Nobody reviews this run, so it stands down below a credit reserve,
+ * model. Nobody reviews this run, so it stands down when Mint's credits
+ * don't cover a whole model,
  * and it looks the work up on Wikidata (`withWikidataReference`).
  *
  * Reference image: the work's Wikidata picture when there is one, uploaded
@@ -52,15 +53,16 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     // Caller-supplied prompt (if any) wins over the derived one.
     const prompt = job.input.prompt?.trim() || context.prompt
 
-    // Nobody asked for this run: it never eats the credits kept for the
-    // generations staff ask for (and fails no one when it stands down).
+    // Nobody asked for this run: it starts only when the credits cover the
+    // whole model (Mint would pause it halfway), and fails no one when it
+    // stands down. (The task id predates the reserve's removal.)
     const credits = await inlineTask('credit-reserve', {
       retries: 2,
       task: async () => ({ output: await automaticGenerationCredits() }),
     })
     if (!credits.affordable) {
       req.payload.logger.warn({
-        msg: 'Automatic model generation skipped: Mint credits are below the reserve',
+        msg: 'Automatic model generation skipped: not enough Mint credits for a whole model',
         objectId: job.input.objectId,
         ...credits,
       })

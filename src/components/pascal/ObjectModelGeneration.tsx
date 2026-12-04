@@ -8,7 +8,7 @@ import {
   modelObjectOptions,
   uploadModelReference,
 } from '@/lib/model-generation-client'
-import { errorMessage } from '@/components/editing/saving'
+import { modelErrorMessage } from './model-error'
 import { canSteerObject, type EditorViewer } from '@/lib/pascal/editor-viewer'
 import { objectAsset } from '@/lib/pascal/object-assets'
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
@@ -148,7 +148,7 @@ function useModelGeneration({
       setJobId(String(queued.id))
       setRegenerating(false)
     } catch (error) {
-      form.setFieldError('prompt', errorMessage(error))
+      form.setFieldError('prompt', modelErrorMessage(t, error))
     }
   }
 
@@ -175,7 +175,7 @@ function useModelGeneration({
       revisionId.current = crypto.randomUUID()
       form.setFieldValue('feedback', '')
     } catch (error) {
-      form.setFieldError('feedback', errorMessage(error))
+      form.setFieldError('feedback', modelErrorMessage(t, error))
     }
   }
 
@@ -379,7 +379,7 @@ export function ObjectModelGeneration({
       {Object.entries({
         prompt: form.errors.prompt,
         feedback: form.errors.feedback,
-        command: command.error && errorMessage(command.error),
+        command: command.error && modelErrorMessage(t, command.error),
       }).map(([slot, message]) =>
         message ? (
           <p key={slot} className={styles.error} role="alert">

@@ -52,6 +52,7 @@
   "Loading objects…": "Cargando objetos…",
   "Loading preview…": "Cargando vista previa…",
   "Loading saved model…": "Cargando el modelo guardado…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Vista previa del modelo",
   "Model ready: {{name}}": "",

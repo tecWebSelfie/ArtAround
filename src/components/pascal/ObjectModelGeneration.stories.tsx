@@ -113,6 +113,18 @@ export const Failed: Story = {
     )
   },
 }
+// Regression: Mint pausing a final model for credits showed its raw English
+// ("Cannot approve an operation with status billing_required").
+export const OutOfCredits: Story = {
+  args: { object: objectWithoutModel },
+  parameters: { msw: { handlers: modelGenerationHandlers('out-of-credits') } },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole('alert')).resolves.toHaveTextContent(
+      'Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.',
+    )
+    await expect(canvas.getByRole('button', { name: 'Retry saving model' })).toBeVisible()
+  },
+}
 export const SavedModel: Story = {
   args: { object: objectWithModel },
   parameters: { msw: { handlers: modelGenerationHandlers('ready') } },

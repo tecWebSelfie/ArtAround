@@ -52,6 +52,7 @@
   "Loading objects…": "Ladataan esineitä…",
   "Loading preview…": "Ladataan esikatselua…",
   "Loading saved model…": "Ladataan tallennettua mallia…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Mallin esikatselu",
   "Model ready: {{name}}": "",

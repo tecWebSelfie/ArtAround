@@ -6,7 +6,7 @@ import { requireMongoDB } from '../helpers/mongodb'
 /**
  * The automatic 3D model end to end on the real Payload (development
  * MongoDB): the `objects` hook queues the workflow once, and the workflow
- * stands down below the credit reserve or starts Mint with the work's
+ * stands down without the credits for a whole model or starts Mint with the work's
  * Wikidata reference. Mint and Wikidata are faked: no credits are spent
  * and no network is reached. Every document it makes is removed after.
  */
@@ -92,8 +92,9 @@ afterAll(async () => {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // Mint's real estimate for an `auto` standard model (2026-12).
   mint.estimatePricing.mockResolvedValue({
-    data: { credits: { requiredToStart: 173, estimatedTotal: 173 } },
+    data: { credits: { requiredToStart: 173, estimatedTotal: 798 } },
   })
   mint.uploadReferenceImage.mockResolvedValue({
     data: { thumbnailUrl: 'https://mint.example/mona-lisa.jpg' },
@@ -116,8 +117,8 @@ describe('automatic model generation on Payload', () => {
     expect(await automaticJobs(String(object.id))).toHaveLength(1)
   })
 
-  it('stands down below the credit reserve, without failing the job', async () => {
-    const object = await newObject('Automatic flow reserve')
+  it('stands down without the credits for a whole model, without failing the job', async () => {
+    const object = await newObject('Automatic flow credits')
     mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 600 } } })
     const [job] = await automaticJobs(String(object.id))
     await payload.jobs.runByID({ id: job!.id })

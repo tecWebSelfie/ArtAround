@@ -52,6 +52,7 @@
   "Loading objects…": "Qed jitgħabbew l-oġġetti…",
   "Loading preview…": "Qed jitgħabba l-preview…",
   "Loading saved model…": "Qed jitgħabba l-mudell issejvjat…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Preview tal-mudell",
   "Model ready: {{name}}": "",

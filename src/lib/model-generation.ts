@@ -32,3 +32,12 @@ export type ModelGenerationCommand = z.input<typeof modelGenerationCommand>
  */
 export const objectGenerationPrompt = (object: { name: string; description?: string | null }) =>
   `${object.name}. ${object.description ?? ''}`.trim()
+
+/**
+ * The one error a model job stores when Mint lacks the credits to start,
+ * resume or finish a generation (its own wording varies: a 402 problem, an
+ * operation paused in `billing_required`, our start check). The UI matches
+ * it exactly to say so in the reader's language (`modelErrorMessage`); in
+ * logs and the admin it reads as itself.
+ */
+export const MINT_OUT_OF_CREDITS = 'Mint has not enough credits for this model'

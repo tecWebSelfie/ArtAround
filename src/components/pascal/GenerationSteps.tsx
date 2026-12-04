@@ -1,6 +1,6 @@
 'use client'
 
-import { errorMessage } from '@/components/editing/saving'
+import { modelErrorMessage } from './model-error'
 import { Button, Image } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +40,7 @@ export function GenerationStatus({
       ) : null}
       {job?.hasError ? (
         <p className={styles.error} role="alert">
-          {errorMessage(job.error)}
+          {modelErrorMessage(t, job.error)}
         </p>
       ) : null}
       {pending ? (

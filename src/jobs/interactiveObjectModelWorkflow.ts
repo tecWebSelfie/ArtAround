@@ -1,6 +1,12 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
 import { INTERACTIVE_MODEL_QUEUE } from '@/lib/model-generation'
-import { approveOperation, getOperation, reviseOperation } from '@/lib/pascal/mint/client'
+import { outOfCredits, whileCreditsLast } from '@/lib/mint/out-of-credits'
+import {
+  approveOperation,
+  getOperation,
+  resumeOperation,
+  reviseOperation,
+} from '@/lib/pascal/mint/client'
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
 import { withWikidataReference } from '@/lib/model-reference'
@@ -105,12 +111,25 @@ export const finalizeObjectModelWorkflow: WorkflowConfig<'finalizeObjectModel'> 
           throwOnError: true,
         })
         if (data.status === 'preview_ready') {
-          await approveOperation({
-            client: mintServerClient,
-            path: { operationId: input.operationId },
-            headers: { 'Idempotency-Key': `approve:${input.requestId}` },
-            throwOnError: true,
-          })
+          await whileCreditsLast(() =>
+            approveOperation({
+              client: mintServerClient,
+              path: { operationId: input.operationId },
+              headers: { 'Idempotency-Key': `approve:${input.requestId}` },
+              throwOnError: true,
+            }),
+          )
+        } else if (data.status === 'billing_required') {
+          // Approved, then paused by Mint for credits: "Retry saving model"
+          // continues it once credits are added (still short: out of credits).
+          await whileCreditsLast(() =>
+            resumeOperation({
+              client: mintServerClient,
+              path: { operationId: input.operationId },
+              headers: { 'Idempotency-Key': `resume:${input.requestId}` },
+              throwOnError: true,
+            }),
+          )
         } else if (
           !['queued', 'running', 'succeeded', 'partially_succeeded'].includes(data.status)
         ) {

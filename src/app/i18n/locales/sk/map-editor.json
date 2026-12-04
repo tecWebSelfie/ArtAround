@@ -52,6 +52,7 @@
   "Loading objects…": "Načítavanie objektov…",
   "Loading preview…": "Načítavanie náhľadu…",
   "Loading saved model…": "Načítavanie uloženého modelu…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Náhľad modelu",
   "Model ready: {{name}}": "",

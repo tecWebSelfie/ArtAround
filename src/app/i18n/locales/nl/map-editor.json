@@ -52,6 +52,7 @@
   "Loading objects…": "Objecten laden…",
   "Loading preview…": "Voorbeeld laden…",
   "Loading saved model…": "Opgeslagen model laden…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Modelvoorbeeld",
   "Model ready: {{name}}": "",

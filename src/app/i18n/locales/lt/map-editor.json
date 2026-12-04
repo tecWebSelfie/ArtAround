@@ -52,6 +52,7 @@
   "Loading objects…": "Įkeliami objektai…",
   "Loading preview…": "Įkeliama peržiūra…",
   "Loading saved model…": "Įkeliamas išsaugotas modelis…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Modelio peržiūra",
   "Model ready: {{name}}": "",

@@ -52,6 +52,7 @@
   "Loading objects…": "Tárgyak betöltése…",
   "Loading preview…": "Előnézet betöltése…",
   "Loading saved model…": "Mentett modell betöltése…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Modell előnézete",
   "Model ready: {{name}}": "",

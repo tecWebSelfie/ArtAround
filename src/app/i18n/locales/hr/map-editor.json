@@ -52,6 +52,7 @@
   "Loading objects…": "Učitavanje objekata…",
   "Loading preview…": "Učitavanje pregleda…",
   "Loading saved model…": "Učitavanje spremljenog modela…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Pregled modela",
   "Model ready: {{name}}": "",

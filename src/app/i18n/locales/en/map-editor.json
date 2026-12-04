@@ -52,6 +52,7 @@
   "Loading objects…": "Loading objects…",
   "Loading preview…": "Loading preview…",
   "Loading saved model…": "Loading saved model…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.",
   "Model generation failed: {{name}}": "Model generation failed: {{name}}",
   "Model preview": "Model preview",
   "Model ready: {{name}}": "Model ready: {{name}}",

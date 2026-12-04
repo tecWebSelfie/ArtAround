@@ -52,6 +52,7 @@
   "Loading objects…": "Laadin objekte…",
   "Loading preview…": "Laadin eelvaadet…",
   "Loading saved model…": "Laadin salvestatud mudelit…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Mudeli eelvaade",
   "Model ready: {{name}}": "",

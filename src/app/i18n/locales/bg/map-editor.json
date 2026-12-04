@@ -52,6 +52,7 @@
   "Loading objects…": "Зареждане на обектите…",
   "Loading preview…": "Зареждане на прегледа…",
   "Loading saved model…": "Зареждане на запазения модел…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Преглед на модела",
   "Model ready: {{name}}": "",

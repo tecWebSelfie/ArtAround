@@ -25,12 +25,11 @@ interactive flow and the workflow's own persistence pass
 
 The workflow then:
 
-1. stands down (the job completes, no error) when the model's whole
-   estimated cost (`estimatedTotal`, ~800 credits for a `standard` model,
-   not the ~173 `requiredToStart`) would leave fewer than
-   `AUTOMATIC_GENERATION_CREDIT_RESERVE` (500) Mint credits: those stay for
-   the generations staff ask for (an automatic model started against the
-   smaller figure once used up the credits a curator's approval needed);
+1. stands down (the job completes, no error) unless Mint's available
+   credits cover the model's whole estimated cost (`estimatedTotal`, ~800
+   credits for a `standard` model, not the ~173 `requiredToStart`: Mint
+   charges the rest as it builds, and pauses a model it can't pay for). No
+   reserve is kept back for the generations staff ask for;
 2. skips an object that got a model since it was queued;
 3. adds the work's Wikidata reference (below), searching the object's name;
 4. starts Mint, polls, and persists the model like before.
@@ -106,6 +105,14 @@ hand-uploaded model is never offered for regeneration.
    queries. Position calls Pascal's `activateCatalogItem()` with the saved asset.
    Pascal owns cursor placement, commit, cancel, undo, and scene-node creation.
    The editor's existing save callback persists the museum map.
+
+Mint running out of credits, however it says so (a 402 `billing-required`
+problem, an operation paused in `billing_required`, our own start check),
+fails the job with the one error `MINT_OUT_OF_CREDITS`
+(`src/lib/mint/out-of-credits.ts`), which the modal and the notifier show as
+a translated "Mint has run out of credits…" (`modelErrorMessage`). A final
+model paused for credits is resumed (`:resume`) by "Retry saving model" once
+credits are added.
 
 Both workflows use Payload's `interactive-models` queue and the same per-object
 concurrency key. Mint polling uses asynchronous timers, bounded to thirty minutes.
@@ -195,7 +202,7 @@ project's existing localized endpoint contract.
 
 `automaticModelGeneration`, `automaticModelGenerationFlow` (real Payload and
 MongoDB, Mint and Wikidata faked) and `modelReference` cover the automatic
-rules, the credit reserve and the Wikidata matching; `object-model.e2e`
+rules, the credit check and the Wikidata matching; `object-model.e2e`
 covers the object page's action with generation answered in the browser.
 
 Focused integration tests mock Mint and cover preview waiting, revisions,

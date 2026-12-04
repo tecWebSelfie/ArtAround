@@ -52,6 +52,7 @@
   "Loading objects…": "Läser in föremål…",
   "Loading preview…": "Läser in förhandsvisning…",
   "Loading saved model…": "Läser in sparad modell…",
+  "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "",
   "Model generation failed: {{name}}": "",
   "Model preview": "Förhandsvisning av modell",
   "Model ready: {{name}}": "",

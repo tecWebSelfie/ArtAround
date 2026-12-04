@@ -7,7 +7,7 @@ import {
 } from '@/jobs/interactiveObjectModelWorkflow'
 import { pollMintModelOperation } from '@/tasks/pollMintModelOperation'
 import { startMintModelGeneration } from '@/tasks/startMintModelGeneration'
-import { modelGenerationCommand } from '@/lib/model-generation'
+import { MINT_OUT_OF_CREDITS, modelGenerationCommand } from '@/lib/model-generation'
 import {
   objectAsset,
   placeableObjectAsset,
@@ -20,6 +20,7 @@ const mint = vi.hoisted(() => ({
   getOperation: vi.fn(),
   approveOperation: vi.fn(),
   reviseOperation: vi.fn(),
+  resumeOperation: vi.fn(),
   getUsage: vi.fn(),
   estimatePricing: vi.fn(),
   generateModel: vi.fn(),
@@ -134,6 +135,33 @@ describe('two-phase model workflows', () => {
     expect(mint.approveOperation).not.toHaveBeenCalled()
     expect(h.tasks.persistMintModelAssets).toHaveBeenCalledTimes(1)
   })
+  // Regression: a final model paused by Mint for credits ("billing_required")
+  // failed every "Retry saving model" with "Cannot approve an operation with
+  // status billing_required", raw English, even once credits were added.
+  it('resumes a final model paused for credits when saving is retried', async () => {
+    mint.getOperation.mockResolvedValue({ data: operation('billing_required') })
+    mint.resumeOperation.mockResolvedValue({ data: operation('running') })
+    const h = harness()
+    await run(h, true)
+    expect(mint.resumeOperation).toHaveBeenCalledTimes(1)
+    expect(mint.approveOperation).not.toHaveBeenCalled()
+    expect(h.tasks.persistMintModelAssets).toHaveBeenCalledTimes(1)
+  })
+  it('says Mint is out of credits when a paused final model still cannot resume', async () => {
+    mint.getOperation.mockResolvedValue({ data: operation('billing_required') })
+    mint.resumeOperation.mockRejectedValue({
+      type: 'https://api.mint.gg/problems/billing-required',
+      status: 402,
+    })
+    await expect(run(harness(), true)).rejects.toThrow(MINT_OUT_OF_CREDITS)
+  })
+  it('says Mint is out of credits when it refuses an approval for credits', async () => {
+    mint.approveOperation.mockRejectedValue({
+      type: 'https://api.mint.gg/problems/billing-required',
+      status: 402,
+    })
+    await expect(run(harness(), true)).rejects.toThrow(MINT_OUT_OF_CREDITS)
+  })
 })
 
 async function poll(stage: 'preview' | 'final') {
@@ -175,7 +203,7 @@ describe('Mint waiting task', () => {
   })
   it('records a billing pause as an error without approving anything', async () => {
     mint.getOperation.mockResolvedValue({ data: operation('billing_required') })
-    await expect(poll('preview')).rejects.toThrow('billing_required')
+    await expect(poll('preview')).rejects.toThrow(MINT_OUT_OF_CREDITS)
     expect(mint.approveOperation).not.toHaveBeenCalled()
   })
 })
@@ -186,7 +214,7 @@ async function start() {
   return handler({
     input: { objectId: 'object', prompt: 'Mona Lisa', review: false },
     job: { id: 'job' },
-    req: { payload: { logger: { info: vi.fn() } } },
+    req: { payload: { logger: { info: vi.fn(), warn: vi.fn() } } },
   } as unknown as Parameters<TaskHandler<'startMintModelGeneration'>>[0])
 }
 const usage = (totalAvailable: number, monthlyRemaining: number) => ({
@@ -210,7 +238,7 @@ describe('Mint start task', () => {
   })
   it('refuses to start without enough available credits', async () => {
     mint.getUsage.mockResolvedValue(usage(100, 100))
-    await expect(start()).rejects.toThrow('173 credits, 100 available')
+    await expect(start()).rejects.toThrow(MINT_OUT_OF_CREDITS)
     expect(mint.generateModel).not.toHaveBeenCalled()
   })
 })

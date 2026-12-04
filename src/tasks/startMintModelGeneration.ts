@@ -1,4 +1,5 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
+import { outOfCredits, whileCreditsLast } from '@/lib/mint/out-of-credits'
 import { MINT_GENERATION_PRESET } from '@/lib/model-generation'
 import { estimatePricing, generateModel, getOperation, getUsage } from '@/lib/pascal/mint/client'
 import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
@@ -105,9 +106,13 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
       )
     }
     if (available < estimate.credits.requiredToStart) {
-      throw new Error(
-        `Mint generation requires ${estimate.credits.requiredToStart} credits, ${available} available`,
-      )
+      req.payload.logger.warn({
+        msg: 'Mint generation not started: not enough credits',
+        objectId: input.objectId,
+        required: estimate.credits.requiredToStart,
+        available,
+      })
+      throw outOfCredits()
     }
 
     const idempotencyKey = createHash('sha256')
@@ -115,12 +120,14 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
       .digest('hex')
       .slice(0, 48)
 
-    const { data: operation } = await generateModel({
-      client: mintServerClient,
-      headers: { 'Idempotency-Key': idempotencyKey },
-      body,
-      throwOnError: true,
-    })
+    const { data: operation } = await whileCreditsLast(() =>
+      generateModel({
+        client: mintServerClient,
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body,
+        throwOnError: true,
+      }),
+    )
 
     req.payload.logger.info({
       msg: 'Started Mint model generation',

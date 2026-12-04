@@ -267,21 +267,22 @@ describe('automatic generation workflow', () => {
     })
   }
 
-  it('stands down, without failing, when it would eat into the credit reserve', async () => {
-    credits(600)
+  // Regression: credits were checked against the sum needed to start (173),
+  // so a generation that cost 798 started and Mint paused it halfway
+  // ("billing_required"), failing a curator's approval too.
+  it('stands down, without failing, when the credits cover the start but not the model', async () => {
+    credits(500)
     const h = harness({ name: 'A vase' })
     await run(h)
     expect(h.tasks.startMintModelGeneration).not.toHaveBeenCalled()
   })
 
-  // Regression: the reserve was checked against the credits needed to start
-  // (173), so with 1261 available a generation that cost 798 started, and
-  // a curator's approval then failed with "billing_required".
-  it('counts the whole cost of the model against the reserve, not the start', async () => {
-    credits(1261)
+  // No reserve is kept back: the credits for one whole model are enough.
+  it('starts when the credits just cover the whole model', async () => {
+    credits(800)
     const h = harness({ name: 'A vase' })
     await run(h)
-    expect(h.tasks.startMintModelGeneration).not.toHaveBeenCalled()
+    expect(h.tasks.startMintModelGeneration).toHaveBeenCalledTimes(1)
   })
 
   it('never overwrites a model that arrived after it was queued', async () => {
@@ -291,7 +292,7 @@ describe('automatic generation workflow', () => {
     expect(h.tasks.startMintModelGeneration).not.toHaveBeenCalled()
   })
 
-  it('starts with the prompt it was given when credits are above the reserve', async () => {
+  it('starts with the prompt it was given when credits cover the model', async () => {
     credits(2000)
     // No Wikidata here: the network is not reached in tests.
     vi.stubGlobal(

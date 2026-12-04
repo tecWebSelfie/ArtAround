@@ -1,4 +1,4 @@
-import type { ObjectModelJob } from '@/lib/model-generation'
+import { MINT_OUT_OF_CREDITS, type ObjectModelJob } from '@/lib/model-generation'
 import type { ModelAssets, ModelGenerationOperation } from '@/lib/pascal/mint/client/types.gen'
 import { http, HttpResponse } from 'msw'
 import { createObject } from './object.mock'
@@ -60,9 +60,10 @@ export const objectWithModel = createObject({
     updatedAt: timestamp,
   },
 })
-type Phase = 'new' | 'preview' | 'finalizing' | 'ready' | 'failed'
+/** `out-of-credits`: the final job failed because Mint ran out of credits. */
+type Phase = 'new' | 'preview' | 'finalizing' | 'ready' | 'failed' | 'out-of-credits'
 export function mockModelJob(phase: Exclude<Phase, 'new'>): ObjectModelJob {
-  const final = phase === 'finalizing' || phase === 'ready'
+  const final = phase === 'finalizing' || phase === 'ready' || phase === 'out-of-credits'
   const job = {
     id: final ? 'final-job' : 'preview-job',
     workflowSlug: final ? 'finalizeObjectModel' : 'interactiveObjectModel',
@@ -76,9 +77,10 @@ export function mockModelJob(phase: Exclude<Phase, 'new'>): ObjectModelJob {
         : { action: 'start' }),
     },
     processing: phase === 'finalizing',
-    hasError: phase === 'failed',
+    hasError: phase === 'failed' || phase === 'out-of-credits',
     ...(phase === 'preview' || phase === 'ready' ? { completedAt: timestamp } : {}),
     ...(phase === 'failed' ? { error: { message: 'Mint could not prepare this preview.' } } : {}),
+    ...(phase === 'out-of-credits' ? { error: { message: MINT_OUT_OF_CREDITS } } : {}),
     createdAt: timestamp,
     updatedAt: timestamp,
     totalTried: 1,
