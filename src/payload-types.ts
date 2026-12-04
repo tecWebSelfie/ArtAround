@@ -803,6 +803,7 @@ export interface Config {
       generateObjectModel: WorkflowGenerateObjectModel
       interactiveObjectModel: WorkflowInteractiveObjectModel
       finalizeObjectModel: WorkflowFinalizeObjectModel
+      flatArtworkModel: WorkflowFlatArtworkModel
       translate_document_locales: WorkflowTranslateDocumentLocales
     }
   }
@@ -2209,6 +2210,22 @@ export interface ObjectsModel {
   mintModelId?: string | null
   mintOperationId?: string | null
   thumbnail?: (string | null) | ObjectsThumbnail
+  wikidataId?: string | null
+  mounting?: {
+    attachTo?: 'wall-side' | null
+    /**
+     * Metres
+     */
+    width?: number | null
+    /**
+     * Metres
+     */
+    height?: number | null
+    /**
+     * Metres
+     */
+    depth?: number | null
+  }
   updatedAt: string
   createdAt: string
   url?: string | null
@@ -3756,6 +3773,7 @@ export interface PayloadJob {
         | 'generateObjectModel'
         | 'interactiveObjectModel'
         | 'finalizeObjectModel'
+        | 'flatArtworkModel'
         | 'translate_document_locales'
       )
     | null
@@ -4322,6 +4340,15 @@ export interface ObjectsModelsSelect<T extends boolean = true> {
   mintModelId?: T
   mintOperationId?: T
   thumbnail?: T
+  wikidataId?: T
+  mounting?:
+    | T
+    | {
+        attachTo?: T
+        width?: T
+        height?: T
+        depth?: T
+      }
   updatedAt?: T
   createdAt?: T
   url?: T
@@ -5757,6 +5784,18 @@ export interface WorkflowFinalizeObjectModel {
     prompt?: string | null
     previewJobId: string
     operationId: string
+  }
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WorkflowFlatArtworkModel".
+ */
+export interface WorkflowFlatArtworkModel {
+  input: {
+    objectId: string
+    requestedBy: string
+    requestId: string
+    prompt?: string | null
   }
 }
 /**

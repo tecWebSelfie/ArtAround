@@ -40,6 +40,7 @@ import { mintEndpoints } from './endpoints/mint'
 import { generateObjectModelWorkflow } from './jobs/generateObjectModelWorkflow'
 import {
   finalizeObjectModelWorkflow,
+  flatArtworkModelWorkflow,
   interactiveObjectModelWorkflow,
 } from './jobs/interactiveObjectModelWorkflow'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
@@ -361,6 +362,7 @@ export default buildConfig({
       generateObjectModelWorkflow,
       interactiveObjectModelWorkflow,
       finalizeObjectModelWorkflow,
+      flatArtworkModelWorkflow,
     ],
   },
   // No email adapter: the project gave up on email (no verification or password

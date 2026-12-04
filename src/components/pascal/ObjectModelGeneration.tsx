@@ -12,7 +12,7 @@ import { modelErrorMessage } from './model-error'
 import { canSteerObject, type EditorViewer } from '@/lib/pascal/editor-viewer'
 import { objectAsset } from '@/lib/pascal/object-assets'
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
-import type { ObjectModelJob } from '@/lib/model-generation'
+import { isFinalModelJob, type ObjectModelJob } from '@/lib/model-generation'
 import type { Object as MuseumObject } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
 import { useForm, type UseFormReturnType } from '@mantine/form'
@@ -22,7 +22,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './object-catalog.module.css'
-import { useWikidataMatch, WikidataMatchField } from './WikidataMatchField'
+import { useWikidataMatch, useWorkPreview, WikidataMatchField } from './WikidataMatchField'
 import { CurrentModel, ReadyModel } from './SavedModel'
 import { GenerationStatus, PreviewReview } from './GenerationSteps'
 
@@ -41,9 +41,7 @@ function useJobState(job: ObjectModelJob | null | undefined) {
   const previewReady = Boolean(
     job?.completedAt && !job.hasError && job.workflowSlug === 'interactiveObjectModel',
   )
-  const finished = Boolean(
-    job?.completedAt && !job.hasError && job.workflowSlug === 'finalizeObjectModel',
-  )
+  const finished = Boolean(job?.completedAt && !job.hasError && isFinalModelJob(job))
   const previewTask = job?.taskStatus.pollMintModelOperation?.['wait-preview']?.output
   const operation = useQuery(
     mintOperationOptions(previewReady ? (previewTask?.mintOperationId ?? '') : ''),
@@ -367,6 +365,7 @@ export function ObjectModelGeneration({
         <GenerationForm
           idPrefix={id}
           existingName={view.existingName}
+          wikidataId={object?.wikidataId ?? ''}
           canSteer={canSteer}
           form={form}
           onSubmit={submit}
@@ -449,6 +448,7 @@ function GenerationForm({
   onReferences,
   busy,
   onCancel,
+  wikidataId,
 }: {
   idPrefix: string
   /** The object's name, or null for a new object (its title is asked). */
@@ -461,9 +461,14 @@ function GenerationForm({
   busy: boolean
   /** Back to the saved model, when this form replaces it. */
   onCancel?: () => void
+  /** The existing object's Wikidata item ('' for none, or a new object). */
+  wikidataId: string
 }) {
   const { t } = useTranslation('map-editor')
   const work = useWikidataMatch(existingName === null ? form.values.name : '')
+  // A flat work (a painting…) is built from its picture straight away: no
+  // preview to review (src/lib/flat-artwork.ts).
+  const flat = useWorkPreview(existingName === null ? work.id : wikidataId).data?.flat
   return (
     <details open>
       <summary>{existingName === null ? t('Create a new object') : t('Generate a model')}</summary>
@@ -512,7 +517,7 @@ function GenerationForm({
         )}
         <div className={styles.actions}>
           <Button loading={busy} type="submit">
-            {t('Generate preview')}
+            {flat ? t('Create the model') : t('Generate preview')}
           </Button>
           {onCancel ? (
             <Button variant="default" onClick={onCancel} type="button">

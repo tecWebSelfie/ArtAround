@@ -40,7 +40,7 @@ export type WikidataSearchResult = {
   match?: string
 }
 
-type Snak = { datavalue?: { value?: { id?: string } } }
+type Snak = { datavalue?: { value?: { id?: string; amount?: string; unit?: string } } }
 export type WikidataEntity = {
   id: string
   labels?: Record<string, { value: string }>

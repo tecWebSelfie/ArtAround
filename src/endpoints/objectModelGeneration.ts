@@ -13,6 +13,7 @@ import { canUpdateDoc } from '@/lib/doc-access'
 import type { Endpoint, Job, PayloadRequest } from 'payload'
 import { z } from 'zod'
 import { WIKIDATA_ID } from '@/lib/wikidata'
+import { flatArtworkOf } from '@/lib/flat-artwork'
 
 const REFERENCE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const REFERENCE_MAX_BYTES = 5 * 1024 * 1024
@@ -140,6 +141,16 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       const requestedBy = String(req.user.id)
       const existing = await pendingJob(req, object.id, requestedBy, command.requestId)
       if (existing) return Response.json(existing, { status: 202 })
+      // A flat work (a painting, a fresco…) is built from its own picture,
+      // not by Mint, and has no preview to review (`src/lib/flat-artwork.ts`).
+      if (command.action === 'start' && (await isFlatArtwork(req, object))) {
+        const job = await req.payload.jobs.queue({
+          workflow: 'flatArtworkModel',
+          queue: INTERACTIVE_MODEL_QUEUE,
+          input: { objectId: object.id, requestedBy, requestId: command.requestId },
+        })
+        return Response.json(job, { status: 202 })
+      }
       if (!canSteer && command.action === 'start') {
         // Only after dedupe, so a repeated request never re-uploads to Mint.
         command = { ...command, generation: await objectOnlyGeneration(req, object) }
@@ -225,6 +236,20 @@ async function previewOperation(req: PayloadRequest, objectId: string, previewJo
   if (!operationId) return Response.json({ error: 'Missing preview operation' }, { status: 409 })
   const prompt = preview.taskStatus.loadObjectGenerationContext?.['load-context']?.output.prompt
   return { operationId, prompt }
+}
+
+/**
+ * Whether the object's chosen work is flat, with a picture. Wikidata failing
+ * leaves it to Mint: the curator reviews a preview before anything is saved.
+ */
+async function isFlatArtwork(req: PayloadRequest, object: MuseumObject) {
+  if (!object.wikidataId) return false
+  try {
+    return Boolean(await flatArtworkOf(object))
+  } catch (error) {
+    req.payload.logger.warn({ msg: 'Flat artwork check skipped', objectId: object.id, error })
+    return false
+  }
 }
 
 /** A non-owner's generation: the object document's own prompt and thumbnail. */

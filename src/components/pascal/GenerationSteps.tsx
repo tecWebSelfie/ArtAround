@@ -1,5 +1,6 @@
 'use client'
 
+import { isFinalModelJob } from '@/lib/model-generation'
 import { modelErrorMessage } from './model-error'
 import { Button, Image } from '@mantine/core'
 import type { ReactNode } from 'react'
@@ -46,13 +47,13 @@ export function GenerationStatus({
       {pending ? (
         <div className={styles.status} role="status">
           <strong>
-            {job?.workflowSlug === 'finalizeObjectModel'
+            {isFinalModelJob(job)
               ? t('Creating and saving your model…')
               : t('Preparing your preview…')}
           </strong>
           {/* `ModelGenerationNotifier` (mounted by the editor) keeps this promise. */}
           <p className={styles.hint}>
-            {job?.workflowSlug === 'finalizeObjectModel'
+            {isFinalModelJob(job)
               ? t('You can close this window: we will let you know when the model is ready.')
               : t(
                   'You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.',

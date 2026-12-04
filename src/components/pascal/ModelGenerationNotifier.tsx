@@ -6,7 +6,7 @@ import {
   objectLibraryKey,
   startedModelJobsOptions,
 } from '@/lib/model-generation-client'
-import type { ObjectModelJob } from '@/lib/model-generation'
+import { isFinalModelJob, type ObjectModelJob } from '@/lib/model-generation'
 import type { Object as MuseumObject } from '@/payload-types'
 import { Button, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
@@ -23,7 +23,7 @@ type Outcome = 'preview' | 'model' | 'failed'
 function outcome(job: ObjectModelJob): Outcome | null {
   if (job.hasError) return 'failed'
   if (!job.completedAt) return null
-  return job.workflowSlug === 'finalizeObjectModel' ? 'model' : 'preview'
+  return isFinalModelJob(job) ? 'model' : 'preview'
 }
 
 /**

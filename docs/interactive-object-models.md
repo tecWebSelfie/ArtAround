@@ -62,6 +62,38 @@ was; Commons failing, or Mint refusing the picture (a classical nude is a
   Stato" match; "Madonna and Child", "Vaso" or "David" match none. A found
   item is never saved on the object: it only steers the model.
 
+## Flat works (paintings)
+
+Mint reads a painting's picture as a scene and models the figures in it
+(The Night Watch came out as two standing men), so a flat work is never
+sent to Mint: its model is built from its own Wikidata picture
+(`src/lib/flat-artwork-model.ts`, `src/lib/flat-artwork.ts`). Flat means
+an `instance of` in `FLAT_CLASSES` (`src/lib/wikidata-artwork.ts`) and none
+of the solid classes: paintings, drawings, prints and altarpieces are
+`framed` (the picture on a canvas in a gilded frame), frescoes, tapestries
+and mosaics `bare` (the picture on a thin slab).
+
+- The model is a hand-written binary glTF: generated boxes (a stock frame
+  stretched to fit would distort its moulding) and the picture as a 2048 px
+  JPEG texture, a few hundred KB. It costs no credits and is ready at once.
+- Real size: Wikidata's height (P2048) or width (P2049) in metres, the
+  picture's proportions for the other side (never stretched); 80 cm high
+  when Wikidata has neither.
+- It hangs on a wall: the `objectsModels` doc stores `mounting`
+  (`wall-side`, width, height, depth) and `wikidataId`; `objectAsset()`
+  gives Pascal `attachTo: 'wall-side'`, the dimensions and an offset of half
+  the height (Pascal's own "Picture" convention: centred, back on z = 0,
+  facing +Z). A placed standee is not upgraded to it (`upgradeDefaultModelNode`):
+  a floor standee can't become a picture where it stands.
+- Automatic flow: the `flat-artwork` step, before the credit check, builds
+  it for the work found (`findArtwork`) or chosen. A Wikidata error fails
+  the job rather than sending a painting to Mint.
+- Interactive flow: a start command for an object whose chosen work is flat
+  queues `flatArtworkModel` instead of a preview (`isFinalModelJob`: it ends
+  with the saved model). The modal's card says the model is built from the
+  picture, and the button reads "Create the model". Wikidata failing there
+  leaves the work to Mint, whose preview the curator still reviews.
+
 ## Regeneration
 
 Those who manage the object (its owner or a super admin, the `objects`

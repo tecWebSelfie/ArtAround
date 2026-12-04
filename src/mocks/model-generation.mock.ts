@@ -130,10 +130,15 @@ export function mockModelJob(phase: Exclude<Phase, 'new'>): ObjectModelJob {
   return job as unknown as ObjectModelJob
 }
 
+/**
+ * `flat`: the object's work is flat (a painting), so a start builds its model
+ * from its picture at once (`flatArtworkModel`, no preview).
+ */
 export function modelGenerationHandlers(
   initialPhase: Phase = 'new',
   empty = false,
   failLibrary = false,
+  flat = false,
 ) {
   let phase = initialPhase
   const jobs = new Map<string, ObjectModelJob>()
@@ -171,8 +176,11 @@ export function modelGenerationHandlers(
     ),
     http.post('*/api/objects/:id/generate-model', async ({ request }) => {
       const body = (await request.json()) as { action: string }
-      phase = body.action === 'approve' ? 'ready' : 'preview'
-      const job = mockModelJob(phase)
+      phase = body.action === 'approve' || flat ? 'ready' : 'preview'
+      const job =
+        flat && body.action === 'start'
+          ? ({ ...mockModelJob('ready'), workflowSlug: 'flatArtworkModel' } as ObjectModelJob)
+          : mockModelJob(phase)
       jobs.set(String(job.id), job)
       return HttpResponse.json(job, { status: 202 })
     }),

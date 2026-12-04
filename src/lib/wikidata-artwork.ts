@@ -46,6 +46,60 @@ const ARTWORK_CLASSES = new Set([
   'Q4502142', // visual artwork
 ])
 
+/**
+ * Flat works (`instance of`): their 3D model is built from their own picture
+ * (`src/lib/flat-artwork-model.ts`), not by Mint, which reads a painting's
+ * picture as a scene and models the figures in it. `framed`: a canvas in a
+ * frame; `bare`: the surface alone (a fresco is part of a wall, a tapestry
+ * or a mosaic has no frame).
+ */
+const FLAT_CLASSES = new Map<string, FlatSurface>([
+  ['Q3305213', 'framed'], // painting
+  ['Q18573970', 'framed'], // panel painting
+  ['Q93184', 'framed'], // drawing
+  ['Q11060274', 'framed'], // print
+  ['Q144960', 'framed'], // altarpiece
+  ['Q1278452', 'framed'], // polyptych
+  ['Q79218', 'framed'], // triptych
+  ['Q134194', 'bare'], // fresco
+  ['Q184296', 'bare'], // tapestry
+  ['Q133067', 'bare'], // mosaic
+])
+/** Solid classes: an item that is also one of these is modelled by Mint. */
+const SOLID_CLASSES = new Set(['Q860861', 'Q179700', 'Q241045', 'Q245117', 'Q191851'])
+
+export type FlatSurface = 'framed' | 'bare'
+
+/** How a flat work is modelled, or nothing for any other item. */
+function flatSurface(entity: WikidataEntity): FlatSurface | undefined {
+  const classes = claimIds(entity, 'P31')
+  if (classes.some((id) => SOLID_CLASSES.has(id))) return undefined
+  return classes.map((id) => FLAT_CLASSES.get(id)).find(Boolean)
+}
+
+/** Wikidata's length units (P2048 height, P2049 width), in metres. */
+const LENGTH_UNITS: Record<string, number> = {
+  Q174728: 0.01, // centimetre
+  Q174789: 0.001, // millimetre
+  Q11573: 1, // metre
+  Q218593: 0.0254, // inch
+  Q3710: 0.3048, // foot
+}
+
+/** The first usable length of a property, in metres (preferred rank first). */
+function length(entity: WikidataEntity, property: string): number | undefined {
+  const claims = [...(entity.claims?.[property] ?? [])]
+    .filter((claim) => claim.rank !== 'deprecated')
+    .sort((a, b) => Number(b.rank === 'preferred') - Number(a.rank === 'preferred'))
+  for (const claim of claims) {
+    const value = claim.mainsnak?.datavalue?.value as { amount?: string; unit?: string } | undefined
+    const factor = LENGTH_UNITS[value?.unit?.split('/').pop() ?? '']
+    const amount = Number(value?.amount)
+    if (factor && Number.isFinite(amount) && amount > 0) return amount * factor
+  }
+  return undefined
+}
+
 /** Languages the name is searched in: the source text, and the maintainers' own. */
 const SEARCH_LANGUAGES = ['en', 'it']
 
@@ -55,6 +109,11 @@ export type ArtworkReference = {
   description?: string
   /** Commons file name of the item's picture (P18), if it has one. */
   image?: string
+  /** Set for a flat work (a painting, a fresco…): see `FLAT_CLASSES`. */
+  surface?: FlatSurface
+  /** Its real height and width in metres (P2048, P2049), when Wikidata has them. */
+  height?: number
+  width?: number
 }
 
 const normalize = (text: string) => text.normalize('NFKC').trim().toLocaleLowerCase()
@@ -64,6 +123,7 @@ type Fetch = typeof fetch
 /** The item's English texts and picture, if it is a work of art at all. */
 function asArtwork(entity: WikidataEntity): ArtworkReference | null {
   if (!claimIds(entity, 'P31').some((id) => ARTWORK_CLASSES.has(id))) return null
+  const surface = flatSurface(entity)
   const image = entity.claims?.P18?.find((claim) => claim.rank !== 'deprecated')?.mainsnak
     ?.datavalue?.value as unknown
   return {
@@ -71,6 +131,7 @@ function asArtwork(entity: WikidataEntity): ArtworkReference | null {
     label: entity.labels?.en?.value ?? entity.id,
     description: entity.descriptions?.en?.value,
     image: typeof image === 'string' ? image : undefined,
+    ...(surface && { surface, height: length(entity, 'P2048'), width: length(entity, 'P2049') }),
   }
 }
 
@@ -118,9 +179,12 @@ export const commonsImageUrl = (file: string, width = 1024) =>
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024
 
-/** The picture's bytes (Mint can't be relied on to fetch Commons itself). */
-export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetch) {
-  const response = await fetchImpl(commonsImageUrl(file), {
+/**
+ * The picture's bytes (Mint can't be relied on to fetch Commons itself), at
+ * `width` (1024 for a reference, larger for a flat work's own texture).
+ */
+export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetch, width = 1024) {
+  const response = await fetchImpl(commonsImageUrl(file, width), {
     headers: { 'User-Agent': WIKIMEDIA_USER_AGENT },
     signal: AbortSignal.timeout(15_000),
   })
@@ -154,6 +218,8 @@ export type WorkPreview = {
   description?: string
   /** A small Commons rendition of its picture (P18), if it has one. */
   imageUrl?: string
+  /** A flat work with a picture: its model is built from the picture. */
+  flat?: boolean
 }
 
 /**
@@ -179,5 +245,6 @@ export async function workPreview(
     label: text('labels') ?? entity.id,
     description: text('descriptions'),
     imageUrl: typeof image === 'string' ? commonsThumbnailUrl(image) : undefined,
+    ...(typeof image === 'string' && flatSurface(entity) && { flat: true }),
   }
 }

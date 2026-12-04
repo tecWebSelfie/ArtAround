@@ -368,5 +368,25 @@ export const ObjectsModels: CollectionConfig = {
       type: 'relationship',
       relationTo: 'objectsThumbnails',
     },
+    {
+      // A flat work's model, built from this item's picture
+      // (`src/lib/flat-artwork.ts`): its trail, and what rebuilds are matched on.
+      name: 'wikidataId',
+      type: 'text',
+      required: false,
+    },
+    {
+      // How Pascal places the model (`objectAsset`): set for a flat work,
+      // which hangs on a wall at its real size. Mint models have none and
+      // stand on the floor.
+      name: 'mounting',
+      type: 'group',
+      fields: [
+        { name: 'attachTo', type: 'select', options: ['wall-side'] },
+        { name: 'width', type: 'number', min: 0, admin: { description: 'Metres' } },
+        { name: 'height', type: 'number', min: 0, admin: { description: 'Metres' } },
+        { name: 'depth', type: 'number', min: 0, admin: { description: 'Metres' } },
+      ],
+    },
   ],
 }

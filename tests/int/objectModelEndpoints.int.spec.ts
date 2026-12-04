@@ -8,6 +8,9 @@ import { canUpdateDoc } from '@/lib/doc-access'
 // itself is covered by `objectsAccess.int.spec.ts`.
 vi.mock('@/lib/doc-access', () => ({ canUpdateDoc: vi.fn(async () => true) }))
 const asNonOwner = () => vi.mocked(canUpdateDoc).mockResolvedValueOnce(false)
+// Which works are flat is Wikidata's (flatArtwork spec); here only the outcome.
+const flat = vi.hoisted(() => ({ flatArtworkOf: vi.fn(async () => null as object | null) }))
+vi.mock('@/lib/flat-artwork', () => flat)
 
 const requestId = '1537177e-c7a4-4c6a-bb24-0102284b5e48'
 function request(body: unknown) {
@@ -141,6 +144,38 @@ describe('thin generation command endpoint', () => {
     expect((await call(req, '/create-for-model')).status).toBe(201)
     expect(req.payload.create).toHaveBeenCalledWith(
       expect.objectContaining({ data: expect.objectContaining({ wikidataId: 'Q12418' }) }),
+    )
+  })
+  // A painting's picture is its model: no Mint preview to review.
+  it('builds a flat work from its picture instead of queuing a Mint preview', async () => {
+    flat.flatArtworkOf.mockResolvedValueOnce({ id: 'Q12418', surface: 'framed' })
+    const req = request({ action: 'start', requestId })
+    req.payload.findByID.mockResolvedValueOnce({
+      id: 'object',
+      name: 'Mona Lisa',
+      wikidataId: 'Q12418',
+    })
+    expect((await call(req)).status).toBe(202)
+    expect(req.payload.jobs.queue).toHaveBeenCalledTimes(1)
+    expect(req.payload.jobs.queue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workflow: 'flatArtworkModel',
+        input: { objectId: 'object', requestedBy: 'user', requestId },
+      }),
+    )
+  })
+  it('leaves a work to Mint when Wikidata cannot say whether it is flat', async () => {
+    flat.flatArtworkOf.mockRejectedValueOnce(new Error('Wikidata answered 503'))
+    const req = request({ action: 'start', requestId })
+    req.payload.findByID.mockResolvedValueOnce({
+      id: 'object',
+      name: 'Mona Lisa',
+      wikidataId: 'Q12418',
+    })
+    Object.assign(req.payload, { logger: { warn: vi.fn() } })
+    expect((await call(req)).status).toBe(202)
+    expect(req.payload.jobs.queue).toHaveBeenCalledWith(
+      expect.objectContaining({ workflow: 'interactiveObjectModel' }),
     )
   })
   it('rejects a malformed Wikidata id on creation', async () => {

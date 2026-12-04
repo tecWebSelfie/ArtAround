@@ -146,8 +146,12 @@ const createCapture = [
   }),
   ...modelGenerationHandlers(),
 ]
+// A painting is built from its picture (src/lib/flat-artwork.ts): the
+// button says so, and the model is ready at once, with no preview.
 export const NewObjectWithWikidata: Story = {
-  parameters: { msw: { handlers: createCapture } },
+  parameters: {
+    msw: { handlers: [createCapture[0]!, ...modelGenerationHandlers('new', false, false, true)] },
+  },
   play: async ({ canvas }) => {
     createdWith = undefined
     await userEvent.type(canvas.getByRole('textbox', { name: /Object title/ }), 'Mona Lisa')
@@ -160,14 +164,20 @@ export const NewObjectWithWikidata: Story = {
       'href',
       'https://www.wikidata.org/wiki/Q12418',
     )
+    await expect(
+      canvas.findByText(
+        'Its model is built from this picture, at its real size, to hang on a wall.',
+      ),
+    ).resolves.toBeVisible()
     await userEvent.type(
       canvas.getByRole('textbox', { name: /Describe the object/ }),
       'The portrait of Lisa Gherardini.',
     )
-    await userEvent.click(canvas.getByRole('button', { name: 'Generate preview' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Create the model' }))
+    await expect(canvas.findByRole('button', { name: 'Position' })).resolves.toBeVisible()
     await expect(
-      canvas.findByRole('img', { name: 'Generated object preview' }),
-    ).resolves.toBeVisible()
+      canvas.queryByRole('img', { name: 'Generated object preview' }),
+    ).not.toBeInTheDocument()
     await expect(createdWith).toMatchObject({ name: 'Mona Lisa', wikidataId: 'Q12418' })
   },
 }

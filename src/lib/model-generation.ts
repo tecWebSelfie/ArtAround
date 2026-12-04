@@ -10,8 +10,20 @@ export const INTERACTIVE_MODEL_QUEUE = 'interactive-models'
  * and the deploy (compared on the bust of Nefertiti, 2026-12).
  */
 export const MINT_GENERATION_PRESET = 'fast' as const
-export const MODEL_WORKFLOWS = ['interactiveObjectModel', 'finalizeObjectModel'] as const
+export const MODEL_WORKFLOWS = [
+  'interactiveObjectModel',
+  'finalizeObjectModel',
+  'flatArtworkModel',
+] as const
 export type ObjectModelJob = Job<(typeof MODEL_WORKFLOWS)[number]>
+
+/**
+ * Whether a model job ends with the saved model (approved Mint model, or a
+ * flat work built from its picture, which has no preview to review) rather
+ * than with a preview.
+ */
+export const isFinalModelJob = (job: { workflowSlug?: string | null } | null | undefined) =>
+  job?.workflowSlug === 'finalizeObjectModel' || job?.workflowSlug === 'flatArtworkModel'
 
 // Only the command envelope is ours; Mint bodies keep their generated schemas.
 export const modelGenerationCommand = z.discriminatedUnion('action', [

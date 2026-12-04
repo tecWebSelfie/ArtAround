@@ -10,6 +10,7 @@ import {
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
 import { withWikidataReference } from '@/lib/model-reference'
+import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
 import type { Field, WorkflowConfig } from 'payload'
 
 const identityFields: Field[] = [
@@ -148,6 +149,37 @@ export const finalizeObjectModelWorkflow: WorkflowConfig<'finalizeObjectModel'> 
         prompt: input.prompt ?? '',
         mintOperationId: input.operationId,
         mintModelId: model.mintModelId,
+      },
+    })
+  },
+}
+
+/**
+ * A flat work's model (a painting, a fresco…), built from its Wikidata
+ * picture instead of by Mint (`src/lib/flat-artwork.ts`): the start command
+ * queues it for an object whose work is flat. Nothing to review, so it
+ * ends with the saved model, like `finalizeObjectModel` (`isFinalModelJob`).
+ */
+export const flatArtworkModelWorkflow: WorkflowConfig<'flatArtworkModel'> = {
+  slug: 'flatArtworkModel',
+  queue: INTERACTIVE_MODEL_QUEUE,
+  concurrency: ({ input }) => `interactive-object:${input.objectId}`,
+  inputSchema: identityFields,
+  handler: async ({ job, inlineTask, req }) => {
+    const { objectId } = job.input
+    await inlineTask('build-flat-artwork', {
+      retries: 2,
+      task: async () => {
+        const object = await req.payload.findByID({
+          collection: 'objects',
+          id: objectId,
+          depth: 0,
+          select: { name: true, wikidataId: true },
+          req,
+        })
+        const work = await flatArtworkOf(object)
+        if (!work) throw new Error('This object is not a flat work with a picture on Wikidata')
+        return { output: await saveFlatArtworkModel(req, objectId, work) }
       },
     })
   },

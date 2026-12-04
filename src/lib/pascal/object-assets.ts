@@ -1,4 +1,4 @@
-import type { Object as MuseumObject } from '@/payload-types'
+import type { Object as MuseumObject, ObjectsModel } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
 
 /**
@@ -93,8 +93,21 @@ export function objectAsset(object: CatalogObject): AssetInput | null {
     thumbnail: thumbnailUrl ? absolute(thumbnailUrl) : '',
     src: absolute(model.url),
     source: 'library',
+    ...wallMounting(model.mounting),
   }
 }
+
+/**
+ * A flat work's model (`src/lib/flat-artwork.ts`) hangs on a wall at its
+ * real size: Pascal's own "Picture" convention (centred model, back on
+ * z = 0, lifted by half its height, `wall-side`).
+ */
+function wallMounting(mounting: MountingFields | null | undefined): Partial<AssetInput> {
+  const { attachTo, width, height, depth } = mounting ?? {}
+  if (attachTo !== 'wall-side' || !width || !height || !depth) return {}
+  return { attachTo, dimensions: [width, height, depth], offset: [0, height / 2, 0] }
+}
+type MountingFields = NonNullable<ObjectsModel['mounting']>
 
 /** Catalog asset for any object: its Mint model, else the default standee. */
 export function placeableObjectAsset(object: CatalogObject): AssetInput {
@@ -133,7 +146,9 @@ export function upgradeDefaultModelNode<T extends { asset?: Record<string, unkno
   object: CatalogObject,
 ): T {
   const real = node.asset && usesDefaultModel(node.asset) ? objectAsset(object) : null
-  if (!real) return node
+  // A standee stands on the floor: a work that hangs on a wall can't take
+  // its place where it stands, so the curator hangs it (the standee stays).
+  if (!real || real.attachTo) return node
   return {
     ...node,
     asset: {

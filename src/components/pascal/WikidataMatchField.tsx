@@ -66,15 +66,24 @@ export function useWikidataMatch(title: string) {
   }
 }
 
-export function WikidataMatchField({ match }: { match: ReturnType<typeof useWikidataMatch> }) {
-  const { t } = useTranslation('map-editor')
-  const { lng, typed, query, settled, lookup, id, preselected, choose } = match
-  const preview = useQuery({
+/**
+ * A Wikidata item's label, description and picture in the page's language
+ * (cached: the field's card and the form's button read the same query).
+ */
+export function useWorkPreview(id: string) {
+  const lng = useParams<{ lng?: string }>()?.lng ?? 'en'
+  return useQuery({
     queryKey: ['wikidata-work-preview', lng, id],
     queryFn: () => previewWikidataWork(id, lng),
     enabled: WIKIDATA_ID.test(id),
     staleTime: 10 * 60_000,
   })
+}
+
+export function WikidataMatchField({ match }: { match: ReturnType<typeof useWikidataMatch> }) {
+  const { t } = useTranslation('map-editor')
+  const { typed, query, settled, lookup, id, preselected, choose } = match
+  const preview = useWorkPreview(id)
   const items = query.length >= 2 ? (lookup.data?.results ?? []) : []
   const chooser = preselected ? 'field' : 'curator'
   return (
@@ -156,6 +165,12 @@ function WorkCard({ work }: { work: WorkPreview }) {
           {work.description ? (
             <Text size="xs" c="dimmed">
               {work.description}
+            </Text>
+          ) : null}
+          {/* A painting is not sent to Mint (src/lib/flat-artwork.ts): say what to expect. */}
+          {work.flat ? (
+            <Text size="xs">
+              {t('Its model is built from this picture, at its real size, to hang on a wall.')}
             </Text>
           ) : null}
           <Anchor href={wikidataUrl(work.id)} target="_blank" rel="noreferrer" size="xs">

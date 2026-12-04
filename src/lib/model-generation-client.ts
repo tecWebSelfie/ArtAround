@@ -6,6 +6,7 @@ import { uploadReferenceImage } from '@/lib/pascal/mint/client'
 import { zUploadReferenceImageBody } from '@/lib/pascal/mint/client/zod.gen'
 import {
   INTERACTIVE_MODEL_QUEUE,
+  isFinalModelJob,
   MODEL_WORKFLOWS,
   modelGenerationCommand,
   type ModelGenerationCommand,
@@ -89,11 +90,7 @@ export function modelGenerationOptions(objectId: string, queryClient: QueryClien
           ).docs[0] ?? null)
       // Filtered job collection reads have our workflow input/taskStatus contracts.
       const typedJob = job as ObjectModelJob | null
-      if (
-        typedJob?.workflowSlug === 'finalizeObjectModel' &&
-        typedJob.completedAt &&
-        !typedJob.hasError
-      ) {
+      if (isFinalModelJob(typedJob) && typedJob?.completedAt && !typedJob?.hasError) {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: objectLibraryKey }),
           queryClient.invalidateQueries({ queryKey: ['model-object', objectId] }),

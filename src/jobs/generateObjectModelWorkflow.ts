@@ -1,4 +1,5 @@
 import { automaticGenerationCredits } from '@/lib/automatic-model-generation'
+import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
 import { type Generation, withWikidataReference } from '@/lib/model-reference'
 import { WorkflowConfig } from 'payload'
 
@@ -18,9 +19,10 @@ import { WorkflowConfig } from 'payload'
  *
  * Cueing rules live in `queueAutomaticModelGeneration`
  * (src/lib/automatic-model-generation.ts): once, for an object without a
- * model. Nobody reviews this run, so it stands down when Mint's credits
- * don't cover a whole model,
- * and it looks the work up on Wikidata (`withWikidataReference`).
+ * model. A flat work (a painting…) is built from its picture without Mint
+ * (`src/lib/flat-artwork.ts`). Otherwise nobody reviews this run, so it
+ * stands down when Mint's credits don't cover a whole model, and it looks
+ * the work up on Wikidata (`withWikidataReference`).
  *
  * Reference image: the work's Wikidata picture when there is one, uploaded
  * to Mint first (`uploadReferenceImage`), since Mint needs a public URL.
@@ -49,6 +51,28 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
       })
       return
     }
+
+    // A flat work (a painting, a fresco…) is built from its own picture, at
+    // no cost, never by Mint (`src/lib/flat-artwork.ts`). A Wikidata error
+    // fails the job rather than sending a painting to Mint.
+    const flat = await inlineTask('flat-artwork', {
+      retries: 2,
+      task: async () => {
+        const object = await req.payload.findByID({
+          collection: 'objects',
+          id: job.input.objectId,
+          depth: 0,
+          select: { name: true, wikidataId: true, model: true },
+          req,
+        })
+        if (object.model) return { output: { handled: true } }
+        const work = await flatArtworkOf(object, { search: true })
+        if (!work) return { output: { handled: false } }
+        await saveFlatArtworkModel(req, job.input.objectId, work)
+        return { output: { handled: true } }
+      },
+    })
+    if (flat.handled) return
 
     // Caller-supplied prompt (if any) wins over the derived one.
     const prompt = job.input.prompt?.trim() || context.prompt

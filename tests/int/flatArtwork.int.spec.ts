@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest'
+import sharp from 'sharp'
+import { buildFlatArtworkModel } from '@/lib/flat-artwork-model'
+import { flatArtworkOf } from '@/lib/flat-artwork'
+import { recordedWikidataFetch } from '@/lib/wikidata'
+import { workPreview } from '@/lib/wikidata-artwork'
+import { objectAsset, upgradeDefaultModelNode } from '@/lib/pascal/object-assets'
+import { createObject } from '@/mocks/object.mock'
+
+/**
+ * Flat works (a painting, a fresco…) get a model built from their own
+ * picture (`src/lib/flat-artwork*.ts`), hung on a wall by Pascal
+ * (`objectAsset`). The workflows using it: automaticModelGenerationFlow and
+ * objectModelEndpoints.
+ */
+
+const CM = 'http://www.wikidata.org/entity/Q174728'
+const claim = (value: unknown, rank = 'normal') => ({ mainsnak: { datavalue: { value } }, rank })
+const entity = (id: string, classes: string[], claims: Record<string, unknown[]> = {}) => ({
+  id,
+  labels: { en: { value: id } },
+  claims: {
+    P31: classes.map((value) => claim({ id: value })),
+    P18: [claim(`${id}.jpg`)],
+    ...claims,
+  },
+})
+const wikidata = recordedWikidataFetch({
+  // A painting, 79.4 × 53.4 cm, with a deprecated (wrong) height first.
+  Q12418: entity('Q12418', ['Q3305213'], {
+    P2048: [
+      claim({ amount: '+7.94', unit: CM }, 'deprecated'),
+      claim({ amount: '+79.4', unit: CM }),
+    ],
+    P2049: [claim({ amount: '+53.4', unit: CM })],
+  }),
+  Q1: entity('Q1', ['Q134194']), // a fresco, no size
+  Q2: entity('Q2', ['Q179700']), // a statue
+  Q3: entity('Q3', ['Q3305213', 'Q860861']), // a painted sculpture: solid wins
+})
+
+describe('flat works on Wikidata', () => {
+  it('reads a painting as framed, with its real size in metres', async () => {
+    await expect(
+      flatArtworkOf({ name: '', wikidataId: 'Q12418' }, { fetchImpl: wikidata }),
+    ).resolves.toMatchObject({ surface: 'framed', height: 0.794, width: 0.534 })
+  })
+  it('reads a fresco as a bare surface, and leaves solid works to Mint', async () => {
+    await expect(
+      flatArtworkOf({ name: '', wikidataId: 'Q1' }, { fetchImpl: wikidata }),
+    ).resolves.toMatchObject({ surface: 'bare' })
+    for (const id of ['Q2', 'Q3']) {
+      await expect(
+        flatArtworkOf({ name: '', wikidataId: id }, { fetchImpl: wikidata }),
+      ).resolves.toBeNull()
+    }
+  })
+  it('tells the creation modal that a painting is built from its picture', async () => {
+    await expect(workPreview('Q12418', 'en', wikidata)).resolves.toMatchObject({ flat: true })
+    await expect(workPreview('Q2', 'en', wikidata)).resolves.not.toHaveProperty('flat')
+  })
+})
+
+/** The binary glTF's JSON chunk. */
+function gltfJson(glb: Buffer) {
+  expect(glb.readUInt32LE(0)).toBe(0x46546c67)
+  expect(glb.readUInt32LE(8)).toBe(glb.length)
+  const length = glb.readUInt32LE(12)
+  return JSON.parse(glb.subarray(20, 20 + length).toString()) as {
+    accessors: { min?: number[]; max?: number[] }[]
+    images: { mimeType: string }[]
+    meshes: { primitives: { material: number }[] }[]
+  }
+}
+/** The model's bounding box, from its POSITION accessors. */
+function bounds(json: ReturnType<typeof gltfJson>) {
+  const boxes = json.accessors.filter((accessor) => accessor.min)
+  return [0, 1, 2].map((axis) => [
+    Math.min(...boxes.map((box) => box.min![axis]!)),
+    Math.max(...boxes.map((box) => box.max![axis]!)),
+  ])
+}
+const picture = (width: number, height: number) =>
+  sharp({ create: { width, height, channels: 3, background: '#7a6a4f' } })
+    .png()
+    .toBuffer()
+
+describe('flat work model', () => {
+  it('frames the picture at its real height, in its own proportions, on Pascal’s wall convention', async () => {
+    const model = await buildFlatArtworkModel(await picture(534, 794), {
+      surface: 'framed',
+      height: 0.794,
+      width: 0.534,
+    })
+    const json = gltfJson(model.glb)
+    expect(json.images).toEqual([expect.objectContaining({ mimeType: 'image/jpeg' })])
+    // Frame, backing and picture.
+    expect(json.meshes[0]!.primitives.map((primitive) => primitive.material).sort()).toEqual([
+      0, 1, 2,
+    ])
+    const [x, y, z] = bounds(json)
+    // Centred on x and y, back against the wall (z = 0), facing +Z.
+    expect(x![0]).toBeCloseTo(-x![1]!, 5)
+    expect(y![0]).toBeCloseTo(-y![1]!, 5)
+    expect(z).toEqual([0, expect.closeTo(0.05, 5)])
+    const [width, height, depth] = model.dimensions
+    expect(width).toBeCloseTo(x![1]! - x![0]!, 2)
+    expect(height).toBeCloseTo(y![1]! - y![0]!, 2)
+    expect(depth).toBe(0.05)
+    // 79.4 cm of canvas plus the moulding above and below (7% of 53.4 cm is
+    // under the 4 cm a frame has at least).
+    expect(height).toBeCloseTo(0.794 + 2 * 0.04, 3)
+    await expect(sharp(model.thumbnail).metadata()).resolves.toMatchObject({ format: 'jpeg' })
+  })
+  it('keeps the picture unstretched when Wikidata has only a width, or no size', async () => {
+    const wide = await buildFlatArtworkModel(await picture(400, 200), {
+      surface: 'bare',
+      width: 2,
+    })
+    expect(wide.dimensions).toEqual([2, 1, 0.02])
+    const unknown = await buildFlatArtworkModel(await picture(400, 200), { surface: 'bare' })
+    expect(unknown.dimensions).toEqual([1.6, 0.8, 0.02])
+  })
+})
+
+describe('flat work on the map', () => {
+  const painting = createObject({
+    model: {
+      id: 'framed',
+      userGenerated: false,
+      url: '/api/objectsModels/file/framed.glb',
+      mounting: { attachTo: 'wall-side', width: 0.61, height: 0.87, depth: 0.05 },
+      createdAt: '2026-12-04',
+      updatedAt: '2026-12-04',
+    },
+  })
+  it('hangs on a wall at its real size', () => {
+    expect(objectAsset(painting)).toMatchObject({
+      attachTo: 'wall-side',
+      dimensions: [0.61, 0.87, 0.05],
+      offset: [0, 0.435, 0],
+    })
+  })
+  it('does not take the place of a standee that stands on the floor', () => {
+    const node = { asset: { src: 'http://localhost:3000/models/default-standee.glb' } }
+    expect(upgradeDefaultModelNode(node, painting)).toBe(node)
+  })
+})

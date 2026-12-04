@@ -1,7 +1,11 @@
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
+import type { ObjectsModel } from '@/payload-types'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { requireMongoDB } from '../helpers/mongodb'
+import sharp from 'sharp'
+
+const CM = 'http://www.wikidata.org/entity/Q174728'
 
 /**
  * The automatic 3D model end to end on the real Payload (development
@@ -30,24 +34,49 @@ const MONA_LISA = {
   claims: {
     P31: [{ mainsnak: { datavalue: { value: { id: 'Q3305213' } } } }],
     P18: [{ mainsnak: { datavalue: { value: 'Mona Lisa.jpg' } } }],
+    P2048: [{ mainsnak: { datavalue: { value: { amount: '+79.4', unit: CM } } } }],
+    P2049: [{ mainsnak: { datavalue: { value: { amount: '+53.4', unit: CM } } } }],
   },
 }
-/** Wikidata and Commons as the workflow sees them: just the painting. */
+const NEFERTITI = {
+  id: 'Q582172',
+  labels: { en: { value: 'Bust of Queen Nefertiti' } },
+  descriptions: { en: { value: 'bust from the Amarna Period' } },
+  claims: {
+    P31: [{ mainsnak: { datavalue: { value: { id: 'Q241045' } } } }],
+    P18: [{ mainsnak: { datavalue: { value: 'Nefertiti.jpg' } } }],
+  },
+}
+const WORKS: Record<string, object> = { Q12418: MONA_LISA, Q582172: NEFERTITI }
+/** Wikidata and Commons as the workflow sees them: a painting and a bust. */
 const fakeWikimedia = vi.fn(async (input: string | URL | Request) => {
   const url = new URL(input instanceof Request ? input.url : String(input))
   if (url.hostname === 'commons.wikimedia.org') {
-    return new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/jpeg' } })
+    // A real (tiny) JPEG in the painting's proportions: the flat model reads it.
+    const picture = await sharp({
+      create: { width: 53, height: 79, channels: 3, background: '#7a6a4f' },
+    })
+      .jpeg()
+      .toBuffer()
+    return new Response(new Uint8Array(picture), { headers: { 'content-type': 'image/jpeg' } })
   }
   if (url.searchParams.get('action') === 'wbsearchentities') {
+    const search = url.searchParams.get('search')
+    const work = Object.values(WORKS).find(
+      (entity) => (entity as typeof MONA_LISA).labels.en.value === search,
+    ) as typeof MONA_LISA | undefined
     return Response.json({
-      search: [{ id: 'Q12418', label: 'Mona Lisa', match: { text: 'Mona Lisa' } }],
+      search: work ? [{ id: work.id, label: search, match: { text: search } }] : [],
     })
   }
-  return Response.json({ entities: { Q12418: MONA_LISA } })
+  const ids = url.searchParams.get('ids')?.split('|') ?? []
+  return Response.json({ entities: Object.fromEntries(ids.map((id) => [id, WORKS[id]])) })
 })
 
 let payload: Payload
 const created: string[] = []
+/** Models (and their thumbnails) the flat-work test saves. */
+const createdModels: string[] = []
 
 async function automaticJobs(objectId: string) {
   const { docs } = await payload.find({
@@ -87,6 +116,17 @@ afterAll(async () => {
       overrideAccess: true,
     })
     await payload.delete({ collection: 'objects', id, overrideAccess: true })
+  }
+  for (const id of createdModels) {
+    const model = await payload.findByID({ collection: 'objectsModels', id, depth: 0 })
+    await payload.delete({ collection: 'objectsModels', id, overrideAccess: true })
+    if (model.thumbnail) {
+      await payload.delete({
+        collection: 'objectsThumbnails',
+        id: String(model.thumbnail),
+        overrideAccess: true,
+      })
+    }
   }
 })
 
@@ -129,14 +169,15 @@ describe('automatic model generation on Payload', () => {
   })
 
   it("starts Mint with the work's Wikidata description and picture", async () => {
-    const object = await newObject('Mona Lisa')
+    const object = await newObject('Bust of Queen Nefertiti')
     mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 1966 } } })
     const [job] = await automaticJobs(String(object.id))
     await payload.jobs.runByID({ id: job!.id })
     expect(mint.generateModel).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          prompt: 'Mona Lisa. A portrait.\nArtwork: Mona Lisa, oil painting by Leonardo da Vinci.',
+          prompt:
+            'Bust of Queen Nefertiti. A portrait.\nArtwork: Bust of Queen Nefertiti, bust from the Amarna Period.',
           imageUrl: 'https://mint.example/mona-lisa.jpg',
           generationMode: 'auto',
         }),
@@ -145,5 +186,30 @@ describe('automatic model generation on Payload', () => {
     // The match only steered the model: the object keeps no Wikidata id.
     const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 0 })
     expect(saved.wikidataId ?? null).toBeNull()
+  })
+
+  // Regression: Mint reads a painting's picture as a scene and models the
+  // figures in it (The Night Watch came out as two standing men). A flat
+  // work's model is its picture in a frame, at its real size, for free.
+  it('builds a painting from its picture, in a frame at its real size, without Mint', async () => {
+    const object = await newObject('Mona Lisa')
+    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 0 } } })
+    const [job] = await automaticJobs(String(object.id))
+    await payload.jobs.runByID({ id: job!.id })
+    expect(mint.generateModel).not.toHaveBeenCalled()
+    expect(mint.uploadReferenceImage).not.toHaveBeenCalled()
+    const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 1 })
+    const model = saved.model as ObjectsModel
+    createdModels.push(String(model.id))
+    expect(model).toMatchObject({
+      userGenerated: false,
+      wikidataId: 'Q12418',
+      mimeType: 'model/gltf-binary',
+      mounting: { attachTo: 'wall-side', depth: 0.05 },
+    })
+    // The canvas is 79.4 cm high; the frame adds its moulding on each side.
+    expect(model.mounting?.height).toBeGreaterThan(0.794)
+    expect(model.mounting?.height).toBeLessThan(0.794 + 0.1)
+    expect(saved.thumbnail).toBeTruthy()
   })
 })

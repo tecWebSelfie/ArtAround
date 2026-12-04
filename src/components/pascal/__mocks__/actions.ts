@@ -37,5 +37,7 @@ export const previewWikidataWork = fn(async (id: string): Promise<WorkPreview | 
     label: result.label,
     description: result.description ?? undefined,
     imageUrl: id === 'Q12418' ? PICTURE : undefined,
+    // The painting: its model is built from its picture.
+    ...(id === 'Q12418' && { flat: true }),
   }
 }).mockName('previewWikidataWork')
