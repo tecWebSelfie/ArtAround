@@ -30,7 +30,7 @@ describe('an ended group and its old guest token', () => {
     const ip = { 'x-forwarded-for': `10.83.${Math.floor(Math.random() * 250)}.4` }
     const [author, { museum, object }] = await Promise.all([
       sandbox.user('author'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const stop = await sandbox.content(author, object)
     const tour = await sandbox.tour(author, museum, [stop.id, stop.id])

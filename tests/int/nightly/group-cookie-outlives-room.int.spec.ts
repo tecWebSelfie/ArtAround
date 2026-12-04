@@ -22,7 +22,7 @@ describe('the group cookie of a private tour', () => {
     const ip = { 'x-forwarded-for': `10.82.${Math.floor(Math.random() * 250)}.3` }
     const [author, { museum, object }] = await Promise.all([
       sandbox.user('author'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const stop = await sandbox.content(author, object, { priv: true })
     const tour = await sandbox.tour(author, museum, [stop.id, stop.id], { visibility: 'private' })

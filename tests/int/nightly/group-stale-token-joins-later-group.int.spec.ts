@@ -30,7 +30,7 @@ describe('an old guest token and a later group with the same name', () => {
     const [authorA, authorB, { museum, object }] = await Promise.all([
       sandbox.user('authora'),
       sandbox.user('authorb'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const stopA = await sandbox.content(authorA, object, { priv: true })
     const tourA = await sandbox.tour(authorA, museum, [stopA.id, stopA.id], {

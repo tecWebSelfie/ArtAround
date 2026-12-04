@@ -30,7 +30,7 @@ describe('opening a room with only the group cookie', () => {
   it('is refused for the private tour of someone else', async () => {
     const [author, { museum, object }] = await Promise.all([
       sandbox.user('author'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const stop = await sandbox.content(author, object, { priv: true })
     const tour = await sandbox.tour(author, museum, [stop.id, stop.id], { visibility: 'private' })
