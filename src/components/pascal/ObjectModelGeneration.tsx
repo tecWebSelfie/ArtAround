@@ -15,16 +15,22 @@ import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/clie
 import { isFinalModelJob, type ObjectModelJob } from '@/lib/model-generation'
 import type { Object as MuseumObject } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
+import { payloadSdk } from '@/payload-sdk'
 import { useForm, type UseFormReturnType } from '@mantine/form'
-import { Button, TextInput, Textarea } from '@mantine/core'
+import { Button, Group, NumberInput, Radio, Stack, TextInput, Textarea } from '@mantine/core'
 import { Dropzone } from '@mantine/dropzone'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import styles from './object-catalog.module.css'
 import { useWikidataMatch, useWorkPreview, WikidataMatchField } from './WikidataMatchField'
 import { CurrentModel, ReadyModel } from './SavedModel'
 import { GenerationStatus, PreviewReview } from './GenerationSteps'
+
+/** A size the curator typed, in cm, or nothing. */
+function centimetres(key: 'height' | 'width', value: number | string) {
+  return typeof value === 'number' && value > 0 ? { [key]: value } : {}
+}
 
 /** One reference image is the model's main view; several are its sources. */
 function referenceGuidance(urls: string[]) {
@@ -90,6 +96,9 @@ function useModelGeneration({
       name: object?.name ?? '',
       prompt: object?.description ?? object?.name ?? '',
       feedback: '',
+      kind: 'object' as WorkKind,
+      height: '' as number | string,
+      width: '' as number | string,
     },
     onValuesChange: () => {
       submissionId.current = crypto.randomUUID()
@@ -97,9 +106,10 @@ function useModelGeneration({
     },
     validate: {
       name: (name) => (!objectId && !name.trim() ? t('Enter an object title') : null),
-      prompt: (prompt) => {
+      prompt: (prompt, values) => {
         // Non-owners send no prompt: the server derives it from the object.
-        if (!canSteer) return null
+        // A flat work is built from its photo: its description is optional.
+        if (!canSteer || values.kind !== 'object') return null
         const parsed = zGenerateModelBody.safeParse({ prompt })
         return parsed.success ? null : parsed.error.issues[0]?.message
       },
@@ -114,33 +124,56 @@ function useModelGeneration({
 
   // `wikidataId`: a new object's item, from `WikidataMatchField`.
   async function submit(values: typeof form.values, wikidataId = '') {
+    // A new flat work: its one image is its photo (the object's thumbnail),
+    // not a Mint reference; Mint gets nothing.
+    const flat = values.kind !== 'object'
     try {
+      const photo = !objectId && flat ? references[0]?.file : undefined
+      const thumbnail = photo
+        ? (
+            await payloadSdk.create({
+              collection: 'objectsThumbnails',
+              file: photo,
+              data: { alt: values.name.trim() },
+            })
+          ).id
+        : undefined
       const created = objectId
         ? null
         : await create.mutateAsync({
             name: values.name.trim(),
             description: values.prompt.slice(0, 500),
             ...(wikidataId ? { wikidataId } : {}),
+            ...(flat && {
+              flatWork: {
+                surface: values.kind as Exclude<WorkKind, 'object'>,
+                ...centimetres('height', values.height),
+                ...centimetres('width', values.width),
+              },
+            }),
+            ...(thumbnail && { thumbnail: String(thumbnail) }),
           })
       const targetId = objectId || created!.id
       if (created) {
         setObjectId(created.id)
         client.setQueryData(['model-object', created.id], created)
       }
-      const urls = canSteer
-        ? await Promise.all(
-            references.map(({ file, requestId }) => uploadModelReference(file, requestId)),
-          )
-        : []
+      const urls =
+        canSteer && !flat
+          ? await Promise.all(
+              references.map(({ file, requestId }) => uploadModelReference(file, requestId)),
+            )
+          : []
       const guidance = referenceGuidance(urls)
       const queued = await command.mutateAsync({
         objectId: targetId,
         command: {
           action: 'start',
           requestId: submissionId.current,
-          generation: canSteer
-            ? zGenerateModelBody.parse({ prompt: values.prompt, ...guidance })
-            : undefined,
+          generation:
+            canSteer && !flat
+              ? zGenerateModelBody.parse({ prompt: values.prompt, ...guidance })
+              : undefined,
         },
       })
       setJobId(String(queued.id))
@@ -432,7 +465,137 @@ function SteeringFields({
   )
 }
 
-type GenerationValues = { name: string; prompt: string; feedback: string }
+/**
+ * What a new object is: a solid object, modelled by Mint, or a flat work
+ * (`flatWork.surface`), built from its photo and hung on a wall.
+ */
+type WorkKind = 'object' | 'framed' | 'bare'
+/**
+ * What a new object is, and for a flat work its size: its model is then its
+ * photo (or a blank canvas) at that size, hung on a wall.
+ */
+function WorkKindField({
+  idPrefix,
+  form,
+  onChange,
+}: {
+  idPrefix: string
+  form: UseFormReturnType<GenerationValues>
+  onChange: () => void
+}) {
+  const { t } = useTranslation('map-editor')
+  const kind = form.values.kind
+  return (
+    <>
+      <Radio.Group
+        id={`${idPrefix}-kind`}
+        label={t('What is it?')}
+        value={kind}
+        onChange={(value) => {
+          form.setFieldValue('kind', value as WorkKind)
+          onChange()
+        }}
+      >
+        <Stack gap="sm" mt="xs">
+          <Radio
+            value="object"
+            label={t('An object or a sculpture')}
+            description={t('Its 3D model is generated from your description and pictures.')}
+          />
+          <Radio
+            value="framed"
+            label={t('A painting, drawing or print')}
+            description={t('Built from its photo, in a frame, to hang on a wall.')}
+          />
+          <Radio
+            value="bare"
+            label={t('A fresco, tapestry or mosaic')}
+            description={t('Built from its photo, without a frame, to hang on a wall.')}
+          />
+        </Stack>
+      </Radio.Group>
+      {kind !== 'object' ? (
+        <Stack gap={6}>
+          <Group grow align="flex-start">
+            <NumberInput
+              id={`${idPrefix}-height`}
+              label={t('Height')}
+              suffix=" cm"
+              min={1}
+              max={5000}
+              allowNegative={false}
+              hideControls
+              {...form.getInputProps('height')}
+            />
+            <NumberInput
+              id={`${idPrefix}-width`}
+              label={t('Width')}
+              suffix=" cm"
+              min={1}
+              max={5000}
+              allowNegative={false}
+              hideControls
+              {...form.getInputProps('width')}
+            />
+          </Group>
+          <p className={styles.hint}>
+            {t(
+              'Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.',
+            )}
+          </p>
+        </Stack>
+      ) : null}
+    </>
+  )
+}
+
+/**
+ * A flat work's photo, which becomes the object's picture and its model.
+ * Optional: without one, a blank canvas hangs until a photo is added.
+ */
+function PhotoField({
+  photo,
+  disabled,
+  onDrop,
+  onReject,
+}: {
+  photo: File | undefined
+  disabled: boolean
+  onDrop: (files: File[]) => void
+  onReject: () => void
+}) {
+  const { t } = useTranslation('map-editor')
+  return (
+    <>
+      <Dropzone
+        aria-label={t('Photo of the work (optional)')}
+        accept={['image/png', 'image/jpeg', 'image/webp']}
+        maxSize={10 * 1024 * 1024}
+        maxFiles={1}
+        disabled={disabled}
+        onDrop={onDrop}
+        onReject={onReject}
+      >
+        <p>{photo ? photo.name : t('Drop a photo of the work here or click to choose one')}</p>
+      </Dropzone>
+      <p className={styles.hint}>
+        {t(
+          'Without a photo, a blank canvas hangs in its place; add a photo later and it becomes the work.',
+        )}
+      </p>
+    </>
+  )
+}
+
+type GenerationValues = {
+  name: string
+  prompt: string
+  feedback: string
+  kind: WorkKind
+  /** A flat work's size in cm, without the frame ('' when unknown). */
+  height: number | string
+  width: number | string
+}
 
 /**
  * Starts a generation: a new object's title (or the existing object's name),
@@ -474,7 +637,13 @@ function GenerationForm({
   // from its picture straight away: no preview to review
   // (src/lib/flat-artwork.ts).
   const preview = useWorkPreview(existingName === null ? work.id : wikidataId)
-  const flat = markedFlat || preview.data?.flat
+  // Wikidata already says what the chosen work is: the kind isn't asked.
+  const askKind = existingName === null && !preview.data?.flat
+  const kind = askKind ? form.values.kind : 'object'
+  const flat = markedFlat || preview.data?.flat || kind !== 'object'
+  useEffect(() => {
+    if (!askKind && form.values.kind !== 'object') form.setFieldValue('kind', 'object')
+  }, [askKind, form])
   return (
     <details open>
       <summary>{existingName === null ? t('Create a new object') : t('Generate a model')}</summary>
@@ -492,11 +661,31 @@ function GenerationForm({
               {...form.getInputProps('name')}
             />
             <WikidataMatchField match={work} />
+            {askKind ? (
+              <WorkKindField idPrefix={idPrefix} form={form} onChange={() => onReferences([])} />
+            ) : null}
           </>
         ) : (
           <strong>{existingName}</strong>
         )}
-        {canSteer ? (
+        {kind !== 'object' ? (
+          <>
+            <Textarea
+              id={`${idPrefix}-prompt`}
+              label={t('Description (optional)')}
+              maxLength={500}
+              {...form.getInputProps('prompt')}
+            />
+            <PhotoField
+              photo={references[0]?.file}
+              disabled={form.submitting}
+              onDrop={onReferences}
+              onReject={() =>
+                form.setFieldError('prompt', t('Choose one image, no larger than 10 MB.'))
+              }
+            />
+          </>
+        ) : canSteer ? (
           <SteeringFields
             prompt={
               <Textarea

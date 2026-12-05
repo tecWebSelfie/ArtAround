@@ -1,8 +1,4 @@
-import {
-  FLAT_WORK_WITHOUT_PICTURE,
-  MINT_OUT_OF_CREDITS,
-  type ObjectModelJob,
-} from '@/lib/model-generation'
+import { MINT_OUT_OF_CREDITS, type ObjectModelJob } from '@/lib/model-generation'
 import type { ModelAssets, ModelGenerationOperation } from '@/lib/pascal/mint/client/types.gen'
 import { http, HttpResponse } from 'msw'
 import { createObject } from './object.mock'
@@ -66,20 +62,9 @@ export const objectWithModel = createObject({
 })
 /**
  * `out-of-credits`: the final job failed because Mint ran out of credits.
- * `flat-without-picture`: a painting's job failed: marked flat, no photo.
  */
-type Phase =
-  'new' | 'preview' | 'finalizing' | 'ready' | 'failed' | 'out-of-credits' | 'flat-without-picture'
+type Phase = 'new' | 'preview' | 'finalizing' | 'ready' | 'failed' | 'out-of-credits'
 export function mockModelJob(phase: Exclude<Phase, 'new'>): ObjectModelJob {
-  if (phase === 'flat-without-picture') {
-    return {
-      ...mockModelJob('ready'),
-      workflowSlug: 'flatArtworkModel',
-      completedAt: undefined,
-      hasError: true,
-      error: { message: FLAT_WORK_WITHOUT_PICTURE },
-    } as ObjectModelJob
-  }
   const final = phase === 'finalizing' || phase === 'ready' || phase === 'out-of-credits'
   const job = {
     id: final ? 'final-job' : 'preview-job',

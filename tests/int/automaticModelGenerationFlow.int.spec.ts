@@ -4,6 +4,9 @@ import type { Object as MuseumObject, ObjectsModel } from '@/payload-types'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { requireMongoDB } from '../helpers/mongodb'
 import sharp from 'sharp'
+import { ItemNode, LevelNode } from '@pascal-app/core'
+import { createMuseumMap } from '@/mocks/museum.mock'
+import { objectAsset } from '@/lib/pascal/object-assets'
 
 const CM = 'http://www.wikidata.org/entity/Q174728'
 
@@ -106,6 +109,7 @@ const created: string[] = []
 const createdModels: string[] = []
 /** Photos the tests upload themselves (a model built from one keeps it). */
 const createdThumbnails: string[] = []
+const createdMuseums: string[] = []
 
 async function automaticJobs(objectId: string) {
   const { docs } = await payload.find({
@@ -120,6 +124,48 @@ async function automaticJobs(objectId: string) {
     limit: 10,
   })
   return docs
+}
+
+/** A museum whose map hangs `asset` (the object's) on its level. */
+async function museumHanging(objectId: string, asset: object) {
+  const map = createMuseumMap(`flat_${objectId}`, { width: 12, depth: 8, partitions: [] })
+  const level = LevelNode.parse(
+    Object.values(map.nodes).find((node) => LevelNode.safeParse(node).success),
+  )
+  const item = ItemNode.parse({ parentId: level.id, position: [2, 1.5, 0], asset })
+  const museum = await payload.create({
+    collection: 'museums',
+    data: {
+      name: `Flat work museum ${objectId}`,
+      accessibility: { isAccessible: false },
+      shortDescription: 'Flat work spec',
+      ticketInfo: { label: 'free' },
+      location: { address: 'x', city: 'Test', latlng: [9.19, 45.46] },
+      map: { ...map, nodes: { ...map.nodes, [item.id]: item } },
+    } as never,
+    overrideAccess: true,
+  })
+  createdMuseums.push(String(museum.id))
+  return museum
+}
+
+/** A curator's photo of a work, uploaded as an object thumbnail. */
+async function uploadPhoto(alt: string) {
+  const photo = await payload.create({
+    collection: 'objectsThumbnails',
+    data: { alt },
+    file: {
+      data: await sharp({ create: { width: 12, height: 8, channels: 3, background: '#888' } })
+        .jpeg()
+        .toBuffer(),
+      mimetype: 'image/jpeg',
+      name: 'photo.jpg',
+      size: 1,
+    },
+    overrideAccess: true,
+  })
+  createdThumbnails.push(String(photo.id))
+  return photo
 }
 
 async function newObject(name: string, artist?: string, extra: Partial<MuseumObject> = {}) {
@@ -138,6 +184,9 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  for (const id of createdMuseums) {
+    await payload.delete({ collection: 'museums', id, overrideAccess: true })
+  }
   for (const id of created) {
     await payload.delete({
       collection: 'payload-jobs',
@@ -262,20 +311,7 @@ describe('automatic model generation on Payload', () => {
   // went to Mint, which models its figures: marked by its curator, it is
   // built from its own photo, which stays its thumbnail.
   it('builds a painting its curator marked from its photo, at the size they gave', async () => {
-    const photo = await payload.create({
-      collection: 'objectsThumbnails',
-      data: { alt: 'Portrait of a lady' },
-      file: {
-        data: await sharp({ create: { width: 12, height: 8, channels: 3, background: '#888' } })
-          .jpeg()
-          .toBuffer(),
-        mimetype: 'image/jpeg',
-        name: 'portrait-of-a-lady.jpg',
-        size: 1,
-      },
-      overrideAccess: true,
-    })
-    createdThumbnails.push(String(photo.id))
+    const photo = await uploadPhoto('Portrait of a lady')
     const object = await newObject('Portrait of a lady', undefined, {
       thumbnail: photo.id,
       flatWork: { surface: 'framed', height: 60 },
@@ -293,15 +329,55 @@ describe('automatic model generation on Payload', () => {
     expect((saved.thumbnail as { id: string }).id).toBe(photo.id)
   })
 
-  it('makes nothing for a marked painting without a photo, and never asks Mint', async () => {
+  // A painting with no photo yet couldn't be hung at all: it is a blank
+  // canvas at its size, which its photo replaces once added.
+  it('hangs a blank canvas for a marked painting without a photo, until its photo arrives', async () => {
     const object = await newObject('Portrait of a gentleman', undefined, {
-      flatWork: { surface: 'framed' },
+      flatWork: { surface: 'framed', height: 60, width: 45 },
     })
     mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 2000 } } })
     const [job] = await automaticJobs(String(object.id))
     await payload.jobs.runByID({ id: job!.id })
     expect(mint.generateModel).not.toHaveBeenCalled()
-    const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 0 })
-    expect(saved.model ?? null).toBeNull()
+    const blank = await payload.findByID({ collection: 'objects', id: object.id, depth: 1 })
+    const canvas = blank.model as ObjectsModel
+    createdModels.push(String(canvas.id))
+    expect(canvas).toMatchObject({ placeholder: true, mounting: { attachTo: 'wall-side' } })
+    // 60 × 45 cm, in the given proportions, plus the 4 cm moulding (the least a frame has).
+    expect(canvas.mounting?.height).toBeCloseTo(0.68, 3)
+    expect(canvas.mounting?.width).toBeCloseTo(0.53, 3)
+    expect(blank.thumbnail ?? null).toBeNull()
+    // Hung on a museum's wall as the blank canvas.
+    const museum = await museumHanging(String(object.id), objectAsset(blank)!)
+
+    const photo = await uploadPhoto('Portrait of a gentleman')
+    await payload.update({
+      collection: 'objects',
+      id: object.id,
+      data: { thumbnail: photo.id },
+      overrideAccess: true,
+    })
+    const pending = (await automaticJobs(String(object.id))).filter((queued) => !queued.completedAt)
+    expect(pending).toHaveLength(1)
+    await payload.jobs.runByID({ id: pending[0]!.id })
+    const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 1 })
+    const model = saved.model as ObjectsModel
+    createdModels.push(String(model.id))
+    expect(model.id).not.toBe(canvas.id)
+    expect(model.placeholder).toBe(false)
+    expect(model.thumbnail).toBe(photo.id)
+    expect((saved.thumbnail as { id: string }).id).toBe(photo.id)
+    // Its height stays the curator's 60 cm; the width follows the 3:2 photo
+    // (never stretched), so the moulding is 7% of 60 cm.
+    expect(model.mounting?.height).toBeCloseTo(0.6 + 2 * 0.042, 3)
+    expect(model.mounting?.width).toBeCloseTo(0.9 + 2 * 0.042, 3)
+    // The hung canvas became the painting, where it hangs.
+    const map = (await payload.findByID({ collection: 'museums', id: museum.id, depth: 0 }))
+      .map as {
+      nodes: Record<string, { asset?: { id?: string; src?: string; dimensions?: number[] } }>
+    }
+    const hung = Object.values(map.nodes).find((node) => node.asset?.id === String(object.id))
+    expect(hung?.asset?.src).toMatch(new RegExp(`${model.filename}$`))
+    expect(hung?.asset?.dimensions).toEqual([model.mounting?.width, model.mounting?.height, 0.05])
   })
 })

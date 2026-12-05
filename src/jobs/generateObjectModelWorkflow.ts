@@ -7,14 +7,15 @@ import type { PayloadRequest, WorkflowConfig } from 'payload'
  * What the automatic flow looks the work up with: its name and Wikidata id,
  * plus the artist and the museums exhibiting it, which tell same-named works
  * apart (`findArtwork`); whether its curator marked it a flat work, and its
- * thumbnail, its picture then; `model` to keep one that arrived meanwhile.
+ * thumbnail, its picture then; `model` to keep one that arrived meanwhile
+ * (not a blank canvas, which is there to be replaced).
  */
 async function workLookup(req: PayloadRequest, objectId: string) {
   const [object, { docs: museums }] = await Promise.all([
     req.payload.findByID({
       collection: 'objects',
       id: objectId,
-      depth: 0,
+      depth: 1,
       select: {
         name: true,
         wikidataId: true,
@@ -36,7 +37,9 @@ async function workLookup(req: PayloadRequest, objectId: string) {
       req,
     }),
   ])
-  return { ...object, museumNames: museums.map((museum) => museum.name) }
+  // A flat work's blank canvas is no model to keep: a photo replaces it.
+  const model = typeof object.model === 'object' && object.model?.placeholder ? null : object.model
+  return { ...object, model, museumNames: museums.map((museum) => museum.name) }
 }
 
 /**
@@ -98,15 +101,8 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
         if (object.model) return { output: { handled: true } }
         const work = await flatArtworkOf(object, { search: true })
         if (!work) return { output: { handled: false } }
-        if (!work.image && !work.thumbnailId) {
-          // Marked a painting, with no photo yet: no model until one is
-          // added (that save queues this flow again), and never Mint's.
-          req.payload.logger.warn({
-            msg: 'Flat work without a picture: no model yet',
-            objectId: job.input.objectId,
-          })
-          return { output: { handled: true } }
-        }
+        // With no picture yet, a blank canvas: adding a photo queues this
+        // flow again, which replaces it.
         await saveFlatArtworkModel(req, job.input.objectId, work)
         return { output: { handled: true } }
       },

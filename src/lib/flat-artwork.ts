@@ -1,5 +1,4 @@
 import { buildFlatArtworkModel, TEXTURE_SIZE } from '@/lib/flat-artwork-model'
-import { FLAT_WORK_WITHOUT_PICTURE } from '@/lib/model-generation'
 import { objectThumbnailFile } from '@/lib/object-thumbnail'
 import {
   artworkById,
@@ -10,6 +9,7 @@ import {
   type FlatSurface,
 } from '@/lib/wikidata-artwork'
 import type { PayloadRequest } from 'payload'
+import sharp from 'sharp'
 
 type Fetch = typeof fetch
 
@@ -17,8 +17,8 @@ type Fetch = typeof fetch
  * What a flat work's model is built from: its surface, its real size (in
  * metres, when known) and its picture, either its Wikidata item's on
  * Commons (`wikidataId`, `image`) or the object's own thumbnail
- * (`thumbnailId`). Neither: the curator marked a painting with no photo,
- * and its job fails with `FLAT_WORK_WITHOUT_PICTURE`.
+ * (`thumbnailId`). Neither: the curator marked a painting with no photo
+ * yet, and its model is a blank canvas until one arrives.
  */
 export type FlatArtwork = {
   surface: FlatSurface
@@ -76,26 +76,46 @@ export async function flatArtworkOf(
 }
 
 /** The work's picture: its Commons file, or the object's thumbnail. */
-async function flatArtworkPicture(req: PayloadRequest, work: FlatArtwork, fetchImpl: Fetch) {
+async function flatArtworkPicture(
+  req: PayloadRequest,
+  work: FlatArtwork,
+  thumbnailId: string | undefined,
+  fetchImpl: Fetch,
+) {
   if (work.image) {
     const picture = await downloadCommonsImage(work.image, fetchImpl, TEXTURE_SIZE)
     if (!picture) throw new Error(`Commons did not serve the picture of ${work.wikidataId}`)
     return picture.bytes
   }
-  if (!work.thumbnailId) throw new Error(FLAT_WORK_WITHOUT_PICTURE)
-  const file = await objectThumbnailFile(req, work.thumbnailId, fetchImpl)
-  if (!file) throw new Error(`The thumbnail ${work.thumbnailId} could not be read`)
+  if (!thumbnailId) return blankCanvas(work)
+  const file = await objectThumbnailFile(req, thumbnailId, fetchImpl)
+  if (!file) throw new Error(`The thumbnail ${thumbnailId} could not be read`)
   return file.bytes
+}
+
+/**
+ * A primed, empty canvas in the work's proportions (3:4 portrait when its
+ * size is unknown): the model of a painting with no picture yet, so its
+ * curator can hang it now. The real one replaces it when a photo arrives.
+ */
+function blankCanvas({ height, width }: FlatArtwork) {
+  const aspect = height && width ? width / height : 3 / 4
+  const [w, h] = aspect >= 1 ? [400, Math.round(400 / aspect)] : [Math.round(400 * aspect), 400]
+  return sharp({ create: { width: w, height: h, channels: 3, background: '#ebe5d9' } })
+    .png()
+    .toBuffer()
 }
 
 /**
  * Builds the flat work's model and saves it as the object's model, like a
  * Mint model (`persistMintModelAssets`), with what Pascal needs to hang it
- * on a wall (`mounting`). Built from a Wikidata picture, its thumbnail
- * (the picture, smaller) becomes the object's too; built from the object's
- * own thumbnail, that one stays. Idempotent: an object already holding the
- * same model (same picture, same size) keeps it, so a retried job saves
- * nothing twice.
+ * on a wall (`mounting`). From a Wikidata picture, its thumbnail (the
+ * picture, smaller) becomes the object's too; from the object's own photo,
+ * that one stays; with no picture, it is a blank canvas (`placeholder`),
+ * rebuilt once a photo is added (`queueAutomaticModelGeneration`). Works
+ * already hung on museum maps follow the new model (`refreshPlacedWork`).
+ * Idempotent: an object already holding the same model (same picture, same
+ * size) keeps it, so a retried job saves nothing twice.
  */
 export async function saveFlatArtworkModel(
   req: PayloadRequest,
@@ -113,26 +133,34 @@ export async function saveFlatArtworkModel(
   const current = typeof object.model === 'object' ? object.model : null
   const currentThumbnail =
     typeof current?.thumbnail === 'object' ? current.thumbnail?.id : current?.thumbnail
-  // A generated model (Mint's, or from a Wikidata picture) replaced the
-  // object's thumbnail with its own render: that is no photo of the work.
-  if (work.thumbnailId === currentThumbnail && (current?.mintModelId || current?.wikidataId)) {
-    throw new Error(FLAT_WORK_WITHOUT_PICTURE)
-  }
-  const model = await buildFlatArtworkModel(await flatArtworkPicture(req, work, fetchImpl), work)
+  // A model's thumbnail that the object took over is that model's render
+  // (Mint's, a Wikidata picture's, a blank canvas'): no photo of the work.
+  const photoId =
+    work.thumbnailId && work.thumbnailId === currentThumbnail && !isOwnPhotoModel(current)
+      ? undefined
+      : work.thumbnailId
+  const source = work.image ? 'wikidata' : photoId ? 'photo' : 'blank'
+  const model = await buildFlatArtworkModel(
+    await flatArtworkPicture(req, work, photoId, fetchImpl),
+    work,
+  )
   const [width, height, depth] = model.dimensions
+  const sameSource = {
+    wikidata: current?.wikidataId === work.wikidataId,
+    photo: isOwnPhotoModel(current) && currentThumbnail === photoId,
+    blank: Boolean(current?.placeholder),
+  }[source]
   if (
     current?.mounting?.attachTo &&
     current.mounting.width === width &&
     current.mounting.height === height &&
-    (work.wikidataId
-      ? current.wikidataId === work.wikidataId
-      : !current.wikidataId && currentThumbnail === work.thumbnailId)
+    sameSource
   ) {
     return { objectsModelId: String(current.id) }
   }
-  const name = `object-${objectId}-${work.wikidataId ?? 'photo'}`
+  const name = `object-${objectId}-${work.wikidataId ?? (photoId ? 'photo' : 'blank-canvas')}`
   const thumbnailId =
-    work.thumbnailId ??
+    photoId ??
     (
       await req.payload.create({
         collection: 'objectsThumbnails',
@@ -151,6 +179,7 @@ export async function saveFlatArtworkModel(
     data: {
       userGenerated: false,
       wikidataId: work.wikidataId,
+      placeholder: source === 'blank',
       thumbnail: thumbnailId,
       mounting: { attachTo: 'wall-side', width, height, depth },
     },
@@ -165,19 +194,58 @@ export async function saveFlatArtworkModel(
   await req.payload.update({
     collection: 'objects',
     id: objectId,
-    data: { model: objectsModel.id, thumbnail: thumbnailId },
+    // A blank canvas' picture is no picture of the work: the object keeps none.
+    data: { model: objectsModel.id, ...(source === 'wikidata' && { thumbnail: thumbnailId }) },
     // Its own save must not queue the automatic generation again.
     context: { skipMintModelGeneration: true },
     req,
   })
   req.payload.logger.info({
-    msg: 'Built the model of a flat work from its picture',
+    msg: 'Built the model of a flat work',
     objectId,
+    source,
     wikidataId: work.wikidataId,
-    fromThumbnail: Boolean(work.thumbnailId),
     surface: work.surface,
     dimensions: model.dimensions,
     glbSizeBytes: model.glb.length,
   })
+  if (current?.mounting?.attachTo) await refreshPlacedWork(req, objectId)
   return { objectsModelId: String(objectsModel.id) }
+}
+
+/** A flat work's model built from the object's own photo. */
+function isOwnPhotoModel(
+  model: {
+    mounting?: { attachTo?: unknown } | null
+    wikidataId?: unknown
+    placeholder?: unknown
+  } | null,
+) {
+  return Boolean(model?.mounting?.attachTo && !model.wikidataId && !model.placeholder)
+}
+
+/**
+ * Re-saves the maps of the museums exhibiting the object, so a work hung
+ * there follows its new model: their own save re-points it
+ * (`upgradeDefaultModelNode`, `syncMuseumObjects` in `Museums.ts`).
+ */
+async function refreshPlacedWork(req: PayloadRequest, objectId: string) {
+  const { docs } = await req.payload.find({
+    collection: 'museums',
+    where: { objects: { equals: objectId } },
+    select: { map: true },
+    depth: 0,
+    pagination: false,
+    req,
+  })
+  for (const museum of docs) {
+    if (museum.map) {
+      await req.payload.update({
+        collection: 'museums',
+        id: museum.id,
+        data: { map: museum.map },
+        req,
+      })
+    }
+  }
 }

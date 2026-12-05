@@ -102,16 +102,29 @@ and mosaics `bare` (the picture on a thin slab).
   picture, and the button reads "Create the model". Wikidata failing there
   leaves the work to Mint, whose preview the curator still reviews.
 - Marked by its curator (`objects.flatWork`: `framed` or `bare`, and its
-  height and width in cm, optional): a painting Wikidata doesn't know (a
-  local painter, a generic or ambiguous title) is flat too. Its picture is
-  its Wikidata work's when there is one, else the object's own thumbnail,
-  which then stays its thumbnail (`objectsModels.wikidataId` empty); the
-  curator's size wins over Wikidata's. A thumbnail that is a generated
-  model's render is no photo. With no picture, the automatic flow makes
-  nothing (adding a photo queues it again) and the interactive job fails
-  with `FLAT_WORK_WITHOUT_PICTURE`, which the modal asks a photo for. A
-  marked work is never sent to Mint, even when Wikidata fails, and the
-  modal's button reads "Create the model" for it as well.
+  height and width in cm, optional; set in the admin, or in the editor's
+  creation modal, "What is it?"): a painting Wikidata doesn't know (a local
+  painter, a generic or ambiguous title) is flat too. Its picture is its
+  Wikidata work's when there is one, else the object's own photo (its
+  thumbnail, which stays its thumbnail; `objectsModels.wikidataId` empty);
+  the curator's height wins over Wikidata's, the photo giving the width. A
+  thumbnail that is a generated model's render is no photo. A marked work
+  is never sent to Mint, even when Wikidata fails, and the modal's button
+  reads "Create the model" for it as well.
+- No picture yet: a blank, primed canvas in the frame at the given size
+  (3:4 when only one side is known), `objectsModels.placeholder`, so the
+  curator can hang it now. Adding a photo or changing the size queues the
+  automatic flow again (`queueAutomaticModelGeneration`), which replaces it
+  with the photo's model.
+- A replaced flat model re-saves the maps of the museums exhibiting the
+  object (`refreshPlacedWork`): their save re-points every work hung on a
+  wall at the object's current model, where it hangs
+  (`upgradeDefaultModelNode`, like the floor standee).
+- The creation modal asks "What is it?" (an object or sculpture, a
+  painting/drawing/print, a fresco/tapestry/mosaic) unless the chosen
+  Wikidata work already says it is flat. A flat kind shows the height and
+  width, makes the description optional and turns the images into one
+  optional photo, uploaded as the object's thumbnail; nothing goes to Mint.
 
 ## Regeneration
 

@@ -139,15 +139,6 @@ export const MarkedPainting: Story = {
     await expect(canvas.findByRole('button', { name: 'Position' })).resolves.toBeVisible()
   },
 }
-export const MarkedPaintingWithoutPhoto: Story = {
-  args: { object: { ...objectWithoutModel, flatWork: { surface: 'framed' } } },
-  parameters: { msw: { handlers: modelGenerationHandlers('flat-without-picture') } },
-  play: async ({ canvas }) => {
-    await expect(canvas.findByRole('alert')).resolves.toHaveTextContent(
-      'This work is marked as a painting, but it has no picture yet. Add a photo of it as its thumbnail, then try again.',
-    )
-  },
-}
 export const SavedModel: Story = {
   args: { object: objectWithModel },
   parameters: { msw: { handlers: modelGenerationHandlers('ready') } },
@@ -202,6 +193,53 @@ export const NewObjectWithWikidata: Story = {
       canvas.queryByRole('img', { name: 'Generated object preview' }),
     ).not.toBeInTheDocument()
     await expect(createdWith).toMatchObject({ name: 'Mona Lisa', wikidataId: 'Q12418' })
+  },
+}
+// The form for a painting, filled and left open: its size and photo fields.
+export const PaintingFields: Story = {
+  parameters: { msw: { handlers: modelGenerationHandlers() } },
+  play: async ({ canvas }) => {
+    await userEvent.type(
+      canvas.getByRole('textbox', { name: /Object title/ }),
+      'Portrait of a lady',
+    )
+    await userEvent.click(canvas.getByRole('radio', { name: /A painting, drawing or print/ }))
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Height' }), '60')
+    await expect(canvas.getByRole('textbox', { name: 'Height' })).toHaveValue('60 cm')
+    await expect(canvas.getByRole('button', { name: 'Create the model' })).toBeVisible()
+  },
+}
+// A painting Wikidata doesn't know, with no photo yet: the curator says
+// what it is and its size, and can hang it at once (a blank canvas until a
+// photo arrives). Nothing is sent to Mint.
+export const NewPaintingWithoutPhoto: Story = {
+  parameters: {
+    msw: { handlers: [createCapture[0]!, ...modelGenerationHandlers('new', false, false, true)] },
+  },
+  play: async ({ canvas }) => {
+    createdWith = undefined
+    await userEvent.type(
+      canvas.getByRole('textbox', { name: /Object title/ }),
+      'Portrait of a lady',
+    )
+    await expect(canvas.getByRole('radio', { name: /An object or a sculpture/ })).toBeChecked()
+    await expect(canvas.queryByRole('textbox', { name: 'Height' })).not.toBeInTheDocument()
+    await userEvent.click(canvas.getByRole('radio', { name: /A painting, drawing or print/ }))
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Height' }), '60')
+    // Its description is optional, and the images are its photo, not references.
+    await userEvent.clear(canvas.getByRole('textbox', { name: 'Description (optional)' }))
+    await expect(
+      canvas.getByText(
+        'Without a photo, a blank canvas hangs in its place; add a photo later and it becomes the work.',
+      ),
+    ).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Create the model' }))
+    await expect(canvas.findByRole('button', { name: 'Position' })).resolves.toBeVisible()
+    await expect(createdWith).toMatchObject({
+      name: 'Portrait of a lady',
+      flatWork: { surface: 'framed', height: 60 },
+    })
+    await expect(createdWith).not.toHaveProperty('thumbnail')
   },
 }
 // The curator turns the preselected work down: it is not chosen again.

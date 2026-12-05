@@ -50,7 +50,14 @@ export function modelObjectOptions(objectId: string) {
 export function createObjectOptions(queryClient: QueryClient) {
   return mutationOptions({
     mutationKey: ['create-object-for-model'],
-    mutationFn: async (data: { name: string; description?: string; wikidataId?: string }) => {
+    mutationFn: async (data: {
+      name: string
+      description?: string
+      wikidataId?: string
+      /** A flat work (`objects.flatWork`) and its photo, the object's thumbnail. */
+      flatWork?: { surface: 'framed' | 'bare'; height?: number; width?: number }
+      thumbnail?: string
+    }) => {
       const response = await payloadSdk.request({
         method: 'POST',
         path: '/objects/create-for-model',

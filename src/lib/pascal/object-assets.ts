@@ -11,7 +11,9 @@ import type { AssetInput } from '@pascal-app/core'
  * object ID and the `museum-objects` category, which `museumObjectId()`
  * (`src/lib/tour-navigation.ts`) reads back from placed nodes. When a real
  * model arrives later, `upgradeDefaultModelNode()` swaps it into placed nodes
- * on the next museum map save (`syncMuseumObjects` in `Museums.ts`).
+ * on the next museum map save (`syncMuseumObjects` in `Museums.ts`); a flat
+ * work hung on a wall follows its new model the same way, and its build
+ * re-saves the maps showing it (`src/lib/flat-artwork.ts`).
  */
 
 /** App-relative path of the default model; matched by pathname, so any origin works. */
@@ -135,27 +137,58 @@ export function usesDefaultModel(asset: { src?: unknown }): boolean {
   }
 }
 
+/** A placed asset hung on a wall: a flat work's model (`wallMounting`). */
+export function hangsOnWall(asset: { attachTo?: unknown }): boolean {
+  return asset.attachTo === 'wall-side'
+}
+
+const pathOf = (url: unknown) => {
+  try {
+    return typeof url === 'string' ? new URL(url, FALLBACK_ORIGIN).pathname : null
+  } catch {
+    return null
+  }
+}
+
 /**
- * A placed museum-object node with the default standee, re-pointed at the
- * object's Mint model once it exists; otherwise the node unchanged. Only the
- * model fields change, so the node's id, position, rotation and object ID stay
- * put and tours referencing it keep working.
+ * A placed museum-object node re-pointed at the object's current model, or
+ * the node unchanged. Two cases: the default standee, once the object has a
+ * model that stands on the floor; a work hung on a wall (a flat work's
+ * blank canvas, or its earlier picture), once the object's flat model has
+ * changed. Only the model fields change, so the node's id, position,
+ * rotation and object ID stay put and tours referencing it keep working.
  */
 export function upgradeDefaultModelNode<T extends { asset?: Record<string, unknown> }>(
   node: T,
   object: CatalogObject,
 ): T {
-  const real = node.asset && usesDefaultModel(node.asset) ? objectAsset(object) : null
-  // A standee stands on the floor: a work that hangs on a wall can't take
-  // its place where it stands, so the curator hangs it (the standee stays).
-  if (!real || real.attachTo) return node
+  const real = node.asset ? objectAsset(object) : null
+  if (!node.asset || !real) return node
+  if (usesDefaultModel(node.asset)) {
+    // A standee stands on the floor: a work that hangs on a wall can't take
+    // its place where it stands, so the curator hangs it (the standee stays).
+    if (real.attachTo) return node
+    return {
+      ...node,
+      asset: {
+        ...node.asset,
+        src: real.src,
+        thumbnail: real.thumbnail,
+        dimensions: real.dimensions ?? PASCAL_DEFAULT_DIMENSIONS,
+      },
+    }
+  }
+  if (!hangsOnWall(node.asset) || !real.attachTo || pathOf(node.asset.src) === pathOf(real.src)) {
+    return node
+  }
   return {
     ...node,
     asset: {
       ...node.asset,
       src: real.src,
       thumbnail: real.thumbnail,
-      dimensions: real.dimensions ?? PASCAL_DEFAULT_DIMENSIONS,
+      dimensions: real.dimensions,
+      offset: real.offset,
     },
   }
 }

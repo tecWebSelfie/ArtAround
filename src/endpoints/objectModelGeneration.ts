@@ -73,6 +73,16 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
           // The work's Wikidata item, chosen in the creation modal: it links
           // the author and movement, and the generation uses its picture.
           wikidataId: z.string().regex(WIKIDATA_ID).optional(),
+          // A painting or other flat work, its size in cm, and its photo:
+          // its model is then built from the photo (`src/lib/flat-artwork.ts`).
+          flatWork: z
+            .object({
+              surface: z.enum(['framed', 'bare']),
+              height: z.number().positive().max(5000).optional(),
+              width: z.number().positive().max(5000).optional(),
+            })
+            .optional(),
+          thumbnail: z.string().min(1).max(64).optional(),
         })
         .safeParse(await req.json?.())
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })

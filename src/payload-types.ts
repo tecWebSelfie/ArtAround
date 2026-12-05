@@ -2225,6 +2225,7 @@ export interface ObjectsModel {
   mintOperationId?: string | null
   thumbnail?: (string | null) | ObjectsThumbnail
   wikidataId?: string | null
+  placeholder?: boolean | null
   mounting?: {
     attachTo?: 'wall-side' | null
     /**
@@ -4362,6 +4363,7 @@ export interface ObjectsModelsSelect<T extends boolean = true> {
   mintOperationId?: T
   thumbnail?: T
   wikidataId?: T
+  placeholder?: T
   mounting?:
     | T
     | {

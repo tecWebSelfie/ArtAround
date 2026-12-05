@@ -146,6 +146,16 @@ describe('thin generation command endpoint', () => {
       expect.objectContaining({ data: expect.objectContaining({ wikidataId: 'Q12418' }) }),
     )
   })
+  it('saves what a new object is, a painting of a given size with its photo', async () => {
+    const flatWork = { surface: 'framed', height: 60, width: 45 }
+    const req = request({ name: 'Portrait of a lady', flatWork, thumbnail: 'photo' })
+    expect((await call(req, '/create-for-model')).status).toBe(201)
+    expect(req.payload.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ flatWork, thumbnail: 'photo' }) }),
+    )
+    const wrong = request({ name: 'Portrait', flatWork: { surface: 'framed', height: -1 } })
+    expect((await call(wrong, '/create-for-model')).status).toBe(400)
+  })
   // A painting's picture is its model: no Mint preview to review.
   it('builds a flat work from its picture instead of queuing a Mint preview', async () => {
     flat.flatArtworkOf.mockResolvedValueOnce({ id: 'Q12418', surface: 'framed' })

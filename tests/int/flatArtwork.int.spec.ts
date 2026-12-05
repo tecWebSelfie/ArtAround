@@ -177,6 +177,36 @@ describe('flat work on the map', () => {
     const node = { asset: { src: 'http://localhost:3000/models/default-standee.glb' } }
     expect(upgradeDefaultModelNode(node, painting)).toBe(node)
   })
+  // A blank canvas hung while the painting had no photo: once the photo's
+  // model replaces it, the hung work follows, where it hangs.
+  it('re-points a work hung on a wall at its new model, keeping its place', () => {
+    const node = {
+      id: 'item_1',
+      position: [2, 1.5, 0],
+      asset: {
+        src: 'http://localhost:3000/api/objectsModels/file/object-1-blank-canvas.glb',
+        attachTo: 'wall-side',
+        dimensions: [0.53, 0.68, 0.05],
+        offset: [0, 0.34, 0],
+      },
+    }
+    expect(upgradeDefaultModelNode(node, painting)).toEqual({
+      id: 'item_1',
+      position: [2, 1.5, 0],
+      asset: {
+        src: expect.stringMatching(/\/api\/objectsModels\/file\/framed\.glb$/),
+        thumbnail: expect.any(String),
+        attachTo: 'wall-side',
+        dimensions: [0.61, 0.87, 0.05],
+        offset: [0, 0.435, 0],
+      },
+    })
+    // Already its current model (on whatever origin): unchanged.
+    const current = {
+      asset: { ...node.asset, src: 'https://museum.example/api/objectsModels/file/framed.glb' },
+    }
+    expect(upgradeDefaultModelNode(current, painting)).toBe(current)
+  })
 })
 
 // Regression: the jobs read rule listed the Mint workflows by hand, so the

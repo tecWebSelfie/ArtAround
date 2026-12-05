@@ -9,8 +9,9 @@ import type { CollectionAfterChangeHook } from 'payload'
  * work does nothing and the model appears in the app some minutes later. It
  * is generated once: when the object is created, or when it is edited while
  * it still has no model (a failed or skipped earlier run, or an object first
- * saved without a description, or marked a painting with no photo yet). An
- * object that has a model keeps it: editing
+ * saved without a description). An object that has a model keeps it,
+ * except a flat work's blank canvas, rebuilt when its photo or size
+ * changes (`src/lib/flat-artwork.ts`): editing
  * its text neither spends credits nor replaces it; only its managers
  * regenerate one, with a preview to review (the interactive flow).
  *
@@ -25,13 +26,30 @@ export const queueAutomaticModelGeneration: CollectionAfterChangeHook<Object> = 
   operation,
   context,
 }) => {
-  if (context.skipMintModelGeneration || doc.model) return
-  if (
+  if (context.skipMintModelGeneration) return
+  const id = (value: unknown) =>
+    value && typeof value === 'object' ? String((value as { id: unknown }).id) : value
+  const pictureChanged =
+    id(doc.thumbnail) !== id(previousDoc?.thumbnail) ||
+    doc.flatWork?.surface !== previousDoc?.flatWork?.surface ||
+    doc.flatWork?.height !== previousDoc?.flatWork?.height ||
+    doc.flatWork?.width !== previousDoc?.flatWork?.width
+  if (doc.model) {
+    // Only a flat work's blank canvas gives way, to its photo or new size.
+    if (!pictureChanged) return
+    const model = await req.payload.findByID({
+      collection: 'objectsModels',
+      id: String(id(doc.model)),
+      depth: 0,
+      select: { placeholder: true },
+      req,
+    })
+    if (!model.placeholder) return
+  } else if (
     operation === 'update' &&
     doc.name === previousDoc?.name &&
     doc.description === previousDoc?.description &&
-    doc.thumbnail === previousDoc?.thumbnail &&
-    doc.flatWork?.surface === previousDoc?.flatWork?.surface
+    !pictureChanged
   ) {
     return
   }
