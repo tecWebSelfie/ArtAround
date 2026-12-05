@@ -101,6 +101,17 @@ and mosaics `bare` (the picture on a thin slab).
   with the saved model). The modal's card says the model is built from the
   picture, and the button reads "Create the model". Wikidata failing there
   leaves the work to Mint, whose preview the curator still reviews.
+- Marked by its curator (`objects.flatWork`: `framed` or `bare`, and its
+  height and width in cm, optional): a painting Wikidata doesn't know (a
+  local painter, a generic or ambiguous title) is flat too. Its picture is
+  its Wikidata work's when there is one, else the object's own thumbnail,
+  which then stays its thumbnail (`objectsModels.wikidataId` empty); the
+  curator's size wins over Wikidata's. A thumbnail that is a generated
+  model's render is no photo. With no picture, the automatic flow makes
+  nothing (adding a photo queues it again) and the interactive job fails
+  with `FLAT_WORK_WITHOUT_PICTURE`, which the modal asks a photo for. A
+  marked work is never sent to Mint, even when Wikidata fails, and the
+  modal's button reads "Create the model" for it as well.
 
 ## Regeneration
 

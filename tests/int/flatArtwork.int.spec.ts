@@ -55,6 +55,38 @@ describe('flat works on Wikidata', () => {
       ).resolves.toBeNull()
     }
   })
+  it('takes a painting its curator marked, with their size, from its Wikidata picture or else its photo', async () => {
+    const marked = { surface: 'framed' as const, height: 120 }
+    // Unknown to Wikidata: its own photo, its own size.
+    await expect(
+      flatArtworkOf({ name: 'Portrait of a lady', thumbnail: 't1', flatWork: marked }),
+    ).resolves.toEqual({
+      surface: 'framed',
+      height: 1.2,
+      width: undefined,
+      label: 'Portrait of a lady',
+      thumbnailId: 't1',
+    })
+    // A chosen item: its picture, but the curator's size wins.
+    await expect(
+      flatArtworkOf(
+        { name: '', wikidataId: 'Q12418', thumbnail: 't1', flatWork: marked },
+        { fetchImpl: wikidata },
+      ),
+    ).resolves.toMatchObject({ wikidataId: 'Q12418', image: 'Q12418.jpg', height: 1.2 })
+    // Marked flat over Wikidata's statue.
+    await expect(
+      flatArtworkOf(
+        { name: '', wikidataId: 'Q2', flatWork: { surface: 'bare' } },
+        { fetchImpl: wikidata },
+      ),
+    ).resolves.toMatchObject({ surface: 'bare', wikidataId: 'Q2' })
+    // No photo yet: still flat (never Mint's), with nothing to build from.
+    await expect(
+      flatArtworkOf({ name: 'Portrait of a lady', flatWork: marked }),
+    ).resolves.toMatchObject({ thumbnailId: undefined })
+    await expect(flatArtworkOf({ name: 'Portrait of a lady', thumbnail: 't1' })).resolves.toBeNull()
+  })
   it('tells the creation modal that a painting is built from its picture', async () => {
     await expect(workPreview('Q12418', 'en', wikidata)).resolves.toMatchObject({ flat: true })
     await expect(workPreview('Q2', 'en', wikidata)).resolves.not.toHaveProperty('flat')

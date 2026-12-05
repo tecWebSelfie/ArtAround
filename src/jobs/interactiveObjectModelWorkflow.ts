@@ -174,11 +174,11 @@ export const flatArtworkModelWorkflow: WorkflowConfig<'flatArtworkModel'> = {
           collection: 'objects',
           id: objectId,
           depth: 0,
-          select: { name: true, wikidataId: true },
+          select: { name: true, wikidataId: true, thumbnail: true, flatWork: true },
           req,
         })
         const work = await flatArtworkOf(object)
-        if (!work) throw new Error('This object is not a flat work with a picture on Wikidata')
+        if (!work) throw new Error('This object is not a flat work')
         return { output: await saveFlatArtworkModel(req, objectId, work) }
       },
     })

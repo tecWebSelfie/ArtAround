@@ -2131,6 +2131,20 @@ export interface Object {
   categories?: (string | MuseumCategory)[] | null
   contents?: (string | Content)[] | null
   thumbnail?: (string | null) | ObjectsThumbnail
+  /**
+   * For a painting or another flat work: its 3D model is its picture (from Wikidata, or else the thumbnail) at its real size, hung on a wall.
+   */
+  flatWork?: {
+    surface?: ('framed' | 'bare') | null
+    /**
+     * Centimetres, without the frame.
+     */
+    height?: number | null
+    /**
+     * Centimetres, without the frame.
+     */
+    width?: number | null
+  }
   model?: (string | null) | ObjectsModel
   lfrs?: {
     favouritesCount?: number | null
@@ -4307,6 +4321,13 @@ export interface ObjectsSelect<T extends boolean = true> {
   categories?: T
   contents?: T
   thumbnail?: T
+  flatWork?:
+    | T
+    | {
+        surface?: T
+        height?: T
+        width?: T
+      }
   model?: T
   lfrs?:
     | T

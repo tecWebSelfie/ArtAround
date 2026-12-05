@@ -366,6 +366,7 @@ export function ObjectModelGeneration({
           idPrefix={id}
           existingName={view.existingName}
           wikidataId={object?.wikidataId ?? ''}
+          markedFlat={Boolean(object?.flatWork?.surface)}
           canSteer={canSteer}
           form={form}
           onSubmit={submit}
@@ -449,6 +450,7 @@ function GenerationForm({
   busy,
   onCancel,
   wikidataId,
+  markedFlat,
 }: {
   idPrefix: string
   /** The object's name, or null for a new object (its title is asked). */
@@ -463,12 +465,16 @@ function GenerationForm({
   onCancel?: () => void
   /** The existing object's Wikidata item ('' for none, or a new object). */
   wikidataId: string
+  /** Its curator marked the existing object a painting or other flat work. */
+  markedFlat: boolean
 }) {
   const { t } = useTranslation('map-editor')
   const work = useWikidataMatch(existingName === null ? form.values.name : '')
-  // A flat work (a painting…) is built from its picture straight away: no
-  // preview to review (src/lib/flat-artwork.ts).
-  const flat = useWorkPreview(existingName === null ? work.id : wikidataId).data?.flat
+  // A flat work (a painting…), as Wikidata or its curator says, is built
+  // from its picture straight away: no preview to review
+  // (src/lib/flat-artwork.ts).
+  const preview = useWorkPreview(existingName === null ? work.id : wikidataId)
+  const flat = markedFlat || preview.data?.flat
   return (
     <details open>
       <summary>{existingName === null ? t('Create a new object') : t('Generate a model')}</summary>

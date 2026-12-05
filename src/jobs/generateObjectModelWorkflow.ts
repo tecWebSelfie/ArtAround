@@ -6,7 +6,8 @@ import type { PayloadRequest, WorkflowConfig } from 'payload'
 /**
  * What the automatic flow looks the work up with: its name and Wikidata id,
  * plus the artist and the museums exhibiting it, which tell same-named works
- * apart (`findArtwork`); `model` to keep one that arrived meanwhile.
+ * apart (`findArtwork`); whether its curator marked it a flat work, and its
+ * thumbnail, its picture then; `model` to keep one that arrived meanwhile.
  */
 async function workLookup(req: PayloadRequest, objectId: string) {
   const [object, { docs: museums }] = await Promise.all([
@@ -14,7 +15,14 @@ async function workLookup(req: PayloadRequest, objectId: string) {
       collection: 'objects',
       id: objectId,
       depth: 0,
-      select: { name: true, wikidataId: true, model: true, artist: true },
+      select: {
+        name: true,
+        wikidataId: true,
+        model: true,
+        artist: true,
+        thumbnail: true,
+        flatWork: true,
+      },
       req,
     }),
     // Only their names: a museum document carries its whole map.
@@ -90,6 +98,15 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
         if (object.model) return { output: { handled: true } }
         const work = await flatArtworkOf(object, { search: true })
         if (!work) return { output: { handled: false } }
+        if (!work.image && !work.thumbnailId) {
+          // Marked a painting, with no photo yet: no model until one is
+          // added (that save queues this flow again), and never Mint's.
+          req.payload.logger.warn({
+            msg: 'Flat work without a picture: no model yet',
+            objectId: job.input.objectId,
+          })
+          return { output: { handled: true } }
+        }
         await saveFlatArtworkModel(req, job.input.objectId, work)
         return { output: { handled: true } }
       },

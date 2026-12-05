@@ -178,6 +178,29 @@ describe('thin generation command endpoint', () => {
       expect.objectContaining({ workflow: 'interactiveObjectModel' }),
     )
   })
+  // A painting Wikidata doesn't know, marked by its curator: its photo is
+  // its model, even when Wikidata can't be asked.
+  it('builds a painting its curator marked from its photo, Wikidata or not', async () => {
+    for (const wikidata of ['answers', 'fails'] as const) {
+      if (wikidata === 'answers') {
+        flat.flatArtworkOf.mockResolvedValueOnce({ surface: 'framed', thumbnailId: 't1' })
+      } else {
+        flat.flatArtworkOf.mockRejectedValueOnce(new Error('Wikidata answered 503'))
+      }
+      const req = request({ action: 'start', requestId })
+      req.payload.findByID.mockResolvedValueOnce({
+        id: 'object',
+        name: 'Portrait of a lady',
+        thumbnail: 't1',
+        flatWork: { surface: 'framed' },
+      })
+      Object.assign(req.payload, { logger: { warn: vi.fn() } })
+      expect((await call(req)).status).toBe(202)
+      expect(req.payload.jobs.queue).toHaveBeenCalledWith(
+        expect.objectContaining({ workflow: 'flatArtworkModel' }),
+      )
+    }
+  })
   it('rejects a malformed Wikidata id on creation', async () => {
     const req = request({ name: 'Mona Lisa', wikidataId: 'https://wikidata.org/x' })
     expect((await call(req, '/create-for-model')).status).toBe(400)

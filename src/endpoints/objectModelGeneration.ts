@@ -1,4 +1,4 @@
-import { SELF_ORIGIN } from '@/lib/localized'
+import { objectThumbnailFile } from '@/lib/object-thumbnail'
 import { mintServerClient } from '@/lib/mint/mint-server-client'
 import {
   INTERACTIVE_MODEL_QUEUE,
@@ -34,18 +34,9 @@ async function objectThumbnailReference(
   const thumbnailId = typeof object.thumbnail === 'object' ? object.thumbnail?.id : object.thumbnail
   if (!thumbnailId || !req.url) return undefined
   try {
-    const thumbnail = await req.payload.findByID({
-      collection: 'objectsThumbnails',
-      id: thumbnailId,
-      depth: 0,
-      req,
-    })
-    if (!thumbnail.url || !REFERENCE_TYPES.includes(thumbnail.mimeType ?? '')) return undefined
-    // Through Payload's own file route, so any storage adapter works; on the
-    // server's own origin (`SELF_ORIGIN`), not the request's public one.
-    const file = await fetch(new URL(thumbnail.url, SELF_ORIGIN))
-    if (!file.ok) return undefined
-    const bytes = Buffer.from(await file.arrayBuffer())
+    const file = await objectThumbnailFile(req, thumbnailId)
+    if (!file || !REFERENCE_TYPES.includes(file.thumbnail.mimeType ?? '')) return undefined
+    const { thumbnail, bytes } = file
     if (bytes.byteLength > REFERENCE_MAX_BYTES) return undefined
     const { data } = await uploadReferenceImage({
       client: mintServerClient,
@@ -245,9 +236,10 @@ async function previewOperation(req: PayloadRequest, objectId: string, previewJo
 /**
  * A flat work (a painting, a fresco…) is built from its own picture, not by
  * Mint, and has no preview to review (`src/lib/flat-artwork.ts`): its job,
- * queued when the object's chosen work is flat with a picture, else null.
- * Wikidata failing leaves it to Mint: the curator reviews a preview before
- * anything is saved.
+ * queued when the object's chosen work is flat or its curator marked it
+ * so, else null. Wikidata failing leaves an unmarked work to Mint (the
+ * curator reviews a preview before anything is saved); a marked one is
+ * queued all the same, its job retrying Wikidata.
  */
 async function queueFlatArtwork(
   req: PayloadRequest,
@@ -255,12 +247,13 @@ async function queueFlatArtwork(
   requestedBy: string,
   requestId: string,
 ) {
-  if (!object.wikidataId) return null
+  const marked = Boolean(object.flatWork?.surface)
+  if (!object.wikidataId && !marked) return null
   try {
     if (!(await flatArtworkOf(object))) return null
   } catch (error) {
     req.payload.logger.warn({ msg: 'Flat artwork check skipped', objectId: object.id, error })
-    return null
+    if (!marked) return null
   }
   return req.payload.jobs.queue({
     workflow: 'flatArtworkModel',

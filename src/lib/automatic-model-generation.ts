@@ -9,7 +9,8 @@ import type { CollectionAfterChangeHook } from 'payload'
  * work does nothing and the model appears in the app some minutes later. It
  * is generated once: when the object is created, or when it is edited while
  * it still has no model (a failed or skipped earlier run, or an object first
- * saved without a description). An object that has a model keeps it: editing
+ * saved without a description, or marked a painting with no photo yet). An
+ * object that has a model keeps it: editing
  * its text neither spends credits nor replaces it; only its managers
  * regenerate one, with a preview to review (the interactive flow).
  *
@@ -29,7 +30,8 @@ export const queueAutomaticModelGeneration: CollectionAfterChangeHook<Object> = 
     operation === 'update' &&
     doc.name === previousDoc?.name &&
     doc.description === previousDoc?.description &&
-    doc.thumbnail === previousDoc?.thumbnail
+    doc.thumbnail === previousDoc?.thumbnail &&
+    doc.flatWork?.surface === previousDoc?.flatWork?.surface
   ) {
     return
   }

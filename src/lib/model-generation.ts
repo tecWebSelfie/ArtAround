@@ -51,6 +51,13 @@ export const objectGenerationPrompt = (object: { name: string; description?: str
   `${object.name}. ${object.description ?? ''}`.trim()
 
 /**
+ * The error a flat work's job stores when it has no picture to be built
+ * from: neither its Wikidata item's nor a thumbnail. The UI asks for a photo
+ * (`modelErrorMessage`).
+ */
+export const FLAT_WORK_WITHOUT_PICTURE = 'This flat work has no picture to build its model from'
+
+/**
  * The one error a model job stores when Mint lacks the credits to start,
  * resume or finish a generation (its own wording varies: a 402 problem, an
  * operation paused in `billing_required`, our start check). The UI matches

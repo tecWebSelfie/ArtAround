@@ -125,6 +125,29 @@ export const OutOfCredits: Story = {
     await expect(canvas.getByRole('button', { name: 'Retry saving model' })).toBeVisible()
   },
 }
+// A painting Wikidata doesn't know, marked by its curator: built from its
+// photo at once, no preview to review.
+export const MarkedPainting: Story = {
+  args: { object: { ...objectWithoutModel, flatWork: { surface: 'framed' } } },
+  parameters: { msw: { handlers: modelGenerationHandlers('new', false, false, true) } },
+  play: async ({ canvas }) => {
+    await userEvent.type(
+      canvas.getByRole('textbox', { name: /Describe the object/ }),
+      'A portrait of a lady.',
+    )
+    await userEvent.click(canvas.getByRole('button', { name: 'Create the model' }))
+    await expect(canvas.findByRole('button', { name: 'Position' })).resolves.toBeVisible()
+  },
+}
+export const MarkedPaintingWithoutPhoto: Story = {
+  args: { object: { ...objectWithoutModel, flatWork: { surface: 'framed' } } },
+  parameters: { msw: { handlers: modelGenerationHandlers('flat-without-picture') } },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByRole('alert')).resolves.toHaveTextContent(
+      'This work is marked as a painting, but it has no picture yet. Add a photo of it as its thumbnail, then try again.',
+    )
+  },
+}
 export const SavedModel: Story = {
   args: { object: objectWithModel },
   parameters: { msw: { handlers: modelGenerationHandlers('ready') } },

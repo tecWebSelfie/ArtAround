@@ -1,6 +1,6 @@
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
-import type { ObjectsModel } from '@/payload-types'
+import type { Object as MuseumObject, ObjectsModel } from '@/payload-types'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { requireMongoDB } from '../helpers/mongodb'
 import sharp from 'sharp'
@@ -68,6 +68,16 @@ const WORKS: Record<string, object> = {
 /** Wikidata and Commons as the workflow sees them: a painting and a bust. */
 const fakeWikimedia = vi.fn(async (input: string | URL | Request) => {
   const url = new URL(input instanceof Request ? input.url : String(input))
+  // An uploaded thumbnail, read back through Payload's file route on the
+  // server's own origin: a real photo, landscape.
+  if (url.pathname.startsWith('/api/objectsThumbnails/file/')) {
+    const photo = await sharp({
+      create: { width: 120, height: 80, channels: 3, background: '#4f6a7a' },
+    })
+      .jpeg()
+      .toBuffer()
+    return new Response(new Uint8Array(photo), { headers: { 'content-type': 'image/jpeg' } })
+  }
   if (url.hostname === 'commons.wikimedia.org') {
     // A real (tiny) JPEG in the painting's proportions: the flat model reads it.
     const picture = await sharp({
@@ -94,6 +104,8 @@ let payload: Payload
 const created: string[] = []
 /** Models (and their thumbnails) the flat-work test saves. */
 const createdModels: string[] = []
+/** Photos the tests upload themselves (a model built from one keeps it). */
+const createdThumbnails: string[] = []
 
 async function automaticJobs(objectId: string) {
   const { docs } = await payload.find({
@@ -110,10 +122,10 @@ async function automaticJobs(objectId: string) {
   return docs
 }
 
-async function newObject(name: string, artist?: string) {
+async function newObject(name: string, artist?: string, extra: Partial<MuseumObject> = {}) {
   const object = await payload.create({
     collection: 'objects',
-    data: { name, artist, description: 'A portrait.' },
+    data: { name, artist, description: 'A portrait.', ...extra },
     overrideAccess: true,
   })
   created.push(String(object.id))
@@ -137,13 +149,16 @@ afterAll(async () => {
   for (const id of createdModels) {
     const model = await payload.findByID({ collection: 'objectsModels', id, depth: 0 })
     await payload.delete({ collection: 'objectsModels', id, overrideAccess: true })
-    if (model.thumbnail) {
+    if (model.thumbnail && !createdThumbnails.includes(String(model.thumbnail))) {
       await payload.delete({
         collection: 'objectsThumbnails',
         id: String(model.thumbnail),
         overrideAccess: true,
       })
     }
+  }
+  for (const id of createdThumbnails) {
+    await payload.delete({ collection: 'objectsThumbnails', id, overrideAccess: true })
   }
 })
 
@@ -242,5 +257,51 @@ describe('automatic model generation on Payload', () => {
     const model = saved.model as ObjectsModel
     createdModels.push(String(model.id))
     expect(model).toMatchObject({ wikidataId: 'Q174705', mounting: { attachTo: 'wall-side' } })
+  })
+  // A painting Wikidata doesn't know (a local painter, a generic title)
+  // went to Mint, which models its figures: marked by its curator, it is
+  // built from its own photo, which stays its thumbnail.
+  it('builds a painting its curator marked from its photo, at the size they gave', async () => {
+    const photo = await payload.create({
+      collection: 'objectsThumbnails',
+      data: { alt: 'Portrait of a lady' },
+      file: {
+        data: await sharp({ create: { width: 12, height: 8, channels: 3, background: '#888' } })
+          .jpeg()
+          .toBuffer(),
+        mimetype: 'image/jpeg',
+        name: 'portrait-of-a-lady.jpg',
+        size: 1,
+      },
+      overrideAccess: true,
+    })
+    createdThumbnails.push(String(photo.id))
+    const object = await newObject('Portrait of a lady', undefined, {
+      thumbnail: photo.id,
+      flatWork: { surface: 'framed', height: 60 },
+    })
+    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 2000 } } })
+    const [job] = await automaticJobs(String(object.id))
+    await payload.jobs.runByID({ id: job!.id })
+    expect(mint.generateModel).not.toHaveBeenCalled()
+    const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 1 })
+    const model = saved.model as ObjectsModel
+    createdModels.push(String(model.id))
+    expect(model.wikidataId ?? null).toBeNull()
+    // 60 × 90 cm of canvas (the photo's 3:2), plus a 4.2 cm moulding (7%) each side.
+    expect(model.mounting).toMatchObject({ attachTo: 'wall-side', height: 0.684, width: 0.984 })
+    expect((saved.thumbnail as { id: string }).id).toBe(photo.id)
+  })
+
+  it('makes nothing for a marked painting without a photo, and never asks Mint', async () => {
+    const object = await newObject('Portrait of a gentleman', undefined, {
+      flatWork: { surface: 'framed' },
+    })
+    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 2000 } } })
+    const [job] = await automaticJobs(String(object.id))
+    await payload.jobs.runByID({ id: job!.id })
+    expect(mint.generateModel).not.toHaveBeenCalled()
+    const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 0 })
+    expect(saved.model ?? null).toBeNull()
   })
 })
