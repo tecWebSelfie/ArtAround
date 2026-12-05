@@ -7,7 +7,11 @@ import {
 } from '@/jobs/interactiveObjectModelWorkflow'
 import { pollMintModelOperation } from '@/tasks/pollMintModelOperation'
 import { startMintModelGeneration } from '@/tasks/startMintModelGeneration'
-import { MINT_OUT_OF_CREDITS, modelGenerationCommand } from '@/lib/model-generation'
+import {
+  MINT_OUT_OF_CREDITS,
+  MINT_PROMPT_PREAMBLE,
+  modelGenerationCommand,
+} from '@/lib/model-generation'
 import {
   objectAsset,
   placeableObjectAsset,
@@ -235,6 +239,14 @@ describe('Mint start task', () => {
       output: { mintOperationId: 'mint-operation' },
     })
     expect(mint.generateModel).toHaveBeenCalledTimes(1)
+  })
+  // Mint has no system prompt: every generation is told what it models first.
+  it('leads every prompt with the neutral museum-object preamble', async () => {
+    mint.getUsage.mockResolvedValue(usage(1966, 0))
+    await start()
+    const { prompt } = mint.generateModel.mock.calls[0]![0].body
+    expect(prompt).toBe(`${MINT_PROMPT_PREAMBLE}\nMona Lisa`)
+    expect(prompt).not.toMatch(/work of art|artwork/i)
   })
   it('refuses to start without enough available credits', async () => {
     mint.getUsage.mockResolvedValue(usage(100, 100))

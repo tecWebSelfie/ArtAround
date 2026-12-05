@@ -6,14 +6,14 @@ import type { FlatSurface } from '@/lib/wikidata-artwork'
  * from its own picture instead of by Mint: Mint reads a painting's picture
  * as a scene and models the figures in it (The Night Watch came out as two
  * standing men). The model is the work as it hangs: its picture on the
- * front of a canvas, in a gilded frame (`framed`), or on a thin slab
+ * front of a canvas, in a moulded gilded frame (`framed`), or on a thin slab
  * (`bare`: a fresco, a tapestry, a mosaic). It costs no credits, is ready at
  * once, and is exactly the work.
  *
  * Geometry is generated, not a stock frame stretched to fit, so the frame's
  * moulding keeps its width whatever the work's proportions. The file is a
- * hand-written binary glTF (a few boxes and one JPEG texture: no exporter
- * or DOM needed on the server).
+ * hand-written binary glTF (a swept moulding, a box and one JPEG texture:
+ * no exporter or DOM needed on the server).
  *
  * Pascal's wall-mounted convention (its own "Picture" item): +Y up, the
  * front facing +Z, the back on z = 0 (against the wall), centred on x and
@@ -28,6 +28,33 @@ export const TEXTURE_SIZE = 2048
 const FRAME_DEPTH = 0.05
 const CANVAS_DEPTH = 0.03
 const SLAB_DEPTH = 0.02
+
+/**
+ * The frame's cross-section, from the picture's edge outwards and back
+ * round to the wall: `[inset, height, smooth]`, inset as a fraction of the
+ * moulding's width from its outer edge (1 at the picture), height of the
+ * frame's depth. A classic gilded moulding: a lip over the picture, a
+ * step, a concave cove, and a rounded bead on the outside (smooth points
+ * share their neighbours' normals, so the curves shade as curves).
+ */
+const FRAME_PROFILE: [number, number, boolean][] = [
+  [1, 0, false],
+  [1, 0.66, false],
+  [0.93, 0.74, false],
+  [0.85, 0.74, false],
+  [0.84, 0.82, false],
+  [0.76, 0.76, true],
+  [0.66, 0.72, true],
+  [0.56, 0.75, true],
+  [0.48, 0.84, true],
+  [0.4, 0.93, true],
+  [0.3, 0.99, true],
+  [0.2, 1, true],
+  [0.1, 0.95, true],
+  [0.03, 0.85, true],
+  [0, 0.72, false],
+  [0, 0, false],
+]
 
 export type FlatArtworkModel = {
   glb: Buffer
@@ -68,13 +95,7 @@ export async function buildFlatArtworkModel(
     // Moulding about 7% of the shorter side, within what frames really are.
     const moulding = Math.min(0.14, Math.max(0.04, Math.min(width, height) * 0.07))
     const [outerW, outerH] = [width + 2 * moulding, height + 2 * moulding]
-    const x = (outerW - moulding) / 2
-    const y = (outerH - moulding) / 2
-    // Top and bottom span the corners; the sides fit between them.
-    mesh.box(GOLD, [0, y, FRAME_DEPTH / 2], [outerW, moulding, FRAME_DEPTH])
-    mesh.box(GOLD, [0, -y, FRAME_DEPTH / 2], [outerW, moulding, FRAME_DEPTH])
-    mesh.box(GOLD, [-x, 0, FRAME_DEPTH / 2], [moulding, height, FRAME_DEPTH])
-    mesh.box(GOLD, [x, 0, FRAME_DEPTH / 2], [moulding, height, FRAME_DEPTH])
+    mesh.moulding(GOLD, outerW / 2, outerH / 2, moulding, FRAME_DEPTH)
     mesh.box(BACKING, [0, 0, CANVAS_DEPTH / 2], [width, height, CANVAS_DEPTH])
     mesh.picture(width, height, CANVAS_DEPTH + 0.0005)
     dimensions = [outerW, outerH, FRAME_DEPTH]
@@ -107,13 +128,88 @@ class MeshBuilder {
     return part
   }
 
-  /** One quad (two triangles), corners counter-clockwise seen from `normal`. */
-  private quad(material: Material, corners: number[][], normal: number[], uvs?: number[][]) {
+  /**
+   * One quad (two triangles), corners counter-clockwise seen from `normal`
+   * (or from each corner's own normal, `normals`).
+   */
+  private quad(
+    material: Material,
+    corners: number[][],
+    normal: number[],
+    uvs?: number[][],
+    normals?: number[][],
+  ) {
     const part = this.part(material)
     for (const index of [0, 1, 2, 0, 2, 3]) {
       part.positions.push(...corners[index]!)
-      part.normals.push(...normal)
+      part.normals.push(...(normals?.[index] ?? normal))
       if (uvs) part.uvs.push(...uvs[index]!)
+    }
+  }
+
+  /**
+   * A frame: `FRAME_PROFILE` swept round a rectangle (outer half-sizes
+   * `halfW`, `halfH`), `width` wide and `depth` deep, back on z = 0. Each
+   * profile point is a rectangle inset from the outer edge, so the four
+   * sides meet in mitred corners by construction.
+   */
+  moulding(material: Material, halfW: number, halfH: number, width: number, depth: number) {
+    // The profile in its own plane: u outwards (0 at the outer edge), z up.
+    const points = FRAME_PROFILE.map(([inset, z, smooth]) => ({
+      u: -inset * width,
+      z: z * depth,
+      smooth,
+    }))
+    // Walked inner-back, over the top, to outer-back: the outside is on the
+    // left of each segment, its normal the tangent turned a quarter.
+    const segmentNormals = points.slice(1).map((point, index) => {
+      const [du, dz] = [point.u - points[index]!.u, point.z - points[index]!.z]
+      const length = Math.hypot(du, dz)
+      return [-dz / length, du / length]
+    })
+    const normalAt = (index: number, segment: number) => {
+      const own = segmentNormals[segment]!
+      const other = segmentNormals[index === segment ? segment - 1 : segment + 1]
+      if (!points[index]!.smooth || !other) return own
+      const [nu, nz] = [own[0]! + other[0]!, own[1]! + other[1]!]
+      const length = Math.hypot(nu, nz)
+      return [nu / length, nz / length]
+    }
+    // Each side: its outward direction and the direction along it.
+    const sides = [
+      { out: [0, 1], along: [1, 0], outHalf: halfH, alongHalf: halfW },
+      { out: [1, 0], along: [0, -1], outHalf: halfW, alongHalf: halfH },
+      { out: [0, -1], along: [-1, 0], outHalf: halfH, alongHalf: halfW },
+      { out: [-1, 0], along: [0, 1], outHalf: halfW, alongHalf: halfH },
+    ]
+    for (const { out, along, outHalf, alongHalf } of sides) {
+      const at = (u: number, z: number, end: 1 | -1) => [
+        out[0]! * (outHalf + u) + end * along[0]! * (alongHalf + u),
+        out[1]! * (outHalf + u) + end * along[1]! * (alongHalf + u),
+        z,
+      ]
+      const turned = ([nu, nz]: number[]) => [out[0]! * nu!, out[1]! * nu!, nz!]
+      for (let segment = 0; segment < points.length - 1; segment++) {
+        const [a, b] = [points[segment]!, points[segment + 1]!]
+        const [na, nb] = [
+          turned(normalAt(segment, segment)),
+          turned(normalAt(segment + 1, segment)),
+        ]
+        this.quad(
+          material,
+          [at(a.u, a.z, -1), at(a.u, a.z, 1), at(b.u, b.z, 1), at(b.u, b.z, -1)],
+          turned(segmentNormals[segment]!),
+          undefined,
+          [na, na, nb, nb],
+        )
+      }
+      // The back, against the wall.
+      const [inner, outer] = [points[0]!, points.at(-1)!]
+      this.quad(
+        material,
+        [at(outer.u, 0, -1), at(outer.u, 0, 1), at(inner.u, 0, 1), at(inner.u, 0, -1)],
+        [0, 0, -1],
+      )
     }
   }
 

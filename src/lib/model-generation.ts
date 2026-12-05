@@ -51,6 +51,27 @@ export const objectGenerationPrompt = (object: { name: string; description?: str
   `${object.name}. ${object.description ?? ''}`.trim()
 
 /**
+ * What every Mint generation is told first, whatever the museum: a science
+ * museum's engine or a natural history museum's fossil as much as a
+ * sculpture. Mint has no system prompt, only this one text, so it leads
+ * the prompt (`mintPrompt`). Deliberately not "a work of art", which pushes
+ * tools and specimens toward ornament and adds frames or pedestals; "as it
+ * looks today" keeps a damaged piece damaged. A pedestal isn't banned: for
+ * many sculptures the base is part of the work.
+ */
+export const MINT_PROMPT_PREAMBLE =
+  'A real object from a museum collection, modelled as the physical object itself: ' +
+  'its true shape, proportions and materials, as it looks today. ' +
+  'Nothing added around it: no display case, label or background.'
+
+/**
+ * The prompt Mint receives (`startMintModelGeneration`): the preamble, then
+ * the object's own, within Mint's 8000 characters. Only Mint sees it: the
+ * stored prompt (a thumbnail's alt text, a job's input) stays the object's.
+ */
+export const mintPrompt = (prompt: string) => `${MINT_PROMPT_PREAMBLE}\n${prompt}`.slice(0, 8000)
+
+/**
  * The one error a model job stores when Mint lacks the credits to start,
  * resume or finish a generation (its own wording varies: a 402 problem, an
  * operation paused in `billing_required`, our start check). The UI matches

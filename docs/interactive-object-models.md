@@ -31,8 +31,33 @@ The workflow then:
    charges the rest as it builds, and pauses a model it can't pay for). No
    reserve is kept back for the generations staff ask for;
 2. skips an object that got a model since it was queued;
-3. adds the work's Wikidata reference (below), searching the object's name;
-4. starts Mint, polls, and persists the model like before.
+3. takes the object's own photo as Mint's reference image (below);
+4. adds the work's Wikidata reference (below), searching the object's name;
+5. starts Mint, polls, and persists the model like before.
+
+## What Mint is told
+
+- **The preamble.** Mint has no system prompt, only the prompt, so every
+  generation leads with `MINT_PROMPT_PREAMBLE` (`src/lib/model-generation.ts`,
+  added in `startMintModelGeneration`, where every start goes through): "a
+  real object from a museum collection, modelled as the physical object
+  itself… as it looks today… no display case, label or background". Neutral
+  on purpose: "a work of art" would push a science museum's engine or a
+  fossil toward ornament, and add frames or pedestals; a pedestal isn't
+  banned, since for many sculptures the base is part of the work. Only Mint
+  sees it: the stored prompt (a thumbnail's alt text, a job's input) stays
+  the object's. Tried live on the bust of Nefertiti (`fast`, same picture,
+  2026-12): the same model as without it, nothing added around it; with a
+  reference image, the picture decides. A text-only comparison was not run.
+- **The object's photo** (`objectPhotoReference`,
+  `src/lib/model-reference.ts`): the generations nobody steers (the
+  automatic flow, a non-owner's from the editor) send the object's
+  thumbnail, as its curator uploaded it, as `imageUrl`, before the Wikidata
+  picture: it shows this very piece, the Wikidata one may be another
+  version or another angle. A thumbnail that is a model's render (an
+  `objectsModels` doc with a `mintModelId` or a `wikidataId` uses it: Mint
+  and Wikidata pictures replace the object's) is no photo and is left out.
+  The owner's own reference images in the editor win over both.
 
 ## Wikidata reference
 
@@ -81,9 +106,11 @@ of the solid classes: paintings, drawings, prints and altarpieces are
 `framed` (the picture on a canvas in a gilded frame), frescoes, tapestries
 and mosaics `bare` (the picture on a thin slab).
 
-- The model is a hand-written binary glTF: generated boxes (a stock frame
-  stretched to fit would distort its moulding) and the picture as a 2048 px
-  JPEG texture, a few hundred KB. It costs no credits and is ready at once.
+- The model is a hand-written binary glTF: a generated frame (a stock one
+  stretched to fit would distort its moulding), a canvas box and the picture
+  as a 2048 px JPEG texture, a few hundred KB. The frame is a classic gilded
+  moulding (`FRAME_PROFILE`: a lip over the picture, a step, a cove, a
+  rounded bead) swept round the picture with mitred corners. It costs no credits and is ready at once.
 - Real size: Wikidata's height (P2048) or width (P2049) in metres, the
   picture's proportions for the other side (never stretched); 80 cm high
   when Wikidata has neither.
@@ -225,13 +252,13 @@ changes, update `DEFAULT_MODEL_DIMENSIONS` in `object-assets.ts`.
   queued work; it cannot create a job from arbitrary workflow input.
 - The narrow `/api/mint/v1` bridge uses generated SDK calls with server-only
   credentials for reference uploads and fresh operation/model reads.
-- Reference uploads (the curator's images through the bridge, the Wikidata
-  picture in the workflows) go through `uploadMintReferenceImage`
+- Reference uploads (the curator's images through the bridge, the object's
+  photo and the Wikidata picture in the workflows) go through `uploadMintReferenceImage`
   (`src/lib/mint/reference-image.ts`): Mint answers an upload with an
   operation whose resource is the image, not with the image the generated
   types promise, so the URL is read from the image once the operation has
   succeeded. Reading `thumbnailUrl` off the answer silently dropped every
-  reference picture.
+  reference picture (a non-owner's generation never got the object's photo).
 
 ## Credits
 

@@ -144,6 +144,50 @@ describe('flat work model', () => {
     expect(height).toBeCloseTo(0.794 + 2 * 0.04, 3)
     await expect(sharp(model.thumbnail).metadata()).resolves.toMatchObject({ format: 'jpeg' })
   })
+  // The moulding is swept from a profile: a face wound the wrong way is
+  // culled by the viewer, and the frame shows its inside out.
+  it('builds every face of the frame facing the way it shades', async () => {
+    const { glb } = await buildFlatArtworkModel(await picture(300, 400), { surface: 'framed' })
+    const length = glb.readUInt32LE(12)
+    const json = JSON.parse(glb.subarray(20, 20 + length).toString())
+    const bin = glb.subarray(20 + length + 8)
+    const floats = (index: number) => {
+      const view = json.bufferViews[json.accessors[index].bufferView]
+      return new Float32Array(
+        bin.buffer.slice(
+          bin.byteOffset + view.byteOffset,
+          bin.byteOffset + view.byteOffset + view.byteLength,
+        ),
+      )
+    }
+    let faces = 0
+    for (const { attributes } of json.meshes[0].primitives) {
+      const [positions, normals] = [floats(attributes.POSITION), floats(attributes.NORMAL)]
+      for (let offset = 0; offset < positions.length; offset += 9) {
+        const corner = (i: number) => [0, 1, 2].map((axis) => positions[offset + i * 3 + axis]!)
+        const [a, b, c] = [corner(0), corner(1), corner(2)]
+        const [u, v] = [
+          b.map((value, axis) => value - a[axis]!),
+          c.map((value, axis) => value - a[axis]!),
+        ]
+        const facing = [
+          u[1]! * v[2]! - u[2]! * v[1]!,
+          u[2]! * v[0]! - u[0]! * v[2]!,
+          u[0]! * v[1]! - u[1]! * v[0]!,
+        ]
+        const shading = [0, 1, 2].map(
+          (axis) =>
+            normals[offset + axis]! + normals[offset + 3 + axis]! + normals[offset + 6 + axis]!,
+        )
+        expect(
+          facing.reduce((sum, value, axis) => sum + value * shading[axis]!, 0),
+        ).toBeGreaterThan(0)
+        faces++
+      }
+    }
+    // A moulded profile, not four boxes.
+    expect(faces).toBeGreaterThan(100)
+  })
   it('keeps the picture unstretched when Wikidata has only a width, or no size', async () => {
     const wide = await buildFlatArtworkModel(await picture(400, 200), {
       surface: 'bare',

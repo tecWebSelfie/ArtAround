@@ -7,6 +7,8 @@ import sharp from 'sharp'
 import { ItemNode, LevelNode } from '@pascal-app/core'
 import { createMuseumMap } from '@/mocks/museum.mock'
 import { objectAsset } from '@/lib/pascal/object-assets'
+import { mintPrompt } from '@/lib/model-generation'
+import { buildFlatArtworkModel } from '@/lib/flat-artwork-model'
 
 const CM = 'http://www.wikidata.org/entity/Q174728'
 
@@ -257,8 +259,10 @@ describe('automatic model generation on Payload', () => {
     expect(mint.generateModel).toHaveBeenCalledWith(
       expect.objectContaining({
         body: expect.objectContaining({
-          prompt:
+          // After the preamble every generation leads with.
+          prompt: mintPrompt(
             'Bust of Queen Nefertiti. A portrait.\nArtwork: Bust of Queen Nefertiti, bust from the Amarna Period.',
+          ),
           imageUrl: 'https://mint.example/mona-lisa.jpg',
           generationMode: 'auto',
         }),
@@ -267,6 +271,54 @@ describe('automatic model generation on Payload', () => {
     // The match only steered the model: the object keeps no Wikidata id.
     const saved = await payload.findByID({ collection: 'objects', id: object.id, depth: 0 })
     expect(saved.wikidataId ?? null).toBeNull()
+  })
+
+  // The curator's photo of this very piece comes before Wikidata's picture
+  // of the work; a model's render that took the thumbnail's place does not.
+  it("references the object's own photo, never a model's render", async () => {
+    mint.getUsage.mockResolvedValue({ data: { credits: { totalAvailable: 1966 } } })
+    mint.uploadReferenceImage.mockImplementation(async ({ headers }) => ({
+      data: { thumbnailUrl: `https://mint.example/${headers['Idempotency-Key']}.jpg` },
+    }))
+    const photo = await uploadPhoto('Bust of Queen Nefertiti, in the museum')
+    const object = await newObject('Bust of Queen Nefertiti', undefined, { thumbnail: photo.id })
+    const [job] = await automaticJobs(String(object.id))
+    await payload.jobs.runByID({ id: job!.id })
+    expect(mint.generateModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          imageUrl: `https://mint.example/object-thumbnail:${object.id}:${photo.id}.jpg`,
+          // Wikidata still names the work.
+          prompt: expect.stringContaining('Artwork: Bust of Queen Nefertiti'),
+        }),
+      }),
+    )
+
+    // The same photo, once it is a Mint model's render (a model since deleted).
+    const { glb } = await buildFlatArtworkModel(
+      await sharp({ create: { width: 4, height: 4, channels: 3, background: '#888' } })
+        .png()
+        .toBuffer(),
+      { surface: 'bare' },
+    )
+    const render = await payload.create({
+      collection: 'objectsModels',
+      data: { userGenerated: false, mintModelId: 'mint-model', thumbnail: photo.id },
+      file: { data: glb, mimetype: 'model/gltf-binary', name: 'render.glb', size: glb.length },
+      overrideAccess: true,
+    })
+    createdModels.push(String(render.id))
+    mint.generateModel.mockClear()
+    const again = await newObject('Bust of Queen Nefertiti', undefined, { thumbnail: photo.id })
+    const [second] = await automaticJobs(String(again.id))
+    await payload.jobs.runByID({ id: second!.id })
+    expect(mint.generateModel).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({
+          imageUrl: 'https://mint.example/wikidata:Q582172:Nefertiti.jpg.jpg',
+        }),
+      }),
+    )
   })
 
   // Regression: Mint reads a painting's picture as a scene and models the

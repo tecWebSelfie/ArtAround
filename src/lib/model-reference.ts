@@ -1,4 +1,5 @@
 import { uploadMintReferenceImage } from '@/lib/mint/reference-image'
+import { objectThumbnailFile } from '@/lib/object-thumbnail'
 import { zGenerateModelBody, zUploadReferenceImageBody } from '@/lib/pascal/mint/client/zod.gen'
 import {
   artworkById,
@@ -91,6 +92,62 @@ async function referencePicture(
     return uploaded.url
   } catch (error) {
     req.payload.logger.warn({ msg: 'Wikidata picture left out of the generation', objectId, error })
+    return undefined
+  }
+}
+
+const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024
+
+/**
+ * The object's own photo (its thumbnail, as its curator uploaded it),
+ * uploaded to Mint as a reference image: its hosted URL, or nothing. The
+ * first reference of a generation nobody steers (the automatic flow, a
+ * non-owner's), before the Wikidata picture (`withWikidataReference` keeps
+ * an `imageUrl` it is given): a photo of this very piece, often taken in
+ * its museum. A thumbnail that is a model's render (Mint's, a Wikidata
+ * picture's, which replace the object's) is no photo, and is left out.
+ * Best effort: an unreadable or unsupported file, or a refused upload,
+ * leaves a text-only generation.
+ */
+export async function objectPhotoReference(
+  req: PayloadRequest,
+  object: { id: string; thumbnail?: string | { id: string } | null },
+  fetchImpl: Fetch = fetch,
+): Promise<string | undefined> {
+  const thumbnailId = typeof object.thumbnail === 'object' ? object.thumbnail?.id : object.thumbnail
+  if (!thumbnailId) return undefined
+  try {
+    const { totalDocs: renders } = await req.payload.count({
+      collection: 'objectsModels',
+      where: {
+        and: [
+          { thumbnail: { equals: thumbnailId } },
+          { or: [{ mintModelId: { exists: true } }, { wikidataId: { exists: true } }] },
+        ],
+      },
+      req,
+    })
+    if (renders) return undefined
+    const file = await objectThumbnailFile(req, thumbnailId, fetchImpl)
+    if (!file || !PHOTO_TYPES.includes(file.thumbnail.mimeType ?? '')) return undefined
+    if (file.bytes.byteLength > PHOTO_MAX_BYTES) return undefined
+    const uploaded = await uploadMintReferenceImage(
+      zUploadReferenceImageBody.parse({
+        base64Data: file.bytes.toString('base64'),
+        fileName: file.thumbnail.filename ?? `${object.id}-thumbnail`,
+        contentType: file.thumbnail.mimeType ?? undefined,
+      }),
+      // Stable per photo: retries and later generations reuse the same asset.
+      `object-thumbnail:${object.id}:${thumbnailId}`,
+    )
+    return uploaded.url
+  } catch (error) {
+    req.payload.logger.warn({
+      msg: 'Object photo left out of the generation',
+      objectId: object.id,
+      error,
+    })
     return undefined
   }
 }

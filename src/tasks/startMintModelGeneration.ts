@@ -1,6 +1,6 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
 import { outOfCredits, whileCreditsLast } from '@/lib/mint/out-of-credits'
-import { MINT_GENERATION_PRESET } from '@/lib/model-generation'
+import { MINT_GENERATION_PRESET, mintPrompt } from '@/lib/model-generation'
 import { estimatePricing, generateModel, getOperation, getUsage } from '@/lib/pascal/mint/client'
 import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
@@ -42,7 +42,8 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
     const generationMode = input.review ? 'review' : 'auto'
     const body = zGenerateModelBody.parse({
       ...generation,
-      prompt: input.prompt,
+      // Every generation, automatic or from the editor, starts here.
+      prompt: mintPrompt(input.prompt),
       name: generation?.name ?? `ArtAround object ${input.objectId}`,
       generationPreset: GENERATION_PRESET,
       generationMode,

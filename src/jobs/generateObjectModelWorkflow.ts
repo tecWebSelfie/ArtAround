@@ -1,6 +1,6 @@
 import { automaticGenerationCredits } from '@/lib/automatic-model-generation'
 import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
-import { type Generation, withWikidataReference } from '@/lib/model-reference'
+import { type Generation, objectPhotoReference, withWikidataReference } from '@/lib/model-reference'
 import type { PayloadRequest, WorkflowConfig } from 'payload'
 
 /**
@@ -63,8 +63,9 @@ async function workLookup(req: PayloadRequest, objectId: string) {
  * stands down when Mint's credits don't cover a whole model, and it looks
  * the work up on Wikidata (`withWikidataReference`).
  *
- * Reference image: the work's Wikidata picture when there is one, uploaded
- * to Mint first (`uploadReferenceImage`), since Mint needs a public URL.
+ * Reference image: the object's own photo, else the work's Wikidata
+ * picture, uploaded to Mint first (`uploadMintReferenceImage`), since Mint
+ * needs a public URL.
  */
 export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> = {
   slug: 'generateObjectModel',
@@ -128,10 +129,12 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
       return
     }
 
-    // The work's Wikidata item, searched by name when the object has none
-    // (conservatively: only an exact work of art, unique or told apart by
-    // its artist or museum), sharpens the
-    // prompt and gives the reference picture. Cached like any task output.
+    // The reference: the object's own photo first, if its curator uploaded
+    // one (`objectPhotoReference`); then its Wikidata item, searched by name
+    // when the object has none (conservatively: only an exact work of art,
+    // unique or told apart by its artist or museum), which sharpens the
+    // prompt and, with no photo, gives the picture. Cached like any task
+    // output. (The task id predates the photo.)
     const reference = await inlineTask('wikidata-reference', {
       retries: 1,
       task: async () => {
@@ -139,10 +142,11 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
         // A model arrived since this run was queued (an upload, or one
         // generated with a preview): it is kept, never overwritten.
         if (object.model) return { output: { generation: null as Generation | null } }
+        const imageUrl = await objectPhotoReference(req, { ...object, id: job.input.objectId })
         const { generation } = await withWikidataReference(
           req,
           { ...object, id: job.input.objectId },
-          { prompt },
+          { prompt, ...(imageUrl && { imageUrl }) },
           { search: true },
         )
         return { output: { generation } }

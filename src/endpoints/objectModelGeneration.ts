@@ -1,5 +1,3 @@
-import { objectThumbnailFile } from '@/lib/object-thumbnail'
-import { mintServerClient } from '@/lib/mint/mint-server-client'
 import {
   INTERACTIVE_MODEL_QUEUE,
   MODEL_WORKFLOWS,
@@ -7,58 +5,14 @@ import {
   type ModelGenerationCommand,
   objectGenerationPrompt,
 } from '@/lib/model-generation'
-import { uploadReferenceImage } from '@/lib/pascal/mint/client'
-import { zGenerateModelBody, zUploadReferenceImageBody } from '@/lib/pascal/mint/client/zod.gen'
+import { objectPhotoReference } from '@/lib/model-reference'
+import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
 import type { Object as MuseumObject } from '@/payload-types'
 import { canUpdateDoc } from '@/lib/doc-access'
 import type { Endpoint, Job, PayloadRequest } from 'payload'
 import { z } from 'zod'
 import { WIKIDATA_ID } from '@/lib/wikidata'
 import { flatArtworkOf } from '@/lib/flat-artwork'
-
-const REFERENCE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const REFERENCE_MAX_BYTES = 5 * 1024 * 1024
-
-/**
- * The object's stored thumbnail as a Mint reference image, for generations
- * that may only use the object's own data. Mint can't reach Payload URLs in
- * local setups, so the file is sent as base64 (same Mint endpoint the
- * browser uses for owner uploads) and Mint's hosted URL is returned.
- * Best effort: no thumbnail, an unsupported file or a failed upload falls
- * back to a text-only generation.
- */
-async function objectThumbnailReference(
-  req: PayloadRequest,
-  object: MuseumObject,
-): Promise<string | undefined> {
-  const thumbnailId = typeof object.thumbnail === 'object' ? object.thumbnail?.id : object.thumbnail
-  if (!thumbnailId || !req.url) return undefined
-  try {
-    const file = await objectThumbnailFile(req, thumbnailId)
-    if (!file || !REFERENCE_TYPES.includes(file.thumbnail.mimeType ?? '')) return undefined
-    const { thumbnail, bytes } = file
-    if (bytes.byteLength > REFERENCE_MAX_BYTES) return undefined
-    const { data } = await uploadReferenceImage({
-      client: mintServerClient,
-      // Stable per thumbnail: retries and later generations reuse the same Mint asset.
-      headers: { 'Idempotency-Key': `object-thumbnail:${object.id}:${thumbnail.id}` },
-      body: zUploadReferenceImageBody.parse({
-        base64Data: bytes.toString('base64'),
-        fileName: thumbnail.filename ?? `${object.id}-thumbnail`,
-        contentType: thumbnail.mimeType ?? undefined,
-      }),
-      throwOnError: true,
-    })
-    return data.thumbnailUrl ?? undefined
-  } catch (error) {
-    req.payload.logger.warn({
-      msg: 'Object thumbnail reference skipped',
-      objectId: object.id,
-      error,
-    })
-    return undefined
-  }
-}
 
 export const objectModelGenerationEndpoints: Endpoint[] = [
   {
@@ -272,9 +226,9 @@ async function queueFlatArtwork(
   })
 }
 
-/** A non-owner's generation: the object document's own prompt and thumbnail. */
+/** A non-owner's generation: the object document's own prompt and photo. */
 async function objectOnlyGeneration(req: PayloadRequest, object: MuseumObject) {
-  const imageUrl = await objectThumbnailReference(req, object)
+  const imageUrl = await objectPhotoReference(req, object)
   return zGenerateModelBody.parse({
     prompt: objectGenerationPrompt(object),
     ...(imageUrl ? { imageUrl } : {}),

@@ -11,6 +11,21 @@ const asNonOwner = () => vi.mocked(canUpdateDoc).mockResolvedValueOnce(false)
 // Which works are flat is Wikidata's (flatArtwork spec); here only the outcome.
 const flat = vi.hoisted(() => ({ flatArtworkOf: vi.fn(async () => null as object | null) }))
 vi.mock('@/lib/flat-artwork', () => flat)
+// Mint's SDK, and the object's photo file as Payload serves it.
+const mint = vi.hoisted(() => ({
+  uploadReferenceImage: vi.fn(),
+  getReferenceImage: vi.fn(),
+  getOperation: vi.fn(),
+}))
+vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/lib/pascal/mint/client', () => mint)
+const photo = vi.hoisted(() => ({
+  objectThumbnailFile: vi.fn(async () => ({
+    thumbnail: { id: 'photo', filename: 'vase.jpg', mimeType: 'image/jpeg' },
+    bytes: Buffer.from([1, 2, 3]),
+  })),
+}))
+vi.mock('@/lib/object-thumbnail', () => photo)
 
 const requestId = '1537177e-c7a4-4c6a-bb24-0102284b5e48'
 function request(body: unknown) {
@@ -20,6 +35,8 @@ function request(body: unknown) {
     json: async () => body,
     payload: {
       find: vi.fn().mockResolvedValue({ docs: [] }),
+      // No model's render among the object's pictures.
+      count: vi.fn().mockResolvedValue({ totalDocs: 0 }),
       findByID: vi.fn().mockResolvedValue({ id: 'object', name: 'A vase', description: 'Blue.' }),
       create: vi.fn().mockResolvedValue({ id: 'object' }),
       jobs: { queue: vi.fn().mockResolvedValue({ id: 'queued-job' }), run: vi.fn() },
@@ -123,6 +140,39 @@ describe('thin generation command endpoint', () => {
         input: expect.objectContaining({
           prompt: 'A vase. Blue.',
           generation: expect.objectContaining({ prompt: 'A vase. Blue.' }),
+        }),
+      }),
+    )
+  })
+  // Regression: Mint answers an upload with an operation whose resource is
+  // the image, and its `thumbnailUrl` was read from that answer: always
+  // missing, so a non-owner's generation never got the object's photo.
+  it("gives a non-owner's generation the object's photo as reference", async () => {
+    asNonOwner()
+    mint.uploadReferenceImage.mockResolvedValueOnce({
+      data: {
+        object: 'operation',
+        id: 'op-upload',
+        status: 'succeeded',
+        resource: { type: 'reference_image', id: 'ref-1' },
+      },
+    })
+    mint.getReferenceImage.mockResolvedValueOnce({
+      data: { id: 'ref-1', url: 'https://cdn.mint.example/ref-1' },
+    })
+    const req = request({ action: 'start', requestId })
+    req.payload.findByID.mockResolvedValueOnce({
+      id: 'object',
+      name: 'A vase',
+      description: 'Blue.',
+      thumbnail: 'photo',
+    })
+    Object.assign(req.payload, { logger: { info: vi.fn(), warn: vi.fn() } })
+    expect((await call(req)).status).toBe(202)
+    expect(req.payload.jobs.queue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: expect.objectContaining({
+          generation: expect.objectContaining({ imageUrl: 'https://cdn.mint.example/ref-1' }),
         }),
       }),
     )

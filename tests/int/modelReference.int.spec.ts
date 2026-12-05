@@ -14,6 +14,9 @@ const mint = vi.hoisted(() => ({
 }))
 vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
 vi.mock('@/lib/pascal/mint/client', () => mint)
+// The object's photo file, as Payload serves it.
+const photo = vi.hoisted(() => ({ objectThumbnailFile: vi.fn() }))
+vi.mock('@/lib/object-thumbnail', () => photo)
 const session = vi.hoisted(() => ({ getSession: vi.fn() }))
 vi.mock('@/lib/session', () => session)
 
@@ -48,6 +51,8 @@ const ENTITIES: Record<string, object> = {
     'Mona Lisa.jpg',
   ),
   Q574057: entity('Q574057', 'Mona Lisa', 'Q11424', '1986 film'),
+  // A sculpture, which Mint models (paintings are built from their picture).
+  Q152883: entity('Q152883', 'Nefertiti Bust', 'Q860861', 'sculpture', 'Nofretete.jpg'),
   Q6395568: entity('Q6395568', 'Mona Lisa', 'Q5', 'Filipino film actress'),
   Q1: entity('Q1', 'Madonna and Child', 'Q3305213'),
   Q2: entity('Q2', 'Madonna and Child', 'Q3305213'),
@@ -76,6 +81,7 @@ const SEARCH: Record<string, { id: string; label: string; match?: { text: string
     { id: 'Q2', label: 'Madonna and Child' },
   ],
   vaso: [{ id: 'Q191851', label: 'vase' }],
+  'nefertiti bust': [{ id: 'Q152883', label: 'Nefertiti Bust' }],
   'the kiss': [
     { id: 'Q698487', label: 'The Kiss' },
     { id: 'Q1195035', label: 'The Kiss' },
@@ -305,7 +311,7 @@ describe('Wikidata reference of a generation', () => {
 })
 
 describe('automatic generation workflow', () => {
-  function harness(object: { name: string; model?: string }) {
+  function harness(object: { name: string; model?: string; thumbnail?: string }) {
     const tasks = {
       loadObjectGenerationContext: vi.fn().mockResolvedValue({ prompt: `${object.name}.` }),
       startMintModelGeneration: vi.fn().mockResolvedValue({ mintOperationId: 'operation' }),
@@ -322,6 +328,8 @@ describe('automatic generation workflow', () => {
           findByID: vi.fn().mockResolvedValue({ id: 'o', ...object }),
           // The museums exhibiting it: none.
           find: vi.fn().mockResolvedValue({ docs: [] }),
+          // Models whose render is the object's thumbnail: none.
+          count: vi.fn().mockResolvedValue({ totalDocs: 0 }),
         },
       },
       tasks,
@@ -385,5 +393,47 @@ describe('automatic generation workflow', () => {
       }),
     )
     expect(h.tasks.persistMintModelAssets).toHaveBeenCalled()
+  })
+
+  // The curator's photo of the piece itself comes before Wikidata's picture
+  // of the work, which may be another version or another angle.
+  it("references the object's own photo, before the Wikidata picture", async () => {
+    credits(2000)
+    photo.objectThumbnailFile.mockResolvedValue({
+      thumbnail: { id: 'photo', filename: 'nefertiti.jpg', mimeType: 'image/jpeg' },
+      bytes: Buffer.from([1, 2, 3]),
+    })
+    mint.uploadReferenceImage.mockResolvedValue({
+      data: { thumbnailUrl: 'https://mint.example/photo.jpg' },
+    })
+    vi.stubGlobal('fetch', fakeFetch)
+    const h = harness({ name: 'Nefertiti Bust', thumbnail: 'photo' })
+    await run(h)
+    vi.unstubAllGlobals()
+    const { generation } = h.tasks.startMintModelGeneration.mock.calls[0]![1].input
+    expect(generation.imageUrl).toBe('https://mint.example/photo.jpg')
+    // Wikidata still names the work in the prompt.
+    expect(generation.prompt).toContain('Artwork: Nefertiti Bust')
+    expect(mint.uploadReferenceImage).toHaveBeenCalledTimes(1)
+    expect(mint.uploadReferenceImage).toHaveBeenCalledWith(
+      expect.objectContaining({ headers: { 'Idempotency-Key': 'object-thumbnail:o:photo' } }),
+    )
+  })
+
+  // Mint replaces an object's thumbnail with its model's render: generating
+  // again must not take that render for a photo of the piece.
+  it("leaves out a thumbnail that is a model's render", async () => {
+    credits(2000)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ search: [] })),
+    )
+    const h = harness({ name: 'A vase', thumbnail: 'render' })
+    h.args.req.payload.count.mockResolvedValue({ totalDocs: 1 })
+    await run(h)
+    vi.unstubAllGlobals()
+    expect(photo.objectThumbnailFile).not.toHaveBeenCalled()
+    const { generation } = h.tasks.startMintModelGeneration.mock.calls[0]![1].input
+    expect(generation.imageUrl).toBeUndefined()
   })
 })
