@@ -158,7 +158,15 @@ export default async function SearchContentsPage(props: {
     // Desktop (≥ md): the page sits in the shared `lg` container (≤ 1140px,
     // centered) so title, search and the 3-column grid stop stretching across
     // wide screens. Below md the padding equals the old side margins: no change.
-    <Container component="main" size="lg" px={{ base: 'md', sm: 'xl' }} mt="sm">
+    // Bottom: `--page-end` (globals.css); without it the last result card
+    // ended a few pixels above the screen's edge.
+    <Container
+      component="main"
+      size="lg"
+      px={{ base: 'md', sm: 'xl' }}
+      mt="sm"
+      className="pb-(--page-end)"
+    >
       <Stack>
         {picker && editor ? (
           <Stack gap="xs">

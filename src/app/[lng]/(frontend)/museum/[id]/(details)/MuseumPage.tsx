@@ -80,7 +80,8 @@ export default async function MuseumPage({
       px={{ md: 'xl' }}
       maw={{ md: 1204 }}
       mt="sm"
-      pb="xl"
+      // `--page-end` (globals.css): the shared air under a page's last block.
+      className="pb-(--page-end)"
     >
       {/* Up a level: back where the visitor came from, else the navigator. */}
       <BackButton withLanguage href={`/${lng}/navigator` as Route} />

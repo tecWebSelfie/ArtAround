@@ -119,6 +119,20 @@
   --image-placeholder: var(--mantine-color-dark-5);
 }
 
+/* The air under a page's last block (DESIGN.md → Layout, The End-Space
+   Rule), whether the page ends at the screen's edge or above a fixed footer
+   (`ActionFooter`, which `AppShellMain` already clears): pages put it in
+   their bottom padding, `pb-(--page-end)`. At least as wide as the gaps
+   between the page's own groups, so the last stop or card doesn't read as
+   attached to the bar (proximity), and it scales with the screen's height:
+   about 28px on a 568px-tall phone, 32px at 640, 42-47px on today's tall
+   phones and 40px on a laptop; `lg` (20px) when a landscape phone has no
+   height to spare. svh, not dvh: the gap must not change while the URL bar
+   collapses. */
+:root {
+  --page-end: clamp(var(--mantine-spacing-lg), 5svh, 3rem);
+}
+
 @utility bg-tour {
   background-image: var(--tour-gradient);
 }
