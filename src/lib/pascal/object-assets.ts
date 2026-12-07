@@ -1,5 +1,6 @@
 import type { Object as MuseumObject } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
+import { museumObjectId } from '@/lib/tour-navigation'
 
 /**
  * Adapters from Payload museum objects to Pascal catalog assets.
@@ -142,5 +143,41 @@ export function upgradeDefaultModelNode<T extends { asset?: Record<string, unkno
       thumbnail: real.thumbnail,
       dimensions: real.dimensions ?? PASCAL_DEFAULT_DIMENSIONS,
     },
+  }
+}
+
+/**
+ * The map without the nodes placing `objectId`: for a deleted object
+ * (`Objects` afterDelete), whose node would otherwise stay on the map with
+ * nothing behind it. Parents' `children` and `rootNodeIds` drop the removed
+ * ids too. The same map comes back when the object isn't on it, so callers
+ * can skip the save.
+ */
+export function withoutObjectNodes<
+  T extends { nodes: Record<string, unknown>; rootNodeIds?: unknown },
+>(map: T, objectId: string): T {
+  const removed = new Set(
+    Object.entries(map.nodes)
+      .filter(([, node]) => museumObjectId(node) === objectId)
+      .map(([id]) => id),
+  )
+  if (!removed.size) return map
+  const keep = (ids: unknown) =>
+    Array.isArray(ids) ? ids.filter((id) => !removed.has(String(id))) : ids
+  const nodes = Object.fromEntries(
+    Object.entries(map.nodes)
+      .filter(([id]) => !removed.has(id))
+      .map(([id, node]) => {
+        const children = (node as { children?: unknown } | null)?.children
+        return [
+          id,
+          Array.isArray(children) ? { ...(node as object), children: keep(children) } : node,
+        ]
+      }),
+  )
+  return {
+    ...map,
+    nodes,
+    ...(map.rootNodeIds !== undefined && { rootNodeIds: keep(map.rootNodeIds) }),
   }
 }
