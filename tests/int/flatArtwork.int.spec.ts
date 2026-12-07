@@ -256,7 +256,9 @@ describe('flat work on the map', () => {
 // Regression: the jobs read rule listed the Mint workflows by hand, so the
 // browser never saw a flat work's job finish and the modal kept waiting
 // (the model was saved in 20 s).
-describe('model jobs the requester may read', () => {
+// The whole Payload config (every collection and plugin) is imported here: a
+// cold import took over Vitest's 5 s on CI.
+describe('model jobs the requester may read', { timeout: 60_000 }, () => {
   it('include every model workflow, the flat work’s too', async () => {
     const { MODEL_WORKFLOWS } = await import('@/lib/model-generation')
     const jobs = (await (await import('@/payload.config')).default).collections.find(
