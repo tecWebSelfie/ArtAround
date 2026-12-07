@@ -133,6 +133,32 @@
   --page-end: clamp(var(--mantine-spacing-lg), 5svh, 3rem);
 }
 
+/* The room AppShellMain keeps under the content for a fixed footer
+   (`--app-shell-footer-offset`, which Mantine sets on :root to the footer's
+   64px at every width). Set on the shell, so the pages inside inherit it:
+   - the footer's real height: Mantine's AppShellFooter grows by the bottom
+     safe area (the home indicator, once a page is drawn under it with
+     `viewport-fit=cover`), so the room grows with it; 0 today, as the app
+     doesn't opt in;
+   - none when the page has no footer, or from md when its every footer
+     steps aside there (`hiddenFrom="md"`: ActionFooter with `inlineFrom`,
+     the tab bar), instead of a blank 64px band under a desktop page.
+   The search dropdown is in a portal, outside the shell: it keeps reading
+   Mantine's :root value. */
+.mantine-AppShell-root {
+  --app-shell-footer-offset: calc(
+    var(--app-shell-footer-height, 4rem) + env(safe-area-inset-bottom, 0px)
+  );
+}
+.mantine-AppShell-root:not(:has(.mantine-AppShell-footer)) {
+  --app-shell-footer-offset: 0rem;
+}
+@media (min-width: $mantine-breakpoint-md) {
+  .mantine-AppShell-root:not(:has(.mantine-AppShell-footer:not(.mantine-hidden-from-md))) {
+    --app-shell-footer-offset: 0rem;
+  }
+}
+
 @utility bg-tour {
   background-image: var(--tour-gradient);
 }
