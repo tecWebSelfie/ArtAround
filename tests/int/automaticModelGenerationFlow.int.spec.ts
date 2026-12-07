@@ -200,10 +200,12 @@ afterAll(async () => {
   for (const id of createdModels) {
     const model = await payload.findByID({ collection: 'objectsModels', id, depth: 0 })
     await payload.delete({ collection: 'objectsModels', id, overrideAccess: true })
-    if (model.thumbnail && !createdThumbnails.includes(String(model.thumbnail))) {
+    // Depth 0: the thumbnail is its id.
+    const thumbnail = typeof model.thumbnail === 'object' ? model.thumbnail?.id : model.thumbnail
+    if (thumbnail && !createdThumbnails.includes(thumbnail)) {
       await payload.delete({
         collection: 'objectsThumbnails',
-        id: String(model.thumbnail),
+        id: thumbnail,
         overrideAccess: true,
       })
     }

@@ -79,7 +79,7 @@ export function ObjectModelActions({
       <ModelGenerationNotifier
         onOpen={(object) => open(object)}
         placeable={false}
-        onModelSaved={router.refresh}
+        onModelSaved={() => router.refresh()}
       />
     </>
   )

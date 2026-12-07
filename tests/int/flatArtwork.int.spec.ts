@@ -127,9 +127,9 @@ describe('flat work model', () => {
     const json = gltfJson(model.glb)
     expect(json.images).toEqual([expect.objectContaining({ mimeType: 'image/jpeg' })])
     // Frame, backing and picture.
-    expect(json.meshes[0]!.primitives.map((primitive) => primitive.material).sort()).toEqual([
-      0, 1, 2,
-    ])
+    expect(
+      json.meshes[0]!.primitives.map((primitive) => primitive.material).sort((a, b) => a - b),
+    ).toEqual([0, 1, 2])
     const [x, y, z] = bounds(json)
     // Centred on x and y, back against the wall (z = 0), facing +Z.
     expect(x![0]).toBeCloseTo(-x![1]!, 5)

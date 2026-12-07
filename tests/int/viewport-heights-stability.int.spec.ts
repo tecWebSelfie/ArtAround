@@ -79,7 +79,7 @@ const IMMERSIVE: [file: string, dvh: string][] = [
   // The map stage: a full-viewport canvas, the page never scrolls.
   ['app/[lng]/(frontend)/museum/[id]/navigation/TourNavigation.tsx', 'h="100dvh"'],
   // The map editor's shell, same rule.
-  ['app/[lng]/(frontend)/museum/[id]/edit/mapeditor/MapEditor.tsx', 'className="h-dvh"'],
+  ['app/[lng]/(frontend)/museum/[id]/edit/mapeditor/MapEditor.tsx', 'className="map-editor h-dvh"'],
   // The scanner's viewfinder frame, `position: fixed` behind it and md-gated.
   [
     'app/[lng]/(frontend)/scan/scan.module.css',
