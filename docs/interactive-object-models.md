@@ -302,3 +302,16 @@ approval recovery, persistence, settled credits, duplicate submissions,
 server-owned operation references, generated validation, and the asset adapter.
 Storybook covers creation, approval, saved-model placement, resumed work, errors,
 and the catalog. No test starts paid generation.
+
+### Pending live checks
+
+Paid checks the maintainer asked for, waiting on Mint credits (135 left on
+2026-12-07, below one `fast` model's ~250). When the account has credits
+again, run them and record the result here and in "What Mint is told":
+
+- **The preamble without a reference image.** Generate the same object
+  (e.g. the bust of Nefertiti) twice with `fast` and no `imageUrl`, once
+  with `mintPrompt()` and once with the bare prompt, and compare the models:
+  shape faithful to the object, nothing added around it (case, label,
+  background, invented base). The live check so far had a reference image,
+  which decided the result.
