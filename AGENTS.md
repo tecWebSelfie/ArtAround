@@ -76,6 +76,10 @@ with the code.
   `resolveLocalized()` on the server, `getLocalizedDoc()` in the browser);
   no translation logic in `afterRead` hooks; server pages queue translations
   with `requestTranslations` and render `TranslationPending`.
+- Pending paid check: when Mint has credits again, run the preamble
+  comparison without a reference image ([Interactive object
+  models → Pending live checks](docs/interactive-object-models.md#pending-live-checks))
+  and tell the maintainer the result.
 - [Development](docs/development.md): checks in detail, exact pins, Storybook
   MCP, Impeccable, timings.
 - [Cloud preview](docs/cloud-preview.md): in a cloud session the maintainer

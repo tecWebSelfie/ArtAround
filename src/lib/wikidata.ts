@@ -32,9 +32,15 @@ export const SUBJECT_PROPERTIES = {
 
 export type SubjectKind = (typeof SUBJECT_PROPERTIES)[keyof typeof SUBJECT_PROPERTIES]
 
-export type WikidataSearchResult = { id: string; label: string; description: string | null }
+export type WikidataSearchResult = {
+  id: string
+  label: string
+  description: string | null
+  /** The label or alias the query matched (may differ from `label`). */
+  match?: string
+}
 
-type Snak = { datavalue?: { value?: { id?: string } } }
+type Snak = { datavalue?: { value?: { id?: string; amount?: string; unit?: string } } }
 export type WikidataEntity = {
   id: string
   labels?: Record<string, { value: string }>
@@ -86,13 +92,19 @@ export async function searchWikidata(
     },
     fetchImpl,
   )
-  return ((data.search ?? []) as { id: string; label?: string; description?: string }[]).map(
-    (item) => ({
-      id: item.id,
-      label: item.label ?? item.id,
-      description: item.description ?? null,
-    }),
-  )
+  return (
+    (data.search ?? []) as {
+      id: string
+      label?: string
+      description?: string
+      match?: { text?: string }
+    }[]
+  ).map((item) => ({
+    id: item.id,
+    label: item.label ?? item.id,
+    description: item.description ?? null,
+    ...(item.match?.text ? { match: item.match.text } : {}),
+  }))
 }
 
 /**

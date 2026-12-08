@@ -1,4 +1,5 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
+import { outOfCredits } from '@/lib/mint/out-of-credits'
 import { getOperation } from '@/lib/pascal/mint/client'
 import { zModelGenerationOperation } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
@@ -38,6 +39,8 @@ export const pollMintModelOperation: TaskConfig<'pollMintModelOperation'> = {
           output: { mintOperationId: operation.id, mintModelId: operation.resource?.id, operation },
         }
       }
+      // Paused for credits: the job fails saying so; retrying the save resumes it.
+      if (operation.status === 'billing_required') throw outOfCredits()
       if (!['queued', 'running', 'succeeded', 'partially_succeeded'].includes(operation.status)) {
         throw new Error(operation.error?.message || `Mint generation ${operation.status}`)
       }

@@ -14,8 +14,8 @@ import styles from './museum-services-toolbar.module.css'
 
 /**
  * Right-hand canvas toolbar for museum markers. Service icons open the services
- * sidebar panel (services can be authored elsewhere, so the panel lists what is
- * already in the map); entrance/exit icons arm the shared marker placement tool
+ * sidebar panel at that service's section (services can be authored elsewhere,
+ * so the panel lists everything already in the map, grouped by type); entrance/exit icons arm the shared marker placement tool
  * so staff draw them directly on the map.
  */
 export function MuseumServicesToolbar() {
@@ -38,7 +38,6 @@ export function MuseumServicesToolbar() {
   const hidden = useEditor(
     (state) => state.isPreviewMode || state.isCaptureMode || state.workspaceMode !== 'edit',
   )
-  const selectedService = useMuseumMarkersStore((state) => state.selectedService)
   const selectService = useMuseumMarkersStore((state) => state.selectService)
 
   if (readOnly || hidden) return null
@@ -57,15 +56,13 @@ export function MuseumServicesToolbar() {
           <Tooltip key={type} label={serviceLabel[type]} position="left">
             <ActionIcon
               aria-label={serviceLabel[type]}
-              aria-pressed={selectedService === type}
               color={color}
-              variant={selectedService === type ? 'light' : 'default'}
+              variant="default"
               size={44}
               type="button"
               onClick={() => {
-                // The active service icon filters the panel; clicking it again
-                // clears the filter so staff can return to the full list.
-                selectService(selectedService === type ? null : type)
+                // Not a filter: the panel scrolls to this type's section.
+                selectService(type)
                 armToolMode({ mode: 'select' })
                 showSidebarPanel('services')
               }}

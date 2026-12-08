@@ -692,3 +692,16 @@
     }
   }
 }
+
+/* Map editor (src/app/[lng]/(frontend)/museum/[id]/edit/mapeditor): Pascal's
+   editor always adds a "Plugins" side-menu entry (its plugin directory) to a
+   writable scene, and has no prop to leave it out. Museum staff can't install
+   plugins, so the entry and its section heading are hidden here rather than
+   patched out of @pascal-app/editor. The entry is matched by its own icon,
+   the one stable, locale-independent mark Pascal gives it
+   (`pluginsManagerPanel` in use-plugin-panels.tsx). Desktop: the side menu's
+   section (heading + entry). Phone: the bottom tab bar's button. */
+.map-editor [data-surface='icon-rail'] div:has(> button > span > img[src$='/icons/plugins.webp']),
+.map-editor button:has(> span > img[src$='/icons/plugins.webp']) {
+  display: none;
+}
