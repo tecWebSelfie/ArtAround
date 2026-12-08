@@ -41,6 +41,12 @@ export function useGroupQuizGuest({
   const failures = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const publish = group?.publish
+  // The latest `ended`, for a hand-in that started before the host ended the quiz and
+  // fails after it: the caller's closure still sees the old value.
+  const endedRef = useRef(ended)
+  useEffect(() => {
+    endedRef.current = ended
+  }, [ended])
   useEffect(() => () => clearTimeout(timer.current), [])
 
   useEffect(() => {
@@ -64,7 +70,7 @@ export function useGroupQuizGuest({
    * caller can skip a repeated toast.
    */
   const handInFailed = useCallback(() => {
-    if (!ended) {
+    if (!endedRef.current) {
       submitted.current = false
       return false
     }
@@ -76,7 +82,7 @@ export function useGroupQuizGuest({
       setRetry((n) => n + 1)
     }, delay)
     return true
-  }, [ended])
+  }, [])
 
   return {
     /** True for a group guest: the host leads, so there is no way back to the map. */
