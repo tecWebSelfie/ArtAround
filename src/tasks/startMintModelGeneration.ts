@@ -1,4 +1,6 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
+import { outOfCredits, whileCreditsLast } from '@/lib/mint/out-of-credits'
+import { MINT_GENERATION_PRESET, mintPrompt } from '@/lib/model-generation'
 import { estimatePricing, generateModel, getOperation, getUsage } from '@/lib/pascal/mint/client'
 import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
@@ -8,9 +10,10 @@ import { TaskConfig } from 'payload'
 /**
  * Cost guard. The curator never sees Mint numbers — the UI shows a plain
  * spinner. This cap exists only so a bug (or a pathological prompt) cannot
- * silently fire an expensive `production` run. `standard` is the max preset.
+ * silently fire an expensive run. `fast` (~123 credits to start) is the
+ * preset (`MINT_GENERATION_PRESET`).
  */
-const GENERATION_PRESET = 'standard' as const
+const GENERATION_PRESET = MINT_GENERATION_PRESET
 const MAX_CREDITS_REQUIRED_TO_START = 1_000
 
 /**
@@ -39,7 +42,8 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
     const generationMode = input.review ? 'review' : 'auto'
     const body = zGenerateModelBody.parse({
       ...generation,
-      prompt: input.prompt,
+      // Every generation, automatic or from the editor, starts here.
+      prompt: mintPrompt(input.prompt),
       name: generation?.name ?? `ArtAround object ${input.objectId}`,
       generationPreset: GENERATION_PRESET,
       generationMode,
@@ -93,16 +97,24 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
       throwOnError: true,
     })
 
-    const available = Math.min(usage.credits.totalAvailable, usage.credits.monthlyRemaining)
+    // `totalAvailable` already sums the monthly allowance and the top-up
+    // balance (Mint: "credits currently available to start new work"). Capping
+    // it by `monthlyRemaining` made an account with top-up credits and no
+    // monthly plan (monthlyRemaining 0) refuse every generation.
+    const available = usage.credits.totalAvailable
     if (estimate.credits.requiredToStart > MAX_CREDITS_REQUIRED_TO_START) {
       throw new Error(
         `Mint generation estimate ${estimate.credits.requiredToStart} credits exceeds the ${MAX_CREDITS_REQUIRED_TO_START} credit cap`,
       )
     }
     if (available < estimate.credits.requiredToStart) {
-      throw new Error(
-        `Mint generation requires ${estimate.credits.requiredToStart} credits, ${available} available`,
-      )
+      req.payload.logger.warn({
+        msg: 'Mint generation not started: not enough credits',
+        objectId: input.objectId,
+        required: estimate.credits.requiredToStart,
+        available,
+      })
+      throw outOfCredits()
     }
 
     const idempotencyKey = createHash('sha256')
@@ -110,12 +122,14 @@ export const startMintModelGeneration: TaskConfig<'startMintModelGeneration'> = 
       .digest('hex')
       .slice(0, 48)
 
-    const { data: operation } = await generateModel({
-      client: mintServerClient,
-      headers: { 'Idempotency-Key': idempotencyKey },
-      body,
-      throwOnError: true,
-    })
+    const { data: operation } = await whileCreditsLast(() =>
+      generateModel({
+        client: mintServerClient,
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body,
+        throwOnError: true,
+      }),
+    )
 
     req.payload.logger.info({
       msg: 'Started Mint model generation',
