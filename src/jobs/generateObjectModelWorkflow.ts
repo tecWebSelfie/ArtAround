@@ -1,4 +1,46 @@
-import { WorkflowConfig } from 'payload'
+import { automaticGenerationCredits } from '@/lib/automatic-model-generation'
+import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
+import { type Generation, objectPhotoReference, withWikidataReference } from '@/lib/model-reference'
+import type { PayloadRequest, WorkflowConfig } from 'payload'
+
+/**
+ * What the automatic flow looks the work up with: its name and Wikidata id,
+ * plus the artist and the museums exhibiting it, which tell same-named works
+ * apart (`findArtwork`); whether its curator marked it a flat work, and its
+ * thumbnail, its picture then; `model` to keep one that arrived meanwhile
+ * (not a blank canvas, which is there to be replaced).
+ */
+async function workLookup(req: PayloadRequest, objectId: string) {
+  const [object, { docs: museums }] = await Promise.all([
+    req.payload.findByID({
+      collection: 'objects',
+      id: objectId,
+      depth: 1,
+      select: {
+        name: true,
+        wikidataId: true,
+        model: true,
+        artist: true,
+        thumbnail: true,
+        flatWork: true,
+      },
+      req,
+    }),
+    // Only their names: a museum document carries its whole map.
+    req.payload.find({
+      collection: 'museums',
+      where: { objects: { equals: objectId } },
+      select: { name: true },
+      depth: 0,
+      limit: 20,
+      pagination: false,
+      req,
+    }),
+  ])
+  // A flat work's blank canvas is no model to keep: a photo replaces it.
+  const model = typeof object.model === 'object' && object.model?.placeholder ? null : object.model
+  return { ...object, model, museumNames: museums.map((museum) => museum.name) }
+}
 
 /**
  * Workflow that turns a museum object into an AI-generated 3D model via the
@@ -14,15 +56,16 @@ import { WorkflowConfig } from 'payload'
  *   4. persistMintModelAssets      — fresh artifact URLs → download →
  *     objectsModels (userGenerated: false) + objectsThumbnails → link object
  *
- * Cueing rules live on the `objects` afterChange hook (src/collections/Objects.ts):
- * it queues this workflow whenever an object is created/edited and its
- * prompt-relevant fields changed, unless a human-uploaded model exists.
+ * Cueing rules live in `queueAutomaticModelGeneration`
+ * (src/lib/automatic-model-generation.ts): once, for an object without a
+ * model. A flat work (a painting…) is built from its picture without Mint
+ * (`src/lib/flat-artwork.ts`). Otherwise nobody reviews this run, so it
+ * stands down when Mint's credits don't cover a whole model, and it looks
+ * the work up on Wikidata (`withWikidataReference`).
  *
- * Reference images: the Mint `imageUrl` / `sourceImages` parameters require
- * *public* HTTPS URLs. Payload upload files are behind app auth (and, in dev,
- * behind localhost), so image-guided generation is deliberately not wired yet —
- * enabling it means uploading curator images to Mint first via
- * `uploadReferenceImage`, then passing the returned URL.
+ * Reference image: the object's own photo, else the work's Wikidata
+ * picture, uploaded to Mint first (`uploadMintReferenceImage`), since Mint
+ * needs a public URL.
  */
 export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> = {
   slug: 'generateObjectModel',
@@ -34,7 +77,7 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     { name: 'prompt', type: 'text', required: false },
   ],
   queue: 'default',
-  handler: async ({ job, tasks, req }) => {
+  handler: async ({ job, tasks, inlineTask, req }) => {
     // Step 1 — resolve context / guards. Typed via the TaskConfig generics.
     // Task results resolve directly to their typed output shapes.
     const context = await tasks.loadObjectGenerationContext('load-context', {
@@ -49,12 +92,76 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
       return
     }
 
+    // A flat work (a painting, a fresco…) is built from its own picture, at
+    // no cost, never by Mint (`src/lib/flat-artwork.ts`). A Wikidata error
+    // fails the job rather than sending a painting to Mint.
+    const flat = await inlineTask('flat-artwork', {
+      retries: 2,
+      task: async () => {
+        const object = await workLookup(req, job.input.objectId)
+        if (object.model) return { output: { handled: true } }
+        const work = await flatArtworkOf(object, { search: true })
+        if (!work) return { output: { handled: false } }
+        // With no picture yet, a blank canvas: adding a photo queues this
+        // flow again, which replaces it.
+        await saveFlatArtworkModel(req, job.input.objectId, work)
+        return { output: { handled: true } }
+      },
+    })
+    if (flat.handled) return
+
     // Caller-supplied prompt (if any) wins over the derived one.
     const prompt = job.input.prompt?.trim() || context.prompt
 
+    // Nobody asked for this run: it starts only when the credits cover the
+    // whole model (Mint would pause it halfway), and fails no one when it
+    // stands down. (The task id predates the reserve's removal.)
+    const credits = await inlineTask('credit-reserve', {
+      retries: 2,
+      task: async () => ({ output: await automaticGenerationCredits() }),
+    })
+    if (!credits.affordable) {
+      req.payload.logger.warn({
+        msg: 'Automatic model generation skipped: not enough Mint credits for a whole model',
+        objectId: job.input.objectId,
+        ...credits,
+      })
+      return
+    }
+
+    // The reference: the object's own photo first, if its curator uploaded
+    // one (`objectPhotoReference`); then its Wikidata item, searched by name
+    // when the object has none (conservatively: only an exact work of art,
+    // unique or told apart by its artist or museum), which sharpens the
+    // prompt and, with no photo, gives the picture. Cached like any task
+    // output. (The task id predates the photo.)
+    const reference = await inlineTask('wikidata-reference', {
+      retries: 1,
+      task: async () => {
+        const object = await workLookup(req, job.input.objectId)
+        // A model arrived since this run was queued (an upload, or one
+        // generated with a preview): it is kept, never overwritten.
+        if (object.model) return { output: { generation: null as Generation | null } }
+        const imageUrl = await objectPhotoReference(req, { ...object, id: job.input.objectId })
+        const { generation } = await withWikidataReference(
+          req,
+          { ...object, id: job.input.objectId },
+          { prompt, ...(imageUrl && { imageUrl }) },
+          { search: true },
+        )
+        return { output: { generation } }
+      },
+    })
+
+    if (!reference.generation) return
+
     // Step 2 — estimate + start (cached on retry; no double charge).
     const generation = await tasks.startMintModelGeneration('start-mint', {
-      input: { objectId: job.input.objectId, prompt },
+      input: {
+        objectId: job.input.objectId,
+        prompt: reference.generation.prompt,
+        generation: reference.generation,
+      },
     })
 
     // Step 3 — poll. Throws on Mint-side failure; job retries re-poll.
@@ -71,7 +178,7 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     await tasks.persistMintModelAssets('persist-assets', {
       input: {
         objectId: job.input.objectId,
-        prompt,
+        prompt: reference.generation.prompt,
         mintModelId: operation.mintModelId,
         mintOperationId: operation.mintOperationId,
       },

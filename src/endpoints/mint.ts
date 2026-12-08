@@ -1,6 +1,7 @@
 import type { Endpoint } from 'payload'
 import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { getModel, getOperation, uploadReferenceImage } from '@/lib/pascal/mint/client'
+import { getModel, getOperation } from '@/lib/pascal/mint/client'
+import { uploadMintReferenceImage } from '@/lib/mint/reference-image'
 import {
   zGetModelPath,
   zGetOperationPath,
@@ -46,13 +47,16 @@ export const mintEndpoints: Endpoint[] = [
       if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
       const parsed = zUploadReferenceImageBody.safeParse(await req.json?.())
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
-      const { data } = await uploadReferenceImage({
-        client: mintServerClient,
-        body: parsed.data,
-        throwOnError: true,
-        headers: { 'Idempotency-Key': req.headers.get('Idempotency-Key') ?? crypto.randomUUID() },
-      })
-      return Response.json(data, { status: 201 })
+      const image = await uploadMintReferenceImage(
+        parsed.data,
+        req.headers.get('Idempotency-Key') ?? crypto.randomUUID(),
+      )
+      // The image as the SDK's `LibraryAsset` (Mint itself answers with an
+      // operation: `uploadMintReferenceImage`).
+      return Response.json(
+        { object: 'asset', type: 'reference_image', id: image.id, thumbnailUrl: image.url },
+        { status: 201 },
+      )
     },
   },
 ]

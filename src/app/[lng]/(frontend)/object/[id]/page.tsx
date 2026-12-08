@@ -14,6 +14,7 @@ import { MuseumModeOffer } from '@/components/MuseumModeOffer'
 import { can, getSession } from '@/lib/session'
 import { loadObjectRelated } from '@/lib/object-related'
 import { ShareButton } from '@/components/ShareButton'
+import { ObjectModelActions } from '@/components/pascal/ObjectModelActions'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { BACK_ROW_GAP } from '@/theme'
 import { Box, Container, Grid, GridCol, Group, Stack } from '@mantine/core'
@@ -80,6 +81,7 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
   // The form's preview reuses the populated photo.
   const photo = isPopulated(object.thumbnail) ? object.thumbnail : null
   const thumbnail = photo && { id: photo.id, url: pictureSrc(photo, 'card') }
+  const model = isPopulated(object.model) ? object.model : null
 
   return (
     // `maw` widens Mantine's `md` container (960px) to 1140px from md only.
@@ -101,7 +103,7 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
           <GridCol span={{ md: 5 }} visibleFrom="md" pos="sticky" top="var(--site-pane-top)">
             <DetailCover
               pictures={[photo]}
-              model={isPopulated(object.model) ? object.model : null}
+              model={model}
               title={object.name}
               height="min(var(--site-pane-height), 640px)"
             />
@@ -145,6 +147,15 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
             </EditableSection>
             {user && (
               <Group mt="md">
+                {/* Its managers (re)generate the 3D model with a preview to
+                    review; a hand-uploaded model is never replaced. */}
+                {canEdit && !(model && model.userGenerated) && (
+                  <ObjectModelActions
+                    objectId={id}
+                    hasModel={Boolean(model)}
+                    viewer={{ id: String(user.id), isSuperAdmin: Boolean(user.isSuperAdmin) }}
+                  />
+                )}
                 <LinkButton
                   href={`/${lng}/content/new?object=${id}` as Route}
                   variant="light"

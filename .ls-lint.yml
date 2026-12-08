@@ -21,7 +21,8 @@ ls:
     hooks:
       .ts: kebab-case | camelCase
     components:
-      .dir: kebab-case
+      # Storybook swaps a module for its `__mocks__/` twin (.storybook/main.ts).
+      .dir: kebab-case | regex:^__mocks__$
       ui:
         .tsx: kebab-case
   scripts:
