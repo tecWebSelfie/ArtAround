@@ -16,6 +16,7 @@ import {
   searchSyncAfterDelete,
 } from '@/lib/search/sync'
 import { relationshipIds } from '@/lib/relationship-ids'
+import { withoutObjectNodes } from '@/lib/pascal/object-assets'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
 import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
 import { Object } from '@/payload-types'
@@ -342,6 +343,32 @@ export const Objects: CollectionConfig = {
           req,
           contentIds: relationshipIds(doc.contents),
         }),
+      // Its nodes leave the museum maps that placed it: the derived
+      // `museums.objects` index finds them, and the map save recomputes the
+      // index, the tours' visitable stops and the search rows as any edit does.
+      async ({ req, doc }) => {
+        const { docs } = await req.payload.find({
+          collection: 'museums',
+          where: { objects: { contains: doc.id } },
+          select: { map: true },
+          depth: 0,
+          pagination: false,
+          req,
+        })
+        for (const museum of docs) {
+          const map = museum.map as { nodes?: Record<string, unknown> } | null
+          if (!map?.nodes) continue
+          const next = withoutObjectNodes({ ...map, nodes: map.nodes }, String(doc.id))
+          if (next.nodes === map.nodes) continue
+          await req.payload.update({
+            collection: 'museums',
+            id: museum.id,
+            data: { map: next },
+            depth: 0,
+            req,
+          })
+        }
+      },
       searchSyncAfterDelete('objects'),
       ({ req, doc }) =>
         refreshWorkSearchRows({ req, doc: { ...doc, contents: [] }, previousDoc: doc }),
