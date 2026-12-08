@@ -112,7 +112,8 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
   }[subject.kind]
 
   return (
-    <Container component="main" size="sm" py="md">
+    // Bottom: `--page-end` (globals.css), the shared air under a page's last block.
+    <Container component="main" size="sm" pt="md" className="pb-(--page-end)">
       <Stack gap="lg">
         {/* Up a level: back where the visitor came from (a work, a command),
             else the navigator. */}

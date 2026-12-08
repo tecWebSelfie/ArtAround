@@ -102,9 +102,10 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
   else if (museumId) backHref = `/${lng}/museum/${museumId}`
 
   return (
-    // AppShellMain reserves room for the fixed footer below (64px, layout.tsx).
+    // AppShellMain reserves room for the fixed footer below (64px, layout.tsx);
+    // `--page-end` (globals.css) is the air above it, as on the tour page.
     <AppShellMain>
-      <Container size="md" py="md">
+      <Container size="md" pt="md" className="pb-(--page-end)">
         {/* `BACK_ROW_GAP` also sets this column's rhythm: the cover then sits
             as far under the back row as on the other detail pages. */}
         <Stack gap={BACK_ROW_GAP}>

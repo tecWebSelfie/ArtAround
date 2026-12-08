@@ -83,13 +83,16 @@ export const UserPage = async ({
   return (
     // Rhythm: tight inside the identity block (avatar, name, @handle,
     // badges), generous between it, the bio and the tabs, so the bio reads as
-    // its own section rather than a caption of the name.
+    // its own section rather than a caption of the name. Bottom: `--page-end`
+    // (globals.css), as on the museum page; the last rail ended 12px above
+    // the screen's edge.
     <Stack
       component="main"
       mx={{ base: 'md', sm: 'xl', md: 'auto' }}
       px={{ md: 'xl' }}
       maw={{ md: 1204 }}
       mt="sm"
+      className="pb-(--page-end)"
     >
       {/* Up a level: back where the visitor came from (a tour's author, the
           marketplace), else the navigator. */}

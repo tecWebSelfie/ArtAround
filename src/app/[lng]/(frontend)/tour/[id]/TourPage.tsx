@@ -103,8 +103,11 @@ export default function TourPage({
   return (
     <>
       <AppShellMain>
-        {/* `maw` widens the `sm` container (720px) to 1140px from md only. */}
-        <Container size="sm" px="md" py="md" maw={{ md: 1140 }}>
+        {/* `maw` widens the `sm` container (720px) to 1140px from md only.
+            Bottom: `--page-end` (globals.css), not `md`: the stops timeline
+            spaces its stops ~36px apart, and a 16px end made the last stop
+            look stuck to the phone footer's actions. */}
+        <Container size="sm" px="md" pt="md" className="pb-(--page-end)" maw={{ md: 1140 }}>
           {/* `BACK_ROW_GAP` between the back row and the summary pane's
               cover, as on the museum, content and object pages. */}
           <Stack gap={BACK_ROW_GAP}>

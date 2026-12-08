@@ -85,7 +85,8 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
 
   return (
     // `maw` widens Mantine's `md` container (960px) to 1140px from md only.
-    <Container component="main" size="md" py="md" maw={{ md: 1140 }}>
+    // Bottom: `--page-end` (globals.css), the shared air under a page's last block.
+    <Container component="main" size="md" pt="md" className="pb-(--page-end)" maw={{ md: 1140 }}>
       {/* `BACK_ROW_GAP` between the back row and the cover (the media pane
           from md, the details' inline cover on phones), as on the museum,
           tour and content pages. */}
