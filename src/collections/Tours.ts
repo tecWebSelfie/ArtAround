@@ -1,3 +1,4 @@
+import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import {
   anyone,
   asId,
@@ -319,6 +320,7 @@ export const Tour: CollectionConfig = {
     delete: authorOrMuseumDirector,
   },
   hooks: {
+    beforeValidate: [serverOwnedTimestamps],
     beforeChange: [
       checkMuseumExists,
       assignAuthor,

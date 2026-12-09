@@ -1,3 +1,4 @@
+import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import { LISTED_TOURS } from '@/lib/visibility'
 import {
   APIError,
@@ -405,7 +406,7 @@ export const Museums: CollectionConfig = {
     delete: museumScoped(MUSEUM_FUNCTION_DIRECTOR),
   },
   hooks: {
-    beforeValidate: [richTextFromHtml(['description'])],
+    beforeValidate: [serverOwnedTimestamps, richTextFromHtml(['description'])],
     beforeChange: [guardCuratorMapEdits, syncMuseumObjects, syncMuseumPalette],
     afterChange: [
       appointCreatorAsDirector,

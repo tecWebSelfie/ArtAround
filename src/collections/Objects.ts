@@ -1,3 +1,4 @@
+import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import {
   anyMuseumStaff,
   anyone,
@@ -16,6 +17,7 @@ import {
   searchSyncAfterDelete,
 } from '@/lib/search/sync'
 import { relationshipIds } from '@/lib/relationship-ids'
+import { museumObjectId } from '@/lib/tour-navigation'
 import { withoutObjectNodes } from '@/lib/pascal/object-assets'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
 import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
@@ -118,6 +120,24 @@ async function refreshWorkSearchRows({
       msg: `Could not refresh work search rows for ${doc.id}`,
     })
   }
+}
+
+// A catalog object id (Mongo ObjectId), as placed on the map.
+const OBJECT_ID = /^[a-f\d]{24}$/i
+
+/**
+ * Serializes the museum-map cleanup of deleted works. Payload runs a bulk
+ * delete's afterDelete hooks (and concurrent requests) in parallel, and each
+ * would otherwise save its own copy of the map, the last write winning and
+ * resurrecting the other works' nodes. One Node process serves the app
+ * (docs/standalone-deploy.md), so an in-process queue is enough; deletions of
+ * works are rare, so one queue for every museum is fine.
+ */
+let mapCleanupQueue: Promise<unknown> = Promise.resolve()
+function withMapCleanupLock<T>(task: () => Promise<T>): Promise<T> {
+  const run = mapCleanupQueue.then(task)
+  mapCleanupQueue = run.catch(() => undefined)
+  return run
 }
 
 export const Objects: CollectionConfig = {
@@ -288,7 +308,7 @@ export const Objects: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeValidate: [uniqueWikidataId('objects')],
+    beforeValidate: [serverOwnedTimestamps, uniqueWikidataId('objects')],
     afterChange: [
       // Which contents the work lists decides whether a tour's stop is about
       // an object at all: the tours of the contents added or removed
@@ -347,29 +367,56 @@ export const Objects: CollectionConfig = {
       // Its nodes leave the museum maps that placed it: the derived
       // `museums.objects` index finds them, and the map save recomputes the
       // index, the tours' visitable stops and the search rows as any edit does.
-      async ({ req, doc }) => {
-        const { docs } = await req.payload.find({
-          collection: 'museums',
-          where: { objects: { contains: doc.id } },
-          select: { map: true },
-          depth: 0,
-          pagination: false,
-          req,
-        })
-        for (const museum of docs) {
-          const map = museum.map as { nodes?: Record<string, unknown> } | null
-          if (!map?.nodes) continue
-          const next = withoutObjectNodes({ ...map, nodes: map.nodes }, String(doc.id))
-          if (next.nodes === map.nodes) continue
-          await req.payload.update({
+      ({ req, doc }) =>
+        withMapCleanupLock(async () => {
+          // The lookup and the saves all run inside the lock, so a concurrent
+          // delete of another work has already saved its map (and the index)
+          // by the time this one reads it.
+          const { docs } = await req.payload.find({
             collection: 'museums',
-            id: museum.id,
-            data: { map: next },
+            where: { objects: { contains: doc.id } },
+            select: { map: true },
             depth: 0,
+            pagination: false,
             req,
           })
-        }
-      },
+          for (const museum of docs) {
+            const map = museum.map as { nodes?: Record<string, unknown> } | null
+            if (!map?.nodes) continue
+            // Also drop the nodes of every other work that is already gone:
+            // saving this map recomputes `museums.objects` from the works that
+            // still exist, so a sibling deleted in the same bulk request is
+            // no longer in the index and its own hook would not find the map.
+            const placed = [
+              ...new Set(
+                // `Object` is the imported payload type here, hence globalThis.
+                globalThis.Object.values(map.nodes)
+                  .map(museumObjectId)
+                  .filter((id): id is string => !!id && OBJECT_ID.test(id)),
+              ),
+            ]
+            const { docs: existing } = await req.payload.find({
+              collection: 'objects',
+              where: { id: { in: placed } },
+              select: {},
+              depth: 0,
+              pagination: false,
+              req,
+            })
+            const alive = new Set(existing.map((object) => String(object.id)))
+            let next = { ...map, nodes: map.nodes }
+            for (const id of new Set([String(doc.id), ...placed.filter((id) => !alive.has(id))]))
+              next = withoutObjectNodes(next, id)
+            if (next.nodes === map.nodes) continue
+            await req.payload.update({
+              collection: 'museums',
+              id: museum.id,
+              data: { map: next },
+              depth: 0,
+              req,
+            })
+          }
+        }),
       searchSyncAfterDelete('objects'),
       ({ req, doc }) =>
         refreshWorkSearchRows({ req, doc: { ...doc, contents: [] }, previousDoc: doc }),

@@ -72,13 +72,21 @@ function LoadedForm({ id, source }: { id: string; source: ContentSource }) {
     }: ContentFormValues) => {
       const title = values.title.trim()
       const coverId = cover && (await saveCover(cover, source.cover, 'contentImages', title))
+      // Send only what the user changed against the loaded source: a tab opened
+      // before another one (or a translation run) changed a field, e.g. made
+      // the content private, must not write its stale snapshot of that field back.
+      const changed = Object.fromEntries(
+        Object.entries(values).filter(
+          ([key, value]) => key !== 'title' && value !== source[key as keyof ContentSource],
+        ),
+      )
       return payloadSdk.update({
         collection: 'contents',
         id,
         locale: SOURCE_LOCALE,
         data: {
-          ...values,
-          title,
+          ...changed,
+          ...(title !== source.title && { title }),
           // Only a changed body goes back through the HTML → Lexical
           // conversion, so a metadata-only save never rewrites the text.
           ...(bodyHTML !== source.bodyHTML && { bodyHTML }),
