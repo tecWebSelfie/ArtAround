@@ -46,6 +46,41 @@
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
     }
   },
+  "Q1093113": {
+    "id": "Q1093113",
+    "labels": {
+      "fr": { "value": "Vénus Victrix" },
+      "en": { "value": "Venus Victrix" },
+      "it": { "value": "Paolina Borghese Bonaparte come Venere Vincitrice" },
+      "de": { "value": "Venus Victrix" },
+      "nl": { "value": "Venus Victrix" },
+      "sv": { "value": "Venus Victrix" },
+      "es": { "value": "Venus Victrix" },
+      "lt": { "value": "Venera Viktriks" },
+      "pt": { "value": "Venus Victrix" },
+      "da": { "value": "Venus Victrix" },
+      "sl": { "value": "Venus Victrix (Canova)" },
+      "hr": { "value": "Venus Victrix (Canova)" },
+      "ro": { "value": "Venus Victrix" }
+    },
+    "descriptions": {
+      "nl": { "value": "sculptuur van Antonio Canova" },
+      "de": {
+        "value": "Skulptur und Porträt der Pauline Bonaparte von Antonio Canova in der Galleria Borghese in Rom"
+      },
+      "en": { "value": "neo-Classical portrait sculpture of Pauline Bonaparte by Antonio Canova" },
+      "fr": { "value": "sculpture d'Antonio Canova" },
+      "it": { "value": "scultura di Antonio Canova" },
+      "da": { "value": "nyklassisk portrætskulptur af Pauline Bonaparte af Antonio Canova" },
+      "es": { "value": "Escultura de Antonio Canova" },
+      "sv": { "value": "skulptur" },
+      "ro": { "value": "sculptură de Antonio Canova" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q5547" } } }, "rank": "normal" }],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q14378" } } }, "rank": "normal" }]
+    }
+  },
   "Q1103801": {
     "id": "Q1103801",
     "labels": {
@@ -79,6 +114,64 @@
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q1474884" } } }, "rank": "normal" }]
     }
   },
+  "Q113686714": {
+    "id": "Q113686714",
+    "labels": {
+      "it": { "value": "Bronzo A" },
+      "en": { "value": "Bronze A" },
+      "el": { "value": "Πολεμιστής Α" }
+    },
+    "descriptions": {
+      "it": { "value": "uno dei due Bronzi di Riace" },
+      "en": { "value": "one of the two Riace warriors" },
+      "el": { "value": "ένα από τα δύο αγάλματα των πολεμιστών του Ριάτσε" }
+    }
+  },
+  "Q113686741": {
+    "id": "Q113686741",
+    "labels": {
+      "it": { "value": "Bronzo B" },
+      "en": { "value": "Bronze B" },
+      "el": { "value": "Πολεμιστής Β" }
+    },
+    "descriptions": {
+      "it": { "value": "uno dei due Bronzi di Riace" },
+      "en": { "value": "one of the two Riace warriors" },
+      "el": { "value": "ένα από τα δύο αγάλματα των πολεμιστών του Ριάτσε" }
+    }
+  },
+  "Q1199809": {
+    "id": "Q1199809",
+    "labels": {
+      "fr": { "value": "Le Quart-État" },
+      "en": { "value": "The Fourth Estate" },
+      "de": { "value": "Der vierte Stand" },
+      "it": { "value": "Il quarto stato" },
+      "es": { "value": "El Cuarto Estado" },
+      "nl": { "value": "The Fourth Estate" },
+      "pt": { "value": "O Quarto Estado" }
+    },
+    "descriptions": {
+      "it": { "value": "dipinto di Giuseppe Pellizza da Volpedo" },
+      "fr": { "value": "tableau de Giuseppe Pellizza" },
+      "nl": { "value": "schilderij van Giuseppe Pellizza da Volpedo" },
+      "en": { "value": "picture painted by Giuseppe Pellizza da Volpedo in 1901" },
+      "pt": { "value": "pintura a óleo sobre tela de Giuseppe Pellizza da Volpedo em 1901" },
+      "de": { "value": "Gemälde von Giuseppe Pellizza da Volpedo" },
+      "sv": { "value": "målning av Giuseppe Pellizza da Volpedo" },
+      "hu": { "value": "Giuseppe Pellizza da Volpedo festménye" },
+      "es": { "value": "cuadro de Giuseppe Pellizza da Volpedo" },
+      "da": { "value": "maleri af Giuseppe Pellizza da Volpedo" },
+      "ro": { "value": "pictură de Giuseppe Pellizza da Volpedo" },
+      "pl": { "value": "obraz Giuseppe Pellizza da Volpedo" }
+    },
+    "claims": {
+      "P170": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q1528580" } } }, "rank": "normal" }
+      ],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q933661" } } }, "rank": "normal" }]
+    }
+  },
   "Q122831858": {
     "id": "Q122831858",
     "labels": { "en": { "value": "Portrait of the Artist's Mother" } },
@@ -94,6 +187,55 @@
     "claims": {
       "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q380553" } } }, "rank": "normal" }],
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q891532" } } }, "rank": "normal" }]
+    }
+  },
+  "Q131808": {
+    "id": "Q131808",
+    "labels": {
+      "pl": { "value": "manieryzm" },
+      "es": { "value": "manierismo" },
+      "hu": { "value": "manierizmus" },
+      "et": { "value": "Manerism" },
+      "el": { "value": "Μανιερισμός" },
+      "nl": { "value": "maniërisme" },
+      "sv": { "value": "Manierism" },
+      "pt": { "value": "maneirismo" },
+      "fi": { "value": "Manierismi" },
+      "hr": { "value": "manirizam" },
+      "da": { "value": "Manierisme" },
+      "fr": { "value": "maniérisme" },
+      "lv": { "value": "manierisms" },
+      "it": { "value": "manierismo" },
+      "de": { "value": "Manierismus" },
+      "en": { "value": "Mannerism" },
+      "sk": { "value": "manierizmus" },
+      "ro": { "value": "Manierism" },
+      "sl": { "value": "manierizem" },
+      "cs": { "value": "manýrismus" },
+      "bg": { "value": "Маниеризъм" },
+      "lt": { "value": "manierizmas" },
+      "ga": { "value": "gothaíochas" },
+      "mt": { "value": "Manjeriżmu" }
+    },
+    "descriptions": {
+      "en": { "value": "style of European art" },
+      "fr": { "value": "mouvement artistique du XVIe au premier tiers du XVIIe siècle en Italie" },
+      "de": { "value": "Stil und Epoche in der europäischen Kunst des 16. und 17. Jahrhunderts" },
+      "it": { "value": "corrente artistica del XVI secolo" },
+      "es": { "value": "denominación historiográfica de un periodo y estilo artístico" },
+      "cs": { "value": "evropský umělecký směr" },
+      "nl": { "value": "kunststijl die volgde op de hoogrenaissance" },
+      "pl": { "value": "styl w sztuce europejskiej (XVI w.)" },
+      "pt": { "value": "Estilo artístico do século XVI" },
+      "fi": { "value": "myöhäisrenessanssin taiteen suuntaus" },
+      "sl": {
+        "value": "poznorenesančno umetniško gibanje ob koncu 16. in v prvi tretjini 17. stoletja v Italiji"
+      },
+      "ro": {
+        "value": "stil artistic și arhitectural din anii 1890 până în 1915, bazat pe forme vegetale sinuoase și arta japoneză"
+      },
+      "sv": { "value": "stildefinition inom konstens historia" },
+      "bg": { "value": "период в историята на изобразителното изкуство" }
     }
   },
   "Q132147993": {
@@ -120,6 +262,58 @@
     "descriptions": { "it": { "value": "dipinto del Guercino" } },
     "claims": {
       "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q334262" } } }, "rank": "normal" }]
+    }
+  },
+  "Q14378": {
+    "id": "Q14378",
+    "labels": {
+      "en": { "value": "Neoclassicism" },
+      "de": { "value": "Klassizismus" },
+      "it": { "value": "neoclassicismo" },
+      "fr": { "value": "néo-classicisme" },
+      "bg": { "value": "Неокласицизъм" },
+      "cs": { "value": "neoklasicismus" },
+      "da": { "value": "nyklassicisme" },
+      "es": { "value": "neoclasicismo" },
+      "hr": { "value": "Neoklasicizam" },
+      "lt": { "value": "neoklasika" },
+      "nl": { "value": "neoclassicisme" },
+      "pl": { "value": "neoklasycyzm" },
+      "pt": { "value": "neoclassicismo" },
+      "ro": { "value": "neoclasicism" },
+      "sk": { "value": "Neoklasicizmus" },
+      "sl": { "value": "klasicizem" },
+      "sv": { "value": "nyklassicism" },
+      "hu": { "value": "klasszicizmus" },
+      "ga": { "value": "nuachlasaiceachas" },
+      "fi": { "value": "uusklassismi" },
+      "et": { "value": "uusklassitsism" },
+      "el": { "value": "νεοκλασσικισμός" },
+      "lv": { "value": "neoklasicisms" }
+    },
+    "descriptions": {
+      "en": { "value": "Western cultural movement inspired by ancient Greece and Rome" },
+      "it": { "value": "movimento culturale e artistico ispirato al mondo classico greco-romano" },
+      "fr": { "value": "mouvement artistique" },
+      "de": { "value": "kunstgeschichtliche Epoche" },
+      "pt": { "value": "movimento artístico" },
+      "fi": { "value": "jonkin klassisen tyylin uudistunut tai nykyaikainen muoto" },
+      "da": { "value": "kunstretning i 1700- og 1800-tallet" },
+      "lv": {
+        "value": "mākslas virziens, kam raksturīgs dažādu mākslas virzienu sakopojums un klasicisma formu un sižetu izmantošana"
+      },
+      "cs": { "value": "umělecký směr" },
+      "es": { "value": "movimiento artístico" },
+      "sv": { "value": "konstart" },
+      "pl": {
+        "value": "nurt artystyczny i styl architektoniczny inspirowany starożytną sztuką Greków i Rzymian"
+      },
+      "nl": { "value": "kunststroming" },
+      "sl": {
+        "value": "zahodno umetnostnozgodovinsko obdobje med letoma 1770 in 1840, ki se je zgledovalo po klasičnem grško-rimskem svetu"
+      },
+      "hu": { "value": "művészettörténeti stílus" },
+      "ro": { "value": "mișcarea culturală occidentală inspirată de Grecia antică și Roma" }
     }
   },
   "Q1474884": {
@@ -159,6 +353,116 @@
       "sv": { "value": "konstnärligt stilbildande epok" }
     }
   },
+  "Q152797": {
+    "id": "Q152797",
+    "labels": {
+      "bg": { "value": "Умберто Бочони" },
+      "cs": { "value": "Umberto Boccioni" },
+      "da": { "value": "Umberto Boccioni" },
+      "de": { "value": "Umberto Boccioni" },
+      "el": { "value": "Ουμπέρτο Μποτσιόνι" },
+      "en": { "value": "Umberto Boccioni" },
+      "es": { "value": "Umberto Boccioni" },
+      "et": { "value": "Umberto Boccioni" },
+      "fi": { "value": "Umberto Boccioni" },
+      "fr": { "value": "Umberto Boccioni" },
+      "ga": { "value": "Umberto Boccioni" },
+      "hr": { "value": "Umberto Boccioni" },
+      "hu": { "value": "Umberto Boccioni" },
+      "it": { "value": "Umberto Boccioni" },
+      "lt": { "value": "Umberto Boccioni" },
+      "nl": { "value": "Umberto Boccioni" },
+      "pl": { "value": "Umberto Boccioni" },
+      "pt": { "value": "Umberto Boccioni" },
+      "ro": { "value": "Umberto Boccioni" },
+      "sl": { "value": "Umberto Boccioni" },
+      "sv": { "value": "Umberto Boccioni" }
+    },
+    "descriptions": {
+      "it": { "value": "pittore e scultore italiano (1882-1916)" },
+      "fr": { "value": "peintre et sculpteur futuriste italien" },
+      "de": { "value": "italienischer Maler und Bildhauer" },
+      "en": { "value": "Italian painter and sculptor (1882-1916)" },
+      "es": { "value": "pintor y escultor italiano" },
+      "hu": { "value": "olasz festő és szobrász, a futurizmus képviselője" },
+      "nl": { "value": "kunstschilder uit Koninkrijk Italië (1882-1916)" },
+      "cs": { "value": "italský malíř a sochař" },
+      "ga": { "value": "péintéir agus dealbhóir Iodálach (1882-1916)" },
+      "hr": { "value": "talijanski slikar i kipar" },
+      "el": { "value": "Ιταλός ζωγράφος" },
+      "sv": { "value": "italiensk bildkonstnär" },
+      "da": { "value": "italiensk maler og billedhugger (1882–1916)" },
+      "ro": { "value": "pictor și sculptor italian" }
+    },
+    "claims": {
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q131221" } } }, "rank": "normal" }]
+    }
+  },
+  "Q1528580": {
+    "id": "Q1528580",
+    "labels": {
+      "fr": { "value": "Giuseppe Pellizza" },
+      "en": { "value": "Giuseppe Pellizza da Volpedo" },
+      "de": { "value": "Giuseppe Pellizza da Volpedo" },
+      "it": { "value": "Giuseppe Pellizza da Volpedo" },
+      "es": { "value": "Giuseppe Pellizza da Volpedo" },
+      "nl": { "value": "Giuseppe Pellizza da Volpedo" },
+      "cs": { "value": "Giuseppe Pellizza da Volpedo" },
+      "pl": { "value": "Giuseppe Pellizza da Volpedo" },
+      "pt": { "value": "Giuseppe Pellizza da Volpedo" },
+      "sl": { "value": "Giuseppe Pellizza da Volpedo" },
+      "da": { "value": "Giuseppe Pellizza da Volpedo" },
+      "sv": { "value": "Giuseppe Pellizza da Volpedo" },
+      "el": { "value": "Τζουζέπε Πελίτσα" },
+      "ro": { "value": "Giuseppe Pellizza da Volpedo" }
+    },
+    "descriptions": {
+      "it": { "value": "pittore italiano" },
+      "fr": { "value": "peintre italien" },
+      "de": { "value": "Maler und Vertreter des italienischen Realismus" },
+      "en": { "value": "Italian painter (1868-1907)" },
+      "nl": { "value": "Italiaans kunstschilder (1868-1907)" },
+      "es": { "value": "pintor italiano" },
+      "ro": { "value": "pictor italian" },
+      "et": { "value": "Itaalia maalikunstnik" },
+      "da": { "value": "italiensk maler (1868–1907)" }
+    },
+    "claims": {
+      "P135": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q200034" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q2487023" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q164800" } } }, "rank": "normal" }
+      ]
+    }
+  },
+  "Q1580145": {
+    "id": "Q1580145",
+    "labels": {
+      "es": { "value": "escultura helenística" },
+      "it": { "value": "scultura ellenistica" },
+      "pt": { "value": "escultura helenística" },
+      "fr": { "value": "sculpture hellénistique" },
+      "en": { "value": "Hellenistic sculpture" },
+      "nl": { "value": "Hellenistische beeldhouwkunst" },
+      "de": { "value": "hellenistische Skulptur" },
+      "da": { "value": "hellenistisk skulptur" },
+      "pl": { "value": "rzeźba w okresie hellenistycznym" },
+      "bg": { "value": "елинистична скулптура" },
+      "ro": { "value": "sculptura elenistică" },
+      "sv": { "value": "hellenistisk skulptur" },
+      "cs": { "value": "helénistická socha" },
+      "fi": { "value": "Hellenistinen kuvanveisto" },
+      "sl": { "value": "helenistično kiparstvo" },
+      "ga": { "value": "dealbhóireacht Heilléanaíoch" },
+      "lv": { "value": "Hellēnisma tēlniecība" },
+      "el": { "value": "γλυπτική της ελληνιστικής περιόδου" }
+    },
+    "descriptions": {
+      "it": { "value": "scultura dell'età ellenistica" },
+      "en": { "value": "sculpture of the Hellenistic culture of antiquity" },
+      "nl": { "value": "kunststroming" }
+    }
+  },
   "Q16038421": {
     "id": "Q16038421",
     "labels": {
@@ -189,6 +493,98 @@
       "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q260057" } } }, "rank": "normal" }]
     }
   },
+  "Q160538": {
+    "id": "Q160538",
+    "labels": {
+      "pl": { "value": "Giovanni Lorenzo Bernini" },
+      "es": { "value": "Gian Lorenzo Bernini" },
+      "hu": { "value": "Giovanni Lorenzo Bernini" },
+      "et": { "value": "Gian Lorenzo Bernini" },
+      "el": { "value": "Τζαν Λορέντσο Μπερνίνι" },
+      "sv": { "value": "Giovanni Lorenzo Bernini" },
+      "nl": { "value": "Gian Lorenzo Bernini" },
+      "pt": { "value": "Gian Lorenzo Bernini" },
+      "fi": { "value": "Gian Lorenzo Bernini" },
+      "hr": { "value": "Gian Lorenzo Bernini" },
+      "da": { "value": "Giovanni Lorenzo Bernini" },
+      "fr": { "value": "Le Bernin" },
+      "lv": { "value": "Džovanni Lorenco Bernīni" },
+      "it": { "value": "Gian Lorenzo Bernini" },
+      "de": { "value": "Gian Lorenzo Bernini" },
+      "en": { "value": "Gian Lorenzo Bernini" },
+      "sk": { "value": "Gian Lorenzo Bernini" },
+      "ro": { "value": "Gian Lorenzo Bernini" },
+      "sl": { "value": "Gian Lorenzo Bernini" },
+      "cs": { "value": "Gian Lorenzo Bernini" },
+      "bg": { "value": "Джовани Лоренцо Бернини" },
+      "lt": { "value": "Gian Lorenzo Bernini" },
+      "ga": { "value": "Gian Lorenzo Bernini" }
+    },
+    "descriptions": {
+      "it": { "value": "scultore, architetto e pittore italiano (1598-1680)" },
+      "de": { "value": "italienischer Bildhauer und Architekt (1598–1680)" },
+      "en": { "value": "Italian sculptor and architect (1598–1680)" },
+      "pl": { "value": "włoski rzeźbiarz, architekt i malarz (1598–1680)" },
+      "fr": { "value": "sculpteur, architecte et peintre italien du XVIe siècle (1598–1680)" },
+      "nl": { "value": "Italiaans beeldhouwer, architect en schilder (1598–1680)" },
+      "hu": { "value": "olasz szobrász, építész" },
+      "cs": { "value": "italský barokní architekt, sochař a malíř" },
+      "fi": { "value": "italialainen kuvanveistäjä ja taidemaalari" },
+      "es": { "value": "artista italiano" },
+      "et": { "value": "Itaalia kunstnik" },
+      "ro": { "value": "sculptor, arhitect și pictor italian (1598–1680)" },
+      "ga": { "value": "ealaíontóir Iodálach" },
+      "sv": {
+        "value": "italiensk skulptör, arkitekt, målare och scendekoratör under barockepoken"
+      },
+      "el": { "value": "Ιταλός γλύπτης και αρχιτέκτονας" },
+      "da": { "value": "italiensk billedhugger og arkitekt (1598–1680)" }
+    },
+    "claims": {
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+    }
+  },
+  "Q192222": {
+    "id": "Q192222",
+    "labels": {
+      "pl": { "value": "Lizyp" },
+      "fr": { "value": "Lysippe" },
+      "es": { "value": "Lisipo" },
+      "hu": { "value": "Lüszipposz" },
+      "it": { "value": "Lisippo" },
+      "de": { "value": "Lysipp" },
+      "el": { "value": "Λύσιππος" },
+      "nl": { "value": "Lysippus van Sicyon" },
+      "sv": { "value": "Lysippos" },
+      "pt": { "value": "Lísipo" },
+      "sk": { "value": "Lysippos" },
+      "en": { "value": "Lysippos" },
+      "fi": { "value": "Lysippos" },
+      "sl": { "value": "Lizip" },
+      "cs": { "value": "Lysippos" },
+      "bg": { "value": "Лизип" },
+      "hr": { "value": "Lizip" },
+      "lt": { "value": "Lisipas" },
+      "da": { "value": "Lysippos" },
+      "ro": { "value": "Lysippos" }
+    },
+    "descriptions": {
+      "de": { "value": "griechischer Bildhauer" },
+      "el": { "value": "αρχαίος Έλληνας γλύπτης" },
+      "fr": { "value": "sculpteur et bronzier grec du IVe siècle av. J.-C" },
+      "en": { "value": "4th-century BC Greek sculptor" },
+      "it": { "value": "scultore e bronzista greco antico" },
+      "nl": { "value": "beeldhouwer uit Sicyon (-389--299)" },
+      "es": { "value": "escultor clásico griego" },
+      "fi": { "value": "antiikin kreikkalainen kuvanveistäjä" },
+      "ro": { "value": "sculptor antic grec" },
+      "hu": { "value": "ókori görög szobrász" },
+      "sl": { "value": "starogrški kipar v 4. stol. pr. n. št." },
+      "sv": { "value": "grekisk skulptör" },
+      "cs": { "value": "řecký sochař" },
+      "da": { "value": "græsk billedhugger" }
+    }
+  },
   "Q19966583": {
     "id": "Q19966583",
     "labels": {
@@ -216,6 +612,53 @@
     "claims": {
       "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q7824" } } }, "rank": "normal" }],
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q891532" } } }, "rank": "normal" }]
+    }
+  },
+  "Q21141606": {
+    "id": "Q21141606",
+    "labels": {
+      "en": { "value": "Equestrian statues of Dioscuri" },
+      "fr": { "value": "Statues équestres des Dioscures" },
+      "it": { "value": "Dioscuri di Locri" }
+    },
+    "descriptions": {
+      "en": { "value": "Group of statues in Reggio Calabria, Italy" },
+      "fr": { "value": "Statues à Reggio de Calabre, Italie" },
+      "it": { "value": "Gruppo di statue a Reggio Calabria" }
+    }
+  },
+  "Q2352789": {
+    "id": "Q2352789",
+    "labels": {
+      "pt": { "value": "O Rapto de Proserpina" },
+      "pl": { "value": "Pluton i Prozerpina" },
+      "es": { "value": "El rapto de Proserpina" },
+      "en": { "value": "The Rape of Proserpina" },
+      "it": { "value": "Ratto di Proserpina" },
+      "nl": { "value": "Pluto en Proserpina" },
+      "fr": { "value": "L'Enlèvement de Proserpine" },
+      "lv": { "value": "SAR" },
+      "de": { "value": "Der Raub der Persephone" },
+      "lt": { "value": "Prozerpinos pagrobimas" },
+      "ro": { "value": "Răpirea Proserpinei" },
+      "sl": { "value": "Ugrabitev Perzefone" },
+      "da": { "value": "Proserpinas rov" }
+    },
+    "descriptions": {
+      "fr": { "value": "sculpture de Gian Lorenzo Bernini" },
+      "nl": { "value": "sculptuur van Gian Lorenzo Bernini" },
+      "en": { "value": "sculpture by Gian Lorenzo Bernini" },
+      "de": { "value": "Skulptur von Gian Lorenzo Bernini in der Galleria Borghese in Rom" },
+      "it": { "value": "scultura di Gian Lorenzo Bernini" },
+      "es": { "value": "escultura de Gian Lorenzo Bernini" },
+      "sl": { "value": "skulptura Gian Lorenza Berninija v galeriji Borgehese v Rimu" },
+      "pl": { "value": "barokowa rzeźba" },
+      "da": { "value": "skulptur af Giovanni Lorenzo Bernini" },
+      "ro": { "value": "sculptură de Gian Lorenzo Bernini" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q160538" } } }, "rank": "normal" }],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
     }
   },
   "Q2448678": {
@@ -298,7 +741,8 @@
       "da": { "value": "Vitale da Bologna" },
       "el": { "value": "Βιτάλε ντα Μπολόνια" },
       "fi": { "value": "Vitale da Bologna" },
-      "pl": { "value": "Vitale da Bologna" }
+      "pl": { "value": "Vitale da Bologna" },
+      "cs": { "value": "Vitale z Bologny" }
     },
     "descriptions": {
       "en": { "value": "Italian painter (1289–1359)" },
@@ -310,7 +754,8 @@
       "ro": { "value": "pictor italian" },
       "et": { "value": "Itaalia maalikunstnik" },
       "el": { "value": "Ιταλός ζωγράφος" },
-      "pl": { "value": "włoski malarz (1289–1359)" }
+      "pl": { "value": "włoski malarz (1289–1359)" },
+      "cs": { "value": "italský malíř" }
     }
   },
   "Q260057": {
@@ -347,6 +792,43 @@
       "cs": { "value": "italský malíř" },
       "el": { "value": "Ιταλός ζωγράφος" },
       "sv": { "value": "italiensk målare och guldsmed" }
+    }
+  },
+  "Q2610936": {
+    "id": "Q2610936",
+    "labels": {
+      "pt": { "value": "Rapaz com Cesto de Frutas" },
+      "pl": { "value": "Chłopiec z koszem owoców" },
+      "fr": { "value": "Garçon avec un panier de fruits" },
+      "en": { "value": "Boy with a Basket of Fruit" },
+      "es": { "value": "Niño con un cesto de frutas" },
+      "it": { "value": "Fanciullo con canestro di frutta" },
+      "nl": { "value": "Jongen met een fruitmand" },
+      "de": { "value": "Knabe mit Fruchtkorb" },
+      "fi": { "value": "Poika ja hedelmäkori" },
+      "sl": { "value": "Deček s košaro sadja" },
+      "sv": { "value": "Ung man med fruktkorg" },
+      "da": { "value": "Dreng med frugtkurv" },
+      "ro": { "value": "Băiat cu un coș cu fructe" }
+    },
+    "descriptions": {
+      "fr": { "value": "tableau du Caravage" },
+      "en": { "value": "painting by Caravaggio" },
+      "nl": { "value": "schilderij van Caravaggio" },
+      "es": { "value": "cuadro de Caravaggio" },
+      "it": { "value": "dipinto di Caravaggio" },
+      "de": { "value": "Gemälde von Caravaggio" },
+      "pt": { "value": "pintura de Caravaggio" },
+      "sv": { "value": "målning av Caravaggio" },
+      "hu": { "value": "Caravaggio festménye" },
+      "da": { "value": "maleri af Michelangelo di Caravaggio" },
+      "ro": { "value": "pictură de Caravaggio" },
+      "pl": { "value": "obraz Caravaggia" },
+      "fi": { "value": "Caravaggion maalaus" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q42207" } } }, "rank": "normal" }],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q6076361" } } }, "rank": "normal" }]
     }
   },
   "Q27345212": {
@@ -552,6 +1034,100 @@
       "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q316269" } } }, "rank": "normal" }]
     }
   },
+  "Q374591": {
+    "id": "Q374591",
+    "labels": {
+      "hu": { "value": "Farnese-Hercules" },
+      "de": { "value": "Herkules Farnese" },
+      "el": { "value": "Ηρακλής του Λύσιππου" },
+      "en": { "value": "Farnese Hercules" },
+      "es": { "value": "Hércules Farnesio" },
+      "fr": { "value": "Hercule Farnèse" },
+      "it": { "value": "Ercole Farnese" },
+      "lt": { "value": "Farnezės Herkulis" },
+      "pl": { "value": "Herakles Farnezyjski" },
+      "nl": { "value": "Hercules Farnese" },
+      "sl": { "value": "Heraklej pri počitku" },
+      "bg": { "value": "Херкулес Фарнезе" },
+      "pt": { "value": "Hércules Farnésio" },
+      "hr": { "value": "Farneški Herkul" },
+      "da": { "value": "Herkules Farnese" },
+      "ro": { "value": "Hercule Farnese" }
+    },
+    "descriptions": {
+      "en": { "value": "ancient statue of Hercules in the National Archaeological Museum, Naples" },
+      "bg": { "value": "скулптура от Гликон от Атина" },
+      "it": { "value": "scultura nel Museo archeologico nazionale di Napoli" },
+      "de": { "value": "Statue von Glykon von Athen, National Archaeological Museum, Neapel" },
+      "es": {
+        "value": "escultura de Glykon de Atenas, copia de un perdido original en bronce atribuido a Lisipo"
+      },
+      "el": { "value": "αρχαίο άγαλμα του Ηρακλή στο Εθνικό Αρχαιολογικό Μουσείο της Νάπολης" },
+      "da": { "value": "antik statue af Herkules udført af Glykon" },
+      "ro": { "value": "statuie antică a lui Hercule de Glykon" }
+    },
+    "claims": {
+      "P170": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q707097" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q192222" } } }, "rank": "normal" }
+      ],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q1580145" } } }, "rank": "normal" }]
+    }
+  },
+  "Q37853": {
+    "id": "Q37853",
+    "labels": {
+      "pl": { "value": "barok" },
+      "es": { "value": "barroco" },
+      "hu": { "value": "barokk" },
+      "et": { "value": "barokk" },
+      "el": { "value": "μπαρόκ" },
+      "nl": { "value": "barok" },
+      "sv": { "value": "barocken" },
+      "pt": { "value": "barroco" },
+      "fi": { "value": "barokki" },
+      "hr": { "value": "barok" },
+      "da": { "value": "barokken" },
+      "fr": { "value": "baroque" },
+      "lv": { "value": "baroks" },
+      "it": { "value": "barocco" },
+      "de": { "value": "Barock" },
+      "en": { "value": "Baroque" },
+      "sk": { "value": "barok" },
+      "ro": { "value": "baroc" },
+      "sl": { "value": "barok" },
+      "cs": { "value": "baroko" },
+      "bg": { "value": "Барок" },
+      "lt": { "value": "Barokas" },
+      "ga": { "value": "Barócach" },
+      "mt": { "value": "Barokk" }
+    },
+    "descriptions": {
+      "de": { "value": "Epoche der europäischen Kunstgeschichte" },
+      "nl": { "value": "stijlperiode (17e–18e eeuw)" },
+      "en": { "value": "cultural movement, starting around 1600" },
+      "fr": { "value": "mouvement artistique" },
+      "cs": { "value": "umělecký směr" },
+      "es": { "value": "período de la historia en la cultura occidental" },
+      "it": { "value": "movimento culturale" },
+      "hu": {
+        "value": "stílustörténeti korszak, a XVII–XVIII. század építészetének és művészetének meghatározó irányzata"
+      },
+      "pl": { "value": "kierunek w kulturze europejskiej, od końca XVI w. do XVIII w." },
+      "lt": {
+        "value": "XVII a. – XVIII a. I pusės kultūros epocha ir meno kryptis, plitusi Europoje ir Lotynų Amerikoje"
+      },
+      "sk": { "value": "umelecký sloh" },
+      "sv": { "value": "konstart" },
+      "fi": { "value": "länsimainen taidesuuntaus 1600-luvulla" },
+      "sl": { "value": "evropski umetnostni slog, začetek prb. 1600" },
+      "mt": { "value": "moviment kulturali" },
+      "pt": { "value": "movimento artístico" },
+      "ro": {
+        "value": "stil artistic din Europa și coloniile europenilor, inspirat de Roma antică, circa 1600–1750"
+      }
+    }
+  },
   "Q380553": {
     "id": "Q380553",
     "labels": {
@@ -594,6 +1170,44 @@
     },
     "claims": {
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+    }
+  },
+  "Q3827470": {
+    "id": "Q3827470",
+    "labels": {
+      "es": { "value": "mosaico helenístico" },
+      "en": { "value": "Hellenistic mosaic" },
+      "it": { "value": "mosaico ellenistico" }
+    },
+    "descriptions": {
+      "en": { "value": "style of mosaic from the Hellenistic period" },
+      "es": { "value": "estilo de obra del período helenístico" }
+    }
+  },
+  "Q3830575": {
+    "id": "Q3830575",
+    "labels": {
+      "it": { "value": "Leone di San Marco" },
+      "fr": { "value": "Lion de saint Marc" },
+      "nl": { "value": "Lion de saint Marc" },
+      "en": { "value": "Lion of Saint Mark" }
+    },
+    "descriptions": {
+      "nl": { "value": "schilderij van Vittore Carpaccio" },
+      "fr": { "value": "peinture de Vittore Carpaccio" },
+      "en": { "value": "painting by Vittore Carpaccio" },
+      "it": { "value": "dipinto di Vittore Carpaccio" },
+      "es": { "value": "cuadro de Vittore Carpaccio" },
+      "de": { "value": "Gemälde von Vittore Carpaccio" },
+      "pt": { "value": "pintura de Vittore Carpaccio" },
+      "sv": { "value": "målning av Vittore Carpaccio" },
+      "hu": { "value": "Vittore Carpaccio festménye" },
+      "da": { "value": "maleri af Vittore Carpaccio" },
+      "ro": { "value": "pictură de Vittore Carpaccio" },
+      "pl": { "value": "obraz Vittore Carpaccio" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q5581" } } }, "rank": "normal" }]
     }
   },
   "Q3842737": {
@@ -681,6 +1295,79 @@
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q979160" } } }, "rank": "normal" }]
     }
   },
+  "Q3985164": {
+    "id": "Q3985164",
+    "labels": {
+      "en": { "value": "Head of a Philosopher" },
+      "it": { "value": "Testa del Filosofo" },
+      "es": { "value": "Cabeza de filósofo" }
+    },
+    "descriptions": {
+      "de": { "value": "Skulptur von Griechen" },
+      "en": { "value": "Greek sculpture fragment" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q539051" } } }, "rank": "normal" }]
+    }
+  },
+  "Q42207": {
+    "id": "Q42207",
+    "labels": {
+      "pl": { "value": "Caravaggio" },
+      "es": { "value": "Caravaggio" },
+      "hu": { "value": "Caravaggio" },
+      "et": { "value": "Michelangelo Caravaggio" },
+      "el": { "value": "Καραβάτζο" },
+      "mt": { "value": "Michelangelo Merisi da Caravaggio" },
+      "ga": { "value": "Caravaggio" },
+      "nl": { "value": "Caravaggio" },
+      "sv": { "value": "Caravaggio" },
+      "pt": { "value": "Caravaggio" },
+      "fi": { "value": "Caravaggio" },
+      "hr": { "value": "Caravaggio" },
+      "da": { "value": "Caravaggio" },
+      "fr": { "value": "Le Caravage" },
+      "lv": { "value": "Karavadžo" },
+      "it": { "value": "Caravaggio" },
+      "de": { "value": "Michelangelo Merisi da Caravaggio" },
+      "en": { "value": "Caravaggio" },
+      "sk": { "value": "Michelangelo Merisi da Caravaggio" },
+      "ro": { "value": "Caravaggio" },
+      "cs": { "value": "Caravaggio" },
+      "bg": { "value": "Микеланджело да Караваджо" },
+      "lt": { "value": "Michelangelo Merisi da Caravaggio" },
+      "sl": { "value": "Caravaggio" }
+    },
+    "descriptions": {
+      "de": { "value": "italienischer Maler (1571–1610)" },
+      "it": { "value": "pittore italiano (1571-1610)" },
+      "fr": { "value": "peintre italien (1571–1610)" },
+      "es": { "value": "pintor italiano" },
+      "en": { "value": "Italian painter (1571–1610)" },
+      "nl": { "value": "Italiaans kunstschilder (1571–1610)" },
+      "cs": { "value": "italský malíř" },
+      "el": { "value": "Ιταλός ζωγράφος" },
+      "fi": { "value": "italialainen taidemaalari" },
+      "ro": { "value": "pictor italian (1571–1610)" },
+      "pl": { "value": "włoski malarz (1571–1610)" },
+      "et": { "value": "Itaalia maalikunstnik" },
+      "sk": { "value": "taliansky barokový maliar" },
+      "sv": { "value": "italiensk barockmålare" },
+      "hu": { "value": "itáliai festő" },
+      "bg": { "value": "италиански художник" },
+      "pt": { "value": "pintor italiano" },
+      "ga": { "value": "péintéir Iodálach" },
+      "sl": { "value": "italijanski slikar (1571–1610)" },
+      "lv": { "value": "itāliešu mākslinieks" },
+      "da": { "value": "italiensk maler (1571–1610)" }
+    },
+    "claims": {
+      "P135": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q128168" } } }, "rank": "normal" }
+      ]
+    }
+  },
   "Q454892": {
     "id": "Q454892",
     "labels": {
@@ -715,6 +1402,31 @@
       "sv": { "value": "italiensk ungrennässansmålare, ca 1435-1477" },
       "hu": { "value": "olasz festő ((1436-1477)" },
       "pt": { "value": "pintor italiano" }
+    }
+  },
+  "Q46998093": {
+    "id": "Q46998093",
+    "labels": {
+      "it": { "value": "Elasticità" },
+      "fr": { "value": "L'Élasticité" },
+      "en": { "value": "Elastic" }
+    },
+    "descriptions": {
+      "it": { "value": "Quadro di Umberto Boccioni" },
+      "nl": { "value": "schilderij van Umberto Boccioni" },
+      "de": { "value": "Gemälde von Umberto Boccioni" },
+      "en": { "value": "painting by Umberto Boccioni" },
+      "fr": { "value": "tableau d'Umberto Boccioni" },
+      "pt": { "value": "pintura de Umberto Boccioni" },
+      "sv": { "value": "målning av Umberto Boccioni" },
+      "hu": { "value": "Umberto Boccioni festménye" },
+      "es": { "value": "cuadro de Umberto Boccioni" },
+      "da": { "value": "maleri af Umberto Boccioni" },
+      "ro": { "value": "pictură de Umberto Boccioni" },
+      "pl": { "value": "obraz Umberto Boccioni" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q152797" } } }, "rank": "normal" }]
     }
   },
   "Q47551": {
@@ -771,6 +1483,168 @@
       ]
     }
   },
+  "Q539051": {
+    "id": "Q539051",
+    "labels": {
+      "de": { "value": "Griechen" },
+      "bg": { "value": "гърци" },
+      "cs": { "value": "Řekové" },
+      "da": { "value": "Grækerne" },
+      "el": { "value": "Έλληνες" },
+      "en": { "value": "Greeks" },
+      "et": { "value": "kreeklased" },
+      "fi": { "value": "kreikkalaiset" },
+      "fr": { "value": "Grecs" },
+      "hr": { "value": "Grci" },
+      "hu": { "value": "görögök" },
+      "it": { "value": "Greci" },
+      "lt": { "value": "Graikai" },
+      "lv": { "value": "grieķi" },
+      "nl": { "value": "Grieken" },
+      "pl": { "value": "Grecy" },
+      "pt": { "value": "gregos" },
+      "ro": { "value": "Greci" },
+      "sk": { "value": "Gréci" },
+      "sl": { "value": "Grki" },
+      "sv": { "value": "greker" },
+      "es": { "value": "griegos" },
+      "ga": { "value": "Gréagaigh" },
+      "mt": { "value": "Griegi" }
+    },
+    "descriptions": {
+      "el": { "value": "εθνοτική ομάδα που κατοικεί στην Ελλάδα και σε ολόκληρο τον κόσμο" },
+      "it": { "value": "popolazione e etnia localizzata principalmente in Grecia" },
+      "en": {
+        "value": "ethnic group native to Greece, Cyprus, Albania, Italy, Turkey, Egypt and, to a lesser extent, other countries surrounding the Mediterranean Sea"
+      },
+      "de": { "value": "Ethnie" },
+      "nl": { "value": "etnische groep" },
+      "fi": { "value": "etninen ryhmä" },
+      "pl": { "value": "naród pochodzenia indoeuropejskiego" },
+      "es": { "value": "grupo étnico del sudeste de Europa" },
+      "lv": { "value": "etniskā grupa Eiropas dienvidaustrumos" },
+      "fr": { "value": "peuple méditerranéen" },
+      "mt": {
+        "value": "grupp etniku mwieled il-Greċja, Ċipru, l-Albanija, l-Italja, it-Turkija, l-Eġittu u, ferm inqas, f’pajjiżi madwar il-Baħar Mediterran"
+      },
+      "ro": { "value": "cetățeni sau rezidenți ai Greciei" },
+      "pt": {
+        "value": "grupo étnico nativo da Grécia, Chipre, Albânia, Itália, Turquia, Egito e, em menor escala, de outros países ao redor do Mar Mediterrâneo"
+      },
+      "cs": { "value": "etnikum" },
+      "sv": { "value": "nation och etnisk grupp" },
+      "sl": {
+        "value": "etnična skupina, ki izvira iz Grčije, Cipra, Albanije, Italije, Turčije, Egipta in drugih držav ob Sredozemskem morju"
+      }
+    }
+  },
+  "Q5547": {
+    "id": "Q5547",
+    "labels": {
+      "bg": { "value": "Антонио Канова" },
+      "cs": { "value": "Antonio Canova" },
+      "da": { "value": "Antonio Canova" },
+      "de": { "value": "Antonio Canova" },
+      "el": { "value": "Αντόνιο Κανόβα" },
+      "en": { "value": "Antonio Canova" },
+      "es": { "value": "Antonio Canova" },
+      "et": { "value": "Antonio Canova" },
+      "fi": { "value": "Antonio Canova" },
+      "fr": { "value": "Antonio Canova" },
+      "ga": { "value": "Antonio Canova" },
+      "hr": { "value": "Antonio Canova" },
+      "hu": { "value": "Antonio Canova" },
+      "it": { "value": "Antonio Canova" },
+      "lt": { "value": "Antonio Canova" },
+      "nl": { "value": "Antonio Canova" },
+      "pl": { "value": "Antonio Canova" },
+      "pt": { "value": "Antonio Canova" },
+      "ro": { "value": "Antonio Canova" },
+      "sk": { "value": "Antonio Canova" },
+      "sl": { "value": "Antonio Canova" },
+      "sv": { "value": "Antonio Canova" }
+    },
+    "descriptions": {
+      "en": { "value": "Italian Neoclassical sculptor (1757–1822)" },
+      "de": { "value": "italienischer Bildhauer (1757–1822)" },
+      "es": { "value": "escultor y pintor italiano del Neoclasicismo" },
+      "it": { "value": "scultore e pittore italiano (1757-1822)" },
+      "fr": { "value": "sculpteur italien" },
+      "pl": { "value": "rzeźbiarz włoski" },
+      "nl": { "value": "Italiaans kunstschilder (1757–1822)" },
+      "hu": { "value": "(1757–1822) olasz építész, szobrász" },
+      "sv": { "value": "italiensk skulptör" },
+      "cs": { "value": "italský sochař, představitel klasicismu" },
+      "pt": { "value": "escultor, desenhista, pintor, antiquário e arquiteto italiano" },
+      "bg": { "value": "италиански скулптор" },
+      "hr": { "value": "talijanski kipar, slikar i arhitekt" },
+      "sl": { "value": "italijanski klasicistični kipar (1757–1822)" },
+      "ro": { "value": "sculptor italian (1757–1822)" },
+      "da": { "value": "italiensk billedhugger (1757–1822)" }
+    },
+    "claims": {
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q14378" } } }, "rank": "normal" }]
+    }
+  },
+  "Q5581": {
+    "id": "Q5581",
+    "labels": {
+      "bg": { "value": "Виторе Карпачо" },
+      "cs": { "value": "Vittore Carpaccio" },
+      "da": { "value": "Vittore Carpaccio" },
+      "de": { "value": "Vittore Carpaccio" },
+      "el": { "value": "Βιττόρε Καρπάτσο" },
+      "en": { "value": "Vittore Carpaccio" },
+      "es": { "value": "Vittore Carpaccio" },
+      "fi": { "value": "Vittore Carpaccio" },
+      "fr": { "value": "Vittore Carpaccio" },
+      "ga": { "value": "Vittore Carpaccio" },
+      "hr": { "value": "Vittore Carpaccio" },
+      "hu": { "value": "Vittore Carpaccio" },
+      "it": { "value": "Vittore Carpaccio" },
+      "lt": { "value": "Vittore Carpaccio" },
+      "lv": { "value": "Vitore Karpačo" },
+      "nl": { "value": "Vittore Carpaccio" },
+      "pl": { "value": "Vittore Carpaccio" },
+      "pt": { "value": "Vittore Carpaccio" },
+      "sl": { "value": "Vittore Carpaccio" },
+      "sv": { "value": "Vittore Carpaccio" }
+    },
+    "descriptions": {
+      "it": { "value": "pittore italiano del XV e XVI secolo" },
+      "fr": { "value": "peintre italien de l'école vénitienne" },
+      "de": { "value": "Maler der venezianischen Schule" },
+      "es": { "value": "pintor cuatrocentista italiano de la pintura veneciana" },
+      "en": { "value": "Italian painter (1465-1526)" },
+      "nl": { "value": "italiaans kunstschilder (1465-1526)" },
+      "el": { "value": "Ιταλός ζωγράφος" },
+      "da": { "value": "italiensk maler fra den venetianske skole" },
+      "ro": { "value": "pictor italian" },
+      "cs": { "value": "italský malíř Benátské školy" },
+      "et": { "value": "Itaalia maalikunstnik" },
+      "bg": { "value": "италиански художник" },
+      "sv": { "value": "målare" },
+      "hu": { "value": "olasz festő" },
+      "ga": { "value": "péintéir Iodálach (1465-1526)" }
+    }
+  },
+  "Q55840711": {
+    "id": "Q55840711",
+    "labels": {
+      "de": { "value": "Einzigartige Formen der Kontinuität im Raum" },
+      "en": { "value": "Unique Forms of Continuity in Space" },
+      "fr": { "value": "L'Homme en mouvement" },
+      "it": { "value": "Forme uniche nella continuità dello spazio" }
+    },
+    "descriptions": {
+      "de": { "value": "Skulptur von Umberto Boccioni im Museo del Novecento, Mailand" },
+      "en": { "value": "sculpture by Umberto Boccioni in the Museo del Novecento, Milan" },
+      "fr": { "value": "sculpture d'Umberto Boccioni dans le Museo del Novecento, Milan" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q152797" } } }, "rank": "normal" }]
+    }
+  },
   "Q5597": {
     "id": "Q5597",
     "labels": {
@@ -825,6 +1699,48 @@
       ]
     }
   },
+  "Q581804": {
+    "id": "Q581804",
+    "labels": {
+      "es": { "value": "Toro Farnesio" },
+      "el": { "value": "Ταύρος των Φαρνέζε" },
+      "en": { "value": "Farnese Bull" },
+      "fr": { "value": "Taureau Farnèse" },
+      "hu": { "value": "Farnese-bika" },
+      "it": { "value": "Toro Farnese" },
+      "pl": { "value": "Byk Farnezyjski" },
+      "lt": { "value": "Farnezės jautis" },
+      "nl": { "value": "Farnese Bull" },
+      "bg": { "value": "Бика Фарнезе" },
+      "sk": { "value": "Farneský býk" },
+      "pt": { "value": "Touro Farnésio" },
+      "sl": { "value": "Farnezijski bik" },
+      "hr": { "value": "Farneški bik" },
+      "de": { "value": "Farnesischer Stier" },
+      "da": { "value": "Den farnesiske tyr" },
+      "ro": { "value": "Taurul Farnese" }
+    },
+    "descriptions": {
+      "fr": { "value": "sculpture" },
+      "en": { "value": "ancient marble sculpture group in Naples" },
+      "bg": { "value": "скулптора от Аполоний от Тралес" },
+      "de": { "value": "Skulptur von Tauriskos von Tralles" },
+      "it": { "value": "gruppo scultoreo ellenistico in marmo" },
+      "es": {
+        "value": "escultura de la Antigua Roma, conservada en el Museo Arqueológico Nacional de Nápoles"
+      },
+      "hu": { "value": "ókori szoborcsoport" },
+      "da": { "value": "antik skulpturgruppe af marmor i Napoli" },
+      "ro": { "value": "grup statuar antic din marmură din Napoli" }
+    },
+    "claims": {
+      "P170": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q619430" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q903366" } } }, "rank": "normal" }
+      ],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q1580145" } } }, "rank": "normal" }]
+    }
+  },
   "Q5827": {
     "id": "Q5827",
     "labels": {
@@ -876,6 +1792,59 @@
       ]
     }
   },
+  "Q5996597": {
+    "id": "Q5996597",
+    "labels": {
+      "en": { "value": "Paradise" },
+      "fr": { "value": "Le Paradis" },
+      "pl": { "value": "Raj (obraz Tintoretta)" },
+      "pt": { "value": "Il Paradiso" },
+      "de": { "value": "Paradies" },
+      "sl": { "value": "Il Paradiso" },
+      "it": { "value": "Paradiso" }
+    },
+    "descriptions": {
+      "fr": { "value": "tableau du Tintoret au palais des Doges" },
+      "nl": { "value": "fresco van Tintoretto" },
+      "en": { "value": "painting by Jacopo Tintoretto in the Doge's Palace, Venice" },
+      "de": { "value": "Gemälde von Jacopo Tintoretto" },
+      "pt": { "value": "pintura de Tintoretto" },
+      "sv": { "value": "målning av Tintoretto" },
+      "hu": { "value": "Jacopo Tintoretto festménye" },
+      "es": { "value": "cuadro de Tintoretto" },
+      "da": { "value": "maleri af Tintoretto" },
+      "it": { "value": "dipinto di Jacopo Tintoretto" },
+      "ro": { "value": "pictură de Tintoretto" },
+      "pl": { "value": "obraz Jacopa Tintoretta" },
+      "sl": { "value": "oljna slika na platnu slikarja Tintoretta" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q9319" } } }, "rank": "normal" }],
+      "P135": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q131808" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q610687" } } }, "rank": "normal" }
+      ]
+    }
+  },
+  "Q6076361": {
+    "id": "Q6076361",
+    "labels": {
+      "es": { "value": "Pintura barroca de Italia" },
+      "en": { "value": "Italian Baroque painting" },
+      "sl": { "value": "italijansko baročno slikarstvo" },
+      "fr": { "value": "Peinture baroque italienne" },
+      "pt": { "value": "Pintura do Barroco Italiano" },
+      "pl": { "value": "włoskie malarstwo barokowe" }
+    },
+    "descriptions": {
+      "es": {
+        "value": "pintura barroca en Italia desde finales del siglo XVI hasta el siglo XVII"
+      },
+      "en": { "value": "style of painting" },
+      "fr": { "value": "style pictural" },
+      "pl": { "value": "prąd w malarstwie" }
+    }
+  },
   "Q60840797": {
     "id": "Q60840797",
     "labels": {
@@ -902,6 +1871,110 @@
     },
     "claims": {
       "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q47551" } } }, "rank": "normal" }]
+    }
+  },
+  "Q610687": {
+    "id": "Q610687",
+    "labels": {
+      "hu": { "value": "velencei iskola" },
+      "el": { "value": "Βενετική Σχολή" },
+      "en": { "value": "Venetian school" },
+      "es": { "value": "escuela veneciana" },
+      "fr": { "value": "École vénitienne" },
+      "it": { "value": "pittura veneta" },
+      "nl": { "value": "Venetiaanse School" },
+      "pt": { "value": "Escola de Veneza" },
+      "sv": { "value": "venetianskt måleri" },
+      "de": { "value": "Venezianische Schule" },
+      "bg": { "value": "Венецианска школа" },
+      "fi": { "value": "Venetsian koulukunta" },
+      "da": { "value": "Den venetianske skole i maleriet" },
+      "lv": { "value": "Venēcijas skola" },
+      "cs": { "value": "Benátské malířství" },
+      "ro": { "value": "Școala venețiană" },
+      "sl": { "value": "beneško slikarstvo" },
+      "mt": { "value": "Skola Venezjana" },
+      "lt": { "value": "Venecijos mokykla" }
+    },
+    "descriptions": {
+      "nl": {
+        "value": "kunstschool die ontstond in de 16e eeuw tijdens de Italiaanse renaissance"
+      },
+      "fr": { "value": "peinture" },
+      "en": { "value": "Renaissance art movement" },
+      "de": { "value": "Bewegung in der Kunst" },
+      "da": { "value": "stilretning i italiensk renæssance" },
+      "lv": { "value": "glezniecības kustība" },
+      "cs": { "value": "regionální směr v malířství" },
+      "it": { "value": "corrente pittorica della Repubblica di Venezia" },
+      "sl": { "value": "umetniško gibanje" },
+      "fi": { "value": "renessanssitaiteen muoto" },
+      "es": { "value": "movimiento artístico del renacimiento" },
+      "sv": { "value": "skola inom det italienska måleriet" },
+      "hu": { "value": "15. század végi, velencei művészeti irányzat" }
+    }
+  },
+  "Q619430": {
+    "id": "Q619430",
+    "labels": {
+      "en": { "value": "Apollonius of Tralles" },
+      "pt": { "value": "Apolónio de Trales" },
+      "de": { "value": "Apollonios von Tralleis" },
+      "sv": { "value": "Apollonios från Tralles" },
+      "hu": { "value": "Trallészi Apollóniosz" },
+      "es": { "value": "Apolonio de Tralles" },
+      "it": { "value": "Apollonio di Tralles" },
+      "pl": { "value": "Apollonios z Tralles" },
+      "fr": { "value": "Apollonios de Tralles" },
+      "el": { "value": "Απολλώνιος ο Τραλλιανός" },
+      "sk": { "value": "Apollónios z Trallesu" },
+      "bg": { "value": "Аполоний от Тралес" },
+      "da": { "value": "Apollonios fra Tralles" },
+      "fi": { "value": "Apollonios ja Tauriskos" },
+      "ro": { "value": "Apollonios din Tralles" }
+    },
+    "descriptions": {
+      "it": { "value": "scultore greco antico" },
+      "de": { "value": "griechischer Bildhauer" },
+      "fr": { "value": "sculpteur antique" },
+      "bg": { "value": "древногръцки скулптор" },
+      "nl": { "value": "beeldhouwer" },
+      "en": { "value": "ancient Greek sculptor" },
+      "es": { "value": "escultor de la Grecia Antigua" },
+      "da": { "value": "oldgræsk billedhugger" },
+      "ro": { "value": "sculptor grec antic" }
+    },
+    "claims": {
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q221375" } } }, "rank": "normal" }]
+    }
+  },
+  "Q707097": {
+    "id": "Q707097",
+    "labels": {
+      "de": { "value": "Glykon von Athen" },
+      "hu": { "value": "Glükón" },
+      "en": { "value": "Glycon of Athens" },
+      "it": { "value": "Glicone" },
+      "fr": { "value": "Glycon d'Athènes" },
+      "nl": { "value": "Glykon of Athens" },
+      "pt": { "value": "Glykon of Athens" },
+      "es": { "value": "Glykon of Athens" },
+      "bg": { "value": "Гликон от Атина" },
+      "sv": { "value": "Glykon of Athens" },
+      "da": { "value": "Glykon" },
+      "fi": { "value": "Glykon Ateenalainen" },
+      "ro": { "value": "Glykon" }
+    },
+    "descriptions": {
+      "de": { "value": "griechischer Bildhauer" },
+      "fr": { "value": "sculpteur grec" },
+      "it": { "value": "scultore greco antico" },
+      "bg": { "value": "древногръцки скулптор" },
+      "nl": { "value": "beeldhouwer" },
+      "en": { "value": "ancient Greek sculptor" },
+      "hu": { "value": "ókori görög szobrász" },
+      "da": { "value": "athensk billedhugger" },
+      "ro": { "value": "sculptor atenian" }
     }
   },
   "Q7814": {
@@ -936,7 +2009,7 @@
       "it": { "value": "pittore e architetto italiano del XIV secolo" },
       "es": { "value": "pintor, escultor y arquitecto italiano (c. 1267–1337)" },
       "en": { "value": "Italian painter and architect (c. 1267–1337)" },
-      "de": { "value": "italienischer Maler (c. 1267–1337)" },
+      "de": { "value": "italienischer Maler (um 1267–1337)" },
       "hu": { "value": "firenzei festő, szobrász" },
       "fr": { "value": "peintre, sculpteur et architecte italien (c. 1267–1337)" },
       "nl": { "value": "Italiaans schilder en architect" },
@@ -1005,6 +2078,51 @@
       "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
     }
   },
+  "Q841762": {
+    "id": "Q841762",
+    "labels": {
+      "pl": { "value": "Bitwa Aleksandra z Dariuszem" },
+      "fr": { "value": "mosaïque d'Alexandre" },
+      "es": { "value": "Mosaico de Issos" },
+      "en": { "value": "Alexander Mosaic" },
+      "hu": { "value": "Nagy Sándor-mozaik" },
+      "fi": { "value": "Aleksanteri-mosaiikki" },
+      "it": { "value": "Battaglia di Isso" },
+      "de": { "value": "Alexandermosaik" },
+      "el": { "value": "Ψηφιδωτό του Μεγάλου Αλεξάνδρου" },
+      "sv": { "value": "Alexandermosaiken" },
+      "nl": { "value": "Alexandermozaïek" },
+      "pt": { "value": "Mosaico de Alexandre" },
+      "bg": { "value": "Битката при Иса" },
+      "sl": { "value": "Aleksandrov mozaik" },
+      "hr": { "value": "Aleksandrov mozaik" },
+      "ro": { "value": "mozaicul lui Alexandru" },
+      "da": { "value": "Alexandermosaikken" }
+    },
+    "descriptions": {
+      "it": { "value": "mosaico romano" },
+      "en": { "value": "Roman mosaic of Pompeii" },
+      "nl": { "value": "mozaïek in Italië" },
+      "de": { "value": "römisches Mosaik (Pompeji)" },
+      "hu": {
+        "value": "nagyméretű ókori római mozaik, amely az isszoszi csata jelenetét ábrázolja, Nápoly"
+      },
+      "fr": { "value": "mosaïque de Pompéi" },
+      "fi": { "value": "Pompeijista löydetty mosaiikki" },
+      "es": { "value": "mosaico" },
+      "pl": { "value": "mozaika przedstawiająca bitwę pod Issos" },
+      "ro": { "value": "mozaic roman din Pompeii" },
+      "sv": { "value": "romersk mosaik från Pompeji" },
+      "da": { "value": "romersk mosaik fra Faunens Hus i Pompeji" }
+    },
+    "claims": {
+      "P170": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q923989" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": {} } }, "rank": "normal" }
+      ],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q3827470" } } }, "rank": "normal" }]
+    }
+  },
   "Q891532": {
     "id": "Q891532",
     "labels": {
@@ -1028,6 +2146,167 @@
       "sv": { "value": "riktning inom italienskt måleri" },
       "nl": { "value": "kunststroming" },
       "hu": { "value": "művészeti mozgalom" }
+    }
+  },
+  "Q903366": {
+    "id": "Q903366",
+    "labels": {
+      "pt": { "value": "Tauriskos" },
+      "pl": { "value": "Tauriskos z Tralles" },
+      "bg": { "value": "Тавриск" },
+      "hu": { "value": "Tauriszkosz" },
+      "el": { "value": "Τανρίσκος" },
+      "en": { "value": "Tauriskos of Tralles" },
+      "fr": { "value": "Tauriscos de Tralles" },
+      "it": { "value": "Taurisco di Tralles" },
+      "de": { "value": "Tauriskos von Tralles" },
+      "nl": { "value": "Tauriskos" },
+      "sk": { "value": "Tauriskos z Trallu" },
+      "es": { "value": "Taurisco de Tralles" },
+      "da": { "value": "Tauriskos fra Tralles" },
+      "ro": { "value": "Tauriskos din Tralles" }
+    },
+    "descriptions": {
+      "it": { "value": "scultore greco antico" },
+      "fr": { "value": "sculpteur grec antique" },
+      "nl": { "value": "beeldhouwer" },
+      "en": { "value": "ancient Greek sculptor" },
+      "es": { "value": "escultor de la Grecia Antigua" },
+      "hu": { "value": "görög szobrász" },
+      "de": { "value": "antiker griechischer Bildhauer" },
+      "da": { "value": "oldgræsk billedhugger" },
+      "ro": { "value": "sculptor grec antic" }
+    },
+    "claims": {
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q221375" } } }, "rank": "normal" }]
+    }
+  },
+  "Q9158640": {
+    "id": "Q9158640",
+    "labels": {
+      "pl": { "value": "Apoteoza Wenecji" },
+      "fr": { "value": "Le Triomphe de Venise" },
+      "it": { "value": "Trionfo di Venezia" },
+      "en": { "value": "Triumph of Venice" },
+      "de": { "value": "Triumph Venedigs" }
+    },
+    "descriptions": {
+      "nl": { "value": "schilderij van Paolo Veronese" },
+      "fr": { "value": "peinture de Paul Véronèse" },
+      "en": { "value": "painting by Paolo Veronese" },
+      "it": { "value": "dipinto di Paolo Veronese" },
+      "es": { "value": "cuadro de Paolo Veronese" },
+      "de": { "value": "Gemälde von Paolo Veronese" },
+      "pt": { "value": "pintura de Paolo Veronese" },
+      "sv": { "value": "målning av Paolo Veronese" },
+      "hu": { "value": "Paolo Veronese festménye" },
+      "da": { "value": "maleri af Paolo Veronese" },
+      "ro": { "value": "pictură de Paolo Veronese" },
+      "pl": { "value": "obraz Paolo Veronese" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q9440" } } }, "rank": "normal" }],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
+    }
+  },
+  "Q923989": {
+    "id": "Q923989",
+    "labels": {
+      "de": { "value": "Philoxenos von Eretria" },
+      "pl": { "value": "Filoksenos z Eretrii" },
+      "fr": { "value": "Philoxène d'Érétrie" },
+      "en": { "value": "Philoxenus of Eretria" },
+      "es": { "value": "Filoxeno de Eretria" },
+      "hu": { "value": "Philoxenosz" },
+      "it": { "value": "Filosseno di Eretria" },
+      "el": { "value": "Φιλόξενος ο Ερετριεύς" },
+      "sk": { "value": "Filoxenos z Eretrie" }
+    },
+    "descriptions": {
+      "de": { "value": "griechischer Maler" },
+      "it": { "value": "pittore greco antico" },
+      "hu": { "value": "ókori görög festő" },
+      "nl": { "value": "kunstschilder" },
+      "fr": { "value": "peintre antique" },
+      "en": { "value": "ancient Greek artist" }
+    }
+  },
+  "Q9319": {
+    "id": "Q9319",
+    "labels": {
+      "it": { "value": "Tintoretto" },
+      "en": { "value": "Jacopo Tintoretto" },
+      "fr": { "value": "Le Tintoret" },
+      "de": { "value": "Jacopo Tintoretto" },
+      "cs": { "value": "Tintoretto" },
+      "da": { "value": "Tintoretto" },
+      "el": { "value": "Τιντορέττο" },
+      "es": { "value": "Tintoretto" },
+      "et": { "value": "Tintoretto" },
+      "fi": { "value": "Tintoretto" },
+      "hr": { "value": "Tintoretto" },
+      "hu": { "value": "Jacopo Tintoretto" },
+      "lt": { "value": "Tintoretas" },
+      "nl": { "value": "Tintoretto" },
+      "pl": { "value": "Jacopo Tintoretto" },
+      "pt": { "value": "Tintoretto" },
+      "ro": { "value": "Tintoretto" },
+      "sk": { "value": "Tintoretto" },
+      "sl": { "value": "Tintoretto" },
+      "sv": { "value": "Tintoretto" },
+      "bg": { "value": "Тинторето" },
+      "ga": { "value": "Tintoretto" },
+      "lv": { "value": "Tintoreto" },
+      "mt": { "value": "Tintoretto" }
+    },
+    "descriptions": {
+      "it": { "value": "pittore italiano del XVI secolo" },
+      "fr": { "value": "peintre italien de la Renaissance (1518/1519–1594)" },
+      "en": { "value": "Renaissance painter (1518/1519–1594)" },
+      "de": { "value": "italienischer Maler (1518/1519–1594)" },
+      "es": { "value": "pintor italiano (1518/1519-1594)" },
+      "pl": { "value": "włoski malarz, manierysta" },
+      "lv": { "value": "itāļu gleznotājs" },
+      "nl": { "value": "Italiaans kunstschilder (1518–1594)" },
+      "ro": { "value": "pictor italian" },
+      "sk": { "value": "taliansky renesančný maliar" },
+      "sl": { "value": "Italijanski slikar in predstavnik beneškega slikarstva" },
+      "cs": { "value": "italský renesanční malíř" },
+      "el": { "value": "Ιταλός ζωγράφος" },
+      "mt": { "value": "pittur Rinaxximentali" },
+      "fi": { "value": "italialainen taidemaalari" },
+      "sv": { "value": "italiensk konstnär" },
+      "hu": { "value": "olasz festő" },
+      "da": { "value": "italiensk maler" }
+    },
+    "claims": {
+      "P135": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q131808" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q610687" } } }, "rank": "normal" }
+      ]
+    }
+  },
+  "Q933661": {
+    "id": "Q933661",
+    "labels": {
+      "de": { "value": "Novecento" },
+      "fr": { "value": "Novecento" },
+      "es": { "value": "Novecento" },
+      "en": { "value": "Novecento Italiano" },
+      "hu": { "value": "Novecento" },
+      "it": { "value": "Novecento" },
+      "nl": { "value": "Novecento Italiano" },
+      "pt": { "value": "Novecento" },
+      "sl": { "value": "Novecento" }
+    },
+    "descriptions": {
+      "de": { "value": "italienische Künstlergruppe" },
+      "en": { "value": "Italian artistic movement" },
+      "it": { "value": "movimento artistico italiano" },
+      "fr": { "value": "mouvement artistique italien, né à Milan" },
+      "es": { "value": "movimiento artístico italiano del siglo XX" },
+      "sl": { "value": "italijansko umetniško gibanje" },
+      "pt": { "value": "movimento artístico italiano" }
     }
   },
   "Q9348": {
@@ -1075,6 +2354,92 @@
         { "mainsnak": { "datavalue": { "value": { "id": "Q1474884" } } }, "rank": "normal" },
         { "mainsnak": { "datavalue": { "value": { "id": "Q131808" } } }, "rank": "normal" }
       ]
+    }
+  },
+  "Q9440": {
+    "id": "Q9440",
+    "labels": {
+      "bg": { "value": "Паоло Веронезе" },
+      "cs": { "value": "Paolo Veronese" },
+      "da": { "value": "Paolo Veronese" },
+      "de": { "value": "Paolo Veronese" },
+      "el": { "value": "Πάολο Βερονέζε" },
+      "en": { "value": "Paolo Veronese" },
+      "es": { "value": "Paolo Veronese" },
+      "et": { "value": "Paolo Veronese" },
+      "fi": { "value": "Paolo Veronese" },
+      "fr": { "value": "Paul Véronèse" },
+      "ga": { "value": "Paolo Veronese" },
+      "hr": { "value": "Paolo Veronese" },
+      "hu": { "value": "Paolo Veronese" },
+      "it": { "value": "Paolo Veronese" },
+      "lt": { "value": "Veronezė" },
+      "lv": { "value": "Paolo Veronēze" },
+      "nl": { "value": "Paolo Veronese" },
+      "pl": { "value": "Paolo Veronese" },
+      "pt": { "value": "Paolo Veronese" },
+      "ro": { "value": "Paolo Veronese" },
+      "sk": { "value": "Paolo Veronese" },
+      "sl": { "value": "Paolo Veronese" },
+      "sv": { "value": "Paolo Veronese" }
+    },
+    "descriptions": {
+      "it": { "value": "pittore italiano del XVI secolo" },
+      "fr": { "value": "peintre italien de la Renaissance" },
+      "es": { "value": "pintor italiano" },
+      "en": { "value": "Italian painter of the Renaissance (1528–1588)" },
+      "de": { "value": "italienischer Maler der Renaissance (1528–1588)" },
+      "nl": { "value": "Italiaans Renaissance-schilder (1528-1588)" },
+      "el": { "value": "Ιταλός ζωγράφος της Αναγέννησης" },
+      "ro": { "value": "pictor italian" },
+      "cs": { "value": "italský malíř" },
+      "bg": { "value": "италиански ренесансов художник" },
+      "fi": { "value": "italialainen taidemaalari" },
+      "lv": { "value": "Itālijas vēlās renesanses un manierisma gleznotājs" },
+      "da": { "value": "italiensk maler (1528–1588)" }
+    },
+    "claims": {
+      "P135": [
+        { "mainsnak": { "datavalue": { "value": { "id": "Q131808" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q3578530" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q1474884" } } }, "rank": "normal" },
+        { "mainsnak": { "datavalue": { "value": { "id": "Q610687" } } }, "rank": "normal" }
+      ]
+    }
+  },
+  "Q945850": {
+    "id": "Q945850",
+    "labels": {
+      "es": { "value": "Apolo y Dafne" },
+      "bg": { "value": "Аполон и Дафне" },
+      "et": { "value": "Apollon ja Daphne" },
+      "it": { "value": "Apollo e Dafne" },
+      "nl": { "value": "Apollo en Daphne" },
+      "pt": { "value": "Apolo e Dafne" },
+      "sv": { "value": "Apollo och Daphne" },
+      "de": { "value": "Apollo und Daphne" },
+      "fr": { "value": "Apollon et Daphné" },
+      "pl": { "value": "Apollo i Dafne (rzeźba)" },
+      "lt": { "value": "Apolonas ir Dafnė" },
+      "sl": { "value": "Apolon in Dafne (kip)" },
+      "en": { "value": "Apollo and Daphne" },
+      "da": { "value": "Apollon og Daphne" },
+      "ro": { "value": "Apollo și Daphne" }
+    },
+    "descriptions": {
+      "de": { "value": "Skulptur von Gian Lorenzo Bernini in der Galleria Borghese in Rom" },
+      "fr": { "value": "sculpture en marbre de Gianlorenzo Bernini" },
+      "nl": { "value": "sculptuur van Gian Lorenzo Bernini" },
+      "it": { "value": "scultura marmorea di Gianlorenzo Bernini" },
+      "es": { "value": "escultura de Gian Lorenzo Bernini" },
+      "en": { "value": "marble sculpture by Gian Lorenzo Bernini" },
+      "pt": { "value": "escultura de mármore de Gian Lorenzo Bernini" },
+      "da": { "value": "skulptur af Giovanni Lorenzo Bernini" },
+      "ro": { "value": "sculptură de Gian Lorenzo Bernini" }
+    },
+    "claims": {
+      "P170": [{ "mainsnak": { "datavalue": { "value": { "id": "Q160538" } } }, "rank": "normal" }],
+      "P135": [{ "mainsnak": { "datavalue": { "value": { "id": "Q37853" } } }, "rank": "normal" }]
     }
   },
   "Q979160": {

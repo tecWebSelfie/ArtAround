@@ -143,8 +143,9 @@ the standalone self-sufficient:
 - it copies `scripts/standalone-boot.mjs` next to them.
 
 `scripts/copy-standalone-assets.mjs` (earlier in `pnpm build`) copies `public/`,
-`.next/static/` and `seed-assets/` (the demo works' photos, ~2 MB, and their
-recorded Wikidata items) in.
+`.next/static/` and `seed-assets/` (the photos of the seeded works, museums,
+tours and contents, ~4.5 MB, with `CREDITS.md`, and the recorded Wikidata
+items) in.
 
 ## Boot script
 

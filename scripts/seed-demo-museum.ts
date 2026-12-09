@@ -46,6 +46,7 @@ import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { MUSEUM, OBJECTS, SUBJECT_CONTENTS, TOURS, type DemoAuthor } from './demo-museum-data'
+import { seedAssetPath, seedPhotoOnce, type PhotoCollection } from './seed-media'
 
 export const MAP_KEY = 'demo_pinacoteca'
 /** Main entrance marker of the realistic map, where every route starts. */
@@ -226,6 +227,91 @@ async function backfillThumbnails(payload: Payload) {
 }
 
 /**
+ * Covers for the demo museum's tours, contents and museum card, which older
+ * seeds left without a picture: a content shows its work's photo, a tour the
+ * photo of its first stop's work, the museum its building (`seed-assets/`).
+ * Fills only what is missing and was never stored (`seedPhotoOnce`), so a
+ * cover the staff changed or removed stays as they left it. Never fails the
+ * boot.
+ */
+async function backfillDemoPhotos(payload: Payload) {
+  let added = 0
+  const fill = async (
+    collection: 'contents' | 'tours' | 'museums',
+    title: string,
+    field: 'images' | 'thumbnail' | 'thumbnails',
+    photo: { collection: PhotoCollection; filename: string; source: string; alt: string },
+  ) => {
+    try {
+      const key = collection === 'museums' ? 'name' : 'title'
+      const { docs } = await payload.find({
+        collection,
+        where: { [key]: { equals: title } },
+        locale: 'en',
+        depth: 0,
+        limit: 1,
+        overrideAccess: true,
+      })
+      const doc = docs[0] as { id: string; [field: string]: unknown } | undefined
+      const current = doc?.[field]
+      if (!doc || (Array.isArray(current) ? current.length : current)) return
+      const id = await seedPhotoOnce(payload, photo)
+      if (!id) return
+      await payload.update({
+        collection,
+        id: doc.id,
+        depth: 0,
+        overrideAccess: true,
+        context: { skipMintModelGeneration: true },
+        data: { [field]: field === 'thumbnail' ? id : [id] } as never,
+      })
+      added += 1
+    } catch (error) {
+      console.warn(`No cover added to "${title}": ${String(error)}`)
+    }
+  }
+  for (const object of OBJECTS) {
+    for (const [index, content] of object.contents.entries()) {
+      await fill('contents', content.title, 'images', {
+        collection: 'contentImages',
+        filename: `content-${object.key}-${index + 1}.jpg`,
+        source: seedAssetPath('objects', object.key),
+        alt: `${object.name}, ${object.artist}`,
+      })
+    }
+  }
+  for (const subjectContent of SUBJECT_CONTENTS) {
+    const work = OBJECTS.find((object) => object.key === subjectContent.photo)
+    if (!work) continue
+    await fill('contents', subjectContent.title, 'images', {
+      collection: 'contentImages',
+      filename: `content-subject-${subjectContent.wikidataId}.jpg`,
+      source: seedAssetPath('objects', work.key),
+      alt: `${work.name}, ${work.artist}`,
+    })
+  }
+  for (const [index, tour] of TOURS.entries()) {
+    const work = OBJECTS.find((object) =>
+      object.contents.some((content) => content.title === tour.stops[0]),
+    )
+    if (!work) continue
+    await fill('tours', tour.title, 'thumbnail', {
+      collection: 'toursThumbnails',
+      filename: `tour-pinacoteca-${index + 1}.jpg`,
+      source: seedAssetPath('objects', work.key),
+      alt: `${work.name}, ${work.artist}`,
+    })
+  }
+  await fill('museums', MUSEUM.name, 'thumbnails', {
+    collection: 'museumThumbnails',
+    filename: 'museum-pinacoteca.jpg',
+    source: seedAssetPath('museums', 'pinacoteca'),
+    alt: `${MUSEUM.name}, ${MUSEUM.city}`,
+  })
+  if (added) console.info(`${added} demo museum covers added.`)
+}
+
+/**
  * Creates (or, with `onlyIfMissing: false`, rebuilds in place) the demo
  * museum. The base seed (`src/seed.ts`, also run by the deploy's boot) calls
  * it with `onlyIfMissing: true`: one seed fills the database the demo needs,
@@ -243,6 +329,7 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     if (existing.totalDocs) {
       console.info(`Demo museum "${MUSEUM.name}" already exists, skipping`)
       await backfillThumbnails(payload)
+      await backfillDemoPhotos(payload)
       return null
     }
   }
@@ -393,9 +480,11 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
   const museum = await upsert<{ id: string }>(payload, 'museums', 'name', MUSEUM.name, {
     name: MUSEUM.name,
     shortDescription: MUSEUM.shortDescription,
-    descriptionHTML: MUSEUM.descriptionHTML,
+    descriptionHTML: `${MUSEUM.descriptionHTML}
+<p><em>${MUSEUM.photoCredit}</em></p>`,
     categories: categoryIds(MUSEUM.categories),
     email: MUSEUM.email,
+    phone: MUSEUM.phone,
     accessibility: {
       isAccessible: true,
       stepFreeEntrance: true,
@@ -494,6 +583,8 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     tours.push({ id: String(doc.id), title: tour.title, url, metres: walking.metres })
     console.info(`${tour.title}: ${tour.stops.length} stops, ${walking.metres} m → ${url}`)
   }
+
+  await backfillDemoPhotos(payload)
 
   return {
     museumId: museum.id,
