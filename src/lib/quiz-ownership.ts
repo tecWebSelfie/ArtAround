@@ -93,8 +93,25 @@ export const validateQuizQuestions: RelationshipFieldValidation = async (value, 
       select: { title: true },
       req,
     })
-    if (otherTours.docs.length) {
-      return `Some tour-specific questions already belong to the quiz of «${otherTours.docs[0]?.title}»`
+    const owner = otherTours.docs[0]
+    if (owner) {
+      // Name the owning tour only if the caller may read it: a private tour's
+      // title is exactly what its visibility hides (cf. guardTourContents).
+      const readable = await req.payload.find({
+        collection: 'tours',
+        where: { id: { equals: owner.id } },
+        depth: 0,
+        limit: 1,
+        pagination: false,
+        select: { title: true },
+        overrideAccess: false,
+        user: req.user,
+        req,
+      })
+      const title = readable.docs[0]?.title
+      return title
+        ? `Some tour-specific questions already belong to the quiz of «${title}»`
+        : 'Some tour-specific questions already belong to the quiz of another tour'
     }
   }
   return true
