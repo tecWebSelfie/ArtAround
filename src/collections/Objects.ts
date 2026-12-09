@@ -120,6 +120,9 @@ async function refreshWorkSearchRows({
   }
 }
 
+// A catalog object id (Mongo ObjectId), as placed on the map.
+const OBJECT_ID = /^[a-f\d]{24}$/i
+
 /**
  * Serializes the museum-map cleanup of deleted works. Payload runs a bulk
  * delete's afterDelete hooks (and concurrent requests) in parallel, and each
@@ -128,9 +131,6 @@ async function refreshWorkSearchRows({
  * (docs/standalone-deploy.md), so an in-process queue is enough; deletions of
  * works are rare, so one queue for every museum is fine.
  */
-// A catalog object id (Mongo ObjectId), as placed on the map.
-const OBJECT_ID = /^[a-f\d]{24}$/i
-
 let mapCleanupQueue: Promise<unknown> = Promise.resolve()
 function withMapCleanupLock<T>(task: () => Promise<T>): Promise<T> {
   const run = mapCleanupQueue.then(task)
