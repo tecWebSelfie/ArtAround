@@ -96,6 +96,20 @@ export function parseRoomMetadata(metadata: string | undefined): RoomMetadata | 
 export const isQuizHandedIn = (attributes: Record<string, string> | undefined) =>
   Boolean(attributes?.quizToken || attributes?.quizDone)
 
+/**
+ * A guest's reported quiz progress, as the host's board may show it. Guests
+ * write their own LiveKit attributes (`canUpdateOwnMetadata`), so the value
+ * is untrusted: anything that is not a whole number is 0, and the result is
+ * clamped to 0..questionCount.
+ */
+export const readQuizAnswered = (
+  attributes: Record<string, string> | undefined,
+  questionCount: number,
+) => {
+  const n = Number.parseInt(attributes?.quizAnswered ?? '', 10)
+  return Number.isFinite(n) ? Math.min(Math.max(n, 0), Math.max(questionCount, 0)) : 0
+}
+
 /** The host always joins with this identity, so guests can't pose as the host. */
 export const HOST_IDENTITY = 'host'
 
