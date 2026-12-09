@@ -31,11 +31,13 @@ afterAll(async () => {
 })
 
 const subOf = (jwt: string) =>
-  JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString()).sub
+  JSON.parse(Buffer.from(jwt.split('.')[1]!, 'base64url').toString()).sub
 
 describe('guest identity of a group room', () => {
   it('cannot be claimed by another device that has read it', async () => {
-    const tour = (await call('GET', '/api/tours?limit=1&depth=0')).json.docs[0].id as string
+    const tour = (
+      await call('GET', '/api/tours?where[visitableStops][greater_than]=1&limit=1&depth=0')
+    ).json.docs[0].id as string
     // A distinct forwarded IP keeps the route's rate limit out of the way.
     const ip = { 'x-forwarded-for': `10.77.${Math.floor(Math.random() * 250)}.1` }
     const room = await call('POST', '/api/rooms', {

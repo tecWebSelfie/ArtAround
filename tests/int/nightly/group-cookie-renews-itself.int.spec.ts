@@ -30,7 +30,7 @@ describe('opening a room with only the group cookie', () => {
   it('is refused for the private tour of someone else', async () => {
     const [author, { museum, object }] = await Promise.all([
       sandbox.user('author'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const stop = await sandbox.content(author, object, { priv: true })
     const tour = await sandbox.tour(author, museum, [stop.id, stop.id], { visibility: 'private' })
@@ -51,7 +51,7 @@ describe('opening a room with only the group cookie', () => {
     })
     const cookie = join.headers
       .getSetCookie()
-      .map((line) => line.split(';')[0])
+      .map((line) => line.split(';')[0]!)
       .find((pair) => pair.startsWith('aa-group-tour='))!
     expect(cookie).toBeTruthy()
     expect((await call('GET', `/api/tours/${tourId}`, { cookie })).status).toBe(200)
