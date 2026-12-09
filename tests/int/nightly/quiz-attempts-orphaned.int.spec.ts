@@ -38,7 +38,7 @@ async function submitActionId(tourId: string) {
 
 async function setup(prefix: string) {
   const author = await sandbox.user(prefix)
-  const { museum, object } = await sandbox.anchors()
+  const { museum, object } = await sandbox.placedAnchors()
   const stops = [await sandbox.content(author, object), await sandbox.content(author, object)]
   const q = await call('POST', '/api/quizQuestions', {
     token: author.token,

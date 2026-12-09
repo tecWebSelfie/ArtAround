@@ -127,7 +127,7 @@ beforeAll(async () => {
   payload = await getPayload({ config: await config })
   payloadRef.current = payload
   author = await sandbox.user('qaauth')
-  ;({ museum, object } = await sandbox.anchors())
+  ;({ museum, object } = await sandbox.placedAnchors())
   const museumDoc = await call('GET', `/api/museums/${museum}?depth=0`)
   otherObject = (museumDoc.json.objects as string[]).find((id) => id !== object)!
   // Start from no saved variant of this object, so the first requester writes it.

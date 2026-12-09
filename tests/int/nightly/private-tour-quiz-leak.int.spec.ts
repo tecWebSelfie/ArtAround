@@ -32,7 +32,7 @@ type Fixture = {
 
 /** A tour of `author` with two tour-owned questions, made private when asked. */
 async function quizTour(author: Account, priv: boolean): Promise<Fixture> {
-  const { museum, object } = await sandbox.anchors()
+  const { museum, object } = await sandbox.placedAnchors()
   const stops = [await sandbox.content(author, object), await sandbox.content(author, object)]
   const questions = []
   for (const n of [1, 2]) {

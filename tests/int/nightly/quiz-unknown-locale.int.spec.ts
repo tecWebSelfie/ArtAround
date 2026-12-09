@@ -47,7 +47,7 @@ async function action(id: string, tourId: string, args: unknown) {
 describe('quiz actions and the language', () => {
   it('refuse an unknown language and store nothing for it', async () => {
     const author = await sandbox.user('quizlng')
-    const { museum, object } = await sandbox.anchors()
+    const { museum, object } = await sandbox.placedAnchors()
     const stops = [await sandbox.content(author, object), await sandbox.content(author, object)]
     const q = await call('POST', '/api/quizQuestions', {
       token: author.token,
