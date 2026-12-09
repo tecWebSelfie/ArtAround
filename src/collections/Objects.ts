@@ -23,7 +23,8 @@ import { Object } from '@/payload-types'
 import type { Access, Field, PayloadRequest, RelationshipFieldValidation } from 'payload'
 import { extractID, relationship } from 'payload/shared'
 import { CollectionAfterChangeHook, CollectionConfig } from 'payload'
-import { imageUpload } from '../fields/imageUpload'
+import { imageUpload, keepResizedNamesFree } from '../fields/imageUpload'
+import { inertResponseHeaders } from '@/fields/inertUpload'
 
 /**
  * Objects live in the app catalog independently of any museum: a museum
@@ -389,6 +390,8 @@ export const ObjectsThumbnails: CollectionConfig = {
   slug: 'objectsThumbnails',
   // Card and cover widths derived on upload (src/fields/imageUpload.ts).
   upload: imageUpload,
+  // Main names never look like a resized copy's name (N39).
+  hooks: { beforeOperation: [keepResizedNamesFree] },
   access: uploadAccess,
   fields: [
     {
@@ -403,6 +406,7 @@ export const ObjectsModels: CollectionConfig = {
   slug: 'objectsModels',
   upload: {
     mimeTypes: ['model/gltf-binary'],
+    ...inertResponseHeaders,
   },
   access: uploadAccess,
   fields: [

@@ -268,6 +268,26 @@ export async function resyncToursIncluding({
 }
 
 /**
+ * A person's search row carries the museums of their listed tours and contents
+ * (`buildSearchDocument`, case 'users'), so it goes stale when the author
+ * creates, hides or deletes one. Re-syncs it after a content/tour change or
+ * delete (fail-soft like every sync: `resyncSearchDocuments` logs, never throws).
+ */
+async function resyncAuthorRow(
+  payload: Payload,
+  collection: SearchCollection,
+  doc: { author?: unknown },
+  req: PayloadRequest,
+) {
+  if (collection !== 'contents' && collection !== 'tours') return
+  const author = doc.author
+  const authorId =
+    typeof author === 'object' && author !== null ? (author as { id?: unknown }).id : author
+  if (authorId == null || authorId === '') return
+  await resyncSearchDocuments({ payload, collection: 'users', ids: [String(authorId)], req })
+}
+
+/**
  * The `afterChange` / `afterDelete` pair every indexed collection installs:
  * one queued sync per save, nothing for the collection itself to
  * remember. The save never fails because of search (see `upsert`).
@@ -280,6 +300,7 @@ export function searchSyncAfterChange(collection: SearchCollection): CollectionA
       id: String(doc.id),
       req,
     })
+    await resyncAuthorRow(req.payload, collection, doc, req)
     return doc
   }
 }
@@ -289,6 +310,7 @@ export function searchSyncAfterDelete(collection: SearchCollection): CollectionA
     // Same queued sync as a save: it re-reads, finds nothing and removes the
     // row, and a late save sync can't resurrect it.
     await syncSearchDocument({ payload: req.payload, collection, id: String(doc.id), req })
+    await resyncAuthorRow(req.payload, collection, doc, req)
     return doc
   }
 }
