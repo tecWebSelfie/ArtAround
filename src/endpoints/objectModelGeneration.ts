@@ -38,8 +38,24 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
             .optional(),
           thumbnail: z.string().min(1).max(64).optional(),
         })
-        .safeParse(await req.json?.())
+        .safeParse(await req.json?.().catch(() => undefined))
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
+      // The thumbnail must exist (and be readable by the caller): a dangling
+      // id would be stored and later fail every flat-artwork job. A value that
+      // is not an id makes Mongo's cast throw: the catch turns it into a 400.
+      if (parsed.data.thumbnail) {
+        const thumbnail = await req.payload
+          .findByID({
+            collection: 'objectsThumbnails',
+            id: parsed.data.thumbnail,
+            depth: 0,
+            req,
+            overrideAccess: false,
+            disableErrors: true,
+          })
+          .catch(() => null)
+        if (!thumbnail) return Response.json({ error: 'Unknown thumbnail' }, { status: 400 })
+      }
       const object = await req.payload.create({
         collection: 'objects',
         data: parsed.data,
