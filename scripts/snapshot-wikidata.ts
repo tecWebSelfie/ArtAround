@@ -44,7 +44,7 @@ function trim(entity: WikidataEntity & { redirects?: unknown }) {
               // Item statements: their value is `{ id }`.
               entity.claims[property].map(({ mainsnak, rank }) => {
                 const value = mainsnak?.datavalue?.value
-                const id = typeof value === 'object' ? value.id : undefined
+                const id = value && typeof value === 'object' ? value.id : undefined
                 return { mainsnak: { datavalue: { value: { id } } }, rank }
               }),
             ],

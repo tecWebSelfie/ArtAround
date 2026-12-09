@@ -139,6 +139,8 @@ async function PhoneCover({ view }: { view: SubjectView }) {
         kind={view.subject.kind}
         sizes="100vw"
         radius={0}
+        // Above the fold on phones: the page's largest element.
+        priority
       />
       {onImage && (
         // Strong at the foot, where the name sits: white text stays above

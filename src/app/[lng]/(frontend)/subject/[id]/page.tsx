@@ -86,7 +86,12 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
     select: { name: true, dating: true, thumbnail: true, contents: true },
     populate: { objectsThumbnails: PICTURE_SELECT, contents: { title: true } },
   })
-  const workContentsRead = worksRead.then((works) => {
+  // The subject's own contents are listed first: the works' list skips them
+  // in the query, so its limit counts only rows it will show.
+  const workContentsRead = Promise.all([worksRead, readSubject(id, lng)]).then(([works, own]) => {
+    const ownIds = new Set(
+      (own?.contents ?? []).map((content) => (typeof content === 'string' ? content : content.id)),
+    )
     // Each content once, with the first work it is about (its name for the
     // row, its photo for a content without pictures of its own).
     const about = new Map<string, { name: string; src: string | null }>()
@@ -94,7 +99,9 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
       const src = pictureSrc(isPopulated(work.thumbnail) ? work.thumbnail : null, 'card')
       for (const content of work.contents ?? []) {
         const contentId = typeof content === 'string' ? content : content.id
-        if (!about.has(contentId)) about.set(contentId, { name: work.name, src })
+        if (!about.has(contentId) && !ownIds.has(contentId)) {
+          about.set(contentId, { name: work.name, src })
+        }
       }
     }
     if (about.size === 0) return []
@@ -122,7 +129,6 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
   const ownContents = (subject.contents ?? []).filter(
     (content): content is Content => typeof content === 'object',
   )
-  const ownIds = new Set(ownContents.map((content) => content.id))
   const view: SubjectView = {
     lng,
     id,
@@ -155,14 +161,12 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
         title: content.title,
         src: firstPictureSrc(content),
       })),
-      ...workContents
-        .filter((content) => !ownIds.has(content.id))
-        .map((content) => ({
-          id: content.id,
-          title: content.title,
-          about: content.about?.name,
-          src: firstPictureSrc(content) ?? content.about?.src ?? null,
-        })),
+      ...workContents.map((content) => ({
+        id: content.id,
+        title: content.title,
+        about: content.about?.name,
+        src: firstPictureSrc(content) ?? content.about?.src ?? null,
+      })),
     ],
   }
   return <SubjectLayout view={view} />

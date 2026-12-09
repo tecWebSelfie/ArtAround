@@ -1332,11 +1332,16 @@ try {
   // being unreachable must not fail the seed, so the boot still serves and
   // the next boot tries again.
   console.log('Backfilling subject images from Wikidata...')
-  try {
-    const filled = await backfillSubjectImages(payload)
-    console.log(`Subject images backfilled: ${filled}`)
-  } catch (error) {
-    console.warn('Subject image backfill skipped (Wikidata unreachable?):', error)
+  // Not under AI_MOCK (CI and tests): seeds there stay offline and repeatable.
+  if (process.env.AI_MOCK === 'true') {
+    console.log('Subject image backfill skipped (AI_MOCK).')
+  } else {
+    try {
+      const filled = await backfillSubjectImages(payload)
+      console.log(`Subject images backfilled: ${filled}`)
+    } catch (error) {
+      console.warn('Subject image backfill skipped (Wikidata unreachable?):', error)
+    }
   }
 
   console.log('Database seeded successfully. Closing connection...')

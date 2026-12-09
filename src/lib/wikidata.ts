@@ -143,7 +143,7 @@ export function claimIds(entity: WikidataEntity, property: string): string[] {
     .filter((claim) => claim.rank !== 'deprecated')
     .map((claim) => {
       const value = claim.mainsnak?.datavalue?.value
-      return typeof value === 'object' ? value.id : undefined
+      return value && typeof value === 'object' ? value.id : undefined
     })
     .filter((id): id is string => typeof id === 'string' && WIKIDATA_ID.test(id))
 }
