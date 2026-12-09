@@ -57,6 +57,7 @@ export function TourQuiz({
 
   const { answer, pendingKey } = useAnswerCheck({ tourId: tour.id, lng, session, update })
 
+  const failureShown = useRef(false)
   const submit = () =>
     startSubmit(async () => {
       try {
@@ -78,6 +79,10 @@ export function TourQuiz({
           message: t('Reload the page to get the current questions.'),
         })
       } catch {
+        // When the host ended the quiz the hand-in is retried by itself: warn only once.
+        const retrying = groupQuiz.handInFailed()
+        if (retrying && failureShown.current) return
+        failureShown.current = true
         notifications.show({
           color: 'red',
           title: t('Your results were not saved'),
