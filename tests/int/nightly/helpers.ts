@@ -113,6 +113,26 @@ export class Sandbox {
     return { museum, object }
   }
 
+  /**
+   * A museum and an object PLACED on its map, taken from a seeded tour that has
+   * visitable stops. `anchors()` picks the first rows, whose object is usually
+   * not placed: a tour built on it has `visitableStops: 0`, which
+   * `POST /api/rooms` refuses with 422 (`hasNoStopsToVisit`), so group specs
+   * that need a tour a room can be opened for use this one.
+   */
+  async placedAnchors() {
+    const tour = (
+      await call('GET', '/api/tours?where[visitableStops][greater_than]=1&limit=1&depth=1')
+    ).json.docs[0]
+    const museum = (typeof tour.museum === 'string' ? tour.museum : tour.museum.id) as string
+    const stop = tour.contents[0]
+    const content = (
+      await call('GET', `/api/contents/${typeof stop === 'string' ? stop : stop.id}?depth=0`)
+    ).json
+    const object = (content.objects?.docs?.[0] ?? content.object) as string
+    return { museum, object }
+  }
+
   /** A public content of `account` about `object`, optionally made private afterwards. */
   async content(account: Account, object: string, { priv = false } = {}) {
     const title = `qa-${random()}`
