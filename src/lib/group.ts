@@ -146,6 +146,17 @@ export function groupLocation(pathname: string, search: URLSearchParams) {
  */
 export function isTourLocation(location: string, tourId: string) {
   const path = location.split('?')[0] ?? ''
+  // Guests follow the host's published path (GroupSync), so a hostile host
+  // must not smuggle another page past the prefix check below: refuse dot
+  // segments (`/tour/T/../../account`, also percent-encoded), backslashes and
+  // empty segments (`//`), the trailing slash excepted.
+  // The last segment counts too (`/tour/T/..`), unless it is the empty one a
+  // trailing slash leaves.
+  const segments = path.split('/').slice(1)
+  if (segments.at(-1) === '') segments.pop()
+  if (/%2e|%2f|%5c|\\/i.test(path) || segments.some((s) => s === '' || s === '.' || s === '..')) {
+    return false
+  }
   if (path.startsWith(`/tour/${tourId}/`)) return true
   // `/museum/{museumId}/navigation/tour/{tourId}[/...]`. Parsed here rather
   // than with parseNavigationPathname: tour-navigation pulls in the Pascal
@@ -159,6 +170,9 @@ export function isQuizLocation(location: string, tourId: string) {
   return location.startsWith(`/tour/${tourId}/quiz`)
 }
 
+/** Longest value of a shared param a guest accepts from the host. */
+const MAX_SHARED_PARAM_LENGTH = 200
+
 /**
  * Where a guest goes to follow the host: the host's location in the guest's
  * own language, plus the guest's personal params (reading choices only when
@@ -171,7 +185,16 @@ export function followHref(
   search: URLSearchParams,
 ) {
   const [hostPath, hostQuery = ''] = hostLocation.split('?')
-  const params = new URLSearchParams(hostQuery)
+  // Only the params groupLocation publishes are taken from the host: its
+  // client is untrusted, and e.g. `?museum=` on a tour path would make the
+  // proxy plant the museum-mode cookie on the guest's device.
+  const hostParams = new URLSearchParams(hostQuery)
+  const params = new URLSearchParams()
+  for (const key of SHARED_PARAMS) {
+    const value = hostParams.get(key)
+    // Bounded: a hostile host must not hand guests an oversized URL.
+    if (value && value.length <= MAX_SHARED_PARAM_LENGTH) params.set(key, value)
+  }
   const samePage = withoutLanguage(pathname) === hostPath
   for (const key of [...PERSONAL_PARAMS, ...(samePage ? MODAL_PARAMS : [])]) {
     const value = search.get(key)
