@@ -1,5 +1,5 @@
 import type { OperationMode } from 'typesense/lib/Typesense/Documents'
-import { SEARCH_COLLECTION_NAME, typesense } from './client'
+import { SEARCH_COLLECTION_NAME, isSemanticSearchEnabled, typesense } from './client'
 import { SEARCH_EMBEDDING_FIELD, ensureSearchCollection } from './schema'
 import {
   SEARCH_COLLECTION_BY_KIND,
@@ -117,13 +117,14 @@ export async function searchItems({
 
   const trimmed = q.trim()
   const filter = buildFilterBy({ kinds, price, museumId, filterBy })
-  // Hybrid search: a text query also looks at the embedding, and Typesense
-  // fuses the keyword and the semantic ranking (`_text_match` in `sort_by`
-  // is then the fused score). Browsing (`*`) has nothing to embed, so it
-  // stays keyword-only. The per-field lists below give the embedding its own
+  // Hybrid search (only with TYPESENSE_SEMANTIC, `isSemanticSearchEnabled`:
+  // the schema has no embedding otherwise): a text query also looks at the
+  // embedding, and Typesense fuses the keyword and the semantic ranking
+  // (`_text_match` in `sort_by` is then the fused score). Browsing (`*`) has
+  // nothing to embed, so it stays keyword-only. The per-field lists below give the embedding its own
   // entry: weights don't apply to it (0 is a placeholder), and prefix and
   // infix matching are keyword-only.
-  const hybrid = trimmed.length > 0
+  const hybrid = trimmed.length > 0 && isSemanticSearchEnabled()
   const fields = hybrid ? [...queryBy, SEARCH_EMBEDDING_FIELD] : queryBy
   // Arrays, not comma strings: the client joins them, and its types accept
   // only known values (`OperationMode` for infix), not a built string.
@@ -155,11 +156,11 @@ export async function searchItems({
       // query nothing matches: the threshold keeps only the close ones
       // (cosine distance, 0 identical, 2 opposite). `alpha` is the semantic
       // share of the fused score (Typesense's default, 0.3, made explicit).
+      // The vector itself is hundreds of floats per hit, never read here.
       ...(hybrid && {
         vector_query: `${SEARCH_EMBEDDING_FIELD}:([], alpha: ${SEMANTIC_ALPHA}, distance_threshold: ${SEMANTIC_DISTANCE_THRESHOLD})`,
+        exclude_fields: SEARCH_EMBEDDING_FIELD,
       }),
-      // The vector is hundreds of floats per hit, never read here.
-      exclude_fields: SEARCH_EMBEDDING_FIELD,
     })
 
   return { hits: (result.hits ?? []).map((hit) => toHit(hit.document)), total: result.found }

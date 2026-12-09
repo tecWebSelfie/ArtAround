@@ -66,8 +66,9 @@ together.
 
 ## Hybrid (semantic) search
 
-A text query is a hybrid one (`searchItems()`): besides the keyword fields it
-looks at `embedding`, a vector Typesense computes itself from the title,
+Opt-in: with `TYPESENSE_SEMANTIC=true` (`isSemanticSearchEnabled()` in
+`src/lib/search/client.ts`) a text query is a hybrid one (`searchItems()`):
+besides the keyword fields it looks at `embedding`, a vector Typesense computes itself from the title,
 excerpt, description, artist, museum name and city with the built-in
 multilingual model `ts/paraphrase-multilingual-mpnet-base-v2` (no remote API,
 no key). Typesense fuses the two rankings (`alpha: 0.3`, the semantic share),
@@ -75,6 +76,16 @@ so an exact title still leads, while a query in any language finds documents
 by meaning ("statue greche" → the Riace bronzes). `distance_threshold: 0.4`
 drops the semantic matches too far from the query: the vector side otherwise
 returns nearly every document. Browsing (`*`) stays keyword-only.
+
+Without the flag (the default: CI, local development, the current production
+cluster) the schema has no `embedding` and every query is keyword-only. The
+schema and the query read the same flag, so changing it needs a reindex: the
+standalone boot runs one at every start, so set the variable in the
+deployment's environment and restart. It stays off in CI: there the compose
+node would download the model during the first collection create while every
+Payload save waits on the index (3 s client timeout, one retry), and the
+integration specs time out (`search-typesense.int.spec.ts` checks the
+keyword-only schema).
 
 Costs, measured on the local node limited to 2 CPUs (Dec 2026, 129 rows):
 

@@ -25,6 +25,19 @@ export function isTypesenseConfigured() {
   return Boolean(process.env.TYPESENSE_HOST && process.env.TYPESENSE_API_KEY)
 }
 
+/**
+ * Hybrid (semantic) search, opt-in: `TYPESENSE_SEMANTIC=true` adds the
+ * auto-embedded field to the schema (`schema.ts`) and the vector side to every
+ * text query (`query.ts`). Off by default because its built-in model needs
+ * ~1.2 GB of RAM on the node and minutes to download on first use: CI and a
+ * small cluster stay keyword-only. Schema and query read the same flag, so
+ * turning it on (or off) needs a reindex, which the standalone boot runs at
+ * every start (docs/search.md).
+ */
+export function isSemanticSearchEnabled() {
+  return process.env.TYPESENSE_SEMANTIC === 'true'
+}
+
 /** Thrown by every read when the cluster is missing or unreachable. */
 export class SearchUnavailableError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
