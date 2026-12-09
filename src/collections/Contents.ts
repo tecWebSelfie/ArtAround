@@ -249,6 +249,41 @@ const storeDuration: CollectionBeforeChangeHook<Content> = ({ data }) => {
  * event). Done with Local API privileges: writing about a work or a subject
  * must not require permission to edit it (subjects are staff-only).
  */
+/**
+ * Before the content exists: the work or subject named by `attachToObject` /
+ * `attachToSubject` must exist. `attachTo` appends through the database model
+ * after the save, where a malformed id would throw a CastError (500) and a
+ * missing one a NotFound, both with the content already stored.
+ */
+const checkAttachTargets: CollectionBeforeChangeHook<Content> = async ({
+  data,
+  req,
+  operation,
+}) => {
+  if (operation !== 'create') return data
+  const targets = [
+    ['objects', data.attachToObject],
+    ['subjects', data.attachToSubject],
+  ] as const
+  for (const [collection, id] of targets) {
+    if (id === undefined || id === null || id === '') continue
+    const exists =
+      typeof id === 'string' &&
+      /^[a-f\d]{24}$/i.test(id) &&
+      (
+        await req.payload.count({
+          collection,
+          where: { id: { equals: id } },
+          overrideAccess: true,
+          req,
+        })
+      ).totalDocs > 0
+    if (!exists)
+      throw new APIError(`Unknown ${collection === 'objects' ? 'work' : 'subject'}.`, 400)
+  }
+  return data
+}
+
 const attachTo = (
   collection: 'objects' | 'subjects',
   input: 'attachToObject' | 'attachToSubject',
@@ -460,7 +495,14 @@ export const Contents: CollectionConfig = {
       },
     ],
     beforeValidate: [serverOwnedTimestamps, richTextFromHtml(['body'])],
-    beforeChange: [assignAuthor, guardPaidContent, guardRights, guardVisibility, storeDuration],
+    beforeChange: [
+      checkAttachTargets,
+      assignAuthor,
+      guardPaidContent,
+      guardRights,
+      guardVisibility,
+      storeDuration,
+    ],
     afterChange: [
       // Linking a content must not regenerate the object's 3D model.
       attachTo('objects', 'attachToObject', { skipMintModelGeneration: true }),

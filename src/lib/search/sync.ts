@@ -270,21 +270,36 @@ export async function resyncToursIncluding({
 /**
  * A person's search row carries the museums of their listed tours and contents
  * (`buildSearchDocument`, case 'users'), so it goes stale when the author
- * creates, hides or deletes one. Re-syncs it after a content/tour change or
- * delete (fail-soft like every sync: `resyncSearchDocuments` logs, never throws).
+ * creates, hides or deletes one. Re-syncs it (and the previous author's, when
+ * the work changed hands) only when one of those inputs changed: the row is a
+ * rebuild over all of the person's work, too heavy for every text edit.
+ * Fail-soft like every sync: `resyncSearchDocuments` logs, never throws.
  */
 async function resyncAuthorRow(
   payload: Payload,
   collection: SearchCollection,
-  doc: { author?: unknown },
+  doc: { author?: unknown; museum?: unknown },
   req: PayloadRequest,
+  // Omitted on create and delete, where the row always changes.
+  previousDoc?: { author?: unknown; museum?: unknown },
 ) {
   if (collection !== 'contents' && collection !== 'tours') return
-  const author = doc.author
-  const authorId =
-    typeof author === 'object' && author !== null ? (author as { id?: unknown }).id : author
-  if (authorId == null || authorId === '') return
-  await resyncSearchDocuments({ payload, collection: 'users', ids: [String(authorId)], req })
+  const idOf = (value: unknown) => {
+    const id = typeof value === 'object' && value !== null ? (value as { id?: unknown }).id : value
+    return id == null || id === '' ? null : String(id)
+  }
+  const author = idOf(doc.author)
+  const before = previousDoc && idOf(previousDoc.author)
+  if (
+    previousDoc &&
+    author === before &&
+    isUnlistedInSearch(doc) === isUnlistedInSearch(previousDoc) &&
+    idOf(doc.museum) === idOf(previousDoc.museum)
+  ) {
+    return
+  }
+  const ids = [author, before].filter((id): id is string => Boolean(id))
+  await resyncSearchDocuments({ payload, collection: 'users', ids, req })
 }
 
 /**
@@ -293,14 +308,20 @@ async function resyncAuthorRow(
  * remember. The save never fails because of search (see `upsert`).
  */
 export function searchSyncAfterChange(collection: SearchCollection): CollectionAfterChangeHook {
-  return async ({ doc, req }) => {
+  return async ({ doc, previousDoc, operation, req }) => {
     await syncSearchDocument({
       payload: req.payload,
       collection,
       id: String(doc.id),
       req,
     })
-    await resyncAuthorRow(req.payload, collection, doc, req)
+    await resyncAuthorRow(
+      req.payload,
+      collection,
+      doc,
+      req,
+      operation === 'update' ? previousDoc : undefined,
+    )
     return doc
   }
 }
