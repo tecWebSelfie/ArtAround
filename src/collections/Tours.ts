@@ -197,6 +197,37 @@ const pruneDirections: CollectionBeforeChangeHook<TourType> = ({ data, originalD
 }
 
 /**
+ * `museum` is required but Payload only checks it is present: a malformed id
+ * made the hooks below throw a bare 500 (BSONError) and a nonexistent or
+ * deleted museum was saved, leaving a tour pointing at nothing (nothing ever
+ * cleans it up: `deleteToursOfDeletedMuseum` only runs on deletion). Refuse
+ * both with a 400, first in the chain so no later hook queries a bad id. Only
+ * when the museum is set or changed: an unchanged museum costs no read.
+ */
+const checkMuseumExists: CollectionBeforeChangeHook<TourType> = async ({
+  data,
+  req,
+  originalDoc,
+}) => {
+  if (data.museum === undefined || data.museum === null) return data
+  const museumId = asId(data.museum)
+  if (museumId && museumId === asId(originalDoc?.museum)) return data
+  const exists =
+    typeof museumId === 'string' &&
+    /^[0-9a-f]{24}$/i.test(museumId) &&
+    (
+      await req.payload.count({
+        collection: 'museums',
+        where: { id: { equals: museumId } },
+        overrideAccess: true,
+        req,
+      })
+    ).totalDocs > 0
+  if (!exists) throw new APIError("The tour's museum doesn't exist.", 400)
+  return data
+}
+
+/**
  * Keeps the stored visitable stops (`visitableStops`, `visitableContents`)
  * true to the tour's own data: recomputed when the tour is created or its
  * stops, museum or author change, or when it has none yet (saved before the
@@ -289,6 +320,7 @@ export const Tour: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      checkMuseumExists,
       assignAuthor,
       keepVisitCopyPrivate,
       guardTourContents,

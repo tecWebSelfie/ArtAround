@@ -377,6 +377,23 @@ const deleteToursOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ i
   })
 }
 
+/**
+ * Staff rows (`user-museum-memberships`) only make sense inside their museum:
+ * left behind they kept giving the ex-staff a Curator/Director badge
+ * (`highestStatus`, `curatorOf`, joins computed from these rows) and passing
+ * `anyMuseumStaff` for a museum that no longer exists. They go with it, in the
+ * same request; the membership collection's own `afterDelete` drops the cached
+ * roles. Rows orphaned by earlier deletes are not cleaned up here.
+ */
+const deleteMembershipsOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'user-museum-memberships',
+    where: { museum: { equals: String(id) } },
+    req,
+    overrideAccess: true,
+  })
+}
+
 export const Museums: CollectionConfig = {
   slug: 'museums',
   access: {
@@ -402,6 +419,7 @@ export const Museums: CollectionConfig = {
       searchSyncAfterDelete('museums'),
       refreshSearchAfterDelete,
       deleteToursOfDeletedMuseum,
+      deleteMembershipsOfDeletedMuseum,
     ],
   },
   fields: [

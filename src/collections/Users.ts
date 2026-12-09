@@ -150,6 +150,10 @@ export const Users: CollectionConfig = {
     create: anyone,
     update: selfOrSuperAdmin,
     delete: selfOrSuperAdmin,
+    // Payload's default lets any signed-in user unlock any account, which
+    // would let a self-registered attacker clear the brute-force lockout of
+    // a victim; only super admins may unlock.
+    unlock: superAdminOnly,
   },
   hooks: {
     beforeValidate: [sanitizePublicSignup],
