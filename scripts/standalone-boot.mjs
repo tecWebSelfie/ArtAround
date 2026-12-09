@@ -174,7 +174,11 @@ const steps = [
  * After its rsync, CI writes the new build's ID to this file
  * (.github/workflows/tests.yml); the boot reads it every few seconds, which
  * NFS answers fresh (close-to-open consistency), and restarts the server
- * when it names a build other than the one running.
+ * once it names a build other than the one running AND that build is the one
+ * on disk (`.next/BUILD_ID`, re-read each poll). A request whose build is not
+ * there yet (CI copies the build first, then writes the file) or never will
+ * be (a stale file from an earlier deploy, a missing BUILD_ID) is ignored:
+ * acting on it would restart every cycle, seed and reindex included, forever.
  */
 const RESTART_REQUEST = 'deploy-build-id'
 const RESTART_POLL_MS = Number(process.env.BOOT_RESTART_POLL_MS) || 5_000
@@ -188,11 +192,12 @@ const readTrimmed = (file) => {
 
 let restartRequested = false
 
-/** Stops the running server once the deploy asks for a build other than `running`. */
+/** Stops the running server once the deploy asks for a build, on disk, other than `running`. */
 function watchRestartRequest(running) {
   return setInterval(() => {
     const requested = readTrimmed(RESTART_REQUEST)
     if (!requested || requested === running || restartRequested || stopping) return
+    if (requested !== readTrimmed('.next/BUILD_ID')) return
     console.log(`[boot] deploy requested build ${requested} (running ${running}): restarting`)
     restartRequested = true
     child?.kill('SIGTERM')
@@ -204,7 +209,6 @@ function watchRestartRequest(running) {
 // new build's seed, reindex and server run; only this loop stays the version
 // the container started with, until the container itself restarts.
 for (;;) {
-  const running = readTrimmed('.next/BUILD_ID')
   for (const { script, timeoutMs } of steps) {
     const code = await run(script, timeoutMs)
     // A stop during the seed or reindex must not go on to start the server.
@@ -217,6 +221,9 @@ for (;;) {
   // restart exits 0).
   await stopStaleServers()
   if (stopping) process.exit(0)
+  // Read right before the server starts, after the (slow) seed and reindex: a
+  // request that landed meanwhile for the build now on disk is already served.
+  const running = readTrimmed('.next/BUILD_ID')
   const watcher = watchRestartRequest(running)
   const code = await run('server.js')
   clearInterval(watcher)

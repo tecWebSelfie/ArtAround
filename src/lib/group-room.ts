@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { AccessToken, RoomServiceClient } from 'livekit-server-sdk'
+import { AccessToken, RoomServiceClient, ServerError } from 'livekit-server-sdk'
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 import {
   normalizeRoomCode,
@@ -129,7 +129,18 @@ export async function groupToken(code: string, who: { identity: string; name: st
   return { serverUrl: url, token: await token.toJwt() }
 }
 
-/** Ends the group for everyone: LiveKit disconnects all devices. */
+/**
+ * Ends the group for everyone: LiveKit disconnects all devices. Idempotent:
+ * LiveKit answers not_found for a room that is already gone (a racing DELETE,
+ * a double tap on "End the group tour", the room timing out in between), and
+ * that is the state the caller asked for, so it is not an error. Any other
+ * failure still throws.
+ */
 export async function endGroupRoom(code: string) {
-  await rooms().deleteRoom(code)
+  try {
+    await rooms().deleteRoom(code)
+  } catch (error) {
+    if (error instanceof ServerError && (error.code === 'not_found' || error.status === 404)) return
+    throw error
+  }
 }
