@@ -8,6 +8,15 @@ import {
   zUploadReferenceImageBody,
 } from '@/lib/pascal/mint/client/zod.gen'
 
+/**
+ * A Mint id as the proxy forwards it: no control characters (a `%00` reached
+ * the upstream URL and ended in a bare 500, N48), separators or query marks.
+ */
+// oxlint-disable-next-line no-control-regex -- control characters are what it refuses
+const SAFE_ID = /^[^\x00-\x1f\x7f/\\?#%]{1,200}$/
+const hasSafeIds = (params: Record<string, unknown> | undefined) =>
+  Object.values(params ?? {}).every((value) => typeof value === 'string' && SAFE_ID.test(value))
+
 /** Narrow SDK bridge. Paid generation decisions stay in the jobs endpoint. */
 export const mintEndpoints: Endpoint[] = [
   {
@@ -16,7 +25,9 @@ export const mintEndpoints: Endpoint[] = [
     handler: async (req) => {
       if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
       const path = zGetOperationPath.safeParse(req.routeParams)
-      if (!path.success) return Response.json({ error: path.error.message }, { status: 400 })
+      if (!path.success || !hasSafeIds(req.routeParams)) {
+        return Response.json({ error: 'Invalid id' }, { status: 400 })
+      }
       const { data } = await getOperation({
         client: mintServerClient,
         path: path.data,
@@ -31,7 +42,9 @@ export const mintEndpoints: Endpoint[] = [
     handler: async (req) => {
       if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
       const path = zGetModelPath.safeParse(req.routeParams)
-      if (!path.success) return Response.json({ error: path.error.message }, { status: 400 })
+      if (!path.success || !hasSafeIds(req.routeParams)) {
+        return Response.json({ error: 'Invalid id' }, { status: 400 })
+      }
       const { data } = await getModel({
         client: mintServerClient,
         path: path.data,

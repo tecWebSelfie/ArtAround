@@ -16,7 +16,8 @@ import { GroupRoomPage } from './GroupRoomPage'
  */
 export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]'>) {
   const { lng, code: raw } = await params
-  const code = normalizeRoomCode(decodeURIComponent(raw))
+  // `params` arrive decoded already: decoding again would throw on a literal `%`.
+  const code = normalizeRoomCode(raw)
   // The room (LiveKit) and the session (Payload) don't depend on each other.
   const [room, { payload }] = await Promise.all([
     ROOM_CODE_PATTERN.test(code) ? findGroupRoom(code).catch(() => null) : null,

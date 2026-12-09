@@ -48,7 +48,7 @@ import {
 } from './jobs/interactiveObjectModelWorkflow'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
 import { uploadsDirPlugin } from './plugins/uploadsDir'
-import { serverOwnedTimestampsPlugin } from './hooks/serverOwnedTimestamps'
+import { requestGuardsPlugin } from './plugins/requestGuards'
 import { loadObjectGenerationContext } from './tasks/loadObjectGenerationContext'
 import { persistMintModelAssets } from './tasks/persistMintModelAssets'
 import { pollMintModelOperation } from './tasks/pollMintModelOperation'
@@ -319,7 +319,7 @@ const config = buildConfig({
     // Last: places every upload collection's files, those added by the
     // plugins above included (`UPLOADS_DIR`, src/plugins/uploadsDir.ts).
     uploadsDirPlugin(),
-    serverOwnedTimestampsPlugin,
+    requestGuardsPlugin,
   ],
   bin: [
     {

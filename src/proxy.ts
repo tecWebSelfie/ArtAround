@@ -33,6 +33,14 @@ const PRINTED_CODE_PATH = /^(?:\/[a-z]{2})?\/(?:tour|object|content|museum)\/[a-
  * single redirect.
  */
 export function proxy(request: NextRequest) {
+  // A path with a broken percent escape (`%ff`, `%zz`, a truncated `%E0%A4%A`)
+  // makes Next's param decoding throw a bare 500 on every dynamic page and
+  // API route (N28, N58): no such URL can name anything, so it is a 404.
+  if (!decodesAsUri(request.nextUrl.pathname)) {
+    return new NextResponse('Not found', { status: 404 })
+  }
+  // API routes pass through this proxy only for the check above.
+  if (request.nextUrl.pathname.startsWith('/api/')) return NextResponse.next()
   const response = i18nProxy(request)
   const museum = request.nextUrl.searchParams.get('museum')
   if (museum === null || !PRINTED_CODE_PATH.test(request.nextUrl.pathname)) return response
@@ -50,11 +58,22 @@ export function proxy(request: NextRequest) {
   return redirect
 }
 
+function decodesAsUri(pathname: string) {
+  try {
+    decodeURIComponent(pathname)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const config = {
   // The next-i18next README matcher plus `.*\..*`, so static files
   // (/compass.svg, /mockServiceWorker.js, /media/*.jpg, …) are never
   // locale-redirected (createProxy's extension skip-list has no .txt/.json).
   matcher: [
     '/((?!api|_next/static|_next/image|assets|favicon.ico|sw.js|site.webmanifest|.*\\..*).*)',
+    // Only for the malformed-escape guard: the i18n proxy never handles the API.
+    '/api/:path*',
   ],
 }

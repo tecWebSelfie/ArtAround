@@ -102,7 +102,8 @@ async function action(id: string, tourId: string, args: unknown, cookie?: string
   return { status: res.status, text: await res.text() }
 }
 
-describe('quiz of a private tour', () => {
+// Each case builds a quiz tour on a placed object (visitable stops): slower than 5 s.
+describe('quiz of a private tour', { timeout: 30_000 }, () => {
   it('is not served as a page to anonymous visitors or other users', async () => {
     const [author, other] = await Promise.all([sandbox.user('quizowner'), sandbox.user('other')])
     const tour = await quizTour(author, true)

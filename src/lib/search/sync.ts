@@ -224,17 +224,23 @@ export async function resyncSearchDocuments({
   req?: PayloadRequest
 }) {
   const uniqueIds = [...new Set(ids.filter(Boolean))]
-  for (const id of uniqueIds) {
-    try {
-      await syncSearchDocument({ payload, collection, id, req })
-    } catch (error) {
-      payload.logger.error({
-        err: error,
-        msg: `Could not refresh the search document for ${collection}:${id}`,
-      })
-    }
+  // A few at a time: a museum rename or map save can touch hundreds of rows,
+  // each a read and an upsert, and one after another they held the save up.
+  for (let start = 0; start < uniqueIds.length; start += RESYNC_CONCURRENCY) {
+    await Promise.all(
+      uniqueIds.slice(start, start + RESYNC_CONCURRENCY).map((id) =>
+        syncSearchDocument({ payload, collection, id, req }).catch((error: unknown) => {
+          payload.logger.error({
+            err: error,
+            msg: `Could not refresh the search document for ${collection}:${id}`,
+          })
+        }),
+      ),
+    )
   }
 }
+
+const RESYNC_CONCURRENCY = 8
 
 /**
  * Refreshes the tours that include any of these contents (a content's price,
