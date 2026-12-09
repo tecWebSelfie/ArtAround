@@ -1,6 +1,12 @@
 import { Errors } from 'typesense'
 import { SEARCH_COLLECTION_NAME, typesense } from './client'
 
+/** Built-in Typesense model (ONNX, runs inside the node) behind `embedding`. */
+const SEARCH_EMBEDDING_MODEL = 'ts/paraphrase-multilingual-mpnet-base-v2'
+
+/** The auto-embedded field the hybrid queries add to `query_by` (`query.ts`). */
+export const SEARCH_EMBEDDING_FIELD = 'embedding'
+
 /**
  * Typesense schema of the single search collection.
  *
@@ -41,6 +47,20 @@ const schema = {
     { name: 'price_cents', type: 'int32', facet: true, optional: true },
     { name: 'priority', type: 'int32', sort: true },
     { name: 'source_created_at', type: 'int64', sort: true, optional: true },
+    // Semantic half of the hybrid search (`query.ts`): Typesense embeds these
+    // fields itself with a built-in multilingual model (no remote API, no
+    // key), so a visitor's Italian or German query meets the English index
+    // by meaning. Recomputed whenever a source field changes; the model is
+    // downloaded by the node on first use. The same public fields as the
+    // keyword side: never a paid content body.
+    {
+      name: SEARCH_EMBEDDING_FIELD,
+      type: 'float[]',
+      embed: {
+        from: ['title', 'excerpt', 'description', 'artist', 'museum_name', 'city'],
+        model_config: { model_name: SEARCH_EMBEDDING_MODEL },
+      },
+    },
   ],
 }
 

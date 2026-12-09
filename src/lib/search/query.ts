@@ -1,5 +1,6 @@
+import type { OperationMode } from 'typesense/lib/Typesense/Documents'
 import { SEARCH_COLLECTION_NAME, typesense } from './client'
-import { ensureSearchCollection } from './schema'
+import { SEARCH_EMBEDDING_FIELD, ensureSearchCollection } from './schema'
 import {
   SEARCH_COLLECTION_BY_KIND,
   type SearchDocKind,
@@ -28,6 +29,11 @@ export const DEFAULT_QUERY_BY = ['title', 'excerpt', 'city']
 export const DEFAULT_QUERY_BY_WEIGHTS = '5,2,3'
 
 export const DEFAULT_SORT_BY = '_text_match:desc,priority:desc,source_created_at:desc'
+/** Hybrid search tuning (see `searchItems`): the semantic share of the score. */
+const SEMANTIC_ALPHA = 0.3
+/** The farthest a semantic-only hit may be from the query (cosine distance). */
+const SEMANTIC_DISTANCE_THRESHOLD = 0.4
+
 /** A wildcard query has no relevance: only priority and recency order it. */
 const BROWSING_SORT_BY = 'priority:desc,source_created_at:desc'
 
@@ -111,26 +117,49 @@ export async function searchItems({
 
   const trimmed = q.trim()
   const filter = buildFilterBy({ kinds, price, museumId, filterBy })
+  // Hybrid search: a text query also looks at the embedding, and Typesense
+  // fuses the keyword and the semantic ranking (`_text_match` in `sort_by`
+  // is then the fused score). Browsing (`*`) has nothing to embed, so it
+  // stays keyword-only. The per-field lists below give the embedding its own
+  // entry: weights don't apply to it (0 is a placeholder), and prefix and
+  // infix matching are keyword-only.
+  const hybrid = trimmed.length > 0
+  const fields = hybrid ? [...queryBy, SEARCH_EMBEDDING_FIELD] : queryBy
+  // Arrays, not comma strings: the client joins them, and its types accept
+  // only known values (`OperationMode` for infix), not a built string.
+  const perField = <T>(keyword: T, semantic: T): T[] => [
+    ...queryBy.map(() => keyword),
+    ...(hybrid ? [semantic] : []),
+  ]
 
   const result = await typesense()
     .collections<SearchDocument>(SEARCH_COLLECTION_NAME)
     .documents()
     .search({
       q: trimmed || '*',
-      query_by: queryBy.join(','),
-      query_by_weights: queryByWeights,
+      query_by: fields.join(','),
+      query_by_weights: hybrid ? `${queryByWeights},0` : queryByWeights,
       filter_by: filter || undefined,
       sort_by: sortBy ?? (trimmed ? DEFAULT_SORT_BY : BROWSING_SORT_BY),
       page,
       per_page: limit,
-      prefix: true,
+      prefix: perField(true, false),
       // Serves hits in the middle of a word ("ernini" → Bernini) when no
       // prefix match exists. The schema must declare `infix: true` on the same
       // fields (src/lib/search/schema.ts): without it Typesense answers 400.
-      infix: 'fallback',
+      infix: perField<OperationMode>('fallback', 'off'),
       num_typos: 2,
       min_len_1typo: 4,
       min_len_2typo: 7,
+      // The semantic side always finds a "nearest" document, even for a
+      // query nothing matches: the threshold keeps only the close ones
+      // (cosine distance, 0 identical, 2 opposite). `alpha` is the semantic
+      // share of the fused score (Typesense's default, 0.3, made explicit).
+      ...(hybrid && {
+        vector_query: `${SEARCH_EMBEDDING_FIELD}:([], alpha: ${SEMANTIC_ALPHA}, distance_threshold: ${SEMANTIC_DISTANCE_THRESHOLD})`,
+      }),
+      // The vector is hundreds of floats per hit, never read here.
+      exclude_fields: SEARCH_EMBEDDING_FIELD,
     })
 
   return { hits: (result.hits ?? []).map((hit) => toHit(hit.document)), total: result.found }

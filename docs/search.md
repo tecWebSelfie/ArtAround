@@ -64,6 +64,29 @@ Every searchable text field has `infix: true`: `query.ts` sends
 Typesense refuses that query without it. Change the schema and the query
 together.
 
+## Hybrid (semantic) search
+
+A text query is a hybrid one (`searchItems()`): besides the keyword fields it
+looks at `embedding`, a vector Typesense computes itself from the title,
+excerpt, description, artist, museum name and city with the built-in
+multilingual model `ts/paraphrase-multilingual-mpnet-base-v2` (no remote API,
+no key). Typesense fuses the two rankings (`alpha: 0.3`, the semantic share),
+so an exact title still leads, while a query in any language finds documents
+by meaning ("statue greche" → the Riace bronzes). `distance_threshold: 0.4`
+drops the semantic matches too far from the query: the vector side otherwise
+returns nearly every document. Browsing (`*`) stays keyword-only.
+
+Costs, measured on the local node limited to 2 CPUs (Dec 2026, 129 rows):
+
+- **Memory**: the model is 1.1 GB on disk and loaded whole; the node used
+  1.24 GB. With the production cluster's ~414 MB it is killed out of memory
+  while creating the collection, so the cluster needs at least 2 GB first.
+- **Latency**: ~105 ms more per text query inside Typesense (embedding the
+  query), ~530 ms for the first one after a start.
+- **First create**: the node downloads the model (~2 minutes) during the
+  collection create, longer than the client's 3 s timeout: that create (and
+  the reindex around it) reports a failure while the node finishes it.
+
 ## Keeping the index in step
 
 - `searchSyncAfterChange` / `searchSyncAfterDelete` (`src/lib/search/sync.ts`)
