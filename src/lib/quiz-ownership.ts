@@ -226,3 +226,36 @@ export async function detachDeletedQuestionFromTours(req: PayloadRequest, questi
     })
   }
 }
+
+/**
+ * Tours.afterDelete: attempts belong to the tour's lifecycle, so they go with
+ * it (their result pages already 404). `overrideAccess` because the collection
+ * is delete-restricted to super admins while the deleter may be a museum
+ * director; `req` keeps the cleanup in the deleting transaction. The per-tour
+ * stats cache needs no expiry: nothing reads the stats of a deleted tour.
+ */
+export const deleteAttemptsOfDeletedTour: CollectionAfterDeleteHook<Tour> = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'quizAttempts',
+    where: { tour: { equals: String(id) } },
+    overrideAccess: true,
+    req,
+  })
+}
+
+/**
+ * Users.afterDelete: anonymise the deleted account's attempts instead of
+ * deleting them. The statistics count every attempt (anonymous ones
+ * included), so the score stays while the link to the person goes (GDPR).
+ * `overrideAccess` because attempts can never be updated through access
+ * control; `req` joins the deleting transaction.
+ */
+export const anonymiseAttemptsOfDeletedUser: CollectionAfterDeleteHook = async ({ id, req }) => {
+  await req.payload.update({
+    collection: 'quizAttempts',
+    where: { user: { equals: String(id) } },
+    data: { user: null },
+    overrideAccess: true,
+    req,
+  })
+}

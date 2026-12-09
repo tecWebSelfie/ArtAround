@@ -16,6 +16,7 @@ import {
   type MuseumRole,
 } from '@/fields/MuseumFunction'
 import { User as UserType } from '@/payload-types'
+import { anonymiseAttemptsOfDeletedUser } from '@/lib/quiz-ownership'
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
 import { inertResponseHeaders, RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import type {
@@ -156,7 +157,7 @@ export const Users: CollectionConfig = {
     afterRead: [hidePrivateFields],
     // Directory entry: display name, username and the museums of their work.
     afterChange: [searchSyncAfterChange('users')],
-    afterDelete: [searchSyncAfterDelete('users')],
+    afterDelete: [anonymiseAttemptsOfDeletedUser, searchSyncAfterDelete('users')],
   },
   fields: [
     {

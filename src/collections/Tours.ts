@@ -27,6 +27,7 @@ import { mapNodes } from '@/lib/pascal/museum-plugin/markers-in-map'
 import { computeVisitableContentIds, visitableFields } from '@/lib/visitable-stops'
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
 import {
+  deleteAttemptsOfDeletedTour,
   deleteQuestionsOfDeletedTour,
   deleteQuestionsRemovedFromQuiz,
   quizQuestionFilterOptions,
@@ -301,7 +302,11 @@ export const Tour: CollectionConfig = {
       // Upserts the tour, or removes it when it became private/planned.
       searchSyncAfterChange('tours'),
     ],
-    afterDelete: [deleteQuestionsOfDeletedTour, searchSyncAfterDelete('tours')],
+    afterDelete: [
+      deleteQuestionsOfDeletedTour,
+      deleteAttemptsOfDeletedTour,
+      searchSyncAfterDelete('tours'),
+    ],
   },
   fields: [
     {
