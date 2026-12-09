@@ -102,7 +102,7 @@ describe('routeStart with the tour entrance', () => {
         distance,
         preferredEntranceId: 'main',
       }),
-    ).toEqual({ start: [0, 0], confirmed: false })
+    ).toEqual({ start: [0, 0], confirmed: false, entranceId: 'main' })
   })
 
   it('never lets the preference override a confirmed position', () => {

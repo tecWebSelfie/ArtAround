@@ -23,6 +23,11 @@ export type RouteStart<P> = {
   start: P | null
   /** `start` is the visitor's confirmed position, not a guessed entrance. */
   confirmed: boolean
+  /**
+   * The guessed entrance's id, when `start` is a guess: the map's ghost and
+   * "Start from …" name the same entrance.
+   */
+  entranceId?: string
 }
 
 export function routeStart<P>({
@@ -53,9 +58,12 @@ export function routeStart<P>({
   if (!end) return { start: null, confirmed: false }
   const preferred = entrances.find((entrance) => entrance.id === preferredEntranceId)
   if (preferred?.point) {
-    return { start: preferred.point, confirmed: false }
+    return { start: preferred.point, confirmed: false, entranceId: preferred.id }
   }
-  return { start: nearestEntrance(entrances, end, distance)?.point ?? null, confirmed: false }
+  const nearest = nearestEntrance(entrances, end, distance)
+  return nearest
+    ? { start: nearest.point, confirmed: false, entranceId: nearest.id }
+    : { start: null, confirmed: false }
 }
 
 /**

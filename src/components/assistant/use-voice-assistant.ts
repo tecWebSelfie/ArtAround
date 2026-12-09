@@ -47,7 +47,8 @@ export function useVoiceAssistant({
   const [starting, setStarting] = useState(false)
   const [listening, setListening] = useState(false)
   const [thinking, setThinking] = useState(false)
-  // Speech probability of the latest mic frame drives the button's halo while listening.
+  // Loudness (0–1) of the latest mic frame: the voice strip's waveform
+  // draws it while listening.
   const micLevel = useRef(0)
   const detector = useRef<Promise<MicVAD> | null>(null)
 
@@ -92,8 +93,8 @@ export function useVoiceAssistant({
         onnxWASMBasePath: '/vad/',
         // Silence that ends a turn: long enough for a pause between words.
         redemptionMs: 900,
-        onFrameProcessed: (probabilities) => {
-          micLevel.current = probabilities.isSpeech
+        onFrameProcessed: (_probabilities, frame) => {
+          micLevel.current = loudness(frame)
         },
         onSpeechEnd: async (audio) => {
           // Close the mic first: one request per tap.
@@ -153,4 +154,16 @@ export function useVoiceAssistant({
 
   const level = state === 'listening' ? micLevel : speech.level
   return { state, press, level }
+}
+
+/**
+ * A frame's loudness for the waveform (0–1): its RMS, square-rooted so a
+ * quiet voice still draws visible bars (speech sits around 0.02–0.2 RMS)
+ * and a loud one doesn't clip at once.
+ */
+function loudness(frame: Float32Array) {
+  let sum = 0
+  for (const sample of frame) sum += sample * sample
+  const rms = Math.sqrt(sum / (frame.length || 1))
+  return Math.min(1, Math.sqrt(rms) * 1.8)
 }

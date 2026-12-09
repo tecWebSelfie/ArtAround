@@ -39,9 +39,16 @@ const MAP_LABEL_CLASS =
 
 /**
  * drei `Html`'s z-index range for map labels: under the navigation's
- * controls layer (z-20 in `TourNavigation`), which must stay on top.
+ * controls layer (z-30 in `TourNavigation`), which must stay on top.
  */
 const MAP_LABEL_Z_RANGE: [number, number] = [10, 0]
+
+/**
+ * The avatar's label: above every other marker (services and entrances reach
+ * 20), so a nearby service's badge never hides where the visitor is; still
+ * under the controls layer.
+ */
+export const AVATAR_LABEL_Z_RANGE: [number, number] = [26, 21]
 
 /**
  * One label over the map at `position` (metres): text with the halo above,
@@ -52,18 +59,16 @@ export function MapLabel({
   position,
   className,
   children,
+  zIndexRange = MAP_LABEL_Z_RANGE,
 }: {
   position: [number, number, number]
   className: string
   children: React.ReactNode
+  /** drei's range, for a label that must stay above the markers (the avatar's). */
+  zIndexRange?: [number, number]
 }) {
   return (
-    <Html
-      center
-      position={position}
-      zIndexRange={MAP_LABEL_Z_RANGE}
-      style={{ pointerEvents: 'none' }}
-    >
+    <Html center position={position} zIndexRange={zIndexRange} style={{ pointerEvents: 'none' }}>
       <span className={`${MAP_LABEL_CLASS} ${className}`}>{children}</span>
     </Html>
   )

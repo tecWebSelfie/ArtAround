@@ -350,9 +350,7 @@ function AskForEnds({
       >
         <Icon size={20} aria-hidden className="shrink-0" />
         <Text size="sm" fw={600} lineClamp={2}>
-          {position
-            ? t('Where are you? Find the work in front of you')
-            : t('Choose where to go from search')}
+          {position ? t('Where are you starting from?') : t('Choose where to go from search')}
         </Text>
         <ChevronRight size={18} aria-hidden className="ml-auto shrink-0" />
       </UnstyledButton>

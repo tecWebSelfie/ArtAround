@@ -1,37 +1,44 @@
 'use client'
 
-import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core'
-import { ChevronDown, DoorOpen, MapPinOff, ScanQrCode, Search } from 'lucide-react'
+import { ActionIcon, Button, Group, Stack, Text, ThemeIcon } from '@mantine/core'
+import { ChevronDown, DoorOpen, Footprints, ScanQrCode, Search } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NamedEntrance } from '@/hooks/use-named-entrances'
 import { NAVIGATION_COMPACT_ACTION_CLASS } from './navigation-touch'
 
 /**
- * "Where are you?", opened: the directions strip's `no-position` state when
- * the visitor has not said where they are (DESIGN.md, The One Strip Rule: a
- * route state is a state of the strip, never another banner).
+ * "Where are you starting from?", opened: the directions strip's
+ * `no-position` state when the visitor has not said where they are
+ * (DESIGN.md, The One Strip Rule: a route state is a state of the strip,
+ * never another banner).
  *
  * The map cannot know where a visitor stands indoors, and the product only
- * moves the position on an explicit confirmation, so instead of a modal (the
- * map stays usable meanwhile) the strip spells out the ways to say it, most
- * likely first:
- * - an entrance, where every visit starts: one button per entrance of the
- *   museum, named as staff named them, so a museum with several entrances
- *   lets the visitor say which one;
- * - the QR code beside a work;
- * - the work in front of them, found by search.
+ * moves the position on an explicit confirmation. The map already shows its
+ * guess (a ghost avatar at an entrance, labelled with that entrance's name
+ * and "start here?"), so this card answers it with a task title and one
+ * filled action that confirms the guess, the shape indoor wayfinding uses
+ * instead of a modal or coach marks (reports/Navigazione museale e
+ * assistente vocale.md):
+ * - "Start from {entrance}": the guessed entrance, the screen's one filled
+ *   action; any other entrance of the museum follows as a lighter choice;
+ * - the QR code beside a work, and the work in front of them, found by
+ *   search, for a visitor already inside.
+ * Labels say what happens next (a verb first), not where the visitor is.
  *
  * "Hide" folds it back into the one-line strip, whose tap opens it again.
  */
 export function PositionPrompt({
   entrances,
+  startEntranceId,
   onEntrance,
   onScan,
   onSearch,
   onHide,
 }: {
   entrances: NamedEntrance[]
+  /** The entrance the map guessed (its ghost avatar stands there): offered first, filled. */
+  startEntranceId?: string | null
   onEntrance: (id: string) => void
   onScan: () => void
   onSearch?: () => void
@@ -40,23 +47,31 @@ export function PositionPrompt({
   const { t } = useTranslation('tour-navigation')
   const titleId = useId()
   const action = NAVIGATION_COMPACT_ACTION_CLASS
-  // Answers fill the strip in as many equal columns as fit (two on a phone
-  // beside the assistant, more on a wide strip), so short and long labels
-  // line up instead of leaving a ragged row; labels wrap, targets stay 44px.
+  // The guess first: it is what the map shows; the others keep their order.
+  const guessed = entrances.find((entrance) => entrance.id === startEntranceId) ?? entrances[0]
+  const ordered = guessed
+    ? [guessed, ...entrances.filter((entrance) => entrance !== guessed)]
+    : entrances
+  // Answers fill the strip in as many equal columns as fit, so short and
+  // long labels line up instead of leaving a ragged row; labels wrap,
+  // targets stay 44px.
   const answers =
     'grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-(--mantine-spacing-xs)'
   return (
-    <Stack component="section" aria-labelledby={titleId} gap="xs" className="py-1">
-      <Group gap="xs" wrap="nowrap" justify="space-between">
-        <Group gap="xs" wrap="nowrap" className="min-w-0">
-          <MapPinOff
-            size={20}
-            aria-hidden
-            className="shrink-0 text-(--mantine-color-museum-light-color)"
-          />
-          <Text id={titleId} fw={700} size="sm">
-            {t('Where are you?')}
-          </Text>
+    <Stack component="section" aria-labelledby={titleId} gap="sm" className="py-1">
+      <Group gap="sm" wrap="nowrap" justify="space-between" align="flex-start">
+        <Group gap="sm" wrap="nowrap" className="min-w-0">
+          <ThemeIcon size={36} radius="xl" variant="light" color="museum" aria-hidden>
+            <Footprints size={20} />
+          </ThemeIcon>
+          <div className="min-w-0">
+            <Text id={titleId} fw={700} size="md" lh={1.3}>
+              {t('Where are you starting from?')}
+            </Text>
+            <Text size="sm" c="dimmed" lh={1.35}>
+              {t('Tell the map and it guides you from there.')}
+            </Text>
+          </div>
         </Group>
         <ActionIcon
           variant="subtle"
@@ -69,26 +84,24 @@ export function PositionPrompt({
           <ChevronDown size={18} aria-hidden />
         </ActionIcon>
       </Group>
-      <Text size="xs" c="dimmed">
-        {t('Tell the map where you are and it shows you the way.')}
-      </Text>
-      {entrances.length > 0 && (
+      {ordered.length > 0 && (
         <div role="group" aria-label={t('Entrances')} className={answers}>
-          {entrances.map((entrance) => (
+          {ordered.map((entrance) => (
             <Button
               key={entrance.id}
               size="sm"
               radius="xl"
               fullWidth
-              color="museum.8"
-              autoContrast
+              // The light ones take the palette, not the fixed "museum.8" shade:
+              // with that shade their hovered label failed contrast.
+              color={entrance === guessed ? 'museum.8' : 'museum'}
+              variant={entrance === guessed ? 'filled' : 'light'}
+              autoContrast={entrance === guessed}
               leftSection={<DoorOpen size={16} aria-hidden />}
               onClick={() => onEntrance(entrance.id)}
               className={action}
             >
-              {entrances.length === 1
-                ? t("I'm at {{entrance}}", { entrance: entrance.name })
-                : entrance.name}
+              {t('Start from {{entrance}}', { entrance: entrance.name })}
             </Button>
           ))}
         </div>
@@ -103,7 +116,7 @@ export function PositionPrompt({
           onClick={onScan}
           className={action}
         >
-          {t("Scan a work's QR code")}
+          {t('Scan the QR code by a work')}
         </Button>
         <Button
           size="sm"
@@ -114,7 +127,7 @@ export function PositionPrompt({
           onClick={onSearch}
           className={action}
         >
-          {t('Find the work in front of you')}
+          {t('Pick the work in front of you')}
         </Button>
       </div>
     </Stack>

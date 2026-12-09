@@ -3,7 +3,7 @@
 import { Avatar, AVATAR_FACE_HEIGHT } from '@/components/pascal/Avatar'
 import { useWalkTo } from '@/components/pascal/use-walk-to'
 import { MapViewer } from '@/components/pascal/MapViewer'
-import { MapLabel, RoomLabels } from '@/components/pascal/RoomLabels'
+import { AVATAR_LABEL_Z_RANGE, MapLabel, RoomLabels } from '@/components/pascal/RoomLabels'
 import { collectMuseumMarkers, placedEntrances } from '@/lib/pascal/museum-plugin/markers-in-map'
 import { museumNavigationPath, objectNavigationPoint } from '@/lib/pascal/navigation'
 import { museumObjectId, type NavigationDestination } from '@/lib/tour-navigation'
@@ -26,7 +26,7 @@ import { useIsGroupGuest } from '@/components/group/GroupProvider'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 import { Line2NodeMaterial } from 'three/webgpu'
-import { Box3, Color, Vector3, type Object3D, type PerspectiveCamera } from 'three'
+import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
 import { journeyView } from '@/lib/pascal/journey-view'
 import { routeStart } from '@/lib/route-start'
 import { useMantineTheme } from '@mantine/core'
@@ -50,6 +50,14 @@ const AVATAR_LABEL_GAP = 0.7
  */
 const MIN_VIEW_DISTANCE = 20
 const VIEW_POLAR = 0.88
+/**
+ * The start framing (how navigation opens, `FrameJourney`): the avatar and
+ * the room around it, close enough to find the avatar at a glance, with the
+ * first metres of the route to show which way it leaves (navigation apps
+ * open on the user, the overview is a tap away).
+ */
+const START_VIEW_DISTANCE = 11
+const START_ROUTE_METRES = 8
 /** Milliseconds a resized canvas must hold still before the journey is reframed. */
 const RESIZE_SETTLE_MS = 120
 /** Metres of floor kept around the framed journey, so its ends never touch an edge. */
@@ -83,6 +91,8 @@ export type MuseumRoute = {
   target: [number, number] | null
   /** Whether `start` is the visitor's confirmed position, not an entrance guessed for a preview. */
   confirmed: boolean
+  /** The guessed entrance's id while `start` is a guess (the prompt offers it first). */
+  startEntranceId?: string | null
   /**
    * The visitor's confirmed position: `start` when confirmed, else null. What
    * the GPS anchors on and nearby suggestions start from read this, never
@@ -116,6 +126,8 @@ export function MuseumMap({
   destinationLabel,
   previewEntranceId,
   overlays,
+  framing = { mode: 'route', nonce: 0 },
+  ghostLabel,
   renderPaused,
   ...props
 }: ComponentProps<typeof MapViewer> & {
@@ -145,6 +157,13 @@ export function MuseumMap({
   previewEntranceId?: string | null
   /** The UI drawn over the map: the camera frames the journey between them. */
   overlays?: MapOverlays
+  /**
+   * What the camera frames (`FrameJourney`): the visitor's start or the
+   * whole route; a new `nonce` frames it again.
+   */
+  framing?: JourneyFraming
+  /** The guessed start's label, naming its entrance ("Main entrance: start here?"). */
+  ghostLabel?: string | null
 }) {
   const [ready, setReady] = useState(false)
   const { t } = useTranslation('tour-navigation')
@@ -254,7 +273,7 @@ export function MuseumMap({
     }
     const end = routeEnd()
 
-    const { start, confirmed } = startFrom(end)
+    const { start, confirmed, entranceId } = startFrom(end)
     // Directions say which side an object stands on, so they need the object's
     // own centre; markers (services, exits) are small enough to be "ahead".
     const targetNode =
@@ -269,6 +288,7 @@ export function MuseumMap({
       end,
       target: targetObject ? planCentre(targetObject) : null,
       confirmed,
+      startEntranceId: entranceId ?? null,
       position: confirmed ? start : null,
       path: start && end ? museumNavigationPath(navMesh, start, end) : null,
     }
@@ -286,7 +306,7 @@ export function MuseumMap({
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
   let avatarLabel = t('You')
-  if (!route?.confirmed) avatarLabel = guest ? t('Entrance') : t('Are you here?')
+  if (!route?.confirmed) avatarLabel = guest ? t('Entrance') : (ghostLabel ?? t('Are you here?'))
   return (
     <MapViewer
       map={map}
@@ -314,7 +334,7 @@ export function MuseumMap({
       )}
       {/* The camera follows the route, not every GPS step: re-centring on
           each fix would fight the visitor's own panning. */}
-      {route && <FrameJourney route={route} overlays={overlays} />}
+      {route && <FrameJourney route={route} overlays={overlays} framing={framing} />}
       {/* Room names over the plan, once the scene (and its zones) is ready. */}
       {ready && <RoomLabels />}
       {route?.end && (
@@ -431,19 +451,68 @@ function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; gh
   const { group, heading } = useWalkTo(point)
   return (
     <group ref={group}>
+      <HereRing ghost={ghost} />
       <Suspense fallback={null}>
         <Avatar heading={heading} ghost={ghost} />
       </Suspense>
       {/* "You": a map's "you are here", so a visitor landing on a shared or
           QR link finds themselves at a glance among the room names, in the
           museum color so it never reads as one of them; it walks with the
-          avatar. */}
+          avatar, above every service badge (`AVATAR_LABEL_Z_RANGE`). */}
       <MapLabel
         position={[0, AVATAR_FACE_HEIGHT + AVATAR_LABEL_GAP, 0]}
         className="text-[light-dark(var(--mantine-color-museum-8),var(--mantine-color-museum-4))]"
+        zIndexRange={AVATAR_LABEL_Z_RANGE}
       >
         {label}
       </MapLabel>
+    </group>
+  )
+}
+
+/** Metres: the ring at the avatar's feet, at the distance it is drawn true to size. */
+const HERE_RING = { inner: 0.55, outer: 0.78, trueSizeAt: 12 }
+
+/**
+ * A disc and ring in the museum color on the floor under the avatar: the
+ * "you are here" of the map, drawn over walls and markers and never smaller
+ * on screen than it is from `trueSizeAt` metres, so the visitor finds
+ * themselves in an overview of the whole route too, where the avatar alone
+ * is a few pixels. Fainter under a guessed start (the ghost).
+ */
+function HereRing({ ghost }: { ghost: boolean }) {
+  const ring = useRef<Group>(null)
+  const color = useMantineTheme().colors.museum?.[6] ?? '#228be6'
+  const at = useMemo(() => new Vector3(), [])
+  useFrame(({ camera }) => {
+    const node = ring.current
+    if (!node) return
+    const distance = camera.position.distanceTo(node.getWorldPosition(at))
+    node.scale.setScalar(Math.max(1, distance / HERE_RING.trueSizeAt))
+  })
+  const opacity = ghost ? 0.45 : 0.95
+  return (
+    <group ref={ring} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh renderOrder={999}>
+        <circleGeometry args={[HERE_RING.inner, 40]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={opacity * 0.25}
+          depthTest={false}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh renderOrder={999}>
+        <ringGeometry args={[HERE_RING.inner, HERE_RING.outer, 40]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={opacity}
+          depthTest={false}
+          depthWrite={false}
+        />
+      </mesh>
     </group>
   )
 }
@@ -468,9 +537,11 @@ function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; gh
 function FrameJourney({
   route,
   overlays,
+  framing,
 }: {
   route: { start: Vec3 | null; end: Vec3 | null; path: Vec3[] | null }
   overlays?: MapOverlays
+  framing: JourneyFraming
 }) {
   const controls = useThree((state) => state.controls) as CameraControlsImpl | null
   const camera = useThree((state) => state.camera) as PerspectiveCamera
@@ -479,7 +550,7 @@ function FrameJourney({
   // Whether the visitor moved the camera since the journey was framed
   // (camera-controls' `controlstart` fires on their input only).
   const touched = useRef(false)
-  const framed = useRef<typeof route | null>(null)
+  const framed = useRef<{ route: typeof route; framing: JourneyFraming } | null>(null)
   useEffect(() => {
     if (!controls) return
     const touch = () => {
@@ -494,10 +565,18 @@ function FrameJourney({
     // growing or shrinking, a phone turned) frames it again only while the
     // visitor has not moved the camera: the vertical field of view is fixed,
     // so a taller canvas sees less to the sides and would cut the journey.
-    if (framed.current === route && touched.current) return
+    const same = framed.current?.route === route && framed.current.framing === framing
+    if (same && touched.current) return
     const frameJourney = () => {
       const ends = [route.start, route.end].filter((point): point is Vec3 => Boolean(point))
-      const points = route.path && route.path.length > 1 ? route.path : ends
+      let points = route.path && route.path.length > 1 ? route.path : ends
+      let minDistance = MIN_VIEW_DISTANCE
+      // The start framing: the avatar and its room, with the route's first
+      // metres to show which way it leaves.
+      if (framing.mode === 'start' && route.start) {
+        points = [route.start, ...pathHead(route.path ?? [], START_ROUTE_METRES)]
+        minDistance = START_VIEW_DISTANCE
+      }
       const bounds = canvas.getBoundingClientRect()
       const insets = overlayInsets(bounds, overlays)
       const side = Math.min(LABEL_GUTTER.side, width * LABEL_GUTTER.sideShare)
@@ -509,13 +588,13 @@ function FrameJourney({
         insets: {
           top: insets.top + LABEL_GUTTER.top,
           bottom: insets.bottom,
-          left: side,
+          left: insets.left + side,
           right: insets.right + side,
         },
         azimuth: controls?.azimuthAngle ?? 0,
         polar: VIEW_POLAR,
         margin: JOURNEY_MARGIN,
-        minDistance: MIN_VIEW_DISTANCE,
+        minDistance,
       })
       if (!view) return
       // Read now, not through a hook whose first value is a default: the very
@@ -523,9 +602,9 @@ function FrameJourney({
       const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       void controls?.setLookAt(...view.position, ...view.target, smooth)
     }
-    const resized = framed.current === route
+    const resized = same
     const frame = () => {
-      framed.current = route
+      framed.current = { route, framing }
       touched.current = false
       frameJourney()
     }
@@ -534,8 +613,36 @@ function FrameJourney({
     if (!resized) return frame()
     const settle = window.setTimeout(frame, RESIZE_SETTLE_MS)
     return () => window.clearTimeout(settle)
-  }, [controls, camera, canvas, route, overlays, width, height])
+  }, [controls, camera, canvas, route, overlays, framing, width, height])
   return null
+}
+
+/** What `FrameJourney` frames: the visitor's start (how navigation opens) or the whole route. */
+export type JourneyFraming = { mode: 'start' | 'route'; nonce: number }
+
+/** The route's first `metres` (in plan), for the start framing. */
+function pathHead(points: Vec3[], metres: number): Vec3[] {
+  const head: Vec3[] = []
+  let left = metres
+  for (let index = 0; index < points.length; index++) {
+    const point = points[index]
+    if (!point) continue
+    head.push(point)
+    const next = points[index + 1]
+    if (!next) break
+    const length = Math.hypot(next[0] - point[0], next[2] - point[2])
+    if (length >= left) {
+      const t = left / length
+      head.push([
+        point[0] + (next[0] - point[0]) * t,
+        point[1] + (next[1] - point[1]) * t,
+        point[2] + (next[2] - point[2]) * t,
+      ])
+      break
+    }
+    left -= length
+  }
+  return head
 }
 
 /**
@@ -548,6 +655,8 @@ export type MapOverlays = {
   bottom?: RefObject<HTMLElement | null>
   /** The panel docked on the right (desktop), when one is open. */
   right?: () => Element | null
+  /** A column of UI along the left edge (the desktop side-panel layout), when there is one. */
+  left?: () => Element | null
 }
 
 /**
@@ -558,10 +667,12 @@ function overlayInsets(canvas: DOMRect, overlays: MapOverlays = {}) {
   const top = overlays.top?.()?.getBoundingClientRect()
   const bottom = overlays.bottom?.current?.getBoundingClientRect()
   const right = overlays.right?.()?.getBoundingClientRect()
+  const left = overlays.left?.()?.getBoundingClientRect()
   return {
     top: top?.height ? Math.max(0, top.bottom - canvas.top) : 0,
     bottom: bottom?.height ? Math.max(0, canvas.bottom - bottom.top) : 0,
     right: right?.width ? Math.max(0, canvas.right - right.left) : 0,
+    left: left?.width ? Math.max(0, left.right - canvas.left) : 0,
   }
 }
 

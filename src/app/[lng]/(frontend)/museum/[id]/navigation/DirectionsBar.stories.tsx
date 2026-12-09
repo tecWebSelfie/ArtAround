@@ -146,7 +146,7 @@ export const NeedsPosition: Story = {
     onSearch: fn(),
   },
   play: async ({ canvas, args }) => {
-    const cta = canvas.getByRole('button', { name: 'Where are you? Find the work in front of you' })
+    const cta = canvas.getByRole('button', { name: 'Where are you starting from?' })
     await userEvent.click(cta)
     await expect(args.onSearch).toHaveBeenCalled()
   },
@@ -196,17 +196,17 @@ const promptArgs = (entrances: { id: string; name: string }[]) => ({
   },
 })
 
-/** One entrance: a single "I'm at …" confirms it as the position. */
+/** One entrance: a single "Start from …" confirms it as the position. */
 export const WhereAreYou: Story = {
   args: promptArgs([{ id: 'entrance-main', name: 'Main entrance' }]),
   render: promptRender,
   play: async ({ canvas, args }) => {
-    await expect(canvas.getByRole('region', { name: 'Where are you?' })).toBeVisible()
-    await userEvent.click(canvas.getByRole('button', { name: "I'm at Main entrance" }))
+    await expect(canvas.getByRole('region', { name: 'Where are you starting from?' })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Start from Main entrance' }))
     await expect(args.positionPrompt?.onEntrance).toHaveBeenCalledWith('entrance-main')
-    await userEvent.click(canvas.getByRole('button', { name: "Scan a work's QR code" }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Scan the QR code by a work' }))
     await expect(args.positionPrompt?.onScan).toHaveBeenCalled()
-    await userEvent.click(canvas.getByRole('button', { name: 'Find the work in front of you' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Pick the work in front of you' }))
     await expect(args.onSearch).toHaveBeenCalled()
   },
 }
@@ -221,7 +221,9 @@ export const WhereAreYouSeveralEntrances: Story = {
   play: async ({ canvas, args }) => {
     const entrances = canvas.getByRole('group', { name: 'Entrances' })
     await expect(within(entrances).getAllByRole('button')).toHaveLength(2)
-    await userEvent.click(within(entrances).getByRole('button', { name: 'Garden entrance' }))
+    await userEvent.click(
+      within(entrances).getByRole('button', { name: 'Start from Garden entrance' }),
+    )
     await expect(args.positionPrompt?.onEntrance).toHaveBeenCalledWith('entrance-garden')
   },
 }
@@ -234,10 +236,8 @@ export const WhereAreYouFolded: Story = {
     // A map with no entrance marker offers the QR code and search only.
     await expect(canvas.queryByRole('group', { name: 'Entrances' })).toBeNull()
     await userEvent.click(canvas.getByRole('button', { name: 'Hide' }))
-    await expect(canvas.queryByRole('region', { name: 'Where are you?' })).toBeNull()
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Where are you? Find the work in front of you' }),
-    )
-    await expect(canvas.getByRole('region', { name: 'Where are you?' })).toBeVisible()
+    await expect(canvas.queryByRole('region', { name: 'Where are you starting from?' })).toBeNull()
+    await userEvent.click(canvas.getByRole('button', { name: 'Where are you starting from?' }))
+    await expect(canvas.getByRole('region', { name: 'Where are you starting from?' })).toBeVisible()
   },
 }
