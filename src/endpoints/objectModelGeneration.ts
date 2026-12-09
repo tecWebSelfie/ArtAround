@@ -79,45 +79,84 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       if (refused) return refused
       // Non-owners' client `generation` (prompt, reference images) is dropped;
       // it is rebuilt below from the object document once the job is new.
-      let command =
+      const command =
         !canSteer && parsed.data.action === 'start'
           ? { ...parsed.data, generation: undefined }
           : parsed.data
       const requestedBy = String(req.user.id)
-      const existing = await pendingJob(req, object.id, requestedBy, command.requestId)
-      if (existing) return Response.json(existing, { status: 202 })
-      const flat =
-        command.action === 'start' &&
-        (await queueFlatArtwork(req, object, requestedBy, command.requestId))
-      if (flat) return Response.json(flat, { status: 202 })
-      if (!canSteer && command.action === 'start') {
-        // Only after dedupe, so a repeated request never re-uploads to Mint.
-        command = { ...command, generation: await objectOnlyGeneration(req, object) }
-      }
-      let operationId: string | undefined
-      let prompt = command.action === 'start' ? command.generation?.prompt : undefined
-      if (command.action !== 'start') {
-        const preview = await previewOperation(req, object.id, command.previewJobId)
-        if (preview instanceof Response) return preview
-        ;({ operationId, prompt } = preview)
-      }
-      const common = { objectId: object.id, requestedBy, requestId: command.requestId, prompt }
-      const job =
-        command.action === 'approve'
-          ? await req.payload.jobs.queue({
-              workflow: 'finalizeObjectModel',
-              queue: INTERACTIVE_MODEL_QUEUE,
-              input: { ...common, previewJobId: command.previewJobId, operationId: operationId! },
-            })
-          : await req.payload.jobs.queue({
-              workflow: 'interactiveObjectModel',
-              queue: INTERACTIVE_MODEL_QUEUE,
-              input: { ...common, ...command, operationId },
-            })
-      return Response.json(job, { status: 202 })
+      // Serialized per (object, user): the dedupe below is check-then-act, so
+      // parallel requests would each queue their own (paid) job.
+      return serializePerKey(`${object.id}:${requestedBy}`, () =>
+        queueModelJob(req, object, command, canSteer, requestedBy),
+      )
     },
   },
 ]
+
+/** Tails of the in-flight chains, by key; an entry is dropped once its chain is idle. */
+const lockTails = new Map<string, Promise<unknown>>()
+
+/**
+ * Runs `task` after every earlier task of the same key has settled (one Node
+ * process serves the app, docs/standalone-deploy.md). A thrown error rejects
+ * only its own caller and still releases the next one; the map entry is
+ * removed when no later task has chained behind it, so it doesn't grow.
+ */
+function serializePerKey<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const run = (lockTails.get(key) ?? Promise.resolve()).then(task)
+  const tail = run.catch(() => undefined)
+  lockTails.set(key, tail)
+  void tail.then(() => {
+    if (lockTails.get(key) === tail) lockTails.delete(key)
+  })
+  return run
+}
+
+/**
+ * Dedupe, then queue the job for this request: the flat-work build, or the
+ * Mint generation / revision / approval. Runs inside `serializePerKey`, so a
+ * second request sees the job the first one queued.
+ */
+async function queueModelJob(
+  req: PayloadRequest,
+  object: MuseumObject,
+  parsedCommand: ModelGenerationCommand,
+  canSteer: boolean,
+  requestedBy: string,
+) {
+  let command = parsedCommand
+  const existing = await pendingJob(req, object.id, requestedBy, command.requestId)
+  if (existing) return Response.json(existing, { status: 202 })
+  const flat =
+    command.action === 'start' &&
+    (await queueFlatArtwork(req, object, requestedBy, command.requestId))
+  if (flat) return Response.json(flat, { status: 202 })
+  if (!canSteer && command.action === 'start') {
+    // Only after dedupe, so a repeated request never re-uploads to Mint.
+    command = { ...command, generation: await objectOnlyGeneration(req, object) }
+  }
+  let operationId: string | undefined
+  let prompt = command.action === 'start' ? command.generation?.prompt : undefined
+  if (command.action !== 'start') {
+    const preview = await previewOperation(req, object.id, command.previewJobId)
+    if (preview instanceof Response) return preview
+    ;({ operationId, prompt } = preview)
+  }
+  const common = { objectId: object.id, requestedBy, requestId: command.requestId, prompt }
+  const job =
+    command.action === 'approve'
+      ? await req.payload.jobs.queue({
+          workflow: 'finalizeObjectModel',
+          queue: INTERACTIVE_MODEL_QUEUE,
+          input: { ...common, previewJobId: command.previewJobId, operationId: operationId! },
+        })
+      : await req.payload.jobs.queue({
+          workflow: 'interactiveObjectModel',
+          queue: INTERACTIVE_MODEL_QUEUE,
+          input: { ...common, ...command, operationId },
+        })
+  return Response.json(job, { status: 202 })
+}
 
 /**
  * What a non-owner may not do: revise a preview, or replace an existing
