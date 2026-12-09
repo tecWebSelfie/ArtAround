@@ -99,7 +99,7 @@ export const validateQuizQuestions: RelationshipFieldValidation = async (value, 
       // title is exactly what its visibility hides (cf. guardTourContents).
       const readable = await req.payload.find({
         collection: 'tours',
-        where: { id: { equals: owner.id } },
+        where: { id: { in: [owner.id] } },
         depth: 0,
         limit: 1,
         pagination: false,
