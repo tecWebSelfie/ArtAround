@@ -22,12 +22,15 @@ import type { ReactNode } from 'react'
 export function CoverCard({
   href,
   imageUrl,
+  imageFocus,
   title,
   outline,
   children,
 }: {
   href: Route
   imageUrl: string | null | undefined
+  /** Where the crop centres the picture (`pictureFocus`); unset for its middle. */
+  imageFocus?: string
   title: string
   /** A CSS color for the 2px outline; `null` for the default border, `undefined` for none. */
   outline?: string | null
@@ -60,6 +63,7 @@ export function CoverCard({
               // The picture is data: inline.
               style={{
                 backgroundImage: `url(${JSON.stringify(imageUrl ?? PLACEHOLDER_IMAGE)})`,
+                backgroundPosition: imageFocus,
               }}
             />
             <Stack

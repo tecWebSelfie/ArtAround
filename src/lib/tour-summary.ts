@@ -1,6 +1,6 @@
 import { toMinutes } from '@/lib/duration'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
-import type { Picture } from '@/lib/picture'
+import { pictureFocus, type Picture } from '@/lib/picture'
 import type { Content, Tour } from '@/payload-types'
 
 /**
@@ -106,7 +106,16 @@ export function stopPicture(content: Content): (Picture & { alt?: string | null 
 }
 
 /** `stopPicture` as a list thumbnail: its small URL and alt text. */
-export function stopImage(content: Content): { url: string; alt: string } | null {
+export function stopImage(
+  content: Content,
+): { url: string; alt: string; focus: string | undefined } | null {
   const picture = stopPicture(content)
-  return picture?.url ? { url: picture.thumbnailURL ?? picture.url, alt: picture.alt ?? '' } : null
+  return picture?.url
+    ? {
+        url: picture.thumbnailURL ?? picture.url,
+        alt: picture.alt ?? '',
+        // Where a crop centres it (`pictureFocus`).
+        focus: pictureFocus(picture),
+      }
+    : null
 }

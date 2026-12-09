@@ -1,5 +1,5 @@
 import { getT } from '@/i18n.server'
-import { pictureSrc } from '@/lib/picture'
+import { pictureFocus, pictureSrc } from '@/lib/picture'
 import { isPopulated } from '@/lib/isPopulated'
 import type { ObjectRelated } from '@/lib/object-related'
 import type { Object } from '@/payload-types'
@@ -166,6 +166,7 @@ export async function ObjectDetailsContent({
           <LinkRow
             href={`/${lng}/museum/${museum.id}` as Route}
             image={pictureSrc(museum.picture, 'card')}
+            imageFocus={pictureFocus(museum.picture)}
             fallbackIcon={<Landmark size={22} aria-hidden />}
             fallbackColor="museum"
             title={museum.name}

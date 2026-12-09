@@ -79,6 +79,7 @@ const ContentsCarouselCard = async ({ content }: { content: Content }) => {
     <CoverCard
       href={`/${lng}/content/${content.id}` as Route}
       imageUrl={image?.url}
+      imageFocus={image?.focus}
       title={content.title}
       outline="var(--mantine-color-teal-6)"
     >

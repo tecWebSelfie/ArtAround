@@ -61,6 +61,11 @@ export type CatalogObject = {
   /** Rights of the work and of its photo (author and licence on Commons). */
   rights: string
   categories: string[]
+  /**
+   * Where the photo's subject is, in % of its height, when not in the middle
+   * (a statue's face): card crops keep it (`pictureFocus`).
+   */
+  focalY?: number
   /** Ordered; the first one is the object's main text. */
   contents: CatalogContent[]
 }
@@ -245,6 +250,7 @@ gallery is upstairs.</p>`,
     objects: [
       {
         key: 'ratto-proserpina',
+        focalY: 25,
         name: 'The Rape of Proserpina',
         legacyNames: ['Ratto di Proserpina'],
         wikidataId: 'Q2352789',
@@ -299,6 +305,7 @@ Proserpina is already at the door of the underworld.</p>`,
       },
       {
         key: 'apollo-dafne',
+        focalY: 30,
         name: 'Apollo and Daphne',
         wikidataId: 'Q945850',
         inventoryNumber: 'CV',
@@ -361,6 +368,7 @@ candlelight from every side.</p>`,
       },
       {
         key: 'canestra-frutta',
+        focalY: 25,
         name: 'Boy with a Basket of Fruit',
         wikidataId: 'Q2610936',
         inventoryNumber: '136',
@@ -663,6 +671,7 @@ would show that the moons of Jupiter did not turn around the Earth.</p>`,
       },
       {
         key: 'dito-galileo',
+        focalY: 35,
         name: "Galileo's Middle Finger",
         inventoryNumber: '2432',
         artist: 'Unknown (reliquary)',
@@ -728,6 +737,7 @@ the seat of the city's university before becoming a museum.</p>`,
     objects: [
       {
         key: 'ercole-farnese',
+        focalY: 15,
         name: 'Farnese Hercules',
         legacyNames: ['Ercole Farnese'],
         wikidataId: 'Q374591',
@@ -779,6 +789,7 @@ Great.</p>`,
       },
       {
         key: 'toro-farnese',
+        focalY: 35,
         name: 'Farnese Bull',
         wikidataId: 'Q581804',
         inventoryNumber: '6002',
@@ -1027,6 +1038,7 @@ Piacentini, reopened in 2016 after a full renovation.</p>`,
     objects: [
       {
         key: 'bronzo-a',
+        focalY: 12,
         name: 'Riace Bronze A',
         legacyNames: ['Anfora a figure rosse'],
         wikidataId: 'Q113686714',
@@ -1065,6 +1077,7 @@ hand a spear, both lost.</p>`,
       },
       {
         key: 'bronzo-b',
+        focalY: 12,
         name: 'Riace Bronze B',
         legacyNames: ['Statua in marmo di atleta'],
         wikidataId: 'Q113686741',

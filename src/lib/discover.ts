@@ -3,7 +3,7 @@ import 'server-only'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
 import { isMuseumPoint, type MuseumPoint } from '@/lib/museum-location'
 import { museumAccent } from '@/lib/museum-color'
-import { PICTURE_SELECT, pictureSrc } from '@/lib/picture'
+import { PICTURE_SELECT, pictureFocus, pictureSrc } from '@/lib/picture'
 import { visitMinutes, withVisitableStops } from '@/lib/tour-summary'
 import { findListedTours } from '@/lib/listed-tours'
 import type { Museum, MuseumThumbnail, Tour } from '@/payload-types'
@@ -35,6 +35,8 @@ export type RailTour = {
   id: string
   title: string
   imageUrl: string | null
+  /** Where the crop centres the picture (`pictureFocus`). */
+  imageFocus?: string
   stops: number
   minutes: number | null
 }
@@ -44,6 +46,8 @@ export type RailMuseum = {
   name: string
   city: string | null
   imageUrl: string | null
+  /** Where the crop centres the picture (`pictureFocus`). */
+  imageFocus?: string
   /** [longitude, latitude], for the distance shown once the visitor shares a position. */
   point: MuseumPoint | null
   /** Shade 6 of the museum's palette: the card's outline, as in the museum switch. */
@@ -103,6 +107,7 @@ function toRailTour(source: CardTour): RailTour {
     id: tour.id,
     title: tour.title,
     imageUrl: isPopulated(tour.thumbnail) ? pictureSrc(tour.thumbnail, 'card') : null,
+    imageFocus: isPopulated(tour.thumbnail) ? pictureFocus(tour.thumbnail) : undefined,
     // Visitable stops only, as `summarizeTour` counts them.
     stops: tour.contents?.length ?? 0,
     minutes: visitMinutes(tour),
@@ -218,6 +223,7 @@ function toRailMuseum(museum: CardMuseum): RailMuseum {
     name: museum.name,
     city: museum.location?.city ?? null,
     imageUrl: pictureSrc(cover, 'card'),
+    imageFocus: pictureFocus(cover),
     point: isMuseumPoint(point) ? point : null,
     color: museumAccent(museum.palette),
   }

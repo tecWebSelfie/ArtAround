@@ -2,6 +2,7 @@ import { displayName } from '@/lib/display-name'
 import type { MarketplaceItem } from '@/components/mantine/MarketplaceCard'
 import type { MarketplaceKind, MarketplacePrice } from '@/components/mantine/MarketplaceControls'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
+import { pictureFocus } from '@/lib/picture'
 import { PRICE_CURRENCY } from '@/lib/price'
 import { withVisitableStops } from '@/lib/tour-summary'
 import { searchItems } from '@/lib/search/query'
@@ -43,6 +44,7 @@ function mapTour(source: Tour): MarketplaceItem {
     description: tour.description,
     imageUrl: thumbnail?.url,
     imageAlt: thumbnail?.alt,
+    imageFocus: pictureFocus(thumbnail),
     museumName: museum?.name,
     authorName: author ? displayName(author) : null,
     // List price: a tour costs its paid contents (src/lib/price.ts). What a
@@ -69,6 +71,7 @@ function mapContent(content: Content): MarketplaceItem {
     title: content.title,
     imageUrl: thumbnail?.url,
     imageAlt: thumbnail?.alt,
+    imageFocus: pictureFocus(thumbnail),
     authorName: author ? displayName(author) : null,
     priceCents: content.price ?? 0,
     currency: PRICE_CURRENCY,
@@ -109,6 +112,7 @@ function mapObject(object: ArtObject): MarketplaceItem {
     description: object.description,
     imageUrl: thumbnail?.url,
     imageAlt: thumbnail?.alt ?? object.name,
+    imageFocus: pictureFocus(thumbnail),
     museumName: museum?.name,
     createdAt: object.createdAt,
     artist: object.artist,

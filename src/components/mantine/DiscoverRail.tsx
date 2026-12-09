@@ -109,6 +109,7 @@ export function TourRail({
           key={tour.id}
           href={`/${lng}/tour/${tour.id}` as Route}
           imageUrl={tour.imageUrl}
+          imageFocus={tour.imageFocus}
           title={tour.title}
           outline={TOUR_OUTLINE}
         >
@@ -137,6 +138,7 @@ export function MuseumRailCard({
     <CoverCard
       href={`/${lng}/museum/${museum.id}` as Route}
       imageUrl={museum.imageUrl}
+      imageFocus={museum.imageFocus}
       title={museum.name}
       outline={museum.color}
     >

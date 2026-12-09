@@ -1,6 +1,7 @@
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
+import { pictureFocus } from '@/lib/picture'
 import { Museum, type Object as PayloadObject } from '@/payload-types'
 import { Carousel, CarouselProps } from '@mantine/carousel'
 import { Group, Stack, Text, Title } from '@mantine/core'
@@ -71,6 +72,7 @@ const CarouselCard = async ({ object }: { object: PayloadObject }) => {
     <CoverCard
       href={`/${lng}/object/${object.id}` as Route}
       imageUrl={thumbnail?.url}
+      imageFocus={pictureFocus(thumbnail)}
       title={object.name}
     >
       {facts && (

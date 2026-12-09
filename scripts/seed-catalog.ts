@@ -249,6 +249,7 @@ export async function seedCatalog(
                 collection: 'contentImages',
                 filename: contentPhotoName(object, index),
                 source: seedAssetPath('objects', object.key),
+                focalY: object.focalY,
                 alt: `${object.name}, ${object.artist}`,
               }),
             ].filter(Boolean),
@@ -282,6 +283,7 @@ export async function seedCatalog(
             collection: 'objectsThumbnails',
             filename: `${object.key}.jpg`,
             source: seedAssetPath('objects', object.key),
+            focalY: object.focalY,
             alt: `${object.name}, ${object.artist}`,
           }),
         }),
@@ -456,6 +458,7 @@ export async function seedCatalog(
           collection: 'toursThumbnails',
           filename: tourPhotoName(tour.title),
           source: seedAssetPath('objects', firstWork.key),
+          focalY: firstWork.focalY,
           alt: `${firstWork.name}, ${firstWork.artist}`,
         }),
       }),
@@ -541,6 +544,7 @@ async function backfillCatalogMedia(
           filename,
           source,
           alt,
+          focalY: object.focalY,
         })
         if (photo) {
           await update('objects', objectId, { thumbnail: photo })
@@ -563,6 +567,7 @@ async function backfillCatalogMedia(
           filename,
           source,
           alt,
+          focalY: object.focalY,
         })
         if (photo) {
           await update('contents', contentId, { images: [photo] })
@@ -608,6 +613,7 @@ async function backfillCatalogMedia(
       collection: 'toursThumbnails',
       filename: tourPhotoName(tour.title),
       source: seedAssetPath('objects', work.key),
+      focalY: work.focalY,
       alt: `${work.name}, ${work.artist}`,
     })
     if (photo) {

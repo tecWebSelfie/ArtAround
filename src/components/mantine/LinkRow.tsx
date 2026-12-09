@@ -1,6 +1,6 @@
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
-import { pictureSrc, type Picture } from '@/lib/picture'
+import { pictureFocus, pictureSrc, type Picture } from '@/lib/picture'
 import type { Content, ContentImage, Tour } from '@/payload-types'
 import { Group, Image, Stack, Text, ThemeIcon } from '@mantine/core'
 import { BookOpen, ChevronRight, Route as RouteIcon } from 'lucide-react'
@@ -25,6 +25,7 @@ import { DurationBadge } from './DurationBadge'
 export function LinkRow({
   href,
   image,
+  imageFocus,
   fallbackIcon,
   fallbackColor,
   title,
@@ -33,6 +34,8 @@ export function LinkRow({
 }: {
   href: Route
   image?: string | null
+  /** Where the square crop centres the picture (`pictureFocus`). */
+  imageFocus?: string
   fallbackIcon: ReactNode
   fallbackColor: string
   title: string
@@ -46,7 +49,17 @@ export function LinkRow({
     >
       <Group gap="sm" wrap="nowrap">
         {image ? (
-          <Image src={image} alt="" w={56} h={56} radius="md" fit="cover" className="shrink-0" />
+          <Image
+            src={image}
+            alt=""
+            w={56}
+            h={56}
+            radius="md"
+            fit="cover"
+            className="shrink-0"
+            // The picture's focal point is data: inline.
+            style={{ objectPosition: imageFocus }}
+          />
         ) : (
           <ThemeIcon
             size={56}
@@ -100,6 +113,7 @@ export function TourLinkRow({
     <LinkRow
       href={`/${lng}/tour/${tour.id}` as Route}
       image={pictureSrc(cover ?? tour.stopPicture, 'card')}
+      imageFocus={pictureFocus(cover ?? tour.stopPicture)}
       fallbackIcon={<RouteIcon size={22} aria-hidden />}
       fallbackColor="grape"
       title={tour.title}
@@ -136,6 +150,7 @@ export async function ContentLinkRow({
     <LinkRow
       href={`/${lng}/content/${content.id}` as Route}
       image={pictureSrc(image, 'card')}
+      imageFocus={pictureFocus(image)}
       fallbackIcon={<BookOpen size={22} aria-hidden />}
       fallbackColor="teal"
       title={content.title}

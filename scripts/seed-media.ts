@@ -50,7 +50,15 @@ export async function seedPhoto(
     filename,
     source,
     alt,
-  }: { collection: PhotoCollection; filename: string; source: string; alt: string },
+    focalY,
+  }: {
+    collection: PhotoCollection
+    filename: string
+    source: string
+    alt: string
+    /** Where the subject's face or centre is, in % of the height (`pictureFocus`). */
+    focalY?: number
+  },
 ) {
   const existing = await findSeedPhoto(payload, collection, filename)
   if (existing) return existing
@@ -61,7 +69,9 @@ export async function seedPhoto(
       locale: 'en',
       depth: 0,
       overrideAccess: true,
-      data: { alt },
+      // The focal point is what card crops keep (src/lib/picture.ts); staff
+      // can move it in the admin's image editor.
+      data: focalY === undefined ? { alt } : { alt, focalX: 50, focalY },
       // A `file` rather than `filePath`, so the stored name is ours and not
       // the source's: one photo feeds several collections and records.
       file: { data, mimetype: 'image/jpeg', name: filename, size: data.length },
