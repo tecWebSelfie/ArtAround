@@ -1,3 +1,4 @@
+import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import {
   anyMuseumStaff,
   anyone,
@@ -306,7 +307,7 @@ export const Objects: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeValidate: [uniqueWikidataId('objects')],
+    beforeValidate: [serverOwnedTimestamps, uniqueWikidataId('objects')],
     afterChange: [
       // Which contents the work lists decides whether a tour's stop is about
       // an object at all: the tours of the contents added or removed

@@ -1,3 +1,4 @@
+import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import { ownsContent } from '@/access/entitlements'
 import {
   anyone,
@@ -370,7 +371,7 @@ export const Contents: CollectionConfig = {
     delete: deleteContents,
   },
   hooks: {
-    beforeValidate: [richTextFromHtml(['body'])],
+    beforeValidate: [serverOwnedTimestamps, richTextFromHtml(['body'])],
     beforeChange: [assignAuthor, guardPaidContent, guardRights, guardVisibility, storeDuration],
     afterChange: [
       // Linking a content must not regenerate the object's 3D model.
