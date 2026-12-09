@@ -1,4 +1,3 @@
-import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import {
   anyone,
   asId,
@@ -35,8 +34,9 @@ import {
   validateQuizQuestions,
 } from '@/lib/quiz-ownership'
 
+import { docExists } from '@/lib/doc-exists'
 import { editorial } from '@/fields/editorial'
-import { imageUpload, keepResizedNamesFree } from '../fields/imageUpload'
+import { imageUpload } from '../fields/imageUpload'
 
 export const TOURS_COLLECTION_SLUG = 'tours'
 
@@ -213,18 +213,8 @@ const checkMuseumExists: CollectionBeforeChangeHook<TourType> = async ({
   if (data.museum === undefined || data.museum === null) return data
   const museumId = asId(data.museum)
   if (museumId && museumId === asId(originalDoc?.museum)) return data
-  const exists =
-    typeof museumId === 'string' &&
-    /^[0-9a-f]{24}$/i.test(museumId) &&
-    (
-      await req.payload.count({
-        collection: 'museums',
-        where: { id: { equals: museumId } },
-        overrideAccess: true,
-        req,
-      })
-    ).totalDocs > 0
-  if (!exists) throw new APIError("The tour's museum doesn't exist.", 400)
+  if (!(await docExists(req, 'museums', museumId)))
+    throw new APIError("The tour's museum doesn't exist.", 400)
   return data
 }
 
@@ -320,7 +310,6 @@ export const Tour: CollectionConfig = {
     delete: authorOrMuseumDirector,
   },
   hooks: {
-    beforeValidate: [serverOwnedTimestamps],
     beforeChange: [
       checkMuseumExists,
       assignAuthor,
@@ -603,8 +592,6 @@ export const ToursThumbnails: CollectionConfig = {
   slug: 'toursThumbnails',
   // Card and cover widths derived on upload (src/fields/imageUpload.ts).
   upload: imageUpload,
-  // Main names never look like a resized copy's name (N39).
-  hooks: { beforeOperation: [keepResizedNamesFree] },
   access: {
     read: anyone,
     create: authenticated,

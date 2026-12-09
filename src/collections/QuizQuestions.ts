@@ -1,7 +1,7 @@
 import { DifficultyField } from '@/fields/DifficultyField'
 import { editorial } from '@/fields/editorial'
 import { detachDeletedQuestionFromTours } from '@/lib/quiz-ownership'
-import { authenticated, isSuperAdmin } from '@/access/museumRoles'
+import { asId, authenticated, isSuperAdmin } from '@/access/museumRoles'
 import type { Access, CollectionConfig, FieldAccess } from 'payload'
 
 export const QUIZ_QUESTIONS_COLLECTION_SLUG = 'quizQuestions'
@@ -44,10 +44,8 @@ const writerOrSuperAdmin: Access = ({ req }) => {
 const answerReadAccess: FieldAccess = ({ req, doc }) => {
   if (!req.user) return false
   if (isSuperAdmin(req)) return true
-  const createdBy = (doc as { createdBy?: unknown } | undefined)?.createdBy
-  const writerId =
-    createdBy && typeof createdBy === 'object' ? (createdBy as { id?: unknown }).id : createdBy
-  return writerId != null && String(writerId) === String(req.user.id)
+  const writerId = asId((doc as { createdBy?: unknown } | undefined)?.createdBy)
+  return writerId !== null && writerId === String(req.user.id)
 }
 
 export const QuizQuestions: CollectionConfig = {

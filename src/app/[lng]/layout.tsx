@@ -7,6 +7,7 @@ import type { Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { I18nProvider } from 'next-i18next/client'
 import i18nConfig from '../../../i18n.config'
+import { isSupportedLanguage } from '@/lib/request-language'
 import Providers from '../providers'
 
 /**
@@ -32,7 +33,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[ln
   const { lng } = await params
   // The proxy skips paths with a dot, so any segment can arrive here (`e..n`,
   // `/evil.com`); `LanguageSwitcher` would throw a RangeError (500) on it.
-  if (!(i18nConfig.supportedLngs as readonly string[]).includes(lng)) notFound()
+  if (!isSupportedLanguage(lng)) notFound()
   const { i18n } = await getT()
   const resources = getResources(i18n, undefined, [lng, fallbackLng])
 

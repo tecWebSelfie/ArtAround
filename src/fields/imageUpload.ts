@@ -1,6 +1,6 @@
 import type { CollectionBeforeOperationHook, UploadConfig } from 'payload'
 
-import { inertResponseHeaders, RASTER_IMAGE_MIME_TYPES } from './inertUpload'
+import { RASTER_IMAGE_MIME_TYPES } from './inertUpload'
 
 /**
  * Upload settings shared by the picture collections that feed covers and
@@ -25,7 +25,6 @@ export const imageUpload = {
   adminThumbnail: 'card',
   // Allow-list: without it Payload only blocks a few extensions (N36).
   mimeTypes: RASTER_IMAGE_MIME_TYPES,
-  ...inertResponseHeaders,
 } satisfies UploadConfig
 
 /**
@@ -43,7 +42,8 @@ export const imageUpload = {
  * `jpeg` -> `jpg`) because copies are named after the sniffed type
  * (`a.jpeg` and `a.jpg` are different mains whose copies are both `a-480x343.jpg`).
  * Runs before Payload reads `req.file.name`, on create and on update (replacing
- * the file).
+ * the file). `uploadsDirPlugin` installs it on every upload collection with
+ * `imageSizes`.
  */
 export const keepResizedNamesFree: CollectionBeforeOperationHook = ({ args, operation, req }) => {
   if (operation !== 'create' && operation !== 'update' && operation !== 'updateByID') return args

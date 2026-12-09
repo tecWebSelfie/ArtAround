@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
 import { asViewer } from '@/lib/session'
 import { tourMuseumId, tourStartPath } from '@/lib/tour-navigation'
-import i18nConfig from '@/../i18n.config'
+import { isSupportedLanguage } from '@/lib/request-language'
 
 /**
  * Permanent redirect of the pre-phase-2 tour navigation URLs
@@ -23,8 +23,7 @@ async function redirectToMuseumNavigation(
   // `lng` goes straight into `Location`, and the i18n proxy skips paths with a
   // dot, so it can be `/evil.com` or `\\evil.com` (a protocol-relative open
   // redirect). Only a supported language is a real legacy URL.
-  if (!(i18nConfig.supportedLngs as readonly string[]).includes(lng))
-    return new Response('Not found', { status: 404 })
+  if (!isSupportedLanguage(lng)) return new Response('Not found', { status: 404 })
   const payload = await getPayload({ config })
   // Read as the visitor (cookie user, `readTours`): a private tour they may not
   // read answers 404 exactly like an unknown id, so neither its existence nor

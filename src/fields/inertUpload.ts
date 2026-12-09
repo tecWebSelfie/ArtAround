@@ -1,7 +1,8 @@
 import type { UploadConfig } from 'payload'
 
 /**
- * Response hardening shared by EVERY upload collection (N36, stored XSS).
+ * Response hardening for EVERY upload collection (N36, stored XSS), applied by
+ * `uploadsDirPlugin` (src/plugins/uploadsDir.ts) so none can be left out.
  * Uploaded files are served from the app's own origin, so a file a browser
  * can execute (e.g. an `.xml` with an XHTML root and a `<script>`) would run
  * with the visitor's session. Besides allow-listing `mimeTypes` per

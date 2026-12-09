@@ -1,5 +1,5 @@
 import { isSuperAdmin } from '@/access/museumRoles'
-import type { CollectionBeforeValidateHook } from 'payload'
+import type { CollectionBeforeValidateHook, Config } from 'payload'
 
 /**
  * Keeps `createdAt` / `updatedAt` server-owned for user-driven writes.
@@ -20,3 +20,20 @@ export const serverOwnedTimestamps: CollectionBeforeValidateHook = ({ data, req 
   delete data.updatedAt
   return data
 }
+
+/**
+ * Installs `serverOwnedTimestamps` first in every collection's `beforeValidate`
+ * (users included: their row is indexed too), plugin collections included
+ * when registered after them, so no collection can forget it. Payload's own
+ * internal collections are added after plugins and stay as they are.
+ */
+export const serverOwnedTimestampsPlugin = (config: Config): Config => ({
+  ...config,
+  collections: config.collections?.map((collection) => ({
+    ...collection,
+    hooks: {
+      ...collection.hooks,
+      beforeValidate: [serverOwnedTimestamps, ...(collection.hooks?.beforeValidate ?? [])],
+    },
+  })),
+})

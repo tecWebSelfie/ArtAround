@@ -1,4 +1,3 @@
-import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import {
   anyMuseumStaff,
   anyone,
@@ -18,6 +17,8 @@ import {
 } from '@/lib/search/sync'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { museumObjectId } from '@/lib/tour-navigation'
+import { OBJECT_ID } from '@/lib/museum-cookie'
+import { serializePerKey } from '@/lib/serialize-per-key'
 import { withoutObjectNodes } from '@/lib/pascal/object-assets'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
 import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
@@ -25,8 +26,7 @@ import { Object } from '@/payload-types'
 import type { Access, Field, PayloadRequest, RelationshipFieldValidation } from 'payload'
 import { extractID, relationship } from 'payload/shared'
 import { CollectionAfterChangeHook, CollectionConfig } from 'payload'
-import { imageUpload, keepResizedNamesFree } from '../fields/imageUpload'
-import { inertResponseHeaders } from '@/fields/inertUpload'
+import { imageUpload } from '../fields/imageUpload'
 
 /**
  * Objects live in the app catalog independently of any museum: a museum
@@ -122,23 +122,15 @@ async function refreshWorkSearchRows({
   }
 }
 
-// A catalog object id (Mongo ObjectId), as placed on the map.
-const OBJECT_ID = /^[a-f\d]{24}$/i
-
 /**
  * Serializes the museum-map cleanup of deleted works. Payload runs a bulk
  * delete's afterDelete hooks (and concurrent requests) in parallel, and each
  * would otherwise save its own copy of the map, the last write winning and
- * resurrecting the other works' nodes. One Node process serves the app
- * (docs/standalone-deploy.md), so an in-process queue is enough; deletions of
- * works are rare, so one queue for every museum is fine.
+ * resurrecting the other works' nodes. Deletions of works are rare, so one
+ * key for every museum is fine.
  */
-let mapCleanupQueue: Promise<unknown> = Promise.resolve()
-function withMapCleanupLock<T>(task: () => Promise<T>): Promise<T> {
-  const run = mapCleanupQueue.then(task)
-  mapCleanupQueue = run.catch(() => undefined)
-  return run
-}
+const withMapCleanupLock = <T>(task: () => Promise<T>) =>
+  serializePerKey('museum-map-cleanup', task)
 
 export const Objects: CollectionConfig = {
   slug: 'objects',
@@ -308,7 +300,7 @@ export const Objects: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeValidate: [serverOwnedTimestamps, uniqueWikidataId('objects')],
+    beforeValidate: [uniqueWikidataId('objects')],
     afterChange: [
       // Which contents the work lists decides whether a tour's stop is about
       // an object at all: the tours of the contents added or removed
@@ -437,8 +429,6 @@ export const ObjectsThumbnails: CollectionConfig = {
   slug: 'objectsThumbnails',
   // Card and cover widths derived on upload (src/fields/imageUpload.ts).
   upload: imageUpload,
-  // Main names never look like a resized copy's name (N39).
-  hooks: { beforeOperation: [keepResizedNamesFree] },
   access: uploadAccess,
   fields: [
     {
@@ -453,7 +443,6 @@ export const ObjectsModels: CollectionConfig = {
   slug: 'objectsModels',
   upload: {
     mimeTypes: ['model/gltf-binary'],
-    ...inertResponseHeaders,
   },
   access: uploadAccess,
   fields: [

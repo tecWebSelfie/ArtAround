@@ -13,7 +13,7 @@ import { updateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import { z } from 'zod'
-import i18nConfig from '@/../i18n.config'
+import { isSupportedLanguage } from '@/lib/request-language'
 
 /**
  * Quiz Server Functions. Next exposes each export as a public POST endpoint,
@@ -26,7 +26,7 @@ const id = z.string().min(1).max(64)
 const key = z.string().min(1).max(64)
 // Only the app's languages: an arbitrary code would be stored as the attempt's
 // locale and requested as a translation target.
-const lngSchema = z.string().refine((lng) => i18nConfig.supportedLngs.includes(lng))
+const lngSchema = z.string().refine(isSupportedLanguage)
 
 const checkInput = z.object({ tourId: id, lng: lngSchema, questionId: id, key })
 

@@ -1,4 +1,3 @@
-import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import { ownsContent } from '@/access/entitlements'
 import {
   anyone,
@@ -49,8 +48,9 @@ import {
   type Where,
 } from 'payload'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/lib/content-audio'
+import { docExists } from '@/lib/doc-exists'
 import { estimateSeconds } from '@/lib/duration'
-import { imageUpload, keepResizedNamesFree } from '../fields/imageUpload'
+import { imageUpload } from '../fields/imageUpload'
 
 /**
  * Contents are user-generated: any logged-in user writes them, the author is
@@ -97,12 +97,14 @@ const canReadPaidBody: FieldAccess<Content> = async ({ req, doc }) => {
   // No document: a `where` filter on the body, which would be a boolean oracle
   // on locked text. Only a super admin (who may read every body) can run it.
   if (!doc?.id) return isSuperAdmin(req)
-  const stored = 'price' in doc && 'author' in doc ? doc : await storedPaidInfo(req, String(doc.id))
+  // A selected `price` is the stored one: a free content needs no other read.
+  if ('price' in doc && !doc.price) return true
+  const stored = await storedPaidInfo(req, String(doc.id))
   // An unreadable stored doc fails closed (treated as paid).
   if (stored && !stored.price) return true
   if (isSuperAdmin(req)) return true
   if (!req.user) return false
-  if (asId((stored ?? {}).author as never) === String(req.user.id)) return true
+  if (asId(stored?.author as Content['author'] | undefined) === String(req.user.id)) return true
   // Staff of a museum exhibiting the content's objects can review it.
   const [museums, roles] = await Promise.all([
     museumIdsForContent(req, String(doc.id)),
@@ -241,15 +243,6 @@ const storeDuration: CollectionBeforeChangeHook<Content> = ({ data }) => {
 }
 
 /**
- * A new content written "about" a work or a subject is linked in that
- * document's `contents`: the create call passes the virtual `attachToObject`
- * or `attachToSubject`. `objects.contents` is the authored relation (tour
- * navigation and object pages read it); `subjects.contents` is read back as
- * this content's `subjects` join (an item about an artist, a movement, an
- * event). Done with Local API privileges: writing about a work or a subject
- * must not require permission to edit it (subjects are staff-only).
- */
-/**
  * Before the content exists: the work or subject named by `attachToObject` /
  * `attachToSubject` must exist. `attachTo` appends through the database model
  * after the save, where a malformed id would throw a CastError (500) and a
@@ -267,23 +260,21 @@ const checkAttachTargets: CollectionBeforeChangeHook<Content> = async ({
   ] as const
   for (const [collection, id] of targets) {
     if (id === undefined || id === null || id === '') continue
-    const exists =
-      typeof id === 'string' &&
-      /^[a-f\d]{24}$/i.test(id) &&
-      (
-        await req.payload.count({
-          collection,
-          where: { id: { equals: id } },
-          overrideAccess: true,
-          req,
-        })
-      ).totalDocs > 0
-    if (!exists)
+    if (!(await docExists(req, collection, id)))
       throw new APIError(`Unknown ${collection === 'objects' ? 'work' : 'subject'}.`, 400)
   }
   return data
 }
 
+/**
+ * A new content written "about" a work or a subject is linked in that
+ * document's `contents`: the create call passes the virtual `attachToObject`
+ * or `attachToSubject`. `objects.contents` is the authored relation (tour
+ * navigation and object pages read it); `subjects.contents` is read back as
+ * this content's `subjects` join (an item about an artist, a movement, an
+ * event). Done with Local API privileges: writing about a work or a subject
+ * must not require permission to edit it (subjects are staff-only).
+ */
 const attachTo = (
   collection: 'objects' | 'subjects',
   input: 'attachToObject' | 'attachToSubject',
@@ -494,7 +485,7 @@ export const Contents: CollectionConfig = {
         return args
       },
     ],
-    beforeValidate: [serverOwnedTimestamps, richTextFromHtml(['body'])],
+    beforeValidate: [richTextFromHtml(['body'])],
     beforeChange: [
       checkAttachTargets,
       assignAuthor,
@@ -700,8 +691,6 @@ export const ContentImages: CollectionConfig = {
   slug: 'contentImages',
   // Card and cover widths derived on upload (src/fields/imageUpload.ts).
   upload: imageUpload,
-  // Main names never look like a resized copy's name (N39).
-  hooks: { beforeOperation: [keepResizedNamesFree] },
   access: {
     read: anyone,
     create: authenticated,

@@ -1,4 +1,3 @@
-import { serverOwnedTimestamps } from '@/hooks/serverOwnedTimestamps'
 import { LISTED_TOURS } from '@/lib/visibility'
 import {
   APIError,
@@ -17,6 +16,7 @@ import { TicketInfo } from '../fields/TicketInfo'
 
 import {
   anyone,
+  asId,
   authenticated,
   forgetMuseumRoles,
   hasRank,
@@ -46,8 +46,7 @@ import { museumObjectId, museumPlacedObjects } from '@/lib/tour-navigation'
 import { refreshVisitableStops } from '@/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
 import { phoneNumberField } from 'payload-phone-number-plugin'
-import { imageUpload, keepResizedNamesFree } from '../fields/imageUpload'
-import { inertResponseHeaders } from '@/fields/inertUpload'
+import { imageUpload } from '../fields/imageUpload'
 
 /**
  * Museums are run by one director and their curators (per-museum roles in
@@ -203,6 +202,38 @@ const appointCreatorAsDirector: CollectionAfterChangeHook<Museum> = async ({
 }
 
 /**
+ * The contents of `objectIds` and those contents' authors: one batched read
+ * of the objects, then one of their contents (search rows to refresh).
+ */
+async function contentsAndAuthorsOf(req: PayloadRequest, objectIds: string[]) {
+  if (!objectIds.length) return { contentIds: [], authorIds: [] }
+  const objects = await req.payload.find({
+    collection: 'objects',
+    where: { id: { in: objectIds } },
+    select: { contents: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  })
+  const contentIds = [
+    ...new Set(objects.docs.flatMap((object) => relationshipIds(object.contents))),
+  ]
+  if (!contentIds.length) return { contentIds, authorIds: [] }
+  const contents = await req.payload.find({
+    collection: 'contents',
+    where: { id: { in: contentIds } },
+    select: { author: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  })
+  const authorIds = [...new Set(contents.docs.flatMap((content) => asId(content.author) ?? []))]
+  return { contentIds, authorIds }
+}
+
+/**
  * Refreshes the search documents of a museum's tours, objects, the contents of
  * the objects whose placement changed and those contents' authors (docs/search.md):
  * the museum has its own document, but its name and city are also part of the
@@ -244,37 +275,7 @@ async function refreshMuseumDependents({
     const contentObjectIds = renamed
       ? objectIds
       : objectIds.filter((id) => before.has(id) !== after.has(id))
-    const contentIds = new Set<string>()
-    const authorIds = new Set<string>()
-    if (contentObjectIds.length > 0) {
-      // One batched read of the objects' contents, then one of their authors.
-      const objects = await req.payload.find({
-        collection: 'objects',
-        where: { id: { in: contentObjectIds } },
-        select: { contents: true },
-        depth: 0,
-        pagination: false,
-        overrideAccess: true,
-        req,
-      })
-      for (const object of objects.docs)
-        for (const id of relationshipIds(object.contents)) contentIds.add(id)
-      if (contentIds.size > 0) {
-        const contents = await req.payload.find({
-          collection: 'contents',
-          where: { id: { in: [...contentIds] } },
-          select: { author: true },
-          depth: 0,
-          pagination: false,
-          overrideAccess: true,
-          req,
-        })
-        for (const content of contents.docs) {
-          const author = typeof content.author === 'object' ? content.author?.id : content.author
-          if (author) authorIds.add(String(author))
-        }
-      }
-    }
+    const { contentIds, authorIds } = await contentsAndAuthorsOf(req, contentObjectIds)
     await Promise.all([
       resyncSearchDocuments({
         payload: req.payload,
@@ -286,13 +287,13 @@ async function refreshMuseumDependents({
       resyncSearchDocuments({
         payload: req.payload,
         collection: 'contents',
-        ids: [...contentIds],
+        ids: contentIds,
         req,
       }),
       resyncSearchDocuments({
         payload: req.payload,
         collection: 'users',
-        ids: [...authorIds],
+        ids: authorIds,
         req,
       }),
     ])
@@ -406,7 +407,7 @@ export const Museums: CollectionConfig = {
     delete: museumScoped(MUSEUM_FUNCTION_DIRECTOR),
   },
   hooks: {
-    beforeValidate: [serverOwnedTimestamps, richTextFromHtml(['description'])],
+    beforeValidate: [richTextFromHtml(['description'])],
     beforeChange: [guardCuratorMapEdits, syncMuseumObjects, syncMuseumPalette],
     afterChange: [
       appointCreatorAsDirector,
@@ -636,8 +637,6 @@ export const MuseumThumbnails: CollectionConfig = {
   slug: 'museumThumbnails',
   // Card and cover widths derived on upload (src/fields/imageUpload.ts).
   upload: imageUpload,
-  // Main names never look like a resized copy's name (N39).
-  hooks: { beforeOperation: [keepResizedNamesFree] },
   access: {
     read: anyone,
     create: authenticated,
@@ -660,7 +659,6 @@ export const MuseumMaps: CollectionConfig = {
   // as SVG or raster); Payload validates SVG content when mimeTypes is set (N36).
   upload: {
     mimeTypes: ['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp'],
-    ...inertResponseHeaders,
   },
   access: {
     read: anyone,

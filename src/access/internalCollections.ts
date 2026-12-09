@@ -41,7 +41,6 @@ const ownerOnly: Access = ({ req: { user } }) => {
 const ownLocks: Access = ({ req }) => (isSuperAdmin(req) ? true : ownerOnly({ req }))
 const staffReadsAllLocks: Access = async (args) =>
   (await anyMuseumStaff(args)) ? true : ownerOnly(args)
-const staffOnly: Access = (args) => anyMuseumStaff(args)
 
 const lockMayOnlyBeTakenByEditor: CollectionBeforeChangeHook = async ({ data, req }) => {
   const { user, payload } = req
@@ -73,25 +72,18 @@ const lockMayOnlyBeTakenByEditor: CollectionBeforeChangeHook = async ({ data, re
   return data
 }
 
-// Per internal collection slug, the operations to restrict to the owner.
-const OWNER_ONLY_OPERATIONS = {
-  'payload-preferences': ['update'],
-} as const
-
 export async function hardenInternalCollections(
   sanitized: Promise<SanitizedConfig>,
 ): Promise<SanitizedConfig> {
   const config = await sanitized
-  for (const [slug, operations] of Object.entries(OWNER_ONLY_OPERATIONS)) {
-    const collection = config.collections.find((c) => c.slug === slug)
-    if (!collection) continue
-    for (const operation of operations) collection.access[operation] = ownerOnly
-  }
-  const locks = config.collections.find((c) => c.slug === 'payload-locked-documents')
+  const find = (slug: string) => config.collections.find((c) => c.slug === slug)
+  const preferences = find('payload-preferences')
+  if (preferences) preferences.access.update = ownerOnly
+  const locks = find('payload-locked-documents')
   if (locks) {
     locks.access.create = () => false
     locks.access.read = staffReadsAllLocks
-    locks.access.update = staffOnly
+    locks.access.update = anyMuseumStaff
     locks.access.delete = ownLocks
     locks.hooks.beforeChange.push(lockMayOnlyBeTakenByEditor)
   }

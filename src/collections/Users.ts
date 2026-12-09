@@ -18,7 +18,7 @@ import {
 import { User as UserType } from '@/payload-types'
 import { anonymiseAttemptsOfDeletedUser } from '@/lib/quiz-ownership'
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
-import { inertResponseHeaders, RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
+import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import type {
   Access,
   CollectionAfterChangeHook,
@@ -398,9 +398,10 @@ export const UserMuseumMembership: CollectionConfig = {
 
 export const UsersPropics: CollectionConfig = {
   slug: 'usersPropics',
-  // Avatars are raster pictures only; the allow-list plus inert headers close
+  // Avatars are raster pictures only; the allow-list plus the inert headers
+  // every upload gets (src/plugins/uploadsDir.ts) close
   // the stored-XSS hole of arbitrary visitor files (N36).
-  upload: { mimeTypes: RASTER_IMAGE_MIME_TYPES, ...inertResponseHeaders },
+  upload: { mimeTypes: RASTER_IMAGE_MIME_TYPES },
   access: {
     read: anyone,
     create: ({ req }) => Boolean(req.user),

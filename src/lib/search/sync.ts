@@ -73,6 +73,38 @@ async function upsert(payload: Payload, document: SearchDocument) {
 }
 
 /**
+ * A real transaction is a string id. Without transaction support (standalone
+ * MongoDB, the local and CI database) Payload leaves a resolved Promise on
+ * `req.transactionID` forever, which must not count as "still in flight".
+ */
+const inTransaction = (req?: PayloadRequest) => typeof req?.transactionID === 'string'
+
+/**
+ * Payload has no after-commit hook: `afterChange` runs inside the save's
+ * transaction (when the database supports them), so a read made there cannot
+ * see other saves' commits yet. `commitTransaction` deletes `req.transactionID`
+ * once the save is final (committed or rolled back), so a queued run waits for
+ * that before reading. One wait per request, however many rows it queued,
+ * polling with a growing delay; bounded, so a stuck request can't block the queue.
+ */
+const commits = new WeakMap<PayloadRequest, Promise<void>>()
+function waitForCommit(req?: PayloadRequest): Promise<void> {
+  if (!req || !inTransaction(req)) return Promise.resolve()
+  let wait = commits.get(req)
+  if (!wait) {
+    wait = (async () => {
+      const deadline = Date.now() + 30_000
+      for (let delay = 20; inTransaction(req) && Date.now() < deadline;) {
+        await new Promise((resolve) => setTimeout(resolve, delay))
+        delay = Math.min(delay * 2, 250)
+      }
+    })()
+    commits.set(req, wait)
+  }
+  return wait
+}
+
+/**
  * Per-document serialization of index writes. Two saves of one document used
  * to upsert/delete from the doc each hook was handed, so whichever hook
  * finished last won even when its doc was not the latest committed state
@@ -82,30 +114,10 @@ async function upsert(payload: Payload, document: SearchDocument) {
  * write in the queue always reflects the newest committed state. In-process
  * only: one Next server owns the index writes (a multi-instance deploy would
  * need a shared lock; `pnpm search:reindex` stays the repair).
+ *
+ * `run` is the pending run's own promise: joiners return it (not `tail`, which
+ * swallows failures for the queue's sake) so every caller sees the run's error.
  */
-/**
- * Payload has no after-commit hook: `afterChange` runs inside the save's
- * transaction (when the database supports them), so a read made there cannot
- * see other saves' commits yet. `commitTransaction` deletes `req.transactionID`
- * once the save is final (committed or rolled back), so a queued run waits for
- * that before reading. Bounded, so a stuck request can't block the queue.
- */
-/**
- * A real transaction is a string id. Without transaction support (standalone
- * MongoDB, the local and CI database) Payload leaves a resolved Promise on
- * `req.transactionID` forever, which must not count as "still in flight".
- */
-const inTransaction = (req?: PayloadRequest) => typeof req?.transactionID === 'string'
-
-async function waitForCommit(req?: PayloadRequest) {
-  const deadline = Date.now() + 30_000
-  while (inTransaction(req) && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 20))
-  }
-}
-
-// `run` is the pending run's own promise: joiners return it (not `tail`, which
-// swallows failures for the queue's sake) so every caller sees the run's error.
 type Slot = {
   tail: Promise<void>
   waiting?: Set<PayloadRequest | undefined>
@@ -179,16 +191,12 @@ export async function syncSearchDocument({
     } catch {
       // Gone (deleted, or the save rolled back before it existed): no row.
     }
-    if (!source || isUnlistedInSearch(source)) {
-      await removeSearchDocument(payload, collection, id)
-      return
-    }
-    const document = await buildSearchDocument({ payload, collection, id, source })
-    if (!document) {
-      await removeSearchDocument(payload, collection, id)
-      return
-    }
-    await upsert(payload, document)
+    const document =
+      source && !isUnlistedInSearch(source)
+        ? await buildSearchDocument({ payload, collection, id, source })
+        : null
+    if (document) await upsert(payload, document)
+    else await removeSearchDocument(payload, collection, id)
   })
   if (inTransaction(req)) {
     // Never fail (or stall) the save over derived data.

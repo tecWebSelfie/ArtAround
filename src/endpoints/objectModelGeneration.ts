@@ -13,6 +13,7 @@ import type { Endpoint, Job, PayloadRequest } from 'payload'
 import { z } from 'zod'
 import { WIKIDATA_ID } from '@/lib/wikidata'
 import { flatArtworkOf } from '@/lib/flat-artwork'
+import { serializePerKey } from '@/lib/serialize-per-key'
 
 export const objectModelGenerationEndpoints: Endpoint[] = [
   {
@@ -89,7 +90,7 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       // object document already says, so a non-owner can't turn the object
       // into something else through prompts, reference images or revisions.
       const canSteer = await canUpdateDoc(req, 'objects', object.id)
-      const parsed = modelGenerationCommand.safeParse(await req.json?.())
+      const parsed = modelGenerationCommand.safeParse(await req.json?.().catch(() => undefined))
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
       const refused = canSteer ? null : nonOwnerRefusal(parsed.data.action, object)
       if (refused) return refused
@@ -108,25 +109,6 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
     },
   },
 ]
-
-/** Tails of the in-flight chains, by key; an entry is dropped once its chain is idle. */
-const lockTails = new Map<string, Promise<unknown>>()
-
-/**
- * Runs `task` after every earlier task of the same key has settled (one Node
- * process serves the app, docs/standalone-deploy.md). A thrown error rejects
- * only its own caller and still releases the next one; the map entry is
- * removed when no later task has chained behind it, so it doesn't grow.
- */
-function serializePerKey<T>(key: string, task: () => Promise<T>): Promise<T> {
-  const run = (lockTails.get(key) ?? Promise.resolve()).then(task)
-  const tail = run.catch(() => undefined)
-  lockTails.set(key, tail)
-  void tail.then(() => {
-    if (lockTails.get(key) === tail) lockTails.delete(key)
-  })
-  return run
-}
 
 /**
  * Dedupe, then queue the job for this request: the flat-work build, or the

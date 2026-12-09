@@ -45,7 +45,7 @@ export const mintEndpoints: Endpoint[] = [
     method: 'post',
     handler: async (req) => {
       if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-      const parsed = zUploadReferenceImageBody.safeParse(await req.json?.())
+      const parsed = zUploadReferenceImageBody.safeParse(await req.json?.().catch(() => undefined))
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
       const image = await uploadMintReferenceImage(
         parsed.data,
