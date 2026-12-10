@@ -193,7 +193,10 @@ const guardCuratorMapEdits: CollectionBeforeChangeHook<Museum> = async ({
  * Checked only when the map changes, so a museum whose stored map predates a
  * schema change can still save its other fields.
  */
-const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, originalDoc }) => {
+const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, originalDoc, req }) => {
+  // Trusted server code (seed, boot tasks, specs that simulate a map an older
+  // schema stored) writes through the Local API, like the request type guard.
+  if (req.payloadAPI === 'local') return data
   if (data.map === undefined || data.map === null) return data
   if (originalDoc && JSON.stringify(data.map) === JSON.stringify(originalDoc.map)) return data
   const result = validateBuildJson(data.map)
@@ -205,7 +208,8 @@ const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, original
       : issue
         ? `${issue.nodeId} ${issue.path}: ${issue.message}`
         : ''
-  throw new APIError(`The map is not valid${detail ? `: ${detail}` : ''}.`, 400, null, true)
+  const sentence = detail ? `: ${detail.replace(/\.$/, '')}` : ''
+  throw new APIError(`The map is not valid${sentence}.`, 400, null, true)
 }
 
 /** The creator of a museum becomes its (single) director. */

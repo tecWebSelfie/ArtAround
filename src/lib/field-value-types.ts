@@ -63,7 +63,6 @@ function fits(field: Field, value: unknown): boolean {
     case 'textarea':
     case 'email':
     case 'code':
-      return each((item) => typeof item === 'string')
     case 'select':
     case 'radio':
       return each((item) => typeof item === 'string')
@@ -81,7 +80,19 @@ function fits(field: Field, value: unknown): boolean {
       return Array.isArray(value) && value.every(isObject)
     case 'richText':
       return isLexicalTree(value)
-    default:
+    // Left to Payload's own validation (see above); listed so a new field
+    // type has to be placed on one side or the other.
+    case 'blocks':
+    case 'collapsible':
+    case 'date':
+    case 'join':
+    case 'json':
+    case 'point':
+    case 'relationship':
+    case 'row':
+    case 'tabs':
+    case 'ui':
+    case 'upload':
       return true
   }
 }
