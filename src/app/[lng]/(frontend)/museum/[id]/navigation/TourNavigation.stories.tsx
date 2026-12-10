@@ -72,10 +72,10 @@ export const Default: Story = {
     // a quiz, which only marks the finish and can't be selected.
     await expect(canvas.getByText('Start')).toBeVisible()
     await expect(canvas.getByText('Entrance')).toBeVisible()
-    const end = canvas.getByText('End').closest('button')
-    // Out of the tab order, no click affordance: there is nothing to open.
-    await expect(end).toHaveAttribute('tabindex', '-1')
-    await expect(end).not.toHaveAttribute('data-allow-click')
+    // Plain text, not a button: there is nothing to open.
+    const end = canvas.getByText('End')
+    await expect(end).toBeVisible()
+    await expect(end.closest('button')).toBeNull()
   },
 }
 
