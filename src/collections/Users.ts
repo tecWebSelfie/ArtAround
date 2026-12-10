@@ -276,6 +276,11 @@ export const Users: CollectionConfig = {
       type: 'join',
       collection: 'contents',
       on: 'author',
+      // Two levels, as `authoredTours`: the profile's content carousel needs
+      // each content's own pictures populated (a join's default is 1, bare
+      // ids). The works it talks about are filled in by the page
+      // (`withContentObjects`, src/lib/stop-objects.ts).
+      maxDepth: 2,
     },
     {
       // Reverse of `tours.author`, without one visitor's own tours

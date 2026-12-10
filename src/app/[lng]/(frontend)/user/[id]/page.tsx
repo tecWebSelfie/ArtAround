@@ -1,10 +1,14 @@
 import { getT } from '@/i18n.server'
 import { museumScope } from '@/lib/museum-mode'
 import { asViewer, getSession } from '@/lib/session'
+import { normalizeLocale } from '@/lib/localized'
+import { filterPopulated, isPopulated } from '@/lib/isPopulated'
+import { withContentObjects } from '@/lib/stop-objects'
 import { SignOutButton } from '@/components/auth/SignOutButton'
 import { UserPage } from './UserPage'
 import { displayName } from '@/lib/display-name'
 import { TOUR_CARD_POPULATE } from '@/lib/tour-summary'
+import type { Content, User } from '@/payload-types'
 import type { Metadata, Route } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
@@ -25,8 +29,14 @@ import { cache } from 'react'
  * content joins keep only the locked museum's work. The page shows that
  * filter as a visible control (`ProfileMuseumFilter`), so a tour the filter
  * hides never just seems missing.
+ *
+ * The content carousel shows each content's own picture, else the picture of
+ * the work it talks about (`stopImage`). Payload keeps a join's nested works
+ * as ids, so they are filled in here (`withContentObjects`), as on the tour
+ * and content pages; the join itself reaches the contents' own images
+ * (`maxDepth: 2` in `Users.ts`).
  */
-const readUser = cache(async (id: string, museumOnly: boolean) => {
+const readUser = cache(async (id: string, museumOnly: boolean, lng: string) => {
   const [{ payload, user: sessionUser }, scope, viewer] = await Promise.all([
     getSession(),
     museumScope(),
@@ -81,7 +91,28 @@ const readUser = cache(async (id: string, museumOnly: boolean) => {
         .then((found) => found.docs)
     : []
   const [user, ownEmptyTours] = await Promise.all([userRead, ownEmptyToursRead])
-  return { user, scope, ownEmptyTours, isSelf }
+  const contents = filterPopulated<Content>(user.authoredContents?.docs)
+  // Only contents without a picture of their own need their work's photo.
+  const authoredContents = contents.some((content) => !(content.images ?? []).some(isPopulated))
+    ? await withContentObjects(payload, contents, normalizeLocale(lng) ?? 'en', viewer)
+    : contents
+  const byId = new Map(authoredContents.map((content) => [content.id, content]))
+  return {
+    user: (user.authoredContents
+      ? {
+          ...user,
+          authoredContents: {
+            ...user.authoredContents,
+            docs: (user.authoredContents.docs ?? []).map((doc) =>
+              typeof doc === 'string' ? doc : (byId.get(doc.id) ?? doc),
+            ),
+          },
+        }
+      : user) as User,
+    scope,
+    ownEmptyTours,
+    isSelf,
+  }
 })
 
 /** `?scope=all` lifts the museum filter; any other value (or none) keeps it. */
@@ -89,17 +120,17 @@ const museumOnlyParam = (scope: string | string[] | undefined) => scope !== 'all
 
 /** The tab names the person. */
 export async function generateMetadata(props: PageProps<'/[lng]/user/[id]'>): Promise<Metadata> {
-  const [{ id }, { scope }] = await Promise.all([props.params, props.searchParams])
-  const read = await readUser(id, museumOnlyParam(scope)).catch(() => null)
+  const [{ id, lng }, { scope }] = await Promise.all([props.params, props.searchParams])
+  const read = await readUser(id, museumOnlyParam(scope), lng).catch(() => null)
   return read ? { title: displayName(read.user) } : {}
 }
 
 export default async function getUserById(props: PageProps<'/[lng]/user/[id]'>) {
-  const [{ id }, { scope: scopeParam }] = await Promise.all([props.params, props.searchParams])
+  const [{ id, lng }, { scope: scopeParam }] = await Promise.all([props.params, props.searchParams])
   const museumOnly = museumOnlyParam(scopeParam)
   // Started before the translations, so the two loads overlap.
-  const read = readUser(id, museumOnly)
-  const { t, lng } = await getT('editing')
+  const read = readUser(id, museumOnly, lng)
+  const { t } = await getT('editing')
   const { user, scope, ownEmptyTours, isSelf } = await read
   // Any per-museum role (the user's membership joins): their own profile then
   // links to "Your museums", where that work starts.

@@ -10,6 +10,10 @@ import { TOUR_CARD_POPULATE } from '@/lib/tour-summary'
  * the tours arrived with `thumbnail` (and every other relation) as bare ids,
  * whatever `depth` the page asked for. Verified on the Local API: depth 1, 2
  * and 3 all returned the thumbnail as a string.
+ *
+ * The profile's content deck (`ContentsCarousel`) had the same problem
+ * (`users.authoredContents`, its contents' `images` as bare ids), so it is
+ * held to the same rule here.
  */
 const { Museums } = await import('@/collections/Museums')
 const { Users } = await import('@/collections/Users')
@@ -32,10 +36,11 @@ function findField(fields: Field[], name: string): Field | undefined {
 }
 
 describe.each([
-  ['museums.tours', Museums.fields, 'tours'],
-  ['users.authoredTours', Users.fields, 'authoredTours'],
-])('the %s join behind a tour deck', (_label, fields, name) => {
-  it("reaches the tours' covers (populates two levels: tour, then its thumbnail)", () => {
+  ['museums.tours', Museums.fields, 'tours', 'the tours'],
+  ['users.authoredTours', Users.fields, 'authoredTours', 'the tours'],
+  ['users.authoredContents', Users.fields, 'authoredContents', 'the contents'],
+])('the %s join behind a card deck', (_label, fields, name, docs) => {
+  it(`reaches ${docs}' own pictures (populates two levels: the doc, then its picture)`, () => {
     const join = findField(fields, name) as JoinField | undefined
     expect(join?.type).toBe('join')
     // Payload's default for a join is 1.
