@@ -1,4 +1,5 @@
 import { Errors } from 'typesense'
+import { asId } from '@/access/museumRoles'
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
@@ -298,10 +299,8 @@ async function resyncAuthorRow(
   previousDoc?: { author?: unknown; museum?: unknown },
 ) {
   if (collection !== 'contents' && collection !== 'tours') return
-  const idOf = (value: unknown) => {
-    const id = typeof value === 'object' && value !== null ? (value as { id?: unknown }).id : value
-    return id == null || id === '' ? null : String(id)
-  }
+  // A relationship id, populated or not; '' (an unset select) counts as none.
+  const idOf = (value: unknown) => asId(value) || null
   const author = idOf(doc.author)
   const before = previousDoc && idOf(previousDoc.author)
   if (
