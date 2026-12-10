@@ -319,7 +319,11 @@ live under `tour/[tourId]/`.
 Other shared files:
 
 - `src/components/pascal/MapViewer.tsx`: scene loading and readiness, fit bounds,
-  custom selection-manager option, and orbit enablement. Pascal's plugins are
+  custom selection-manager option, and orbit enablement. Once the scene is
+  ready, `keepCameraAboveFloor` (`src/lib/pascal/orbit-limits.ts`) caps the
+  tilt just short of the horizon and holds the orbit centre inside the
+  museum's bounds, so neither an orbit nor a pan takes the camera under the
+  floor (`tests/int/orbit-limits.int.spec.ts`). Pascal's plugins are
   loaded once per page by `loadMuseumViewerPlugins()` (`src/lib/pascal/plugins.ts`),
   shared with the map editor's `loadMuseumEditorPlugins()`: outside its dev mode
   Pascal throws on a plugin loaded twice, which blanked the map in production
