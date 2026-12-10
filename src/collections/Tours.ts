@@ -27,12 +27,14 @@ import { mapNodes } from '@/lib/pascal/museum-plugin/markers-in-map'
 import { computeVisitableContentIds, visitableFields } from '@/lib/visitable-stops'
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
 import {
+  deleteAttemptsOfDeletedTour,
   deleteQuestionsOfDeletedTour,
   deleteQuestionsRemovedFromQuiz,
   quizQuestionFilterOptions,
   validateQuizQuestions,
 } from '@/lib/quiz-ownership'
 
+import { docExists } from '@/lib/doc-exists'
 import { editorial } from '@/fields/editorial'
 import { imageUpload } from '../fields/imageUpload'
 
@@ -196,6 +198,27 @@ const pruneDirections: CollectionBeforeChangeHook<TourType> = ({ data, originalD
 }
 
 /**
+ * `museum` is required but Payload only checks it is present: a malformed id
+ * made the hooks below throw a bare 500 (BSONError) and a nonexistent or
+ * deleted museum was saved, leaving a tour pointing at nothing (nothing ever
+ * cleans it up: `deleteToursOfDeletedMuseum` only runs on deletion). Refuse
+ * both with a 400, first in the chain so no later hook queries a bad id. Only
+ * when the museum is set or changed: an unchanged museum costs no read.
+ */
+const checkMuseumExists: CollectionBeforeChangeHook<TourType> = async ({
+  data,
+  req,
+  originalDoc,
+}) => {
+  if (data.museum === undefined || data.museum === null) return data
+  const museumId = asId(data.museum)
+  if (museumId && museumId === asId(originalDoc?.museum)) return data
+  if (!(await docExists(req, 'museums', museumId)))
+    throw new APIError("The tour's museum doesn't exist.", 400)
+  return data
+}
+
+/**
  * Keeps the stored visitable stops (`visitableStops`, `visitableContents`)
  * true to the tour's own data: recomputed when the tour is created or its
  * stops, museum or author change, or when it has none yet (saved before the
@@ -288,6 +311,7 @@ export const Tour: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      checkMuseumExists,
       assignAuthor,
       keepVisitCopyPrivate,
       guardTourContents,
@@ -301,7 +325,11 @@ export const Tour: CollectionConfig = {
       // Upserts the tour, or removes it when it became private/planned.
       searchSyncAfterChange('tours'),
     ],
-    afterDelete: [deleteQuestionsOfDeletedTour, searchSyncAfterDelete('tours')],
+    afterDelete: [
+      deleteQuestionsOfDeletedTour,
+      deleteAttemptsOfDeletedTour,
+      searchSyncAfterDelete('tours'),
+    ],
   },
   fields: [
     {
@@ -468,7 +496,14 @@ export const Tour: CollectionConfig = {
               // listed or searched (`LISTED_TOURS`, src/lib/visibility.ts).
               name: 'generation',
               type: 'group',
-              access: { update: ({ req }) => isSuperAdmin(req) },
+              // `create` too: Payload's field `update` access doesn't apply on create, so
+              // without it any user could POST a tour carrying another visitor's
+              // `requestKey` and have `/api/plan-tour` serve it to them (N64). The server
+              // writes it through the Local API, which overrides access.
+              access: {
+                create: ({ req }) => isSuperAdmin(req),
+                update: ({ req }) => isSuperAdmin(req),
+              },
               fields: [
                 { name: 'generated', type: 'checkbox', defaultValue: false },
                 { name: 'model', type: 'text' },

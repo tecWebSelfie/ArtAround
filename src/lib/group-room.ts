@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { AccessToken, RoomServiceClient } from 'livekit-server-sdk'
+import { AccessToken, RoomServiceClient, ServerError } from 'livekit-server-sdk'
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 import {
   normalizeRoomCode,
@@ -53,6 +53,37 @@ function newRoomCode() {
 export class GroupNameTaken extends Error {}
 
 /**
+ * An open group: its metadata and the name of its LiveKit room. Each group
+ * gets its own LiveKit room, `<code>-<random>`, so a token minted for a group
+ * that has ended names a room that is gone: it can neither join a later group
+ * with the same name (N54, N70) nor, by reviving its old room on LiveKit's
+ * auto-create, hold the name (N55: that room has no metadata, and rooms
+ * without our metadata are ignored here).
+ */
+export type GroupRoom = RoomMetadata & { livekitName: string }
+
+/**
+ * The open groups for a code, oldest first. LiveKit can only list rooms by
+ * exact name, so this lists them all and matches the prefix: a handful of
+ * rooms on this project's server.
+ */
+async function groupRoomsFor(code: string) {
+  const all = await rooms().listRooms()
+  return all
+    .filter((room) => room.name.startsWith(`${code}-`))
+    .flatMap((room) => {
+      const metadata = parseRoomMetadata(room.metadata)
+      return metadata ? [{ room, group: { ...metadata, livekitName: room.name } }] : []
+    })
+    .sort(
+      (a, b) =>
+        Number(a.room.creationTimeMs - b.room.creationTimeMs) ||
+        a.room.name.localeCompare(b.room.name),
+    )
+    .map(({ group }) => group)
+}
+
+/**
  * Opens a room for a tour. The host key is returned once and never stored in
  * clear. With a `groupName` the room's code is that name normalized, so the
  * group can type it; a name another open group uses is refused
@@ -67,11 +98,11 @@ export async function createGroupRoom(
   const service = rooms()
   let code = normalizeRoomCode(groupName)
   if (code) {
-    if ((await service.listRooms([code])).length) throw new GroupNameTaken(code)
+    if ((await groupRoomsFor(code)).length) throw new GroupNameTaken(code)
   } else {
     // 32^6 ≈ 1 billion codes: a clash is very unlikely, but check anyway.
     code = newRoomCode()
-    while ((await service.listRooms([code])).length) code = newRoomCode()
+    while ((await groupRoomsFor(code)).length) code = newRoomCode()
   }
   const hostKey = randomBytes(24).toString('base64url')
   const metadata: RoomMetadata = {
@@ -81,25 +112,26 @@ export async function createGroupRoom(
     groupName,
     showResults,
   }
-  const room = await service.createRoom({
-    name: code,
+  const livekitName = `${code}-${randomBytes(6).toString('hex')}`
+  await service.createRoom({
+    name: livekitName,
     metadata: JSON.stringify(metadata),
     emptyTimeout: EMPTY_TIMEOUT_S,
     departureTimeout: DEPARTURE_TIMEOUT_S,
   })
-  // LiveKit answers `createRoom` for an open room with that room, unchanged:
-  // when two hosts pick the same name at the same moment, both pass the check
-  // above, and the one whose key is not in the room's metadata lost.
-  if (parseRoomMetadata(room.metadata)?.hostKeyHash !== metadata.hostKeyHash) {
+  // Two hosts who pick the same name at the same moment both pass the check
+  // above and each create a room: the oldest one (the same for both, see
+  // `groupRoomsFor`) keeps the code, the other is closed again.
+  if ((await groupRoomsFor(code))[0]?.livekitName !== livekitName) {
+    await service.deleteRoom(livekitName).catch(() => {})
     throw new GroupNameTaken(code)
   }
   return { code, hostKey }
 }
 
-/** The open room for a code, or null when it never existed or has ended. */
-export async function findGroupRoom(code: string) {
-  const [room] = await rooms().listRooms([code])
-  return room ? parseRoomMetadata(room.metadata) : null
+/** The open group for a code, or null when it never existed or has ended. */
+export async function findGroupRoom(code: string): Promise<GroupRoom | null> {
+  return (await groupRoomsFor(code))[0] ?? null
 }
 
 /** Whether the request carries this room's host key (`X-Host-Key`, only the host's device has it). */
@@ -110,26 +142,39 @@ export function isHostKey(room: RoomMetadata, request: Request) {
 }
 
 /**
- * A token for one room. Everyone may update their own attributes (host:
- * where the group is; guests: quiz progress), nobody publishes audio or video.
- * Followers only trust attributes of the participant named `HOST_IDENTITY`,
- * which only a valid host key can obtain.
+ * A token for one group's room. Everyone may update their own attributes
+ * (host: where the group is; guests: quiz progress) and send data messages
+ * (guests: what only the host may see, `HOST_ONLY_KEYS`); nobody publishes
+ * audio or video. Followers only trust attributes of the participant named
+ * `HOST_IDENTITY`, which only a valid host key can obtain, and the host only
+ * reads messages by their LiveKit-set sender.
  */
-export async function groupToken(code: string, who: { identity: string; name: string }) {
+export async function groupToken(group: GroupRoom, who: { identity: string; name: string }) {
   const { url, key, secret } = livekitConfig()
   const token = new AccessToken(key, secret, { identity: who.identity, name: who.name, ttl: '6h' })
   token.addGrant({
-    room: code,
+    room: group.livekitName,
     roomJoin: true,
     canSubscribe: true,
     canPublish: false,
-    canPublishData: false,
+    canPublishData: true,
     canUpdateOwnMetadata: true,
   })
   return { serverUrl: url, token: await token.toJwt() }
 }
 
-/** Ends the group for everyone: LiveKit disconnects all devices. */
-export async function endGroupRoom(code: string) {
-  await rooms().deleteRoom(code)
+/**
+ * Ends the group for everyone: LiveKit disconnects all devices. Idempotent:
+ * LiveKit answers not_found for a room that is already gone (a racing DELETE,
+ * a double tap on "End the group tour", the room timing out in between), and
+ * that is the state the caller asked for, so it is not an error. Any other
+ * failure still throws.
+ */
+export async function endGroupRoom(group: GroupRoom) {
+  try {
+    await rooms().deleteRoom(group.livekitName)
+  } catch (error) {
+    if (error instanceof ServerError && (error.code === 'not_found' || error.status === 404)) return
+    throw error
+  }
 }

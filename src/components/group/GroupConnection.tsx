@@ -8,6 +8,7 @@ import {
   isRetryableTokenError,
   isTourLocation,
   parseRoomMetadata,
+  splitHostOnly,
 } from '@/lib/group'
 import {
   addRequests,
@@ -22,9 +23,11 @@ import {
   useLocalParticipant,
   useParticipantAttributes,
   useRemoteParticipant,
+  useRoomContext,
   useRoomInfo,
   useSequentialRoomConnectDisconnect,
 } from '@livekit/components-react'
+import { Button } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import {
   ConnectionState,
@@ -39,6 +42,7 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupContextValue, GroupMembership, GroupSettings } from './GroupProvider'
+import { receiveGuestMessages, sendToHost } from './host-inbox'
 
 /**
  * The LiveKit side of a group tour, split out of GroupProvider so that
@@ -61,15 +65,20 @@ export default function GroupConnection({
   onRoom,
   onHost,
   onSettings,
+  onElsewhere,
 }: {
   group: GroupContextValue
   setMembership: (membership: GroupMembership | null) => void
   onRoom: (room: Room | null) => void
   onHost: (attributes: Record<string, string>) => void
   onSettings: (settings: GroupSettings | null) => void
+  onElsewhere: (elsewhere: boolean) => void
 }) {
   const { t } = useTranslation('group')
   const [room] = useState(() => new Room())
+  // Bumped by "Use this tab" to connect again (see `elsewhere` below).
+  const [generation, setGeneration] = useState(0)
+  const [elsewhere, setElsewhere] = useState(false)
   const { connect, disconnect } = useSequentialRoomConnectDisconnect(room)
   const { code, name, hostKey } = group.membership
 
@@ -133,12 +142,24 @@ export default function GroupConnection({
       void disconnect()
       onHost({})
     }
-  }, [code, name, tokenSource, connect, disconnect, setMembership, onHost, t])
+  }, [code, name, tokenSource, connect, disconnect, setMembership, onHost, t, generation])
+
+  // The host collects what guests send to it alone (quiz tokens, requests).
+  const hosting = Boolean(hostKey)
+  useEffect(() => (hosting ? receiveGuestMessages(room) : undefined), [room, hosting])
 
   // "End the group tour" deletes the room: every device leaves the group.
+  // The same group opened in another tab of this browser has the same
+  // identity, and LiveKit keeps only the newest connection: this tab is told
+  // so (N69) and can take the group back, which in turn sends the other tab
+  // here. Reconnecting by itself would make the two tabs evict each other forever.
   // A plain listener: LiveKit's `useEvents` typings reject a `Room` emitter.
   useEffect(() => {
     const onDisconnected = (reason?: DisconnectReason) => {
+      if (reason === DisconnectReason.DUPLICATE_IDENTITY) {
+        setElsewhere(true)
+        return
+      }
       if (reason !== DisconnectReason.ROOM_DELETED) return
       setMembership(null)
       notifications.show({ title: t('The group tour has ended'), message: '' })
@@ -148,6 +169,34 @@ export default function GroupConnection({
       room.off(RoomEvent.Disconnected, onDisconnected)
     }
   }, [room, setMembership, t])
+
+  useEffect(() => {
+    onElsewhere(elsewhere)
+    if (!elsewhere) return
+    notifications.show({
+      id: OTHER_TAB_NOTICE,
+      title: t('The group is open in another tab'),
+      message: (
+        <Button
+          size="xs"
+          variant="light"
+          mt="xs"
+          onClick={() => {
+            setElsewhere(false)
+            setGeneration((n) => n + 1)
+          }}
+        >
+          {t('Use this tab')}
+        </Button>
+      ),
+      autoClose: false,
+      withCloseButton: false,
+    })
+    return () => {
+      notifications.hide(OTHER_TAB_NOTICE)
+    }
+  }, [elsewhere, onElsewhere, t])
+  useEffect(() => () => onElsewhere(false), [onElsewhere])
 
   return (
     <RoomContext.Provider value={room}>
@@ -160,6 +209,8 @@ export default function GroupConnection({
     </RoomContext.Provider>
   )
 }
+
+const OTHER_TAB_NOTICE = 'group-open-in-another-tab'
 
 /** A stable random id per device: a reload rejoins as the same guest. */
 function deviceGuestId() {
@@ -224,6 +275,7 @@ function GroupSync({ group }: { group: GroupContextValue }) {
   const router = useRouter()
   const { lng } = useParams<{ lng: string }>()
   const { localParticipant } = useLocalParticipant()
+  const room = useRoomContext()
   const { membership, host } = group
   const location = groupLocation(pathname, search)
   const inTour = isTourLocation(location, membership.tourId)
@@ -249,15 +301,29 @@ function GroupSync({ group }: { group: GroupContextValue }) {
     if (next) publish({ [REQUESTS_ATTRIBUTE]: JSON.stringify(next) })
   }, [membership.role, inTour, location, search, requests, publish])
 
-  // Saved attributes (`publish`) go out on every (re)connect and every change.
-  const saved = membership.attributes
+  // Saved attributes (`publish`) go out on every (re)connect and every change:
+  // to everyone as attributes, except the host-only ones (`HOST_ONLY_KEYS`),
+  // which go to the host alone, again whenever the host's device connects.
+  const { shared, hostOnly } = splitHostOnly(membership.attributes)
+  const sharedJson = JSON.stringify(shared)
+  const hostOnlyJson = JSON.stringify(hostOnly)
   useEffect(() => {
-    if (connected && saved) void localParticipant.setAttributes(saved).catch(() => {})
-  }, [connected, saved, localParticipant])
+    if (connected && sharedJson !== '{}') {
+      void localParticipant.setAttributes(JSON.parse(sharedJson)).catch(() => {})
+    }
+  }, [connected, sharedJson, localParticipant])
+  const hostSid = useRemoteParticipant(HOST_IDENTITY)?.sid
+  useEffect(() => {
+    if (membership.role !== 'guest' || !connected || !hostSid || hostOnlyJson === '{}') return
+    void sendToHost(room, JSON.parse(hostOnlyJson)).catch(() => {})
+  }, [membership.role, connected, hostSid, hostOnlyJson, room])
 
   const hostPath = host.path
   useEffect(() => {
     if (membership.role !== 'guest' || !hostPath || location === hostPath) return
+    // The path is whatever the host's client published: follow it only inside
+    // the group's own tour (the host side already publishes just those).
+    if (!isTourLocation(hostPath, membership.tourId)) return
     if (
       isQuizLocation(hostPath, membership.tourId) &&
       isQuizLocation(location, membership.tourId)

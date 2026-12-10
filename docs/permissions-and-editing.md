@@ -37,17 +37,61 @@ Code map:
 
 ## Rules per collection
 
-| Collection  | Read                                                  | Create                                | Update                                                                                                       | Delete                                                              |
-| ----------- | ----------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `museums`   | anyone                                                | any signed-in user (becomes director) | curator+ of it; non-map fields director-only (field access); curators' map saves limited to object placement | director                                                            |
-| `objects`   | anyone                                                | curator+ of any museum                | owner (creator) only — museums manage objects through their map, not the object                              | super admin only (the catalog is a lasting object database)         |
-| `contents`  | anyone; paid `body` restricted                        | any signed-in user                    | author                                                                                                       | author, or staff above the author's rank in a museum of the content |
-| `tours`     | anyone                                                | any signed-in user                    | author                                                                                                       | author, or director of `tour.museum`                                |
-| `users`     | anyone (email only to self or super admin, see below) | anyone (sign-up)                      | self                                                                                                         | self                                                                |
-| `purchases` | own rows; super admin all                             | super admin (rows come from Stripe)   | super admin                                                                                                  | super admin                                                         |
-| memberships | anyone                                                | roles below the actor's rank          | roles below the actor's rank, never own row                                                                  | roles below the actor's rank, never own row                         |
+| Collection  | Read                                                  | Create                                   | Update                                                                                                       | Delete                                                              |
+| ----------- | ----------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `museums`   | anyone                                                | super admin (then appoints the director) | curator+ of it; non-map fields director-only (field access); curators' map saves limited to object placement | director                                                            |
+| `objects`   | anyone                                                | curator+ of any museum                   | owner (creator) only — museums manage objects through their map, not the object                              | super admin only (the catalog is a lasting object database)         |
+| `contents`  | anyone; paid `body` restricted                        | any signed-in user                       | author                                                                                                       | author, or staff above the author's rank in a museum of the content |
+| `tours`     | anyone                                                | any signed-in user                       | author                                                                                                       | author, or director of `tour.museum`                                |
+| `users`     | anyone (email only to self or super admin, see below) | anyone (sign-up)                         | self                                                                                                         | self                                                                |
+| `purchases` | own rows; super admin all                             | super admin (rows come from Stripe)      | super admin                                                                                                  | super admin                                                         |
+| memberships | anyone                                                | roles below the actor's rank             | roles below the actor's rank, never own row                                                                  | roles below the actor's rank, never own row                         |
 
-Super admins bypass all of the above.
+Super admins bypass all of the above. Museums are not self-service (N15,
+2026-12-10): a museum makes its staff curators of every work on its map,
+and the works are shared by all museums, so a self-made museum gave anyone
+moderation and free paid-body access over other authors' contents about any
+work. `subjects` (global, shared by every museum) are created by museum
+staff when linking works but changed only by super admins (N44).
+
+Accepted (N17, 2026-12-10): curators can save the map's `navMesh` /
+`navMeshWheelchair`. The editor builds both from the rendered scene and sends
+them with every save, curators' included; a curator writing a made-up mesh
+through the API can only break the routes of their own museum, and a
+director's save from the editor rebuilds them. Computing them on the server
+would need Pascal's geometry builders without a renderer.
+
+Sign-in (N60, 2026-12-10): every failed sign-in answers the same "The
+username, email or password is incorrect." (Payload's messages told which
+usernames and emails exist). There is no per-account lockout
+(`maxLoginAttempts: 0`: five attempts from anyone locked any account); sign-ins
+are limited to 30 a minute per client IP instead (`allowSignIn`,
+`src/lib/rate-limit.ts`: a class behind one school Wi-Fi signs in at once;
+with no proxy in front, or from this machine, nothing is limited, since every
+client would share one budget). Password reset (N61): signing in or changing
+the password voids a pending reset link, and a reset or a password change
+ends every other session (the one the change was made from stays).
+
+Contents: titles are unique per author and locale, not across the platform
+(N83: the global index told anyone the titles of other authors' private
+contents; `upgradeIndexes` drops it at start). A body is at most 5 MB and
+100 levels deep (413 / 400, N82). Deleting a content takes it out of the works
+and subjects it was about; a work may be left with none (N81). Ids of private
+contents stay in a work's `contents` at `depth=0` (N8, accepted): the id
+reveals nothing, and filtering it would need merging on every save.
+
+Uploads over HTTP are at most 50 MB each (`upload.limits` in
+`src/payload.config.ts`, N12); server-side writes (Mint models, read-aloud
+audio) are not limited. Uploads skip the Next proxy (`src/proxy.ts`), which
+would otherwise truncate any body over 10 MB.
+
+Writes over REST/GraphQL with a value of the wrong type for its field are a
+400 naming the field (`src/lib/field-value-types.ts`, N13/N80). A museum map
+that `validateBuildJson` can't read is refused when it changes (N66).
+
+Unlocking a locked account
+(`users` `access.unlock`) is reserved to super admins: Payload's default would
+let any signed-in user clear another account's brute-force lockout.
 
 ### Relations (who owns the link)
 
@@ -67,7 +111,8 @@ Super admins bypass all of the above.
 - Map ownership: curators may only add, move or remove `museum-objects`
   items. `guardCuratorMapEdits` diffs the stored and incoming scenes
   (`src/lib/pascal/map-permissions.ts`) and rejects any other node change
-  with a 403 listing the nodes. The editor hides the structure and services
+  (including an item id turned into another node type) or top-level scene key
+  change (`installedPlugins`, `materials`...) with a 403 listing them. The editor hides the structure and services
   tools for curators (`canManageStructure`).
 - `objects.contents` stays the authored object → content relation (tour
   navigation reads it). Creating a content with the write-only
@@ -175,6 +220,10 @@ so tours store it: `tours.visitableStops` (count, indexed) and
 read-only in the admin and denied to every client write (field access
 `create`/`update: false`, and the `syncVisitableStops` hook drops whatever a
 save carries first), so only the server writes them.
+
+`tours.generation` (planner metadata and the `requestKey` `/api/plan-tour` reuses) is
+super-admin-only on `create` and `update`, so a client can't plant a tour as a cached plan;
+the planner writes it through the Local API.
 
 - **One definition.** `computeVisitableContentIds`
   (`src/lib/visitable-stops.ts`) builds navigation's own inputs (placed objects
@@ -322,7 +371,8 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      editor with `?draft=1&add=<id>`; the unsaved draft waits in sessionStorage.
      URL helpers and `returnTo` validation (tour editors only, no open
      redirect) live in `src/lib/tour-picker.ts`.
-   - `/[lng]/museum/new` — creates a museum (creator becomes director).
+   - `/[lng]/museum/new` — a super admin creates a museum (and is its
+     director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
    - Museum page actions: "Add objects to the map" (map editor, curator+),
      "Add tour", "Add content", "Staff".
@@ -396,7 +446,8 @@ allowed, any other node change rejected). Not yet run against a database:
    content's museum → 200.
 5. Memberships (staff page / REST CRUD): director grants/revokes curator and verified; curator
    grants/revokes verified only; nobody edits their own row; non-staff → 403.
-6. Museum creation makes the creator director (needs the seeded Director role).
+6. Museum creation is super-admin only and makes the creator director
+   (needs the seeded Director role); anyone else gets 403.
 7. Objects: non-owner update and `generate-model` → 403; delete by anyone but
    a super admin → 403; removing an object from a map un-exhibits it
    (`museums.objects`) without deleting it.

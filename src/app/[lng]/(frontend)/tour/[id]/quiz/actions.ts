@@ -13,6 +13,7 @@ import { updateTag } from 'next/cache'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import { z } from 'zod'
+import { isSupportedLanguage } from '@/lib/request-language'
 
 /**
  * Quiz Server Functions. Next exposes each export as a public POST endpoint,
@@ -23,8 +24,11 @@ import { z } from 'zod'
 
 const id = z.string().min(1).max(64)
 const key = z.string().min(1).max(64)
+// Only the app's languages: an arbitrary code would be stored as the attempt's
+// locale and requested as a translation target.
+const lngSchema = z.string().refine(isSupportedLanguage)
 
-const checkInput = z.object({ tourId: id, lng: z.string().min(2).max(8), questionId: id, key })
+const checkInput = z.object({ tourId: id, lng: lngSchema, questionId: id, key })
 
 export type CheckQuizAnswerResult =
   | { status: 'ok'; correct: boolean; correctKey: string; explanation: string | null }
@@ -54,7 +58,7 @@ export async function checkQuizAnswer(
 
 const submitInput = z.object({
   tourId: id,
-  lng: z.string().min(2).max(8),
+  lng: lngSchema,
   stepsCompleted: z.number().int().min(0).max(10_000),
   choices: z.record(id, key),
 })
@@ -97,7 +101,25 @@ export async function submitQuizAttempt(
   return { status: 'ok', token }
 }
 
-const tokensInput = z.object({ tourId: id, tokens: z.array(z.string().min(1).max(64)).max(200) })
+// Tokens are sent to the host by guests' clients, which they control, so a
+// hostile guest can send junk. `tourId` is validated strictly, but the token
+// list is only a lookup key set: we sanitize it (see `sanitizeTokens`) instead
+// of rejecting it, so one bad token can't blank every other guest's score.
+// Generous bound on the raw list (the 200 cap applies after filtering), so junk
+// entries are tolerated but a huge array is rejected before any work.
+const MAX_INPUT_TOKENS = 1000
+const tokensInput = z.object({ tourId: id, tokens: z.array(z.unknown()).max(MAX_INPUT_TOKENS) })
+
+const MAX_TOKENS = 200
+
+/** Keeps the valid (1-64 chars string), unique tokens, capped after filtering. */
+function sanitizeTokens(tokens: unknown[]): string[] {
+  const valid = tokens.filter(
+    (token): token is string =>
+      typeof token === 'string' && token.length >= 1 && token.length <= 64,
+  )
+  return [...new Set(valid)].slice(0, MAX_TOKENS)
+}
 
 export type GroupQuizScore = { token: string; score: number; total: number; percent: number }
 
@@ -110,12 +132,14 @@ export async function groupQuizScores(
   input: z.input<typeof tokensInput>,
 ): Promise<GroupQuizScore[]> {
   const parsed = tokensInput.safeParse(input)
-  if (!parsed.success || !parsed.data.tokens.length) return []
+  if (!parsed.success) return []
+  const tokens = sanitizeTokens(parsed.data.tokens)
+  if (!tokens.length) return []
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'quizAttempts',
-    where: { token: { in: parsed.data.tokens }, tour: { equals: parsed.data.tourId } },
-    limit: parsed.data.tokens.length,
+    where: { token: { in: tokens }, tour: { equals: parsed.data.tourId } },
+    limit: tokens.length,
     depth: 0,
     select: { token: true, score: true, total: true, percent: true },
   })

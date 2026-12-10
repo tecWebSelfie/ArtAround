@@ -93,8 +93,25 @@ export const validateQuizQuestions: RelationshipFieldValidation = async (value, 
       select: { title: true },
       req,
     })
-    if (otherTours.docs.length) {
-      return `Some tour-specific questions already belong to the quiz of «${otherTours.docs[0]?.title}»`
+    const owner = otherTours.docs[0]
+    if (owner) {
+      // Name the owning tour only if the caller may read it: a private tour's
+      // title is exactly what its visibility hides (cf. guardTourContents).
+      const readable = await req.payload.find({
+        collection: 'tours',
+        where: { id: { in: [owner.id] } },
+        depth: 0,
+        limit: 1,
+        pagination: false,
+        select: { title: true },
+        overrideAccess: false,
+        user: req.user,
+        req,
+      })
+      const title = readable.docs[0]?.title
+      return title
+        ? `Some tour-specific questions already belong to the quiz of «${title}»`
+        : 'Some tour-specific questions already belong to the quiz of another tour'
     }
   }
   return true
@@ -208,4 +225,37 @@ export async function detachDeletedQuestionFromTours(req: PayloadRequest, questi
       req,
     })
   }
+}
+
+/**
+ * Tours.afterDelete: attempts belong to the tour's lifecycle, so they go with
+ * it (their result pages already 404). `overrideAccess` because the collection
+ * is delete-restricted to super admins while the deleter may be a museum
+ * director; `req` keeps the cleanup in the deleting transaction. The per-tour
+ * stats cache needs no expiry: nothing reads the stats of a deleted tour.
+ */
+export const deleteAttemptsOfDeletedTour: CollectionAfterDeleteHook<Tour> = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'quizAttempts',
+    where: { tour: { equals: String(id) } },
+    overrideAccess: true,
+    req,
+  })
+}
+
+/**
+ * Users.afterDelete: anonymise the deleted account's attempts instead of
+ * deleting them. The statistics count every attempt (anonymous ones
+ * included), so the score stays while the link to the person goes (GDPR).
+ * `overrideAccess` because attempts can never be updated through access
+ * control; `req` joins the deleting transaction.
+ */
+export const anonymiseAttemptsOfDeletedUser: CollectionAfterDeleteHook = async ({ id, req }) => {
+  await req.payload.update({
+    collection: 'quizAttempts',
+    where: { user: { equals: String(id) } },
+    data: { user: null },
+    overrideAccess: true,
+    req,
+  })
 }

@@ -143,7 +143,6 @@ export const mockUserFull: User = createUser({
     height: 512,
   },
   parentPath: '/user-001',
-  loginAttempts: 0,
   authoredTours: {
     docs: [mockTourMinimal, { ...mockTourSecond, title: 'I segreti del Colosseo' }],
   },

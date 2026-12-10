@@ -59,7 +59,7 @@ describe("another user's private content through one's own tour and a group room
     const [victim, attacker, { museum, object }] = await Promise.all([
       sandbox.user('victim'),
       sandbox.user('attacker'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const secret = await sandbox.content(victim, object, { priv: true })
     const open = await sandbox.content(attacker, object)
@@ -74,7 +74,7 @@ describe("another user's private content through one's own tour and a group room
     const [victim, attacker, { museum, object }] = await Promise.all([
       sandbox.user('victim'),
       sandbox.user('attacker'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const secret = await sandbox.content(victim, object, { priv: true })
     const open = await sandbox.content(attacker, object)
@@ -99,7 +99,7 @@ describe("another user's private content through one's own tour and a group room
       const [victim, attacker, { museum, object }] = await Promise.all([
         sandbox.user('victim'),
         sandbox.user('attacker'),
-        sandbox.anchors(),
+        sandbox.placedAnchors(),
       ])
       const secret = await sandbox.content(victim, object, { priv: true })
       const open = await sandbox.content(attacker, object)

@@ -1,6 +1,17 @@
 import { must } from '@/lib/must'
 import type { Payload } from 'payload'
 
+/**
+ * Index changes Payload's MongoDB adapter won't make by itself: it creates the
+ * indexes a config declares but never drops one the config no longer has.
+ * Run at every start (`onInit`), so every database — the deploy's included,
+ * which only the boot can reach — follows the config.
+ */
+export async function upgradeIndexes(payload: Payload) {
+  await ensureContentAudioVariantIndex(payload)
+  await dropContentTitleUniqueIndex(payload)
+}
+
 /** A MongoDB driver error with this numeric `code`. */
 const hasCode = (error: unknown, code: number) =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === code
@@ -33,5 +44,26 @@ export async function ensureContentAudioVariantIndex(payload: Payload) {
         if (!hasCode(error, 27)) throw error
       })
     }
+  }
+}
+
+/**
+ * Content titles were unique across the platform, which told anyone the
+ * titles of other authors' private contents (N83). They are unique per author
+ * now (a validation of `Contents.title`), so the old unique index on
+ * `title` (one per locale: `title.en`, …) goes.
+ */
+async function dropContentTitleUniqueIndex(payload: Payload) {
+  const collection = must(payload.db.collections.contents, 'the contents model').collection
+  const indexes = await collection.indexes().catch((error: unknown) => {
+    if (hasCode(error, 26)) return null
+    throw error
+  })
+  for (const index of indexes ?? []) {
+    const keys = Object.keys(index.key)
+    if (!index.unique || !keys.every((key) => key === 'title' || key.startsWith('title.'))) continue
+    await collection.dropIndex(index.name!).catch((error: unknown) => {
+      if (!hasCode(error, 27)) throw error
+    })
   }
 }

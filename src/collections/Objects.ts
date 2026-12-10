@@ -16,11 +16,20 @@ import {
   searchSyncAfterDelete,
 } from '@/lib/search/sync'
 import { relationshipIds } from '@/lib/relationship-ids'
+import { museumObjectId } from '@/lib/tour-navigation'
+import { OBJECT_ID } from '@/lib/museum-cookie'
+import { serializePerKey } from '@/lib/serialize-per-key'
 import { withoutObjectNodes } from '@/lib/pascal/object-assets'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
 import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
 import { Object } from '@/payload-types'
-import type { Access, Field, PayloadRequest, RelationshipFieldValidation } from 'payload'
+import type {
+  Access,
+  Field,
+  FieldAccess,
+  PayloadRequest,
+  RelationshipFieldValidation,
+} from 'payload'
 import { extractID, relationship } from 'payload/shared'
 import { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { imageUpload } from '../fields/imageUpload'
@@ -118,6 +127,16 @@ async function refreshWorkSearchRows({
     })
   }
 }
+
+/**
+ * Serializes the museum-map cleanup of deleted works. Payload runs a bulk
+ * delete's afterDelete hooks (and concurrent requests) in parallel, and each
+ * would otherwise save its own copy of the map, the last write winning and
+ * resurrecting the other works' nodes. Deletions of works are rare, so one
+ * key for every museum is fine.
+ */
+const withMapCleanupLock = <T>(task: () => Promise<T>) =>
+  serializePerKey('museum-map-cleanup', task)
 
 export const Objects: CollectionConfig = {
   slug: 'objects',
@@ -227,13 +246,13 @@ export const Objects: CollectionConfig = {
     },
     {
       // The authored object → content relation (ordered). Exclusive per
-      // content: see `validateExclusiveContents`.
+      // content: see `validateExclusiveContents`. May be empty: deleting a
+      // work's last content leaves the work without any (N81).
       name: 'contents',
       type: 'relationship',
       relationTo: 'contents',
       hasMany: true,
       required: false,
-      minRows: 1,
       validate: validateExclusiveContents,
     },
     {
@@ -346,29 +365,56 @@ export const Objects: CollectionConfig = {
       // Its nodes leave the museum maps that placed it: the derived
       // `museums.objects` index finds them, and the map save recomputes the
       // index, the tours' visitable stops and the search rows as any edit does.
-      async ({ req, doc }) => {
-        const { docs } = await req.payload.find({
-          collection: 'museums',
-          where: { objects: { contains: doc.id } },
-          select: { map: true },
-          depth: 0,
-          pagination: false,
-          req,
-        })
-        for (const museum of docs) {
-          const map = museum.map as { nodes?: Record<string, unknown> } | null
-          if (!map?.nodes) continue
-          const next = withoutObjectNodes({ ...map, nodes: map.nodes }, String(doc.id))
-          if (next.nodes === map.nodes) continue
-          await req.payload.update({
+      ({ req, doc }) =>
+        withMapCleanupLock(async () => {
+          // The lookup and the saves all run inside the lock, so a concurrent
+          // delete of another work has already saved its map (and the index)
+          // by the time this one reads it.
+          const { docs } = await req.payload.find({
             collection: 'museums',
-            id: museum.id,
-            data: { map: next },
+            where: { objects: { contains: doc.id } },
+            select: { map: true },
             depth: 0,
+            pagination: false,
             req,
           })
-        }
-      },
+          for (const museum of docs) {
+            const map = museum.map as { nodes?: Record<string, unknown> } | null
+            if (!map?.nodes) continue
+            // Also drop the nodes of every other work that is already gone:
+            // saving this map recomputes `museums.objects` from the works that
+            // still exist, so a sibling deleted in the same bulk request is
+            // no longer in the index and its own hook would not find the map.
+            const placed = [
+              ...new Set(
+                // `Object` is the imported payload type here, hence globalThis.
+                globalThis.Object.values(map.nodes)
+                  .map(museumObjectId)
+                  .filter((id): id is string => !!id && OBJECT_ID.test(id)),
+              ),
+            ]
+            const { docs: existing } = await req.payload.find({
+              collection: 'objects',
+              where: { id: { in: placed } },
+              select: {},
+              depth: 0,
+              pagination: false,
+              req,
+            })
+            const alive = new Set(existing.map((object) => String(object.id)))
+            let next = { ...map, nodes: map.nodes }
+            for (const id of new Set([String(doc.id), ...placed.filter((id) => !alive.has(id))]))
+              next = withoutObjectNodes(next, id)
+            if (next.nodes === map.nodes) continue
+            await req.payload.update({
+              collection: 'museums',
+              id: museum.id,
+              data: { map: next },
+              depth: 0,
+              req,
+            })
+          }
+        }),
       searchSyncAfterDelete('objects'),
       ({ req, doc }) =>
         refreshWorkSearchRows({ req, doc: { ...doc, contents: [] }, previousDoc: doc }),
@@ -398,6 +444,17 @@ export const ObjectsThumbnails: CollectionConfig = {
     },
   ],
 }
+
+/**
+ * Fields only the server writes: the model jobs (`flat-artwork.ts`, the Mint
+ * tasks) go through the Local API, which skips field access. Over REST a
+ * placeholder flag or hanging measures would be copied onto the wall nodes of
+ * every museum map exhibiting the object at its next save (N84).
+ */
+const superAdminField: FieldAccess = ({ req }) => isSuperAdmin(req)
+const serverWritten = { create: superAdminField, update: superAdminField }
+/** Largest hanging measure accepted, in metres: no wall work comes near it. */
+const MAX_MOUNTING_METRES = 20
 
 export const ObjectsModels: CollectionConfig = {
   slug: 'objectsModels',
@@ -447,6 +504,7 @@ export const ObjectsModels: CollectionConfig = {
       name: 'placeholder',
       type: 'checkbox',
       defaultValue: false,
+      access: serverWritten,
       admin: { readOnly: true },
     },
     {
@@ -455,11 +513,16 @@ export const ObjectsModels: CollectionConfig = {
       // stand on the floor.
       name: 'mounting',
       type: 'group',
+      access: serverWritten,
       fields: [
         { name: 'attachTo', type: 'select', options: ['wall-side'] },
-        { name: 'width', type: 'number', min: 0, admin: { description: 'Metres' } },
-        { name: 'height', type: 'number', min: 0, admin: { description: 'Metres' } },
-        { name: 'depth', type: 'number', min: 0, admin: { description: 'Metres' } },
+        ...(['width', 'height', 'depth'] as const).map((name) => ({
+          name,
+          type: 'number' as const,
+          min: 0,
+          max: MAX_MOUNTING_METRES,
+          admin: { description: 'Metres' },
+        })),
       ],
     },
   ],

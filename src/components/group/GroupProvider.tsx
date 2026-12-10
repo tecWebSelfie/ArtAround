@@ -62,6 +62,8 @@ type GroupControls = {
   /** Null until GroupConnection has loaded, and while touring alone. */
   room: Room | null
   settings: GroupSettings | null
+  /** This tab was disconnected because the group is open in another tab. */
+  elsewhere: boolean
 }
 
 const GroupContext = createContext<GroupControls>({
@@ -69,6 +71,7 @@ const GroupContext = createContext<GroupControls>({
   group: null,
   room: null,
   settings: null,
+  elsewhere: false,
 })
 
 /** The current group, or null when this device is touring alone. */
@@ -79,6 +82,8 @@ export const useJoinGroup = () => useContext(GroupContext).join
 export const useIsGroupGuest = () => useGroup()?.membership.role === 'guest'
 /** The group's LiveKit room, for GroupRoom. */
 export const useGroupRoom = () => useContext(GroupContext).room
+/** True while another tab of this browser holds the group (GroupConnection offers to take it back). */
+export const useGroupElsewhere = () => useContext(GroupContext).elsewhere
 
 /** The host's name, and whether the host sees everyone's quiz score. */
 export function useGroupSettings(): GroupSettings {
@@ -94,6 +99,7 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   const [host, setHost] = useState<Record<string, string>>({})
   const [room, setRoom] = useState<Room | null>(null)
   const [settings, setSettings] = useState<GroupSettings | null>(null)
+  const [elsewhere, setElsewhere] = useState(false)
 
   const group = useMemo<GroupContextValue | null>(() => {
     if (!membership) return null
@@ -120,8 +126,8 @@ export function GroupProvider({ children }: { children: ReactNode }) {
   }, [membership, host, setMembership])
 
   const value = useMemo<GroupControls>(
-    () => ({ join: (next) => setMembership(next), group, room, settings }),
-    [group, room, settings, setMembership],
+    () => ({ join: (next) => setMembership(next), group, room, settings, elsewhere }),
+    [group, room, settings, elsewhere, setMembership],
   )
 
   return (
@@ -135,6 +141,7 @@ export function GroupProvider({ children }: { children: ReactNode }) {
           onRoom={setRoom}
           onHost={setHost}
           onSettings={setSettings}
+          onElsewhere={setElsewhere}
         />
       )}
     </GroupContext.Provider>

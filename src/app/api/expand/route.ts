@@ -99,11 +99,8 @@ export async function POST(request: Request) {
   if (subject === 'locked') return NextResponse.json({ error: 'Locked' }, { status: 403 })
 
   // 2. Entities of the same museum the text may link to.
-  const links = await museumLinks(payload, subject.object, {
-    locale,
-    viewer,
-    locked: await locked,
-  })
+  const lockedMuseum = await locked
+  const links = await museumLinks(payload, subject.object, { locale, viewer, locked: lockedMuseum })
   const known = new Set(links.map((link) => link.id))
   const headers = { [LINKS_HEADER]: encodeURIComponent(JSON.stringify(links)) }
 
@@ -125,6 +122,18 @@ export async function POST(request: Request) {
       headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
     })
   }
+
+  // The saved text (step 5) is served to every later visitor, so it may only
+  // be written from material every visitor may read. A visitor who sees more
+  // than the public (private contents, paid bodies they own, private titles
+  // and ids) still gets their own streamed text, but it is not saved. Checked
+  // only when a text is written, alongside the model call, and awaited before
+  // saving.
+  const shareable = viewer.user
+    ? sameAsPublic(payload, { target, id, locale, locked: lockedMuseum, subject, links }).catch(
+        () => false,
+      )
+    : Promise.resolve(true)
 
   // 4. Write it now: external facts first, then one streamed model call.
   // A further "Tell me more" continues the previous additions on the same
@@ -157,6 +166,7 @@ export async function POST(request: Request) {
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
     onFinish: async ({ text }) => {
+      if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return
       const body = convertMarkdownToLexical({ editorConfig, markdown }) as ContentVariant['body']
@@ -171,6 +181,42 @@ export async function POST(request: Request) {
 type Viewer = Awaited<ReturnType<typeof asViewer>>
 type Locale = NonNullable<ReturnType<typeof normalizeLocale>>
 type Subject = { name: string; text: string; object: MuseumObject | null }
+
+/**
+ * Whether an anonymous visitor would feed the model exactly the same
+ * material (original text and linkable entities) as `viewer` did.
+ */
+async function sameAsPublic(
+  payload: Payload,
+  {
+    target,
+    id,
+    locale,
+    locked,
+    subject,
+    links,
+  }: {
+    target: 'contents' | 'objects'
+    id: string
+    locale: Locale
+    locked: string | null
+    subject: Subject
+    links: ExpansionLink[]
+  },
+) {
+  const viewer: Viewer = { user: null, overrideAccess: false }
+  const [publicLinks, publicSubject] = await Promise.all([
+    museumLinks(payload, subject.object, { locale, viewer, locked }).catch(() => null),
+    // A content's text is itself (whoever may read it may get its saved
+    // expansion past the locked check), only a work's text depends on the viewer.
+    target === 'objects'
+      ? readSubject(payload, { target, id, locale, viewer }).catch(() => null)
+      : subject,
+  ])
+  if (!publicLinks || !publicSubject || publicSubject === 'locked') return false
+  const ids = (list: ExpansionLink[]) => list.map((link) => link.id).join()
+  return ids(publicLinks) === ids(links) && publicSubject.text === subject.text
+}
 
 /**
  * What the text expands: a content (with its work, if any) or a work (with
@@ -210,7 +256,8 @@ async function readSubject(
     id,
     locale,
     depth: 1,
-    populate: { contents: { title: true, body: true } },
+    // `price` selected: the paid-body access rule then needs no extra read for a free one.
+    populate: { contents: { title: true, body: true, price: true } },
     ...viewer,
   })
   // Only the contents this visitor may read feed the text.

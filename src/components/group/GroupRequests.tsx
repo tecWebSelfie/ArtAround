@@ -11,29 +11,27 @@ import { useParticipants } from '@livekit/components-react'
 import { Badge, Group, Stack, Text } from '@mantine/core'
 import { RoomEvent } from 'livekit-client'
 import { useTranslation } from 'react-i18next'
+import { useHostInbox } from './host-inbox'
 
 /**
  * The host's view of "who asked what" (`src/lib/group-requests.ts`): for each
- * guest, the reading requests they made at each stop, live from their
- * `requests` attribute. Shown in the host's group panel; renders nothing
- * until someone has asked for something.
+ * guest, the reading requests they made at each stop, live from what they
+ * send to the host alone (`host-inbox.ts`). Shown in the host's group panel;
+ * renders nothing until someone has asked for something.
  */
 export function GroupRequests() {
   const participants = useParticipants({
-    updateOnlyOn: [
-      RoomEvent.ParticipantConnected,
-      RoomEvent.ParticipantDisconnected,
-      RoomEvent.ParticipantAttributesChanged,
-    ],
+    updateOnlyOn: [RoomEvent.ParticipantConnected, RoomEvent.ParticipantDisconnected],
   })
+  const inbox = useHostInbox()
   return (
     <GroupRequestList
       guests={participants
         .filter(({ identity }) => identity !== HOST_IDENTITY)
-        .map(({ identity, name, attributes }) => ({
+        .map(({ identity, name }) => ({
           identity,
           name: name ?? '',
-          requests: parseRequests(attributes[REQUESTS_ATTRIBUTE]),
+          requests: parseRequests(inbox.get(identity)?.[REQUESTS_ATTRIBUTE]),
         }))}
     />
   )

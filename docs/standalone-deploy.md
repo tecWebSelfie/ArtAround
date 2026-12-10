@@ -48,7 +48,9 @@ the `--delete` pass.
 
 The restart request is the file `deploy-build-id` in the deploy folder,
 holding the new build's ID: the boot reads it every five seconds and, when
-it names a build other than the running one, stops the server and runs seed,
+it names a build other than the running one and that build is the one on
+disk (`.next/BUILD_ID`; a stale or unmatched request is ignored, so it can't
+loop), stops the server and runs seed,
 reindex and server again on the new files. Nodemon's own watch can't be relied
 on: the deploy folder is on NFS and CI writes it from another machine, and
 inotify only reports local writes, so from 29 Nov 2026 every deploy kept
@@ -92,6 +94,13 @@ build (the 23 and 25 Nov 2026 incidents).
   `.env.example` carries the local node's `8108`/`http`, which would otherwise
   reach the standalone and point it at the Cloud host on the wrong port
   ([Search](search.md)).
+  `TRUSTED_PROXY_COUNT` (default `1`) is how many reverse proxies stand in
+  front of the container: the rate limits of the paid AI routes and the
+  group rooms take the client's IP from the `X-Forwarded-For` entry the
+  nearest of them appended (`src/lib/rate-limit.ts`), because the entries to
+  its left are written by the client and can be spoofed. Not yet checked on
+  the server: compare a request's `X-Forwarded-For` with your own IP (one
+  entry per proxy) and set it if there are more, or `0` with none.
 - **`-a`** keeps the symlinks (see below); `--delete` removes the files of
   the previous build.
 

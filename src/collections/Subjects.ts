@@ -65,8 +65,11 @@ export const Subjects: CollectionConfig = {
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'wikidataId'] },
   access: {
     read: () => true,
+    // Museum staff add subjects when linking works; subjects are shared by
+    // every museum, so only super admins change one (N44). The Wikidata
+    // import writes with `overrideAccess`.
     create: anyMuseumStaff,
-    update: anyMuseumStaff,
+    update: superAdminOnly,
     delete: superAdminOnly,
   },
   hooks: {

@@ -36,16 +36,24 @@ import { Content } from '@/payload-types'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import {
   APIError,
+  NotFound,
   type Access,
   type CollectionAfterChangeHook,
+  type CollectionAfterDeleteHook,
   type CollectionBeforeChangeHook,
+  type CollectionBeforeValidateHook,
   type CollectionConfig,
   type FieldAccess,
   type FieldHook,
+  Forbidden,
   type PayloadRequest,
+  type TextFieldSingleValidation,
   type Where,
 } from 'payload'
+import { text } from 'payload/shared'
+import { relationshipIds } from '@/lib/relationship-ids'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/lib/content-audio'
+import { docExists } from '@/lib/doc-exists'
 import { estimateSeconds } from '@/lib/duration'
 import { imageUpload } from '../fields/imageUpload'
 
@@ -61,11 +69,47 @@ import { imageUpload } from '../fields/imageUpload'
 const estimatedSeconds = (body: Content['body'] | undefined) =>
   body ? estimateSeconds(convertLexicalToPlaintext({ data: body })) || undefined : undefined
 
+/**
+ * Paid or free is decided from the stored document, never from the `doc`
+ * Payload hands to field access: with `select`/`populate` it is partial and
+ * has no `price`, which used to make every paid body readable. Memoized per
+ * request (the context also carries the author) so a list costs one read per
+ * content.
+ */
+type PaidInfo = { price?: number | null; author?: unknown }
+async function storedPaidInfo(req: PayloadRequest, id: string): Promise<PaidInfo | null> {
+  const cache = ((req.context.paidBodyInfo as Map<string, Promise<PaidInfo | null>> | undefined) ??=
+    new Map())
+  let info = cache.get(id)
+  if (!info) {
+    info = req.payload
+      .findByID({
+        collection: 'contents',
+        id,
+        select: { price: true, author: true },
+        depth: 0,
+        overrideAccess: true,
+        req,
+      })
+      .then((doc) => doc as PaidInfo)
+      .catch(() => null)
+    cache.set(id, info)
+  }
+  return info
+}
+
 const canReadPaidBody: FieldAccess<Content> = async ({ req, doc }) => {
-  if (!doc?.price) return true
+  // No document: a `where` filter on the body, which would be a boolean oracle
+  // on locked text. Only a super admin (who may read every body) can run it.
+  if (!doc?.id) return isSuperAdmin(req)
+  // A selected `price` is the stored one: a free content needs no other read.
+  if ('price' in doc && !doc.price) return true
+  const stored = await storedPaidInfo(req, String(doc.id))
+  // An unreadable stored doc fails closed (treated as paid).
+  if (stored && !stored.price) return true
   if (isSuperAdmin(req)) return true
   if (!req.user) return false
-  if (asId(doc.author) === String(req.user.id)) return true
+  if (asId(stored?.author as Content['author'] | undefined) === String(req.user.id)) return true
   // Staff of a museum exhibiting the content's objects can review it.
   const [museums, roles] = await Promise.all([
     museumIdsForContent(req, String(doc.id)),
@@ -117,6 +161,104 @@ const deleteContents: Access = async ({ req }) => {
   return moderated.length ? { or: [own, ...moderated] } : own
 }
 
+/**
+ * Titles are unique per author, not across the platform: a global unique
+ * index answered "Value must be unique" to anyone trying the title of
+ * another author's PRIVATE content, so titles could be probed or squatted
+ * (N83). Validation runs after `assignAuthor`, so `data.author` is the
+ * caller on create. The check is per locale, like the title itself.
+ */
+const titleUniquePerAuthor: TextFieldSingleValidation = async (value, args) => {
+  const valid = text(value, args)
+  if (valid !== true || !value) return valid
+  const { req, id, data } = args
+  const author = asId((data as Partial<Content> | undefined)?.author)
+  if (!author) return true
+  const { totalDocs } = await req.payload.count({
+    collection: 'contents',
+    where: {
+      and: [
+        { title: { equals: value } },
+        { author: { equals: author } },
+        ...(id ? [{ id: { not_equals: id } }] : []),
+      ],
+    },
+    locale: req.locale && req.locale !== 'all' ? req.locale : undefined,
+    overrideAccess: true,
+    req,
+  })
+  return totalDocs ? 'You already have a content with this title.' : true
+}
+
+/** Largest stored body, as JSON: a long museum text is tens of kilobytes. */
+const MAX_BODY_BYTES = 5 * 1024 * 1024
+/** Deepest nesting of the body's nodes (lists in lists): MongoDB fails near 100 levels of BSON. */
+const MAX_BODY_DEPTH = 100
+
+/** How deeply a rich text's nodes nest, walked without recursion. */
+function richTextDepth(root: unknown) {
+  let deepest = 0
+  const stack: [unknown, number][] = [[root, 1]]
+  while (stack.length) {
+    const [node, depth] = stack.pop()!
+    deepest = Math.max(deepest, depth)
+    if (deepest > MAX_BODY_DEPTH) return deepest
+    const children = (node as { children?: unknown } | null)?.children
+    if (Array.isArray(children)) for (const child of children) stack.push([child, depth + 1])
+  }
+  return deepest
+}
+
+/**
+ * Refuses a body MongoDB can't store before it reaches it: a 40 MB body or
+ * one nested ~400 levels deep failed inside the BSON encoder with a 500
+ * (N82). Too big is a 413, too deep a 400.
+ */
+const limitBody: CollectionBeforeValidateHook<Content> = ({ data }) => {
+  const body = (data as { body?: { root?: unknown } } | undefined)?.body
+  if (!body) return data
+  if (Buffer.byteLength(JSON.stringify(body)) > MAX_BODY_BYTES) {
+    throw new APIError('The text is too long.', 413, null, true)
+  }
+  if (richTextDepth(body.root) > MAX_BODY_DEPTH) {
+    throw new APIError('The text is nested too deeply.', 400, null, true)
+  }
+  return data
+}
+
+/**
+ * A deleted content leaves the works and subjects it was about: their
+ * `contents` kept its id (N81). A work may be left with none; it stays in the
+ * catalog and on the maps until someone writes about it again. Regular
+ * updates, so their hooks (search rows, visitable stops) run as for any edit.
+ */
+const detachFromWorksAndSubjects: CollectionAfterDeleteHook<Content> = async ({ req, id }) => {
+  const contentId = String(id)
+  for (const collection of ['objects', 'subjects'] as const) {
+    const { docs } = await req.payload.find({
+      collection,
+      where: { contents: { contains: contentId } },
+      select: { contents: true },
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      req,
+    })
+    for (const doc of docs) {
+      await req.payload.update({
+        collection,
+        id: doc.id,
+        data: { contents: relationshipIds(doc.contents).filter((entry) => entry !== contentId) },
+        depth: 0,
+        overrideAccess: true,
+        // Unlinking a content must not regenerate the object's 3D model.
+        context: { skipMintModelGeneration: true },
+        req,
+      })
+    }
+  }
+}
+
 const assignAuthor: CollectionBeforeChangeHook<Content> = ({ data, req, operation }) => {
   // Clients cannot pick an author: it is always the caller (the `author` field
   // also drops a non-admin's value on create). A super admin may author a
@@ -135,13 +277,18 @@ const assignAuthor: CollectionBeforeChangeHook<Content> = ({ data, req, operatio
 const guardPaidContent: CollectionBeforeChangeHook<Content> = async ({
   data,
   req,
+  operation,
   originalDoc,
 }) => {
   if (!req.user || isSuperAdmin(req)) return data
   if (!data.price || data.price === originalDoc?.price) return data
-  const museums = originalDoc
-    ? await museumIdsForContent(req, String(originalDoc.id))
-    : await museumIdsForObjects(req, data.attachToObject ? [data.attachToObject] : [])
+  // On create Payload passes an empty (truthy) `originalDoc`, so pick the
+  // branch from `operation`: a new content has no id yet and is judged by the
+  // object it is attached to (N18).
+  const museums =
+    operation === 'update'
+      ? await museumIdsForContent(req, String(originalDoc?.id))
+      : await museumIdsForObjects(req, data.attachToObject ? [data.attachToObject] : [])
   const roles = await getMuseumRoles(req)
   if (!museums.some((id) => hasRank(roles.get(id), MUSEUM_FUNCTION_VERIFIED))) {
     throw new APIError(
@@ -199,6 +346,30 @@ const storeDuration: CollectionBeforeChangeHook<Content> = ({ data }) => {
 }
 
 /**
+ * Before the content exists: the work or subject named by `attachToObject` /
+ * `attachToSubject` must exist. `attachTo` appends through the database model
+ * after the save, where a malformed id would throw a CastError (500) and a
+ * missing one a NotFound, both with the content already stored.
+ */
+const checkAttachTargets: CollectionBeforeChangeHook<Content> = async ({
+  data,
+  req,
+  operation,
+}) => {
+  if (operation !== 'create') return data
+  const targets = [
+    ['objects', data.attachToObject],
+    ['subjects', data.attachToSubject],
+  ] as const
+  for (const [collection, id] of targets) {
+    if (id === undefined || id === null || id === '') continue
+    if (!(await docExists(req, collection, id)))
+      throw new APIError(`Unknown ${collection === 'objects' ? 'work' : 'subject'}.`, 400)
+  }
+  return data
+}
+
+/**
  * A new content written "about" a work or a subject is linked in that
  * document's `contents`: the create call passes the virtual `attachToObject`
  * or `attachToSubject`. `objects.contents` is the authored relation (tour
@@ -215,21 +386,47 @@ const attachTo = (
   async function attach({ doc, data, req, operation }) {
     const id = data?.[input]
     if (operation !== 'create' || typeof id !== 'string' || !id) return doc
-    const target = await req.payload.findByID({
+    // Atomic append, not read-modify-write: parallel creates about the same
+    // work would all read the same `contents` and the last writer would drop
+    // the others (N19). `$addToSet` on the adapter's model is one server-side
+    // update (joining `req`'s session when it has a transaction), so no link
+    // is lost. A regular `payload.update` is the only thing that runs the
+    // target's `afterChange` hooks (visitable stops of the tours including the
+    // content, search rows), so they are run here by hand on the same
+    // before/after pair an update would have produced.
+    const { db } = req.payload
+    // The adapter's session of this request's transaction, when it has one.
+    const transactionID = await req.transactionID
+    const session = transactionID ? db.sessions[transactionID] : undefined
+    const result = await db.collections[collection]!.updateOne(
+      { _id: id },
+      { $addToSet: { contents: String(doc.id) }, $set: { updatedAt: new Date() } },
+      { session },
+    )
+    if (!result.matchedCount) throw new NotFound(req.t)
+    const after = await req.payload.findByID({
       collection,
       id,
       depth: 0,
-      select: { contents: true },
+      overrideAccess: true,
       req,
     })
-    await req.payload.update({
-      collection,
-      id,
-      data: { contents: [...(target.contents ?? []).map(asId), String(doc.id)] as string[] },
-      depth: 0,
-      context,
-      req,
-    })
+    const previousDoc = {
+      ...after,
+      contents: (after.contents ?? []).filter((entry) => asId(entry) !== String(doc.id)),
+    }
+    const config = req.payload.collections[collection].config
+    for (const hook of config.hooks.afterChange) {
+      await hook({
+        collection: config,
+        context: { ...req.context, ...context },
+        data: {},
+        doc: after,
+        operation: 'update',
+        previousDoc,
+        req,
+      } as never)
+    }
     return doc
   }
 
@@ -370,8 +567,36 @@ export const Contents: CollectionConfig = {
     delete: deleteContents,
   },
   hooks: {
-    beforeValidate: [richTextFromHtml(['body'])],
-    beforeChange: [assignAuthor, guardPaidContent, guardRights, guardVisibility, storeDuration],
+    // Payload's generic duplicate (REST ignores `disableDuplicate`) copies the
+    // stored doc, paid `body` included, and makes the caller the author of the
+    // copy, bypassing `canReadPaidBody` (N41). Refuse it unless the caller may
+    // read the body of the original; nothing in the app duplicates contents.
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        const id = (args as { duplicateFromID?: string }).duplicateFromID
+        if (operation !== 'create' || !id) return args
+        const doc = await req.payload.findByID({
+          collection: 'contents',
+          id,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+        if (!(await canReadPaidBody({ req, doc, id, data: doc, siblingData: doc }))) {
+          throw new Forbidden(req.t)
+        }
+        return args
+      },
+    ],
+    beforeValidate: [richTextFromHtml(['body']), limitBody],
+    beforeChange: [
+      checkAttachTargets,
+      assignAuthor,
+      guardPaidContent,
+      guardRights,
+      guardVisibility,
+      storeDuration,
+    ],
     afterChange: [
       // Linking a content must not regenerate the object's 3D model.
       attachTo('objects', 'attachToObject', { skipMintModelGeneration: true }),
@@ -395,6 +620,7 @@ export const Contents: CollectionConfig = {
           contentIds: [String(id)],
         })
       },
+      detachFromWorksAndSubjects,
       searchSyncAfterDelete('contents'),
     ],
   },
@@ -421,7 +647,7 @@ export const Contents: CollectionConfig = {
         { label: 'Children', value: 'children' },
       ],
     },
-    editorial({ name: 'title', type: 'text', required: true, unique: true }),
+    editorial({ name: 'title', type: 'text', required: true, validate: titleUniquePerAuthor }),
     {
       ...editorial({ name: 'body', type: 'richText', required: true }),
       access: { read: canReadPaidBody },

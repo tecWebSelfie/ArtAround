@@ -16,6 +16,7 @@ import { TicketInfo } from '../fields/TicketInfo'
 
 import {
   anyone,
+  asId,
   authenticated,
   forgetMuseumRoles,
   hasRank,
@@ -42,6 +43,7 @@ import {
 // import the Payload config) refuses a JSON module without it.
 import navMeshSchema from '@/lib/schemas/navmesh.schema.json' with { type: 'json' }
 import { museumObjectId, museumPlacedObjects } from '@/lib/tour-navigation'
+import { validateBuildJson } from '@pascal-app/core'
 import { refreshVisitableStops } from '@/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
 import { phoneNumberField } from 'payload-phone-number-plugin'
@@ -50,7 +52,8 @@ import { imageUpload } from '../fields/imageUpload'
 /**
  * Museums are run by one director and their curators (per-museum roles in
  * `user-museum-memberships`):
- * - any logged-in user may create a museum and becomes its director;
+ * - a super admin opens a museum (and is its director until appointing
+ *   one): museums are not self-service, see `access.create`;
  * - the director edits everything about it;
  * - curators edit only the map, and inside it only the placement of catalog
  *   objects: the map fields are open to curators (every other field is
@@ -182,6 +185,33 @@ const guardCuratorMapEdits: CollectionBeforeChangeHook<Museum> = async ({
   return data
 }
 
+/**
+ * A map the navigation can't read is refused on save (N66): one door with,
+ * say, `swingAngle: "abc"` made `validateBuildJson` reject the whole scene,
+ * and the 3D map, the plan and the route vanished for every visitor. The
+ * editor never writes such values; REST and imported configurations can.
+ * Checked only when the map changes, so a museum whose stored map predates a
+ * schema change can still save its other fields.
+ */
+const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, originalDoc, req }) => {
+  // Trusted server code (seed, boot tasks, specs that simulate a map an older
+  // schema stored) writes through the Local API, like the request type guard.
+  if (req.payloadAPI === 'local') return data
+  if (data.map === undefined || data.map === null) return data
+  if (originalDoc && JSON.stringify(data.map) === JSON.stringify(originalDoc.map)) return data
+  const result = validateBuildJson(data.map)
+  if (result.parsed) return data
+  const issue = result.errors[0]?.message ?? result.schemaIssues[0]
+  const detail =
+    typeof issue === 'string'
+      ? issue
+      : issue
+        ? `${issue.nodeId} ${issue.path}: ${issue.message}`
+        : ''
+  const sentence = detail ? `: ${detail.replace(/\.$/, '')}` : ''
+  throw new APIError(`The map is not valid${sentence}.`, 400, null, true)
+}
+
 /** The creator of a museum becomes its (single) director. */
 const appointCreatorAsDirector: CollectionAfterChangeHook<Museum> = async ({
   doc,
@@ -201,7 +231,40 @@ const appointCreatorAsDirector: CollectionAfterChangeHook<Museum> = async ({
 }
 
 /**
- * Refreshes the search documents of a museum's tours and objects (docs/search.md):
+ * The contents of `objectIds` and those contents' authors: one batched read
+ * of the objects, then one of their contents (search rows to refresh).
+ */
+async function contentsAndAuthorsOf(req: PayloadRequest, objectIds: string[]) {
+  if (!objectIds.length) return { contentIds: [], authorIds: [] }
+  const objects = await req.payload.find({
+    collection: 'objects',
+    where: { id: { in: objectIds } },
+    select: { contents: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  })
+  const contentIds = [
+    ...new Set(objects.docs.flatMap((object) => relationshipIds(object.contents))),
+  ]
+  if (!contentIds.length) return { contentIds, authorIds: [] }
+  const contents = await req.payload.find({
+    collection: 'contents',
+    where: { id: { in: contentIds } },
+    select: { author: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    req,
+  })
+  const authorIds = [...new Set(contents.docs.flatMap((content) => asId(content.author) ?? []))]
+  return { contentIds, authorIds }
+}
+
+/**
+ * Refreshes the search documents of a museum's tours, objects, the contents of
+ * the objects whose placement changed and those contents' authors (docs/search.md):
  * the museum has its own document, but its name and city are also part of the
  * search text of its tours and exhibited objects. Tours point at their museum
  * (`tours.museum`), so they are looked up; objects come from the map-derived
@@ -228,6 +291,20 @@ async function refreshMuseumDependents({
       req,
     })
     const objectIds = [...relationshipIds(doc.objects), ...relationshipIds(previousDoc?.objects)]
+    // Contents (and their authors' user rows) take `museum_id`/`museum_name`
+    // from the museums that exhibit their object, so they follow the objects
+    // whose placement changed (added or removed); a rename or a delete
+    // changes the museum's text on every one of its objects.
+    const before = new Set(relationshipIds(previousDoc?.objects))
+    const after = new Set(relationshipIds(doc.objects))
+    const renamed =
+      !previousDoc ||
+      previousDoc.name !== doc.name ||
+      previousDoc.location?.city !== doc.location?.city
+    const contentObjectIds = renamed
+      ? objectIds
+      : objectIds.filter((id) => before.has(id) !== after.has(id))
+    const { contentIds, authorIds } = await contentsAndAuthorsOf(req, contentObjectIds)
     await Promise.all([
       resyncSearchDocuments({
         payload: req.payload,
@@ -236,6 +313,18 @@ async function refreshMuseumDependents({
         req,
       }),
       resyncSearchDocuments({ payload: req.payload, collection: 'objects', ids: objectIds, req }),
+      resyncSearchDocuments({
+        payload: req.payload,
+        collection: 'contents',
+        ids: contentIds,
+        req,
+      }),
+      resyncSearchDocuments({
+        payload: req.payload,
+        collection: 'users',
+        ids: authorIds,
+        req,
+      }),
     ])
   } catch (error) {
     // Search is derived data: a failure here must not roll back the museum save.
@@ -319,19 +408,42 @@ const deleteToursOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ i
   })
 }
 
+/**
+ * Staff rows (`user-museum-memberships`) only make sense inside their museum:
+ * left behind they kept giving the ex-staff a Curator/Director badge
+ * (`highestStatus`, `curatorOf`, joins computed from these rows) and passing
+ * `anyMuseumStaff` for a museum that no longer exists. They go with it, in the
+ * same request; the membership collection's own `afterDelete` drops the cached
+ * roles. Rows orphaned by earlier deletes are not cleaned up here.
+ */
+const deleteMembershipsOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'user-museum-memberships',
+    where: { museum: { equals: String(id) } },
+    req,
+    overrideAccess: true,
+  })
+}
+
 export const Museums: CollectionConfig = {
   slug: 'museums',
   access: {
     // The catalog is public; editing follows the per-museum hierarchy.
     read: anyone,
-    create: authenticated,
+    // Only super admins open a museum (then appoint its director). A museum
+    // makes its staff curators of every work placed on its map, and the
+    // works are shared by all museums: a self-made museum gave anyone
+    // moderation and paid-body access over other authors' contents (N15),
+    // and staff rights over the global subjects (N44).
+    create: superAdminOnly,
     // Curators pass collection-level update; field access narrows them to the map.
     update: museumScoped(MUSEUM_FUNCTION_CURATOR),
     delete: museumScoped(MUSEUM_FUNCTION_DIRECTOR),
   },
   hooks: {
     beforeValidate: [richTextFromHtml(['description'])],
-    beforeChange: [guardCuratorMapEdits, syncMuseumObjects, syncMuseumPalette],
+    // Who may change what first (403), then whether the new map is readable (400).
+    beforeChange: [guardCuratorMapEdits, validateChangedMap, syncMuseumObjects, syncMuseumPalette],
     afterChange: [
       appointCreatorAsDirector,
       refreshToursVisitableStops,
@@ -344,6 +456,7 @@ export const Museums: CollectionConfig = {
       searchSyncAfterDelete('museums'),
       refreshSearchAfterDelete,
       deleteToursOfDeletedMuseum,
+      deleteMembershipsOfDeletedMuseum,
     ],
   },
   fields: [
@@ -577,7 +690,11 @@ export const MuseumThumbnails: CollectionConfig = {
 
 export const MuseumMaps: CollectionConfig = {
   slug: 'museumMaps',
-  upload: true,
+  // Exactly what the map-creation toolbar's file input offers (floor plan
+  // as SVG or raster); Payload validates SVG content when mimeTypes is set (N36).
+  upload: {
+    mimeTypes: ['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp'],
+  },
   access: {
     read: anyone,
     create: authenticated,

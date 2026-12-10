@@ -1,8 +1,10 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { ensureContentAudioVariantIndex } from './lib/content-audio-index'
+import { upgradeIndexes } from './lib/index-upgrades'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
+import { hardenInternalCollections } from '@/access/internalCollections'
 import { buildConfig, LocalizationConfig } from 'payload'
+import { depthLimitRule } from '@/lib/graphql-limits'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
@@ -46,6 +48,7 @@ import {
 } from './jobs/interactiveObjectModelWorkflow'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
 import { uploadsDirPlugin } from './plugins/uploadsDir'
+import { requestGuardsPlugin } from './plugins/requestGuards'
 import { loadObjectGenerationContext } from './tasks/loadObjectGenerationContext'
 import { persistMintModelAssets } from './tasks/persistMintModelAssets'
 import { pollMintModelOperation } from './tasks/pollMintModelOperation'
@@ -85,8 +88,16 @@ const localizationConfig: LocalizationConfig = {
   fallback: true,
 }
 
-export default buildConfig({
-  onInit: ensureContentAudioVariantIndex,
+const config = buildConfig({
+  graphQL: { validationRules: () => [depthLimitRule] },
+  onInit: upgradeIndexes,
+  // Largest file an upload over HTTP may carry, for every collection alike
+  // (Payload has no per-collection cap): pictures are a few MB, models well
+  // under this. Bigger ones are cut off while streaming with a 413 (N12): the
+  // deploy folder's quota is small, and an uploader can't delete their files.
+  // Server-side writes (Mint models, read-aloud audio) use the Local API and
+  // are not limited here.
+  upload: { limits: { fileSize: 50 * 1024 * 1024 }, abortOnLimit: true },
   endpoints: mintEndpoints,
   localization: localizationConfig,
   admin: {
@@ -315,6 +326,7 @@ export default buildConfig({
     // Last: places every upload collection's files, those added by the
     // plugins above included (`UPLOADS_DIR`, src/plugins/uploadsDir.ts).
     uploadsDirPlugin(),
+    requestGuardsPlugin,
   ],
   bin: [
     {
@@ -371,3 +383,7 @@ export default buildConfig({
   // No email adapter: the project gave up on email (no verification or password
   // reset flows). Payload only logs a warning that emails go to the console.
 })
+
+// Payload's internal collections only exist once the config is sanitized, so
+// their access is tightened here (see the helper).
+export default hardenInternalCollections(config)

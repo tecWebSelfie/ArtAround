@@ -3,7 +3,8 @@
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { useGroup, useGroupSettings } from '@/components/group/GroupProvider'
 import { GroupRoom } from '@/components/group/GroupRoom'
-import { isQuizHandedIn } from '@/lib/group'
+import { useHostInbox } from '@/components/group/host-inbox'
+import { isQuizHandedIn, readQuizAnswered } from '@/lib/group'
 import { useGroupExit } from '@/components/group/use-group-exit'
 import type { QuizQuestionView } from '@/lib/quiz-core'
 import { tourQuizResultPath } from '@/lib/tour-navigation'
@@ -55,7 +56,8 @@ export function QuizPageContent(props: {
 
 /**
  * Host's board. Live from each guest's LiveKit attributes (see group-quiz.ts):
- * answered count while taking it, result token once handed in. "End the quiz"
+ * answered count while taking it, "done" once handed in; the result token
+ * arrives in the host's inbox (`host-inbox.ts`), sent to the host alone. "End the quiz"
  * sets the host's `quiz` attribute to 'ended', which makes every guest hand
  * in what they have; the scores are then read with the tokens.
  *
@@ -83,17 +85,20 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
   let heading = t('Your group is taking the quiz')
   if (ended) heading = showResults ? t('Quiz results') : t('The quiz is over')
   const finished = guests.filter((guest) => isQuizHandedIn(guest.attributes)).length
+  const inbox = useHostInbox()
+  const tokenOf = (identity: string) => inbox.get(identity)?.quizToken
   const scores = useScores(
     tour.id,
-    guests.flatMap((guest) => guest.attributes.quizToken ?? []),
+    guests.flatMap((guest) => tokenOf(guest.identity) ?? []),
   )
   // Each guest row looks its score up by token: one Map, not a scan per row.
   const scoreByToken = new Map(scores.map((score) => [score.token, score]))
 
   // A guest's line: their score once graded (with a link to their answers),
   // "Finished" once handed in, else how far they are.
-  const guestStatus = (attributes: Record<string, string>) => {
-    const score = attributes.quizToken ? scoreByToken.get(attributes.quizToken) : undefined
+  const guestStatus = (identity: string, attributes: Record<string, string>) => {
+    const token = tokenOf(identity)
+    const score = token ? scoreByToken.get(token) : undefined
     if (score) {
       return (
         <Group gap="xs" wrap="nowrap">
@@ -124,7 +129,7 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
         </Group>
       )
     }
-    const answered = Number(attributes.quizAnswered ?? 0)
+    const answered = readQuizAnswered(attributes, questionCount)
     return (
       <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
         {t('{{answered}} of {{total}} answered', {
@@ -186,7 +191,7 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
                   <Text size="sm" flex={1} truncate>
                     {guest.name}
                   </Text>
-                  {guestStatus(guest.attributes)}
+                  {guestStatus(guest.identity, guest.attributes)}
                 </Group>
               ))}
             </Stack>
