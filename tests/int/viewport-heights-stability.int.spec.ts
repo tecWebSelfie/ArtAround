@@ -69,8 +69,10 @@ const SCROLLABLE: [file: string, svh: string, dvh: string][] = [
   ],
   [
     'app/[lng]/(frontend)/museum/[id]/navigation/tour/[tourId]/NavigationStartPage.module.css',
-    'padding-top: 7svh;',
-    'padding-top: 7dvh;',
+    // The cover's side, capped by the screen's height (the 7svh top padding
+    // this guarded left with the centred layout of 4451229).
+    '--cover-size: min(58vw, 15rem, 32svh)',
+    '--cover-size: min(58vw, 15rem, 32dvh)',
   ],
 ]
 
