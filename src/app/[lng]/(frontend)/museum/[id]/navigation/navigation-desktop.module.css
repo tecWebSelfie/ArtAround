@@ -71,7 +71,13 @@
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-sm);
   }
 
+  /* The dock's groups: one inset on every side (NavigationDock). */
   .footer .card {
+    padding: var(--dock-inset);
+  }
+
+  /* The landing's question reads as a card, not a tight group. */
+  .footer .asking {
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
   }
 
@@ -86,9 +92,16 @@
     margin-inline: auto;
   }
 
-  .footer .card {
-    max-width: 40rem;
-    margin-inline: auto;
+  /* The walk: as wide as the step and the way forward need, up to 46rem. */
+  .walk {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    flex: 0 1 46rem;
+  }
+
+  .asking {
+    flex-basis: 40rem;
   }
 
   /* Controls between the two cards' levels. */
@@ -96,19 +109,25 @@
     bottom: var(--navigation-footer-height, 4rem);
   }
 
-  /* A docked panel on the right: the directions card stays clear of it. */
-  :root:has(.panelInner > *) .footer {
+  /*
+   * A docked panel on the right takes the edge from top to bottom, and the
+   * tour card, the dock and the controls re-centre in the map it leaves
+   * free: top and bottom keep one axis, and the map's tools stay at the
+   * map's edge instead of between the dock and the panel.
+   */
+  :root:has(.panelInner > *) :is(.header, .footer) {
     padding-right: calc(var(--nav-docked-width) + 2 * var(--nav-gap));
   }
 
   /*
-   * On a screen wide enough the overlay's top row (map view) rises into
-   * the free corner beside the centred tour card instead of waiting under it. The header card is at most 48rem, so from 75em both corners
-   * hold the row's controls.
+   * On a screen wide enough the map's tools (a column: map view, framing,
+   * settings) rise into the free corner beside the centred tour card,
+   * stopping just under the floating site logo, instead of waiting under
+   * the card. The card is at most 48rem, so from 75em the corner is free.
    */
   @media (min-width: 75em) {
     .topRow {
-      margin-top: calc(-1 * var(--navigation-header-height, 7rem));
+      margin-top: calc(5rem - var(--navigation-header-height, 7rem));
       /* Its own height, not the track stretched by the negative margin. */
       align-self: start;
     }
@@ -132,9 +151,9 @@
     display: none;
   }
 
-  /* Under the tour card, which spans the top centre. */
+  /* Full height on the right: the tour card re-centres beside it. */
   .panelInner {
-    top: var(--navigation-header-height, 7rem);
+    top: var(--nav-gap);
     bottom: var(--nav-gap);
     justify-content: flex-end;
     --modal-inner-align: stretch;
@@ -146,4 +165,97 @@
     --modal-content-max-height: 100%;
     --modal-content-height: 100%;
   }
+}
+
+/*
+ * The services column (NavigationServices), at every size: each service a
+ * disc in its map-marker colour (`--service`). Under the pointer or the
+ * keyboard the disc grows a little and a ring in its own colour appears;
+ * the ring stays while the route leads there (aria-pressed).
+ */
+.serviceDisc {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--service);
+  color: var(--mantine-color-white);
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms ease-out;
+}
+
+.service[aria-pressed='true'] .serviceDisc,
+.service:focus-visible .serviceDisc {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 3px var(--mantine-color-body),
+    0 0 0 5px var(--service);
+}
+
+@media (hover: hover) {
+  .service:hover .serviceDisc {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 3px var(--mantine-color-body),
+      0 0 0 5px var(--service);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serviceDisc {
+    transition: none;
+  }
+}
+
+/* The dock row and its groups (NavigationDock). */
+.dock {
+  min-width: 0;
+}
+
+.group {
+  align-items: center;
+}
+
+/*
+ * The tour's timeline (TourProgress), at every size: segments between the
+ * stops, filled up to the visitor; the current stop in a tinted, outlined
+ * pill with a ringed marker; done stops dimmed.
+ */
+.segment {
+  min-width: 1.5rem;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--mantine-color-default-border);
+}
+
+.segment[data-fill='full'] {
+  background: var(--mantine-color-museum-filled);
+}
+
+.segment[data-fill='half'] {
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-museum-filled) 50%,
+    var(--mantine-color-default-border) 50%
+  );
+}
+
+.stop {
+  border-radius: 999px;
+}
+
+[data-state='done'] > .stop {
+  opacity: 0.65;
+}
+
+[data-state='current'] > .stop {
+  padding: 3px 14px 3px 3px;
+  background: var(--mantine-color-museum-light);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-museum-outline);
+}
+
+.currentMarker {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mantine-color-museum-filled) 30%, transparent);
 }

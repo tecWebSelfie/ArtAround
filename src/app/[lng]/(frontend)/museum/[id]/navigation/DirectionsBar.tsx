@@ -80,10 +80,13 @@ function DirectionsLayout({
   trailingControl,
   active = false,
   tall = false,
+  dense = false,
 }: {
   children: React.ReactNode
   trailingControl?: React.ReactNode
   active?: boolean
+  /** In the dock: one 44px control high, like the groups beside it. */
+  dense?: boolean
   /** Several rows (the opened "Where are you?"): the assistant sits by the first. */
   tall?: boolean
 }) {
@@ -92,7 +95,7 @@ function DirectionsLayout({
       <div
         className={
           active
-            ? 'grid min-h-12 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 @min-[22rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]'
+            ? `grid ${dense ? 'min-h-11' : 'min-h-12'} grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 @min-[22rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]`
             : `flex gap-2 ${tall ? 'items-start' : 'items-center'}`
         }
       >
@@ -133,6 +136,7 @@ export function DirectionsBar({
   action,
   trailingControl,
   positionPrompt,
+  dense = false,
 }: {
   steps: DirectionStep[]
   current: number
@@ -155,6 +159,8 @@ export function DirectionsBar({
     opened: boolean
     onOpenedChange: (opened: boolean) => void
   }
+  /** In the dock: the steps one 44px control high, like the groups beside them. */
+  dense?: boolean
 }) {
   const { t } = useTranslation('tour-navigation')
   const sentence = useStepSentence()
@@ -189,7 +195,13 @@ export function DirectionsBar({
     ]
     return (
       <DirectionsLayout trailingControl={trailingControl}>
-        <Group gap="xs" wrap="nowrap" role="status" aria-live="polite" className="min-h-12 px-1">
+        <Group
+          gap="xs"
+          wrap="nowrap"
+          role="status"
+          aria-live="polite"
+          className={`${dense ? 'min-h-11' : 'min-h-12'} px-1`}
+        >
           <Icon size={20} aria-hidden />
           <Text fw={600} size="sm">
             {message}
@@ -206,7 +218,7 @@ export function DirectionsBar({
       {/* Container width follows text scaling and the assistant's footprint.
           On narrow strips, read the sentence above the arrows instead of
           squeezing it between two minimum-size touch targets. */}
-      <DirectionsLayout active trailingControl={trailingControl}>
+      <DirectionsLayout active dense={dense} trailingControl={trailingControl}>
         <ActionIcon
           // Disabled at the first/last step: faded, without Mantine's gray tile.
           className="row-start-2 data-disabled:bg-transparent data-disabled:opacity-40 @min-[22rem]:row-start-1"

@@ -185,5 +185,9 @@
   "You are at {{destination}}": "You are at {{destination}}",
   "your destination": "your destination",
   "Your guide will lead you on": "Your guide will lead you on",
-  "Your next stop is nearby": "Your next stop is nearby"
+  "Your next stop is nearby": "Your next stop is nearby",
+  "Open stop {{number}}": "Open stop {{number}}",
+  "I'm by a work": "I'm by a work",
+  "Search a work or a place": "Search a work or a place",
+  "Scan the QR code of a work to update your position": "Scan the QR code of a work to update your position"
 }

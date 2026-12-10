@@ -190,5 +190,9 @@
   "You are at {{destination}}": "Sei davanti a {{destination}}",
   "your destination": "la tua destinazione",
   "Your guide will lead you on": "La tua guida ti porterà avanti",
-  "Your next stop is nearby": "La tua prossima tappa è vicina"
+  "Your next stop is nearby": "La tua prossima tappa è vicina",
+  "Open stop {{number}}": "Apri la tappa {{number}}",
+  "I'm by a work": "Sono accanto a un’opera",
+  "Search a work or a place": "Cerca un’opera o un luogo",
+  "Scan the QR code of a work to update your position": "Scansiona il QR di un’opera per aggiornare la tua posizione"
 }

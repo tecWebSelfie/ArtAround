@@ -1,7 +1,7 @@
 'use client'
 
 import type { Tour } from '@/payload-types'
-import { ActionIcon, AppShellHeader, Group, Progress, Stack, Text, Title } from '@mantine/core'
+import { ActionIcon, AppShellHeader, Group, Stack, Text, Title } from '@mantine/core'
 import { formatUnit } from '@/lib/duration'
 import { roomAt, type MuseumRooms } from '@/lib/museum-rooms'
 import { readingMinutes } from '@/lib/tour-summary'
@@ -104,22 +104,14 @@ export function NavigationHeader({
                 </ActionIcon>
               </Group>
             </div>
-            {/* The bar and the stops are one thing (where the tour stands), so
-              they sit close together, apart from the title above: two
-              groups instead of four rows at the same distance. */}
-            <Stack gap={4}>
-              <Progress
-                aria-label={t('Tour progress')}
-                size="xs"
-                value={tour.contents.length ? (step / tour.contents.length) * 100 : 100}
-              />
-              <TourProgress
-                contents={tour.contents}
-                step={step}
-                entranceLabel={entranceLabel}
-                hasQuiz={hasQuiz(tour)}
-              />
-            </Stack>
+            {/* The bar and the stops are one row (TourProgress): the
+              timeline's segments fill up to the visitor. */}
+            <TourProgress
+              contents={tour.contents}
+              step={step}
+              entranceLabel={entranceLabel}
+              hasQuiz={hasQuiz(tour)}
+            />
             <LogisticNotes notes={notes} />
           </Stack>
         ) : (

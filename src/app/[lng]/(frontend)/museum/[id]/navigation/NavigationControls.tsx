@@ -1,43 +1,22 @@
 'use client'
 
 import type { Museum } from '@/payload-types'
-import {
-  ActionIcon,
-  Button,
-  Group,
-  Kbd,
-  Paper,
-  SegmentedControl,
-  Tooltip,
-  useMatches,
-} from '@mantine/core'
-import { spotlight } from '@mantine/spotlight'
+import { Paper, SegmentedControl, Tooltip, useMatches } from '@mantine/core'
 import { ACCESSIBILITY_COLOR } from '@/theme'
 import { SERVICE_META } from '@/lib/pascal/museum-plugin/markers'
 import type { ExitEntranceMarker, ServiceMarker } from '@/lib/pascal/museum-plugin/markers-in-map'
 import { SERVICE_TYPES, type ServiceType } from '@/lib/pascal/museum-plugin/ServiceNode'
-import {
-  Accessibility,
-  DoorOpen,
-  LocateFixed,
-  MapPinCheck,
-  Maximize2,
-  Navigation,
-  Route,
-  ScanQrCode,
-  Search,
-} from 'lucide-react'
+import { Accessibility, DoorOpen, LocateFixed, Maximize2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { DockButton, MapToolButton } from './DockButton'
+import { MapToolButton } from './DockButton'
 import { NavigationSpotlight } from './NavigationSpotlight'
 import {
   NavigationServices,
   NavigationServicesMenu,
   type NavigationServiceAction,
 } from './NavigationServices'
-import { NAVIGATION_COMPACT_ACTION_CLASS } from './navigation-touch'
 import type { NavigationCommand } from './navigation-commands'
 import { GuidanceSettings, type GuidanceSettingsValue } from './GuidanceSettings'
 import { GpsSimulator } from './GpsSimulator'
@@ -49,38 +28,24 @@ import desktopClasses from './navigation-desktop.module.css'
 export type MapFraming = 'start' | 'route'
 
 /**
- * The map's floating controls, ranked by role rather than drawn alike
- * (reports/Navigazione museale e assistente vocale.md):
+ * The map's floating controls, ranked by role (the walk itself lives in the
+ * dock below, `NavigationDock`):
  *
- *   [3D|2D]                                         (top row)
+ *   [3D|2D]                        (top left: the map's own tools)
+ *   [⤢ route view]   (only with a route to frame)
+ *   [⚙ settings]
  *   notices (a column that scrolls only when it overflows)
  *   [simulated GPS stick]
  *            ┌ voice strip (while the assistant hears or answers) ┐
- *   [🚻]                                           [⤢ route view]
- *   [🍴]                                           [⚙ settings]
- *   [🚪]          [ Scan ]
- *   [♿]     [ contextual action ]                  ( 🎙 )
- *   [Search · Resume]
- *   services       the way forward, centred         tools, the voice
+ *   ⬤ toilets
+ *   ⬤ food       (bottom left: the services column, discs in their
+ *   ⬤ exit        map-marker colours, so it doubles as the legend)
+ *   ─
+ *   ⬤ wheelchair
  *
- * - Bottom left, the services column (`NavigationServices`): colored icons,
- *   one tap each, the map's legend too; above the search capsule.
- * - Centre, what moves the visit on: Scan (the constant anchor, a dark
- *   shutter) over the contextual action: "I'm here" when a destination is
- *   chosen, else "Open next stop" in a tour, else "Where to?". It is the
- *   screen's one filled action only once the visitor has a position; before
- *   that the strip's "Start from …" is, and this one steps back to `light`.
- * - Bottom right, within the right thumb's reach: the map's own tools
- *   (the route view, guidance settings) as quiet white icons, and under them
- *   the assistant's microphone, a slot `NavigationFooter` portals into
- *   (`assistantSlot`): the button has room around it for its listening
- *   state instead of sitting squeezed in the directions strip. What the
- *   assistant hears and answers shows in `voiceSlot`, above the row.
- *
- * While "Where are you?" is opened in the strip below (`asking`), it holds
- * scan and search: the map leaves them out (and "Where to?", as a route
- * needs a start first), so each answer is offered once. A tour's next stop
- * stays: reading it needs no position.
+ * The map's tools gather top left, under the logo, out of the way of a
+ * work docked on the right and of the dock; the route view only once the
+ * visitor has a position (before that there is no journey to frame).
  */
 export function NavigationControls({
   museum,
@@ -92,13 +57,11 @@ export function NavigationControls({
   sensors,
   proximity,
   planAvailable,
-  asking = false,
   positioned = true,
   framing,
   onFramingChange,
   bottomRowRef,
   topRowRef,
-  assistantSlot,
   voiceSlot,
 }: {
   museum: Museum
@@ -118,8 +81,6 @@ export function NavigationControls({
   proximity: React.ReactNode
   /** Whether the museum has a map to draw as a plan (else no 3D/2D choice). */
   planAvailable: boolean
-  /** "Where are you?" is opened in the strip, offering scan and search itself. */
-  asking?: boolean
   /** Whether the visitor said where they are: until then the strip holds the one filled action. */
   positioned?: boolean
   /** The camera's framing and its switch; without a journey to frame, no switch. */
@@ -129,8 +90,6 @@ export function NavigationControls({
   bottomRowRef?: React.Ref<HTMLDivElement>
   /** The top row (map view), which the map keeps the journey clear of too. */
   topRowRef?: React.Ref<HTMLDivElement>
-  /** Where the assistant's microphone button is portalled (bottom right). */
-  assistantSlot?: React.Ref<HTMLDivElement>
   /** Where the assistant shows what it heard and answers, above the bottom row. */
   voiceSlot?: React.Ref<HTMLDivElement>
 }) {
@@ -140,33 +99,9 @@ export function NavigationControls({
     const found = command(id)
     if (found) onRun(found)
   }
-  // Toggling an active service/exit off returns to the tour route.
-  const resume = command('resume-tour')
-  const nextStop = command('next-stop')
   const desktop = useMatches({ base: false, md: true })
-  // The map stays light in both themes, so the shutter is always dark ink.
-  const scanColor = 'dark'
   const { scrollRef, contentRef, overflowing } = useOverflowing()
-
   const serviceActions = useServiceActions({ museum, services, exits, runId })
-
-  // The centre's contextual action (see the header comment): arriving at
-  // the destination, else the tour's next stop, else choosing where to go.
-  const arrived = command('arrived')
-  const lead = arrived ?? nextStop
-  // While "Where are you?" asks, it offers scan and search itself.
-  const scan = !asking && command('scan')
-  const offerSearch = !asking
-  // On a squeezed map (see the container below) the capsules lie flat, so
-  // the bottom row is one tool high and stays above the footer.
-  const capsuleLayout =
-    'pointer-events-auto flex-col items-stretch gap-1 [@container(max-height:8rem)]:flex-row'
-  const capsule = `flex ${capsuleLayout}`
-  const pill = `${NAVIGATION_COMPACT_ACTION_CLASS} shadow-(--mantine-shadow-md)`
-  // The services column needs about six buttons of height: on a map shorter
-  // than 28rem (rem: it scales with the text size) the same actions open
-  // from the capsule's Services button instead (the container queries below,
-  // written out whole so Tailwind finds them).
 
   return (
     // The overlay is a size container: on a map squeezed to a strip (a phone
@@ -187,7 +122,7 @@ export function NavigationControls({
         <div
           ref={topRowRef}
           // `topRow`: on a wide desktop it rises beside the centred tour card.
-          className={`pointer-events-none flex min-w-0 items-center gap-2 [@container(max-height:8rem)]:*:hidden ${desktopClasses.topRow}`}
+          className={`pointer-events-none flex min-w-0 flex-col items-start gap-2 [@container(max-height:8rem)]:flex-row [@container(max-height:8rem)]:items-center ${desktopClasses.topRow}`}
         >
           {planAvailable && (
             <SegmentedControl
@@ -203,6 +138,14 @@ export function NavigationControls({
               className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
             />
           )}
+          {framing && onFramingChange && positioned && (
+            <FramingTool framing={framing} onChange={onFramingChange} tooltip={desktop} />
+          )}
+          <GuidanceSettings
+            settings={sensors.settings}
+            gpsError={sensors.gps.error}
+            compass={sensors.compass}
+          />
         </div>
         <div
           ref={scrollRef}
@@ -237,140 +180,21 @@ export function NavigationControls({
         {/* `bottomRowRef`: the map frames the visitor's journey above this row
           (FrameJourney in MuseumMap), so the route never hides under it.
           The grid takes no pointer events. */}
-        <div ref={bottomRowRef} className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-          {/* Start edge: the services column, then search and leaving the
-            chosen destination (and, on a short map, the services menu). */}
-          <div className="col-start-1 row-start-1 flex flex-col items-start gap-2 justify-self-start">
-            <div className="[@container(max-height:28rem)]:hidden">
-              <NavigationServices actions={serviceActions} />
-            </div>
-            {((lead && offerSearch) || resume || serviceActions.length > 0) && (
-              <Paper
-                radius="xl"
-                shadow="md"
-                p={3}
-                withBorder
-                role="group"
-                aria-label={t('Find a work')}
-                // With only the services menu to hold, the capsule shows on a
-                // short map alone.
-                className={
-                  (lead && offerSearch) || resume
-                    ? capsule
-                    : `hidden ${capsuleLayout} [@container(max-height:28rem)]:flex`
-                }
-              >
-                {/* The services column's stand-in on a short map only (see above). */}
-                <div className="hidden [@container(max-height:28rem)]:contents">
-                  <NavigationServicesMenu actions={serviceActions} />
-                </div>
-                {lead && offerSearch && (
-                  <Tooltip
-                    disabled={!desktop}
-                    events={{ hover: true, focus: true, touch: false }}
-                    label={
-                      <Group gap={6} wrap="nowrap">
-                        {t('Search')}
-                        <Kbd size="xs">/</Kbd>
-                      </Group>
-                    }
-                  >
-                    <DockButton
-                      label={t('Search')}
-                      icon={<Search size={18} aria-hidden />}
-                      aria-keyshortcuts="/ Control+K Meta+K"
-                      onClick={spotlight.open}
-                    />
-                  </Tooltip>
-                )}
-                {resume && (
-                  <DockButton
-                    label={resume.label}
-                    icon={<Route size={18} aria-hidden />}
-                    onClick={() => onRun(resume)}
-                  />
-                )}
-              </Paper>
-            )}
+        {/* `bottomRowRef`: the map frames the visitor's journey above this row
+          (FrameJourney in MuseumMap), so the route never hides under it.
+          The row takes no pointer events. */}
+        <div ref={bottomRowRef} className="flex items-end gap-2">
+          {/* Services wait for a start: the landing asks one thing only. */}
+          <div className={positioned ? '[@container(max-height:28rem)]:hidden' : 'hidden'}>
+            <NavigationServices actions={serviceActions} />
           </div>
-          {/* A shutter over its caption-sized action: Scan is the constant
-            anchor (a 52px circle, like a camera's shutter), the contextual
-            action a smaller pill beneath it. On a short screen (a phone held
-            sideways) the two sit side by side instead. */}
-          <div className="pointer-events-auto col-start-2 row-start-1 flex flex-col items-center gap-2 [@media(max-height:30rem)]:flex-row">
-            {/* Only when the visitor has the command. Group guests lack it,
-              as the host leads (see guestCommands); a button that does
-              nothing is worse than none. */}
-            {scan && (
-              <Tooltip
-                label={t('Scan a QR code')}
-                disabled={!desktop}
-                events={{ hover: true, focus: true, touch: false }}
-              >
-                <ActionIcon
-                  onClick={() => runId('scan')}
-                  size={52}
-                  radius="xl"
-                  variant="filled"
-                  color={scanColor}
-                  autoContrast
-                  aria-label={t('Scan a QR code')}
-                  className="shadow-(--mantine-shadow-md)"
-                >
-                  <ScanQrCode size={24} aria-hidden />
-                </ActionIcon>
-              </Tooltip>
-            )}
-            {lead ? (
-              <Button
-                color="museum.8"
-                // One filled action per screen: before the visitor says where
-                // they are, that is the strip's "Start from …".
-                variant={positioned ? 'filled' : 'white'}
-                autoContrast
-                radius="xl"
-                size="sm"
-                leftSection={
-                  arrived ? (
-                    <MapPinCheck size={16} aria-hidden />
-                  ) : (
-                    <Navigation size={16} aria-hidden />
-                  )
-                }
-                className={pill}
-                onClick={() => onRun(lead)}
-              >
-                {lead.label}
-              </Button>
-            ) : (
-              offerSearch && (
-                <Button
-                  color="museum.8"
-                  variant={positioned ? 'filled' : 'white'}
-                  autoContrast
-                  radius="xl"
-                  size="sm"
-                  leftSection={<Search size={16} aria-hidden />}
-                  aria-keyshortcuts="/ Control+K Meta+K"
-                  className={pill}
-                  onClick={spotlight.open}
-                >
-                  {t('Where to?')}
-                </Button>
-              )
-            )}
-          </div>
-          {/* End edge: the map's tools, then the voice. */}
-          <div className="col-start-3 row-start-1 flex flex-col items-end gap-2 justify-self-end [@container(max-height:8rem)]:flex-row [@container(max-height:8rem)]:items-center">
-            {framing && onFramingChange && (
-              <FramingTool framing={framing} onChange={onFramingChange} tooltip={desktop} />
-            )}
-            <GuidanceSettings
-              settings={sensors.settings}
-              gpsError={sensors.gps.error}
-              compass={sensors.compass}
-            />
-            <div ref={assistantSlot} className="pointer-events-auto empty:hidden" />
+          {/* The column's stand-in on a short map. */}
+          <div
+            className={`pointer-events-auto hidden ${positioned ? '[@container(max-height:28rem)]:block' : ''}`}
+          >
+            <Paper radius="xl" shadow="md" p={3} withBorder>
+              <NavigationServicesMenu actions={serviceActions} />
+            </Paper>
           </div>
           <NavigationSpotlight commands={commands} nearby={nearby} onRun={onRun} />
         </div>
