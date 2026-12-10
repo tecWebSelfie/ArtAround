@@ -286,6 +286,10 @@ export const Users: CollectionConfig = {
       collection: 'tours',
       on: 'author',
       where: LISTED_TOURS,
+      // Two levels, as `museums.tours`: the profile's tour deck needs each
+      // tour's cover populated (a join's default is 1, bare ids). The page
+      // narrows the tours to `TOUR_CARD_POPULATE` (src/lib/tour-summary.ts).
+      maxDepth: 2,
     },
     {
       name: 'avatar',

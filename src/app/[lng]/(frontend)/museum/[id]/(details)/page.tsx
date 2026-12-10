@@ -2,6 +2,7 @@ import { relationshipIds } from '@/lib/relationship-ids'
 import { TranslationPending } from '@/components/TranslationPending'
 import { normalizeLocale, requestTranslations } from '@/lib/localized'
 import { lexicalToHTML } from '@/lib/richtext'
+import { TOUR_CARD_POPULATE } from '@/lib/tour-summary'
 import { museumNavigationEntry } from '@/lib/navigation-entry'
 import { asViewer, can, getSession } from '@/lib/session'
 import { NotFound } from 'payload'
@@ -32,6 +33,9 @@ const readMuseum = cache(async (id: string, lng: string) => {
     collection: 'museums',
     id,
     depth: 2,
+    // The `tours` join's docs carry only what their cards show (with their
+    // covers populated): not each tour's museum, map included, nor author.
+    populate: { tours: TOUR_CARD_POPULATE },
     locale: normalizeLocale(lng) ?? 'en',
     ...viewer,
   })

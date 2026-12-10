@@ -631,6 +631,10 @@ export const Museums: CollectionConfig = {
       collection: 'tours',
       on: 'museum',
       where: LISTED_TOURS,
+      // Payload populates a join's docs at most 1 level deep by default, so
+      // the tours' covers stayed bare ids in the museum page's tour deck. The
+      // page narrows the tours to `TOUR_CARD_POPULATE` (src/lib/tour-summary.ts).
+      maxDepth: 2,
     },
     {
       // Director, curators and verified creators of this museum.

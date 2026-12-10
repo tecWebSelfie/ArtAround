@@ -4,6 +4,7 @@ import { asViewer, getSession } from '@/lib/session'
 import { SignOutButton } from '@/components/auth/SignOutButton'
 import { UserPage } from './UserPage'
 import { displayName } from '@/lib/display-name'
+import { TOUR_CARD_POPULATE } from '@/lib/tour-summary'
 import type { Metadata, Route } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
@@ -37,6 +38,8 @@ const readUser = cache(async (id: string, museumOnly: boolean) => {
     .findByID({
       id,
       collection: 'users',
+      // The tour deck's cards: covers populated, not each tour's museum or author.
+      populate: { tours: TOUR_CARD_POPULATE },
       joins: {
         authoredTours: {
           sort: '-createdAt',

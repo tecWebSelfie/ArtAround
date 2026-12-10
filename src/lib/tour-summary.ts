@@ -68,6 +68,26 @@ export function withVisitableStops<T extends Pick<Tour, 'contents' | 'visitableC
   return contents.length === tour.contents.length ? tour : { ...tour, contents }
 }
 
+/**
+ * What a tour card (`ToursCarousel`) reads of a tour: its title, cover and
+ * the fields `summarizeTour` counts. Pages that get their tours through a
+ * join (`museums.tours`, `users.authoredTours`, populated two levels deep so
+ * the cover arrives) pass it as `populate: { tours: TOUR_CARD_POPULATE }`:
+ * otherwise each tour would also carry its museum, whole map included, and
+ * its author.
+ */
+export const TOUR_CARD_POPULATE = {
+  title: true,
+  thumbnail: true,
+  contents: true,
+  visitableContents: true,
+  durationMinutes: true,
+  distanceMeters: true,
+  wheelchairAccessible: true,
+  quiz: true,
+  lfrs: true,
+} as const
+
 export function summarizeTour(source: Tour): TourSummary {
   const tour = withVisitableStops(source)
   const reading = readingMinutes(tour.contents)
