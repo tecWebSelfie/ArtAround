@@ -1,4 +1,4 @@
-import { test } from '@playwright/test'
+import { test, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -55,7 +55,29 @@ export function requireTourFixture(): TourFixture {
 }
 
 /**
- * The scanner's button: the map's shutter, or, while "Where are you?" is
- * opened (no confirmed position yet), the prompt's own, which replaces it.
+ * The scanner's button: the dock's "I'm by a work" (on a device that can
+ * scan: `showQrToCamera` plays one), or, while "Where are you?" is opened
+ * (no confirmed position yet), the prompt's own, which replaces it.
  */
-export const SCAN_BUTTON = /^(Scan a QR code|Scan the QR code by a work)$/
+export const SCAN_BUTTON = /^(I'm by a work|Scan the QR code by a work)$/
+
+/**
+ * Opens the tour's next stop: the dock's "Open stop N" once the visitor
+ * has a position (the way forward waits for one), else the current stop in
+ * the tour's timeline, which opens the same content.
+ */
+export async function openNextStop(page: Page) {
+  const lead = page.getByRole('button', { name: /^Open stop \d+$/ })
+  if (await lead.isVisible()) return lead.click()
+  await page
+    .getByRole('list', { name: 'Tour progress' })
+    .locator('[aria-current="step"] button')
+    .click()
+}
+
+/** The tour's next stop can be opened (the dock's lead or the timeline's current stop). */
+export function nextStopControl(page: Page) {
+  return page
+    .getByRole('button', { name: /^Open stop \d+$/ })
+    .or(page.getByRole('list', { name: 'Tour progress' }).locator('[aria-current="step"] button'))
+}

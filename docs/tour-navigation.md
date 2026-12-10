@@ -32,16 +32,22 @@ and cached build artifacts are not reliable handoff state.
   entrance nearest the destination. A translucent "ghost" avatar labelled "{{entrance}}: start here?" and a
   dashed line (dashed and faded on the 2D plan too), while the directions
   strip withholds steps. With no destination (a free visit) no avatar is drawn.
-  The strip's `no-position` state opens **"Where are you starting from?"**
-  (`PositionPrompt.tsx`), not a modal (the map stays usable): one "Start from
-  …" button per placed entrance (named by staff), the one the ghost stands at
-  first and filled (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`),
-  then "Scan the QR code by a work" and "Pick the work in front of you"
-  (search). "Hide" folds it into the one-line strip, whose tap opens it again;
-  the choice is kept per tab and museum (`usePositionPrompt`). While it is opened the map's controls
-  leave out scan, search and "Where to?" (`NavigationControls`' `asking`).
-  Group guests never see it: the host's position is theirs. The start rule
-  itself is `routeStart` (`src/lib/route-start.ts`).
+  The strip's `no-position` state is the **landing**, "Where are you
+  starting from?", and the screen asks nothing else (no voice, no services,
+  no way forward). On the 3D map the answer is on the map: every placed
+  entrance is a pin at its door (`EntrancePins.tsx`, drei `Html` above every
+  label), the one the ghost stands at filled, "Start from …"
+  (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`), each naming its
+  floor when the entrances stand on more than one; the map dims around them
+  (`.landingScrim`) and the ghost drops its label. The prompt
+  (`PositionPrompt.tsx`, `onMap`) shrinks to "Tap your entrance on the map",
+  "Scan the QR code by a work" (only where `useCanScanQr`) and "Pick the work
+  in front of you" (search). On the 2D plan or a map without placed entrances
+  it lists one "Start from …" button per entrance instead. "Hide" folds it
+  into the one-line strip, whose tap opens it again; the choice is kept per
+  tab and museum (`usePositionPrompt`). Group guests never see it: the host's
+  position is theirs. The start rule itself is `routeStart`
+  (`src/lib/route-start.ts`).
 - **Tour entrance.** A tour starts from one of the museum's placed entrances:
   the one its author chose in the tour editor (`tours.startEntrance`, an
   entrance marker's node id), else the one nearest the first stop. In the
@@ -154,33 +160,39 @@ and cached build artifacts are not reliable handoff state.
 
 Desktop (≥ Mantine `md`, 62em; `museum/[id]/navigation/navigation-desktop.module.css`):
 the same routes and close/guest rules, recomposed. Contextual content, object and step
-modals (`NavigationModal`) dock as a right-side panel between the header (its height is
-published as `--navigation-header-height` by `TourNavigation`) and the navigation bar,
-with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
-draggable. Header and directions are floating cards over a full-bleed map
-(`navigation-desktop.module.css`): the tour card centred at the top, the
-directions card centred at the bottom, the map's 3D/2D switch risen into the
-corner beside the tour card from 75em. Spotlight opens with mod+K or `/`.
+modals (`NavigationModal`) dock as a full-height right-side panel (16px from the top and
+the bottom), with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
+draggable; the tour card, the dock and the controls re-centre in the map it leaves
+free. The tour card and the dock's groups float over a full-bleed map
+(`navigation-desktop.module.css`): the tour card centred at the top, the dock centred
+at the bottom, the map's tools (a column) risen into the corner beside the tour card
+from 75em, under the site logo. Spotlight opens with mod+K or `/`.
 The site header hides on map URLs but stays on a tour's start page.
 
 The overlay uses the measured header and footer heights rather than a fixed
-vertical offset. The footer grows with wrapped directions. The bottom row is
-three columns: the services column (`NavigationServices`: one colored round
-icon per placed service and the nearest exit, `aria-pressed` on the active
-one, which tapped again resumes the tour; the wheelchair route toggle after a
-divider) with Search beside it; the Scan shutter over the lead pill in the
-middle; the map tools at the end (framing, guidance settings, and the
-assistant button, portalled there by `NavigationFooter`). Above the row, the
-voice strip (`VoiceStrip`: transcript, reply and a waveform) takes its own
+vertical offset. The footer is the **dock** (`NavigationDock.tsx`): the voice
+(the assistant's button, a circle as tall as the groups), the walk (the
+directions strip, dense, and "Open stop N" or "I'm here", only once the visitor
+has a position) and find (`DockFind`: "I'm by a work" where `useCanScanQr`,
+search, back to the tour route). The map's tools stand top left as a column
+(3D/2D, framing once positioned, guidance settings). The bottom row holds only
+the services column (`NavigationServices`: one disc per placed service and the
+nearest exit in its marker colour, hover/focus/active ring, `aria-pressed` on
+the active one, which tapped again resumes the tour; the wheelchair route
+toggle after a divider; hidden until the visitor has a position). Above the
+row, the voice strip (`VoiceStrip`: transcript, reply and a waveform) takes its own
 centred row while the assistant listens, thinks or answers. On a map below
 28rem of overlay height (a size container query: a phone held sideways,
 very large text) the services column hides and the same actions sit behind
 one Services tool (`NavigationServicesMenu`).
 Simulator, proximity notices and tour shortcuts share the remaining scrollable
 column. Only an overflowing column owns pan gestures; empty map space stays
-draggable. Actions and stepper controls have minimum 44px targets; long labels
-wrap. Duration badges and the next-stop action use the deeper museum shade
-with automatic foreground contrast. These refinements are navigation-specific.
+draggable. Actions and timeline stops have minimum 44px targets; long labels
+wrap or truncate. The tour's progress is one row (`TourProgress`): a measured
+timeline whose segments are as long as each stop's reading time and fill up
+to the visitor, the current stop the only filled marker in a tinted pill. The
+next-stop action uses the deeper museum shade with automatic foreground
+contrast. These refinements are navigation-specific.
 
 ## URL and route contract
 
