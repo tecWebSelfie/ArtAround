@@ -18,7 +18,6 @@ import { BASE, call, Sandbox } from './helpers'
  * found in that museum's mode.
  */
 const sandbox = new Sandbox()
-const MUSEUM_NAME = 'Museo Civico di Esempio' // seeded, three placed works
 let restore: (() => Promise<unknown>) | null = null
 afterAll(async () => {
   await restore?.()
@@ -37,11 +36,13 @@ const inMuseumMode = async (museum: string, title: string, id: string) => {
 describe('museum-mode search after an object leaves the museum map', () => {
   it('stops offering the contents of that object', async () => {
     const admin = await sandbox.admin()
-    const list = await call('GET', '/api/museums?limit=50&depth=0')
-    const museum = (list.json.docs as { id: string; name: string }[]).find(
-      (entry) => entry.name === MUSEUM_NAME,
+    // Any seeded museum with a work on its map: the example museum has none
+    // since the catalog seed moved its works to the MArRC (scripts/seed-catalog.ts).
+    const list = await call('GET', '/api/museums?limit=50&depth=0&sort=name', { token: admin })
+    const museum = (list.json.docs as { id: string; objects?: string[] }[]).find(
+      (entry) => (entry.objects?.length ?? 0) > 0,
     )
-    if (!museum) throw new Error('seeded museum not found')
+    if (!museum) throw new Error('no seeded museum with placed works')
     const stored = (await call('GET', `/api/museums/${museum.id}?depth=0`, { token: admin })).json
     const objectId = stored.objects[0] as string
     const nodes = stored.map.nodes as Record<string, { asset?: { id?: string }; parentId?: string }>
