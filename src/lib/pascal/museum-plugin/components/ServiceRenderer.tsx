@@ -37,11 +37,7 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
     <group ref={ref} position={position} visible={node.visible !== false}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
         <ringGeometry args={[RING_INNER, RING_OUTER, 32]} />
-        <meshBasicMaterial
-          color={hex}
-          transparent
-          opacity={effectiveNode.placed ? 0.95 : 0.5}
-        />
+        <meshBasicMaterial color={hex} transparent opacity={effectiveNode.placed ? 0.95 : 0.5} />
       </mesh>
       <mesh position={[0, PIN_HEIGHT / 2, 0]}>
         <cylinderGeometry args={[0.015, 0.015, PIN_HEIGHT, 8]} />
@@ -54,6 +50,7 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
         zIndexRange={[20, 0]}
       >
         <span
+          data-map-label="marker"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex, opacity: effectiveNode.placed ? 1 : 0.55 }}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-23T17:20:00Z",
+  "generatedAt": "2026-12-10T01:36:12Z",
   "title": "Design System: ArtAround",
   "extensions": {
     "colorMeta": {
@@ -994,6 +994,21 @@
       {
         "name": "The Mic-Closed-Looks-Calm Rule",
         "body": "Only `listening` may look like it is hearing. If a change makes `ready` and `listening` hard to tell apart, the change is wrong.",
+        "section": "components"
+      },
+      {
+        "name": "The Fewer-Names-When-Far Rule",
+        "body": "Zoomed out, labels never pile up: a room name that would overlap the avatar's or destination's label, a marker badge, or a room name already shown fades out (MapLabelDeclutter). No clustering: badges and fixed labels always stay.",
+        "section": "components"
+      },
+      {
+        "name": "The One-Filled Rule",
+        "body": "The map has at most one filled control, the way forward (the lead pill once the visitor has a position, the guessed entrance in \"Where are you starting from?\" before that); every other control is white, light or subtle.",
+        "section": "components"
+      },
+      {
+        "name": "The One Wave Rule",
+        "body": "A moving waveform means \"voice is flowing\" (the visitor's or the assistant's) and lives in the voice strip alone: not a loading state, not a highlight for other controls.",
         "section": "components"
       },
       {

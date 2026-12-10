@@ -1,11 +1,11 @@
 'use client'
 
-import { Button, Popover } from '@mantine/core'
+import { ActionIcon, Button, Divider, Popover, Tooltip, useMatches } from '@mantine/core'
 import { MapPin, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DockButton } from './DockButton'
-import { NAVIGATION_ACTION_CLASS, NAVIGATION_HIT_AREA } from './navigation-touch'
+import { NAVIGATION_ACTION_CLASS } from './navigation-touch'
 
 export type NavigationServiceAction = {
   id: string
@@ -14,80 +14,91 @@ export type NavigationServiceAction = {
   color: string
   active: boolean
   onSelect: () => void
+  /**
+   * A mode, not a place: the wheelchair route changes how every route is
+   * found instead of leading somewhere, so it stands apart in the column.
+   */
+  toggle?: boolean
 }
 
 /**
  * The map's service shortcuts (toilets, food, the nearest exit, the
- * wheelchair route…), always in sight on the overlay and one tap each: a
- * visitor looking for the toilets shouldn't have to guess they hide behind a
- * menu.
+ * wheelchair route…), always in sight and one tap each: a visitor looking for
+ * the toilets shouldn't have to guess they hide behind a menu.
  *
- * They once sat in a popover because a wrapping block of buttons ate the
- * phone's map height. Here they are a rail of compact pills (36px to the eye,
- * 44px targets through `NAVIGATION_HIT_AREA`) on the line the 3D/2D switch
- * already takes at the top of the map (`NavigationControls`), so they cost
- * the map almost no height:
+ * A column of round icon buttons at the bottom left of the map, each icon in
+ * its service's marker color (`SERVICE_META`, as on the map, so the column
+ * doubles as the map's legend): the shape of the first iteration, which the
+ * maintainer preferred to a row of labelled pills under the header, now at
+ * full 44px targets. The name is the button's accessible name and, from md
+ * (a pointer that can hover), its tooltip.
  *
- * - below `md` the rail stays one line and scrolls sideways, running to the
- *   screen's edge so a cut pill shows there is more (the category-chip row
- *   of map apps); labels never wrap, so larger text only makes it taller;
- * - from `md` (a mouse can't swipe a rail) the pills wrap instead, within the
- *   width the overlay leaves them;
- * - on a map squeezed to a strip, with no room for a row above the bottom
- *   bar, the overlay hides the rail and shows `NavigationServicesMenu` in
- *   the dock instead (a container query in `NavigationControls`).
+ * - A destination (a service, the nearest exit) is white with its colored
+ *   icon at rest and filled in its color while it is where the route leads;
+ *   tapping it again returns to the tour route.
+ * - The wheelchair route is a mode, not a place: it sits apart under a
+ *   divider, filled while on, like a switch.
  *
- * Each pill shows its service's marker color (`SERVICE_META`, as on the map),
- * filled while it is the destination; `aria-pressed` says the same to
- * assistive technology, and tapping it again returns to the tour route.
+ * `aria-pressed` says the same to assistive technology. On a map too short
+ * for the column (`NavigationControls`' container query) the overlay hides it
+ * and `NavigationServicesMenu` opens the same actions from one button.
  */
 export function NavigationServices({ actions }: { actions: NavigationServiceAction[] }) {
   const { t } = useTranslation('tour-navigation')
+  const hover = useMatches({ base: false, md: true })
   if (!actions.length) return null
+  const places = actions.filter((action) => !action.toggle)
+  const modes = actions.filter((action) => action.toggle)
+  const button = ({ id, label, Icon, color, active, onSelect }: NavigationServiceAction) => (
+    <Tooltip
+      key={id}
+      label={label}
+      position="right"
+      disabled={!hover}
+      events={{ hover: true, focus: true, touch: false }}
+    >
+      <ActionIcon
+        size={44}
+        radius="xl"
+        variant={active ? 'filled' : 'white'}
+        color={color}
+        autoContrast
+        aria-label={label}
+        aria-pressed={active}
+        onClick={onSelect}
+        className="shadow-(--mantine-shadow-md)"
+      >
+        <Icon
+          size={22}
+          strokeWidth={2.25}
+          aria-hidden
+          // At rest the icon carries the marker color on the white button;
+          // filled, it takes the button's contrasting color.
+          color={active ? undefined : `var(--mantine-color-${color}-filled)`}
+        />
+      </ActionIcon>
+    </Tooltip>
+  )
   return (
     <div
       role="group"
       aria-label={t('Services')}
-      // `touch-pan-x`: a sideways swipe scrolls the rail and a vertical one
-      // starting on a pill does nothing (the map is everywhere around it).
-      // The padding keeps the 44px hit areas and the shadows inside the
-      // scrolling box, which would clip them; the negative end margin lets the
-      // rail run past the overlay's padding to the screen's edge.
-      className="pointer-events-auto -my-1 -me-2 flex min-w-0 touch-pan-x gap-2 overflow-x-auto p-1 pe-2 [scrollbar-width:none] from-md:me-0 from-md:flex-wrap from-md:overflow-visible from-md:pe-1"
+      className="pointer-events-auto flex flex-col gap-2"
     >
-      {actions.map(({ id, label, Icon, color, active, onSelect }) => (
-        <Button
-          key={id}
-          variant={active ? 'filled' : 'default'}
-          color={color}
-          autoContrast
-          radius="xl"
-          size="compact-sm"
-          aria-pressed={active}
-          leftSection={
-            <Icon
-              size={16}
-              aria-hidden
-              // At rest the icon carries the marker color on the white pill;
-              // filled, it takes the pill's contrasting text color.
-              color={active ? undefined : `var(--mantine-color-${color}-filled)`}
-            />
-          }
-          className={`${NAVIGATION_HIT_AREA} h-auto min-h-9 shrink-0 shadow-(--mantine-shadow-md) [&_.mantine-Button-label]:whitespace-nowrap`}
-          onClick={onSelect}
-        >
-          {label}
-        </Button>
-      ))}
+      {places.map(button)}
+      {modes.length > 0 && places.length > 0 && (
+        <Divider aria-hidden className="mx-2.5 border-(--mantine-color-default-border)" />
+      )}
+      {modes.map(button)}
     </div>
   )
 }
 
 /**
- * The rail's stand-in on a map squeezed to a strip (a phone held sideways
- * with "Where are you?" open, very large text): one Services tool in the
- * dock opening the same actions, so they stay reachable without covering
- * the header or the bottom bar. `NavigationControls` shows it only there.
+ * The column's stand-in on a map too short for it (a small phone with
+ * "Where are you?" open, a phone held sideways, very large text): one
+ * Services tool in the dock opening the same actions, so they stay reachable
+ * without covering the header or the bottom bar. `NavigationControls` shows it only there.
  */
 export function NavigationServicesMenu({ actions }: { actions: NavigationServiceAction[] }) {
   const [opened, setOpened] = useState(false)
@@ -98,9 +109,9 @@ export function NavigationServicesMenu({ actions }: { actions: NavigationService
       opened={opened}
       onChange={setOpened}
       trapFocus
-      // Beside the tool, not above it: a squeezed map has width to spare but
+      // Beside the tool, not above it: a short map has width to spare but
       // no height, and above the dock the list would run under the header.
-      position="left-end"
+      position="right-end"
       withArrow
       shadow="md"
       width={280}

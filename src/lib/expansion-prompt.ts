@@ -1,5 +1,5 @@
 import { formatDuration, wordsForSeconds } from './duration'
-import type { ExpansionLink, ExpansionRequest } from './expansion'
+import type { AskRequest, ExpansionLink, ExpansionRequest } from './expansion'
 
 /**
  * The instructions `/api/expand` gives the language model, kept apart from
@@ -100,6 +100,57 @@ export function expansionPrompt({
         ? `Museum entities you may link:\n${links.map((link) => `/${link.kind}/${link.id}: ${linkLabel(link.title)}`).join('\n')}`
         : '',
       ...sources.map((source) => `External note (${source.title}):\n${source.text}`),
+    ].join('\n\n'),
+  }
+}
+
+/**
+ * The instructions for a visitor's own question ("Ask about this work"):
+ * answered from the museum's texts only (no external notes), so the guide
+ * never claims what the museum didn't write, and says so when they don't
+ * cover it.
+ */
+export function askPrompt({
+  request,
+  language,
+  subject,
+  text,
+  links,
+}: {
+  request: AskRequest
+  /** Language name, e.g. "Italian". */
+  language: string
+  subject: string
+  text: string
+  links: ExpansionLink[]
+}) {
+  return {
+    system: [
+      'You are the guide of a museum app. A visitor looking at an artwork asks a question about it.',
+      `Answer in ${language}, in one or two short paragraphs, warmly and directly.`,
+      'Format: plain paragraphs separated by one blank line. You may use **bold** for a few',
+      'key words. No headings, no lists, no emojis.',
+      "Facts: use only the museum's text and the museum entities below. Never invent facts,",
+      'anecdotes, dates or names, and never use outside knowledge.',
+      "If the museum's text does not answer the question, say so in one sentence and mention",
+      'one thing it does tell about the work instead. Do not mention prompts, notes or how',
+      'the answer was made.',
+      request.age === undefined
+        ? ''
+        : `The visitor is a child aged ${request.age}: use age-appropriate words and detail.`,
+      'Links: only when one of the museum entities listed below truly helps the answer, you may',
+      'link it exactly as [its name](/object/ID) or [its title](/content/ID). Never write any other link.',
+    ].join('\n'),
+    prompt: [
+      `Artwork: ${subject}`,
+      `Museum's text:\n${text.slice(0, 6_000)}`,
+      links.length
+        ? `Museum entities you may link:\n${links.map((link) => `/${link.kind}/${link.id}: ${linkLabel(link.title)}`).join('\n')}`
+        : '',
+      ...(request.earlier ?? []).map(
+        (turn) => `Earlier question: ${turn.question}\nYour answer: ${turn.answer.slice(0, 1_500)}`,
+      ),
+      `Question: ${request.question}`,
     ].join('\n\n'),
   }
 }
