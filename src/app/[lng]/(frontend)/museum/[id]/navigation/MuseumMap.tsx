@@ -32,6 +32,7 @@ import { routeStart } from '@/lib/route-start'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
 import { usePathname } from 'next/navigation'
+import { showMapAzimuth } from '@/lib/pascal/map-azimuth'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -315,6 +316,7 @@ export function MuseumMap({
       {/* The camera follows the route, not every GPS step: re-centring on
           each fix would fight the visitor's own panning. */}
       {route && <FrameJourney route={route} overlays={overlays} />}
+      <ReportCameraAzimuth paused={Boolean(renderPaused)} />
       {/* Room names over the plan, once the scene (and its zones) is ready. */}
       {ready && <RoomLabels />}
       {route?.end && (
@@ -535,6 +537,19 @@ function FrameJourney({
     const settle = window.setTimeout(frame, RESIZE_SETTLE_MS)
     return () => window.clearTimeout(settle)
   }, [controls, camera, canvas, route, overlays, width, height])
+  return null
+}
+
+/**
+ * While the 3D map is on screen (not paused under the plan), it is the map
+ * whose turn the GPS simulator's stick follows (`showMapAzimuth`).
+ */
+function ReportCameraAzimuth({ paused }: { paused: boolean }) {
+  const controls = useThree((state) => state.controls) as CameraControlsImpl | null
+  useEffect(
+    () => (controls && !paused ? showMapAzimuth(() => controls.azimuthAngle) : undefined),
+    [controls, paused],
+  )
   return null
 }
 

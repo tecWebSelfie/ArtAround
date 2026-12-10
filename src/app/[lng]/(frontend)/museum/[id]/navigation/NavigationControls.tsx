@@ -39,6 +39,8 @@ import { NAVIGATION_COMPACT_ACTION_CLASS } from './navigation-touch'
 import type { NavigationCommand } from './navigation-commands'
 import { GuidanceSettings, type GuidanceSettingsValue } from './GuidanceSettings'
 import { GpsSimulator } from './GpsSimulator'
+import { mapAzimuth } from '@/lib/pascal/map-azimuth'
+import { screenToPlan } from '@/lib/pascal/journey-view'
 import type { useGpsFix } from './gps-source'
 import type { useCompass } from './compass-source'
 import desktopClasses from './navigation-desktop.module.css'
@@ -196,7 +198,9 @@ export function NavigationControls({
         {sensors.settings.gpsMode === 'simulated' && (
           <div className="justify-self-start">
             <GpsSimulator
-              onMove={(east, north) => {
+              onMove={(right, up) => {
+                // The stick points on screen; the walk follows the map shown as turned.
+                const { east, north } = screenToPlan(right, up, mapAzimuth())
                 const walked = sensors.walk(east, north)
                 sensors.gps.move(walked.east, walked.north)
                 sensors.compass.turn(east, north)

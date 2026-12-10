@@ -19,7 +19,7 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A tapped arrow nudges 1 m (north is the top of the map); holding one walks. */
+/** A tapped arrow nudges 1 m that way on screen (up, left); holding one walks. */
 export const Nudge: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole('application', { name: /Simulated GPS/ }))

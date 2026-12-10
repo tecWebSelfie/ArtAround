@@ -30,22 +30,25 @@ const ARROWS: Record<string, [number, number]> = {
 /**
  * Joystick for the simulated GPS source, the way a game pad moves a
  * character: push the knob towards a direction and the fake fix walks that
- * way continuously (up is north, the top of the map), faster the further the
- * knob is pushed, up to walking pace; let go and it stops. It sits on the
+ * way continuously, faster the further the knob is pushed, up to walking
+ * pace; let go and it stops. It reports screen directions (`right`, `up`):
+ * the caller turns them into plan directions for the map as the visitor
+ * sees it (`screenToPlan`), so up is always "away from me", never a fixed
+ * north the turned camera no longer shows at the top. It sits on the
  * overlay's left edge above the support tools and covers as little of the
  * map as it can: a small translucent ring with one solid knob.
  *
  * Keyboard: focus it, tap an arrow to nudge 1 m, hold it to walk.
  * A developer and test tool (`GPS_SIMULATOR_ENABLED`), not a visitor feature.
  */
-export function GpsSimulator({ onMove }: { onMove: (east: number, north: number) => void }) {
+export function GpsSimulator({ onMove }: { onMove: (right: number, up: number) => void }) {
   const { t } = useTranslation('tour-navigation')
   const base = useRef<HTMLDivElement>(null)
-  // The knob's offset from the centre, in px (y grows downwards, south).
+  // The knob's offset from the centre, in px (y grows downwards).
   const [knob, setKnob] = useState({ x: 0, y: 0 })
   const timer = useRef<number | null>(null)
-  // The push, -1..1 on each axis: from the stick, or from the held arrows.
-  const vector = useRef({ east: 0, north: 0 })
+  // The push, -1..1 on each screen axis: from the stick, or from the held arrows.
+  const vector = useRef({ right: 0, up: 0 })
   const held = useRef(new Set<string>())
   const dragging = useRef(false)
   // The latest callback, read by the running timer.
@@ -63,15 +66,15 @@ export function GpsSimulator({ onMove }: { onMove: (east: number, north: number)
 
   const walk = () => {
     timer.current ??= window.setInterval(() => {
-      const { east, north } = vector.current
+      const { right, up } = vector.current
       const metres = (WALK_SPEED * TICK_MS) / 1000
-      if (east || north) move.current(east * metres, north * metres)
+      if (right || up) move.current(right * metres, up * metres)
     }, TICK_MS)
   }
   const stop = () => {
     if (timer.current !== null) window.clearInterval(timer.current)
     timer.current = null
-    vector.current = { east: 0, north: 0 }
+    vector.current = { right: 0, up: 0 }
     held.current.clear()
     dragging.current = false
     setKnob({ x: 0, y: 0 })
@@ -88,7 +91,7 @@ export function GpsSimulator({ onMove }: { onMove: (east: number, north: number)
     const x = dx * scale
     const y = dy * scale
     setKnob({ x, y })
-    vector.current = { east: x / TRAVEL, north: -y / TRAVEL }
+    vector.current = { right: x / TRAVEL, up: -y / TRAVEL }
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -100,18 +103,18 @@ export function GpsSimulator({ onMove }: { onMove: (east: number, north: number)
 
   // Held arrows push the knob like a d-pad (diagonals combine).
   const steer = () => {
-    let east = 0
-    let north = 0
+    let right = 0
+    let up = 0
     for (const key of held.current) {
       // Only keys of ARROWS are ever held (see the key handler); skip any other.
       const arrow = ARROWS[key]
       if (!arrow) continue
-      east += arrow[0]
-      north += arrow[1]
+      right += arrow[0]
+      up += arrow[1]
     }
-    const length = Math.hypot(east, north) || 1
-    vector.current = { east: east / length, north: north / length }
-    setKnob({ x: (east / length) * TRAVEL, y: (-north / length) * TRAVEL })
+    const length = Math.hypot(right, up) || 1
+    vector.current = { right: right / length, up: up / length }
+    setKnob({ x: (right / length) * TRAVEL, y: (-up / length) * TRAVEL })
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

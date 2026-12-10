@@ -2,6 +2,8 @@
 
 import { GHOST_OPACITY } from './Avatar'
 import { isDoorNode, isDoorOpen } from '@/lib/pascal/doors'
+import { planAzimuth } from '@/lib/pascal/journey-view'
+import { showMapAzimuth } from '@/lib/pascal/map-azimuth'
 import { groundLevelId } from '@/lib/pascal/museum-plugin/marker-hierarchy'
 import { museumObjectId } from '@/lib/tour-navigation'
 import { DEFAULT_PRIMARY } from '@/theme'
@@ -186,7 +188,9 @@ const WALL_COLOR = '#3d4652'
  * layer draws over the plan). A MutationObserver attaches it once the plan's
  * SVG appears (possibly after this layer's first commit, e.g. once the plan
  * has measured itself), again when the plan rebuilds it, and keeps it last,
- * so a group Pascal adds later never ends up over the layer.
+ * so a group Pascal adds later never ends up over the layer. While shown,
+ * the plan is the map the GPS simulator's stick follows: its turn is read
+ * from the layer's screen matrix when the stick moves (`showMapAzimuth`).
  */
 function PlanLayer({
   frame,
@@ -221,8 +225,15 @@ function PlanLayer({
     attach()
     const observer = new MutationObserver(attach)
     observer.observe(root, { childList: true, subtree: true })
+    // The layer draws world x/z inside the plan's turned group, so its screen
+    // matrix is how the plan is turned (none before it is laid out, or in jsdom).
+    const hideAzimuth = showMapAzimuth(() => {
+      const matrix = layer.getCTM?.()
+      return matrix ? planAzimuth(matrix) : 0
+    })
     return () => {
       observer.disconnect()
+      hideAzimuth()
       layer.remove()
     }
   }, [frame, layer])

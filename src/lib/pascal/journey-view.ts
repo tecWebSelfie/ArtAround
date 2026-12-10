@@ -105,3 +105,23 @@ export function journeyView({
   ]
   return { position, target, distance }
 }
+
+/**
+ * A push in screen directions (`right`, `up`) as a walk on the plan (`east`,
+ * `north`; north is −z) for a camera at `azimuth`: the camera's right on the
+ * ground is (cos, −sin) in x/z and screen up is away from it, (−sin, −cos).
+ * At azimuth 0 the camera looks north and the two coincide.
+ */
+export function screenToPlan(right: number, up: number, azimuth: number) {
+  const sin = Math.sin(azimuth)
+  const cos = Math.cos(azimuth)
+  return { east: right * cos - up * sin, north: right * sin + up * cos }
+}
+
+/**
+ * The camera azimuth matching a 2D plan drawn world x/z as SVG x/y under
+ * `matrix` (`getCTM()`): an SVG rotate(θ) shows what a camera at azimuth θ does.
+ */
+export function planAzimuth(matrix: { a: number; b: number }) {
+  return Math.atan2(matrix.b, matrix.a)
+}
