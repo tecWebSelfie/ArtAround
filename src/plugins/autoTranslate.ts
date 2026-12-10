@@ -1,4 +1,4 @@
-import type { CollectionConfig, Config } from 'payload'
+import type { CollectionConfig, CollectionSlug, Config, Endpoint, PayloadHandler } from 'payload'
 import { TEXT_MODEL } from '@/lib/ai-models'
 import OpenAI from 'openai'
 import {
@@ -69,7 +69,7 @@ export function autoTranslatePlugin({
       ),
     }
 
-    return translatorPlugin({
+    const translated = await translatorPlugin({
       collections,
       translationProvider: createTranslationProvider({
         complete: openAIComplete({
@@ -125,12 +125,46 @@ export function autoTranslatePlugin({
       // No migration needed on MongoDB.
       provenance: true,
       targetSelection: 'single',
-      // Demo: public enqueue so unauthenticated app users trigger on-demand
-      // translation of the single requested locale. The /:id/localized endpoint
-      // gates (allowlist-by-mount, ISO validation, per-IP throttle); tighten
-      // `access` once that gate is no longer enough.
-      // access: { check: ({ req }) => Boolean(req.user) },
+      // Public enqueue, so visitors trigger the on-demand translation of the
+      // locale they read; `guardEnqueue` below limits it to documents the
+      // caller may read.
       experimental: { inlineMarks: true },
     })(next)
+    return { ...translated, endpoints: (translated.endpoints ?? []).map(guardEnqueue) }
   }
+}
+
+/**
+ * The plugin's `POST /translate/enqueue` stays open to visitors (pages ask
+ * for the missing translations in their language), but only for documents the
+ * caller may read (N46): anonymous callers queued paid AI translations of
+ * anyone's private contents. The check reads the documents as the caller
+ * (cookie, group cookie and all), then hands the same body to the plugin.
+ */
+function guardEnqueue(endpoint: Endpoint): Endpoint {
+  if (endpoint.path !== '/translate/enqueue' || endpoint.method !== 'post') return endpoint
+  const handler: PayloadHandler = async (req) => {
+    const body = (await req.json?.().catch(() => undefined)) as
+      { collection_slug?: unknown; collection_id?: unknown } | undefined
+    const ids = Array.isArray(body?.collection_id) ? body.collection_id : [body?.collection_id]
+    if (typeof body?.collection_slug === 'string' && ids.every((id) => typeof id === 'string')) {
+      const readable = await req.payload
+        .count({
+          collection: body.collection_slug as CollectionSlug,
+          where: { id: { in: ids } },
+          overrideAccess: false,
+          user: req.user,
+          req,
+        })
+        .then(({ totalDocs }) => totalDocs)
+        .catch(() => -1)
+      if (readable !== new Set(ids).size) {
+        return Response.json({ error: 'Not found' }, { status: 404 })
+      }
+    }
+    // The plugin reads the body itself: give it the one already read.
+    req.json = async () => body
+    return endpoint.handler(req)
+  }
+  return { ...endpoint, handler }
 }

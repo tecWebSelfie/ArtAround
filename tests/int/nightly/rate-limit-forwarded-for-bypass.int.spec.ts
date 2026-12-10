@@ -15,6 +15,10 @@ import { BASE } from './helpers'
  * Correct behaviour: the limit holds however the header is spoofed, e.g. key
  * on the LAST (proxy-appended) entry, or on the platform's trusted client IP.
  * Here 60 requests with 60 different spoofed IPs to a 40/min route must hit 429.
+ *
+ * The server runs as deployed, behind one proxy (`TRUSTED_PROXY_COUNT`
+ * default): each request carries the client's spoofed entry followed by the
+ * one address the proxy appends, as the real proxy would.
  */
 describe('rate limit and X-Forwarded-For', () => {
   it('still answers 429 when every request claims another IP', async () => {
@@ -23,7 +27,10 @@ describe('rate limit and X-Forwarded-For', () => {
       const res = await fetch(BASE + '/api/speech', {
         method: 'POST',
         // Invalid body (empty text): rejected with 400 after the limiter, no model call.
-        headers: { 'content-type': 'application/json', 'x-forwarded-for': `172.31.${i}.${i + 1}` },
+        headers: {
+          'content-type': 'application/json',
+          'x-forwarded-for': `172.31.${i}.${i + 1}, 10.66.6.1`,
+        },
         body: JSON.stringify({ text: '' }),
       })
       await res.text()

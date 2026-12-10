@@ -15,8 +15,9 @@ import { call, Sandbox, type Account } from './helpers'
  * document (`GET /api/translate/document/:collection/:id`) and the collection.
  *
  * Correct behaviour: a document the caller cannot read is not queued (answer
- * 4xx or `queued: 0`), and the queue is rate limited like the `/localized`
- * route (here: 45 anonymous enqueues in a row hit a 429/4xx).
+ * 4xx or `queued: 0`). A numeric rate limit was also proposed; the maintainer
+ * accepted the queue without one (2026-12-10): the read check is what keeps
+ * private documents out.
  */
 const sandbox = new Sandbox()
 afterAll(() => sandbox.cleanup())
@@ -49,15 +50,5 @@ describe('anonymous POST /api/translate/enqueue', () => {
     const res = await enqueue(privateId)
     const queued = res.status < 300 && (res.json?.data?.queued ?? 0) > 0
     expect(queued).toBe(false)
-  })
-
-  it('is rate limited for an anonymous caller', async () => {
-    const statuses: number[] = []
-    for (let i = 0; i < 45; i++) {
-      // A document id that does not exist: still must not be an unlimited free queue.
-      const res = await enqueue('0'.repeat(23) + (i % 10).toString(), 'de')
-      statuses.push(res.status)
-    }
-    expect(statuses.some((status) => status >= 400)).toBe(true)
   })
 })
