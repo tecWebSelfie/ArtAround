@@ -1,6 +1,6 @@
 'use client'
 
-import { DockButton } from './DockButton'
+import { MapToolButton } from './DockButton'
 import { Button, Popover, SegmentedControl, Stack, Switch, Text } from '@mantine/core'
 import { useLocalStorage } from '@mantine/hooks'
 import type { MapView } from '@/components/pascal/MuseumFloorplan'
@@ -70,11 +70,12 @@ export function GuidanceSettings({
     ...(GPS_SIMULATOR_ENABLED ? [{ value: 'simulated', label: t('Simulated') }] : []),
   ]
   return (
-    <Popover position="top-end" withArrow shadow="md" width={260} trapFocus>
+    <Popover position="left-end" withArrow shadow="md" width={260} trapFocus>
       <Popover.Target>
-        <DockButton
+        <MapToolButton
           label={t('Guidance settings')}
-          icon={<SlidersHorizontal size={18} aria-hidden />}
+          title={t('Guidance settings')}
+          icon={<SlidersHorizontal size={20} aria-hidden />}
         />
       </Popover.Target>
       {/* svh, not dvh: the cap stays put if the browser collapses its URL

@@ -2,13 +2,16 @@
  * Desktop (≥ md, 62em) composition of map navigation, shared by the tour and
  * free navigation (`TourNavigation.tsx`) and by the contextual modals
  * (`NavigationModal.tsx`). Every rule sits inside the md media query, so the
- * phone layout (the incumbent) renders exactly as before.
+ * phone layout renders exactly as its own classes say.
  *
- * On a wide screen the map stays the loudest thing: the floating controls
- * gather in one bottom-left cluster instead of spreading across the width,
- * the directions strip keeps a bounded reading width, centred in the bar,
- * and contextual content docks as a panel on the right between the header
- * and the navigation bar, leaving the map visible and draggable beside it.
+ * On a wide screen the map is the page: it runs under everything, edge to
+ * edge, and the navigation's parts float over it as cards sized to their
+ * content, never as bars across the whole width holding a narrow column
+ * (Material's floating vs docked toolbars; Google Maps' 2024 directions
+ * redesign): the tour card centred at the top, the directions card centred
+ * at the bottom, the map's tools in the corners. Contextual content docks as
+ * a panel on the right, leaving the map visible and draggable between. (A
+ * full-height left side panel was tried and dropped, 2026-12.)
  *
  * Mantine's styles are imported as a cascade layer (`styles.layer.css`) and
  * Tailwind's utilities live in one too, so these unlayered rules win over
@@ -16,11 +19,17 @@
  */
 
 @media (min-width: $mantine-breakpoint-md) {
+  :root {
+    /* The docked panel on the right. */
+    --nav-docked-width: clamp(26.25rem, 34vw, 30rem);
+    --nav-gap: var(--mantine-spacing-md);
+  }
+
   /*
    * Stepper track (Mantine Scroller content, an inline-flex row): at least as
-   * wide as the header column, centring a short tour's stops instead of
-   * stranding them on the left. A long tour grows past 100% and scrolls as on
-   * the phone; auto margins in a flex row never push content out of reach.
+   * wide as the card, centring a short tour's stops instead of stranding them
+   * on the left. A long tour grows past 100% and scrolls as on the phone;
+   * auto margins in a flex row never push content out of reach.
    */
   .stepperTrack {
     min-width: 100%;
@@ -28,25 +37,89 @@
   }
 
   /*
-   * Directions strip: a readable line length instead of 4/5 of the bar,
-   * centred in it like the header's column and stepper above, so the bar
-   * reads as balanced rather than stopping halfway on the left.
+   * The bars stop being bars: the fixed header and footer keep their place
+   * (and their measured heights, which the overlay and the camera read) but
+   * turn transparent and let the map through; only their card takes
+   * pointer events.
    */
-  .footerRow {
-    justify-content: center;
+  .header,
+  .footer {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    pointer-events: none;
   }
 
-  .directions {
-    flex: 0 1 40rem;
+  .header {
+    padding: var(--nav-gap) var(--nav-gap) 0;
+  }
+
+  .footer {
+    padding: 0 var(--nav-gap) var(--nav-gap);
+  }
+
+  .card {
+    pointer-events: auto;
+    background: var(--mantine-color-body);
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--mantine-shadow-md);
+  }
+
+  .header .card {
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-sm);
+  }
+
+  .footer .card {
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+
+  /* The map under everything: no room kept for a footer bar that floats now. */
+  .stage {
+    padding-bottom: 0;
+  }
+
+  /* The tour card centred at the top, the directions centred at the bottom. */
+  .header .card {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  .footer .card {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  /* Controls between the two cards' levels. */
+  .overlay {
+    bottom: var(--navigation-footer-height, 4rem);
+  }
+
+  /* A docked panel on the right: the directions card stays clear of it. */
+  :root:has(.panelInner > *) .footer {
+    padding-right: calc(var(--nav-docked-width) + 2 * var(--nav-gap));
   }
 
   /*
-   * Map overlay's top row (3D/2D switch and services rail,
-   * `NavigationControls`): the pills wrap from md, and stop short of the
-   * docked panel's width (below) so a panel never covers a service.
+   * On a screen wide enough the overlay's top row (map view) rises into
+   * the free corner beside the centred tour card instead of waiting under it. The header card is at most 48rem, so from 75em both corners
+   * hold the row's controls.
    */
-  .topRow {
-    max-width: calc(100% - clamp(26.25rem, 34vw, 30rem) - var(--mantine-spacing-md));
+  @media (min-width: 75em) {
+    .topRow {
+      margin-top: calc(-1 * var(--navigation-header-height, 7rem));
+      /* Its own height, not the track stretched by the negative margin. */
+      align-self: start;
+    }
+  }
+
+  /*
+   * A panel docked on the right: the overlay's corner tools (the assistant,
+   * settings) move out from under it.
+   */
+  :root:has(.panelInner > *) .overlay {
+    right: calc(var(--nav-docked-width) + var(--nav-gap));
   }
 
   /*
@@ -59,21 +132,17 @@
     display: none;
   }
 
+  /* Under the tour card, which spans the top centre. */
   .panelInner {
-    /* Clear both measured bars, including enlarged-text footers, so the
-       stepper and the microphone button stay usable while reading. */
-    top: calc(var(--navigation-header-height, 7rem) + var(--mantine-spacing-md));
-    bottom: calc(
-      var(--navigation-footer-height, var(--app-shell-footer-height, 4rem)) +
-        var(--mantine-spacing-md)
-    );
+    top: var(--navigation-header-height, 7rem);
+    bottom: var(--nav-gap);
     justify-content: flex-end;
     --modal-inner-align: stretch;
     --modal-inner-y-offset: 0;
-    --modal-inner-x-offset: var(--mantine-spacing-md);
+    --modal-inner-x-offset: var(--nav-gap);
     /* ≈ 420–480px: a comfortable reading measure that leaves the map most of
        the screen from 992px up. */
-    --modal-content-flex: 0 0 clamp(26.25rem, 34vw, 30rem);
+    --modal-content-flex: 0 0 var(--nav-docked-width);
     --modal-content-max-height: 100%;
     --modal-content-height: 100%;
   }
