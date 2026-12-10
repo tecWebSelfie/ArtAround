@@ -23,6 +23,7 @@ import { placedObjectIds } from '@/lib/tour-navigation'
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { refreshVisitableStops } from '@/lib/visitable-stops'
 import { seedDemoMuseum } from '../scripts/seed-demo-museum'
+import { backfillSubjectImages } from '@/tasks/importWikidataSubjects'
 
 const editorDefaultConfig = await editorConfigFactory.default({
   config: await config, // Your Payload Config
@@ -1325,6 +1326,23 @@ try {
   // the demo needs, and later runs leave the staff's edits alone.
   console.log('Seeding the demo museum...')
   await seedDemoMuseum(payload, { onlyIfMissing: true })
+
+  // Subjects imported before they had images get their Commons picture
+  // (docs/subjects-and-wikidata.md). Online, unlike the demo import: Wikidata
+  // being unreachable must not fail the seed, so the boot still serves and
+  // the next boot tries again.
+  console.log('Backfilling subject images from Wikidata...')
+  // Not under AI_MOCK (CI and tests): seeds there stay offline and repeatable.
+  if (process.env.AI_MOCK === 'true') {
+    console.log('Subject image backfill skipped (AI_MOCK).')
+  } else {
+    try {
+      const filled = await backfillSubjectImages(payload)
+      console.log(`Subject images backfilled: ${filled}`)
+    } catch (error) {
+      console.warn('Subject image backfill skipped (Wikidata unreachable?):', error)
+    }
+  }
 
   console.log('Database seeded successfully. Closing connection...')
   await payload.destroy()

@@ -19,7 +19,7 @@ import { museumAffordances } from '@/lib/qr-museum'
 import { MuseumModeOffer } from '@/components/MuseumModeOffer'
 import { can } from '@/lib/session'
 import { ShareButton } from '@/components/ShareButton'
-import { AppShellMain, Container, Divider, Stack } from '@mantine/core'
+import { AppShellMain, Container, Divider, Grid, GridCol, Stack } from '@mantine/core'
 import { BACK_ROW_GAP } from '@/theme'
 import { Compass } from 'lucide-react'
 import type { Route } from 'next'
@@ -43,10 +43,11 @@ export async function generateMetadata({
  * `ContentDetails` puts it in context: the object and museum it is about, its
  * author, sources, pictures and the tours that include it.
  *
- * Desktop (≥ md) keeps the same reading column; only the way forward moves.
- * There is no thumb to reach for, so the action sits right under the text
- * and the fixed footer is hidden (DESIGN.md → Desktop), and visitors don't
- * see the "Content" label above the h1 (it read as an eyebrow).
+ * Desktop (≥ md) is two panes in 1140px, like the object page: the cover
+ * sticky on the left, the text and its context on the right at a reading
+ * measure. There is no thumb to reach for, so the action sits right under the
+ * text and the fixed footer is hidden (DESIGN.md → Desktop), and visitors
+ * don't see the "Content" label above the h1 (it read as an eyebrow).
  */
 export default async function Content({ params }: PageProps<'/[lng]/content/[id]'>) {
   const { lng, id } = await params
@@ -105,7 +106,9 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
     // AppShellMain reserves room for the fixed footer below (64px, layout.tsx);
     // `--page-end` (globals.css) is the air above it, as on the tour page.
     <AppShellMain>
-      <Container size="md" pt="md" className="pb-(--page-end)">
+      {/* 960px on phones and tablets; from md the two panes take 1140px, as
+          on the object and tour pages. */}
+      <Container size="md" pt="md" className="pb-(--page-end) from-md:max-w-[1140px]">
         {/* `BACK_ROW_GAP` also sets this column's rhythm: the cover then sits
             as far under the back row as on the other detail pages. */}
         <Stack gap={BACK_ROW_GAP}>
@@ -113,61 +116,77 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
               (a QR code, a shared link) the work it is about, or its museum. */}
           <BackButton withLanguage href={backHref as Route} />
           {offer && <MuseumModeOffer museum={offer} />}
-          <DetailCover pictures={pictures} fallback="content" title={content.title} />
-          <TranslationNotice collection="contents" id={id} lng={lng} />
-          <EditableSection
-            title={t('Content')}
-            canEdit={canEdit}
-            // Visitors on desktop: no label above the h1 (it read as an eyebrow).
-            hideTitleFrom="md"
-            // Owner actions together at the section header: Delete beside Edit.
-            actions={
-              (printMuseumId || canDelete) && (
-                <>
-                  {printMuseumId && (
-                    <ShareButton
-                      kind="content"
-                      id={id}
-                      title={content.title}
-                      printMuseumId={printMuseumId}
-                      size="xs"
-                    />
-                  )}
-                  {canDelete && (
-                    <DeleteDocumentButton
-                      collection="contents"
-                      id={id}
-                      name={content.title}
-                      redirectTo={`/${lng}/navigator` as Route}
-                      size="xs"
-                    />
-                  )}
-                </>
-              )
-            }
-            // The editor fetches its source text itself, when opened.
-            form={canEdit && <ContentEditForm id={id} />}
-          >
-            <ContentDetailsModalContent
-              lng={lng}
-              content={content}
-              lockedLabel={t('This content is paid. Unlock it to read the full text.')}
-              headingOrder={1}
-              glance={<ContentGlance content={content} categories={details.categories} />}
-            />
-          </EditableSection>
-          {/* The Thumb-Reach Rule on phones, as on the tour page: the way
+          {/* Below md the columns stack in the former order (cover, then the
+              text). From md the one cover moves into a sticky 5/12 pane, as
+              tall as the viewport allows, so the work stays in view while the
+              visitor reads about it, and the text column is ~68ch wide instead
+              of leaving a third of a 960px column empty. */}
+          <Grid gap={{ base: 'md', md: 48 }} align="flex-start">
+            <GridCol
+              span={{ base: 12, md: 5 }}
+              className="from-md:sticky from-md:top-(--site-pane-top) from-md:[--detail-cover-height:min(var(--site-pane-height),640px)]"
+            >
+              <DetailCover pictures={pictures} fallback="content" title={content.title} />
+            </GridCol>
+            <GridCol span={{ base: 12, md: 7 }}>
+              <Stack gap="md">
+                <TranslationNotice collection="contents" id={id} lng={lng} />
+                <EditableSection
+                  title={t('Content')}
+                  canEdit={canEdit}
+                  // Visitors on desktop: no label above the h1 (it read as an eyebrow).
+                  hideTitleFrom="md"
+                  // Owner actions together at the section header: Delete beside Edit.
+                  actions={
+                    (printMuseumId || canDelete) && (
+                      <>
+                        {printMuseumId && (
+                          <ShareButton
+                            kind="content"
+                            id={id}
+                            title={content.title}
+                            printMuseumId={printMuseumId}
+                            size="xs"
+                          />
+                        )}
+                        {canDelete && (
+                          <DeleteDocumentButton
+                            collection="contents"
+                            id={id}
+                            name={content.title}
+                            redirectTo={`/${lng}/navigator` as Route}
+                            size="xs"
+                          />
+                        )}
+                      </>
+                    )
+                  }
+                  // The editor fetches its source text itself, when opened.
+                  form={canEdit && <ContentEditForm id={id} />}
+                >
+                  <ContentDetailsModalContent
+                    lng={lng}
+                    content={content}
+                    lockedLabel={t('This content is paid. Unlock it to read the full text.')}
+                    headingOrder={1}
+                    glance={<ContentGlance content={content} categories={details.categories} />}
+                  />
+                </EditableSection>
+                {/* The Thumb-Reach Rule on phones, as on the tour page: the way
               forward is always in view, whatever the length of the text. From
               md it sits inline under the text, at a button's width rather
               than the whole 960px column. */}
-          {forward && (
-            <ActionFooter size="sm" inlineFrom="md" inlineProps={{ maw: '22rem' }}>
-              {forward}
-            </ActionFooter>
-          )}
+                {forward && (
+                  <ActionFooter size="sm" inlineFrom="md" inlineProps={{ maw: '22rem' }}>
+                    {forward}
+                  </ActionFooter>
+                )}
+              </Stack>
+              <Divider my="xl" />
+              <ContentDetails content={content} {...details} />
+            </GridCol>
+          </Grid>
         </Stack>
-        <Divider my="xl" />
-        <ContentDetails content={content} {...details} />
       </Container>
     </AppShellMain>
   )
