@@ -122,6 +122,11 @@
       width: calc(var(--nav-side-width) + var(--nav-gap));
     }
 
+    /* Same inset as the footer below (left gap only), so both cards are one width. */
+    .header {
+      padding-right: 0;
+    }
+
     .header .card {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
