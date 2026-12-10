@@ -18,7 +18,8 @@ import {
   type Ref,
 } from 'react'
 import { MuseumMap, type MuseumRoute } from './MuseumMap'
-import { useEntranceFloors } from './EntrancePins'
+import { mapNodes } from '@/lib/pascal/museum-plugin/markers-in-map'
+import { entranceFloors } from './EntrancePins'
 import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
@@ -250,8 +251,13 @@ export const TourNavigationPage = ({
   // guests (the host's position is theirs).
   const landing = status === 'no-position' && !guest && !planView && entrances.length > 0
   const pickEntrance = (id: string) => setNavigation('at', id)
-  // Entrances on other floors than the pinned one: chips at the map's edge.
-  const otherFloors = useEntranceFloors(entrances, guessedEntranceId).others
+  // Entrances on other floors than the pinned one: chips at the map's edge,
+  // read from the stored map, so they don't wait for the 3D viewer.
+  const otherFloors = entranceFloors(
+    mapNodes(museum.map) ?? {},
+    entrances,
+    guessedEntranceId,
+  ).others
   const entrancePins = landing
     ? { entrances, guessedId: guessedEntranceId, onPick: pickEntrance }
     : null

@@ -23,22 +23,28 @@ const PIN_HEIGHT = 2
 type SceneNode = { type?: string; parentId?: string | null; level?: number }
 
 /** The Pascal level a node stands on (its `level`, 0 the ground floor). */
-function levelOf(nodes: Record<string, SceneNode>, id: string) {
-  let node: SceneNode | undefined = nodes[id]
-  while (node && node.type !== 'level') node = node.parentId ? nodes[node.parentId] : undefined
+function levelOf(nodes: Readonly<Record<string, unknown>>, id: string) {
+  let node = nodes[id] as SceneNode | undefined
+  while (node && node.type !== 'level')
+    node = node.parentId ? (nodes[node.parentId] as SceneNode | undefined) : undefined
   return node?.level ?? 0
 }
 
 /**
  * The landing's floors: each entrance's floor (its Pascal level, read from
- * the scene graph, so known as soon as the map is loaded, before any mesh is
- * built or lifted into place), the floor that gets pins (the guessed
- * entrance's, else the lowest), and the entrances on the other floors, which
- * the page offers at the map's edge (`FloorEntrances`). Shared by the pins,
- * inside the 3D canvas, and the page, outside it, so both read one answer.
+ * the map's nodes, so known before any mesh is built or lifted into place),
+ * the floor that gets pins (the guessed entrance's, else the lowest), and the
+ * entrances on the other floors, which the page offers at the map's edge
+ * (`FloorEntrances`). Shared by the pins, inside the 3D canvas (Pascal's
+ * scene store), and the page, outside it (the stored map: the scene store
+ * fills only once the viewer has loaded, which software WebGL may never do),
+ * so both read one answer.
  */
-export function useEntranceFloors(entrances: NamedEntrance[], guessedId?: string | null) {
-  const nodes = useScene((state) => state.nodes) as Record<string, SceneNode>
+export function entranceFloors(
+  nodes: Readonly<Record<string, unknown>>,
+  entrances: NamedEntrance[],
+  guessedId?: string | null,
+) {
   const floored = entrances.map((entrance) => ({
     ...entrance,
     floor: levelOf(nodes, entrance.id),
@@ -70,7 +76,7 @@ export function useEntranceFloors(entrances: NamedEntrance[], guessedId?: string
  * the visitor (the guessed entrance's, else the ground floor) has pins: an
  * entrance one storey up would stand over another room and pass for one in
  * front of the visitor. The page shows the others at the map's edge with
- * their floor (`useEntranceFloors`, `FloorEntrances`), so a visitor who came
+ * their floor (`entranceFloors`, `FloorEntrances`), so a visitor who came
  * in upstairs can still pick theirs.
  */
 export function EntrancePins({
@@ -83,12 +89,12 @@ export function EntrancePins({
   onPick: (id: string) => void
 }) {
   const { t } = useTranslation('tour-navigation')
-  const { pinned } = useEntranceFloors(entrances, guessedId)
   // Re-read the scene when it changes, and whenever an entrance's mesh
   // appears or moves: Pascal builds the meshes after the nodes and lifts
   // each floor into place afterwards. A timer, not `useFrame`: the viewer
   // draws frames on its own schedule, which can leave the pins waiting.
   const nodes = useScene((state) => state.nodes)
+  const { pinned } = entranceFloors(nodes, entrances, guessedId)
   const [built, setBuilt] = useState('')
   useEffect(() => {
     const measure = () =>

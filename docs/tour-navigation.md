@@ -38,9 +38,9 @@ and cached build artifacts are not reliable handoff state.
   entrance is a pin at its door (`EntrancePins.tsx`, drei `Html` above every
   label), the one the ghost stands at filled, "Start from …"
   (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`). With entrances on
-  more than one floor, only the guessed entrance's floor (else the ground
-  floor) has pins; the others wait at the map's edge with their floor
-  (`FloorEntrances.tsx`, reported by `EntrancePins`' `onOtherFloors`), so a
+  more than one floor, only the guessed entrance's floor (else the lowest
+  one) has pins; the others wait at the map's edge with their floor
+  (`FloorEntrances.tsx`, floors from `entranceFloors` in `EntrancePins.tsx`), so a
   visitor who came in upstairs picks theirs there. The map dims around them
   (`.landingScrim`) and the ghost drops its label. The prompt
   (`PositionPrompt.tsx`, `onMap`) shrinks to "Tap your entrance on the map",
