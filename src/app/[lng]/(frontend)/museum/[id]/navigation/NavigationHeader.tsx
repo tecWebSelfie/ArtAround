@@ -10,6 +10,7 @@ import { GroupBadge } from '@/components/group/GroupBadge'
 import { X } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
+import { useUpNavigation } from '@/components/navigation/use-up-navigation'
 import { useParams } from 'next/navigation'
 import { useMemo, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -45,8 +46,14 @@ export function NavigationHeader({
   notes: string[]
 }) {
   const { t } = useTranslation('tour-navigation')
-  const { lng } = useParams<{ lng: string }>()
+  const { lng, id: museumId } = useParams<{ lng: string; id: string }>()
   const position = useTourPosition(tour, step, rooms, stopObjectId)
+  // The X leaves the map for the page the visit was opened from (the tour's
+  // start page or page, the museum, a search…), skipping the map's own
+  // history entries; with none (a QR code, a shared link) it opens the tour's
+  // page, or the museum's in a free visit (`useUpNavigation`).
+  const leaveHref = (tour ? `/${lng}/tour/${tour.id}` : `/${lng}/museum/${museumId}`) as Route
+  const leave = useUpNavigation(leaveHref)
   return (
     // Top padding (and the notch's inset): the title no longer touches the
     // screen's edge, which made the bar read cramped. A named region, not a
@@ -64,8 +71,9 @@ export function NavigationHeader({
         // progress bar and stepper don't stretch across a 1920px screen.
         <Stack gap="xs" maw={{ md: '75rem' }} mx={{ md: 'auto' }}>
           {/* In a group, the pill beside the title opens the group panel
-            (GroupBadge). The trailing X leaves the tour for its page: the visit
-            can be resumed from the same URL, so leaving needs no confirm. */}
+            (GroupBadge). The trailing X leaves the tour (see `leave`): the
+            visit can be resumed from the same URL, so leaving needs no
+            confirm. */}
           {/* Three columns, the outer two equal: the title stays centred on
             the screen whatever the X's size. */}
           <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs)">
@@ -91,7 +99,8 @@ export function NavigationHeader({
               <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
               <ActionIcon
                 component={ProgressLink}
-                href={`/${lng}/tour/${tour.id}` as Route}
+                href={leaveHref}
+                onClick={leave}
                 variant="subtle"
                 color="gray"
                 size="lg"
@@ -121,7 +130,9 @@ export function NavigationHeader({
         </Stack>
       ) : (
         // Free navigation: no progress to show, only where the visitor is.
-        // Same three columns as a tour's header, the language at the end.
+        // Same three columns as a tour's header, the language and the X at
+        // the end. The site header is hidden over the map, so this X is the
+        // only way out (see `leave`).
         <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs) pt-(--mantine-spacing-xs)">
           <span aria-hidden />
           <Stack gap={0} align="center" className="min-w-0">
@@ -132,9 +143,20 @@ export function NavigationHeader({
               {t('Free visit')}
             </Text>
           </Stack>
-          <div className="justify-self-end">
+          <Group gap={6} wrap="nowrap" className="justify-self-end">
             <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
-          </div>
+            <ActionIcon
+              component={ProgressLink}
+              href={leaveHref}
+              onClick={leave}
+              variant="subtle"
+              color="gray"
+              size="lg"
+              aria-label={t('Leave the map')}
+            >
+              <X size={18} aria-hidden />
+            </ActionIcon>
+          </Group>
         </div>
       )}
     </AppShellHeader>

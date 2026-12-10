@@ -141,4 +141,40 @@ test.describe('Back navigation', () => {
       timeout: 30_000,
     })
   })
+
+  // A free visit (no tour) hides the site header over the map, so its own
+  // header must offer a way out: before the fix it had none, and leaving the
+  // map took typing a URL.
+  test('free navigation leaves the map for the museum page', async ({ context }) => {
+    const { museumId } = requireTourFixture()
+    test.setTimeout(180_000)
+    // A fresh tab: the X walks back through the tab's history, which the
+    // shared page has filled with the earlier tests' pages.
+    const page = await context.newPage()
+    await page.goto(`${origin}/en/museum/${museumId}/navigation`, { timeout: 120_000 })
+    await page
+      .getByRole('group', { name: 'Museum navigation' })
+      .getByRole('link', { name: 'Leave the map' })
+      .click()
+    await expect(page).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })
+  })
+
+  // The map's X used to push the tour page, so that page's Back (a history
+  // step) went straight into the map again: X and Back looped, and the
+  // navigator or marketplace were reachable only by typing a URL. Leaving
+  // returns to the page the visit was opened from instead, and Back from
+  // there never re-enters a map.
+  test('leaving a tour map never loops back into it', async ({ context }) => {
+    const { museumId, tourId, url } = requireTourFixture()
+    test.setTimeout(240_000)
+    // A fresh tab, with only this visit in its history (see above).
+    const page = await context.newPage()
+    const tourPage = `${origin}/en/tour/${tourId}`
+    await page.goto(tourPage, { timeout: 120_000 })
+    await page.goto(url, { timeout: 120_000 })
+    await page.getByRole('link', { name: 'Leave the tour' }).click()
+    await expect(page).toHaveURL(tourPage, { timeout: 60_000 })
+    await page.getByRole('link', { name: 'Back', exact: true }).click()
+    await expect(page).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })
+  })
 })

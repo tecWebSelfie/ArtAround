@@ -153,6 +153,11 @@ draggable. Controls cluster bottom-left on desktop
 and centre on phones. The directions strip is capped at 40rem and the header
 column at 75rem with the stepper centered. Spotlight opens with mod+K or `/`.
 The site header hides on map URLs but stays on a tour's start page.
+The map header's X (in a tour and in a free visit) is therefore the way out:
+it walks the tab's history back to the page the visit was opened from,
+skipping the map's own entries, else opens the tour's (or museum's) page.
+`BackButton` skips map entries the same way, so X and Back never loop
+(`src/components/navigation/use-up-navigation.ts`).
 
 The overlay uses the measured header and footer heights rather than a fixed
 vertical offset. The footer grows with wrapped directions; the assistant uses

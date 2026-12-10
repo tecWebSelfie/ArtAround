@@ -705,3 +705,15 @@
 .map-editor button:has(> span > img[src$='/icons/plugins.webp']) {
   display: none;
 }
+
+/* Development only: TanStack Query's devtools button floats top-left
+   (`[lng]/layout.tsx`), exactly over the Back link that detail pages show
+   there on phones and tablets, where it ate the tap and left the visitor no
+   way out of a tour or museum page. Below `md` it hides; the devtools stay
+   reachable on a desktop-sized window. `!important`: the devtools inject
+   their own same-specificity class rules after this sheet. */
+@media (width < 62em) {
+  .tsqd-open-btn-container {
+    display: none !important;
+  }
+}
