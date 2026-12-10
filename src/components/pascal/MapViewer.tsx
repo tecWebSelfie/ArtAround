@@ -14,6 +14,7 @@ import {
 import { RenderErrorBoundary } from '@/components/RenderErrorBoundary'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { loadableMap } from '@/lib/pascal/loadable-map'
+import { keepCameraAboveFloor } from '@/lib/pascal/orbit-limits'
 import { loadMuseumViewerPlugins } from '@/lib/pascal/plugins'
 import { Viewer, type HoverStyles } from '@pascal-app/viewer'
 import { CameraControls, type CameraControlsImpl } from '@react-three/drei'
@@ -79,6 +80,8 @@ export function MapViewer({
         if (object) bounds.expandByObject(object)
       }
       if (!bounds.isEmpty()) {
+        // Before framing: the visitor must never orbit or pan under the floor.
+        keepCameraAboveFloor(controls.current, bounds)
         void controls.current.setLookAt(20, 20, 20, 0, 0, 0, false)
         const sphere = bounds.getBoundingSphere(new Sphere())
         sphere.radius *= 1.1
