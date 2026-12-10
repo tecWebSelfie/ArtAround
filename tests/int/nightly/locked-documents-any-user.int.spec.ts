@@ -29,8 +29,7 @@ describe('a forged document lock', () => {
       sandbox.user('lockdir'),
       sandbox.user('lockatk'),
     ])
-    const created = await call('POST', '/api/museums', {
-      token: director.token,
+    const created = await sandbox.createMuseum(director, {
       body: {
         name: `qa-${Math.random().toString(36).slice(2, 8)}`,
         shortDescription: 'qa',

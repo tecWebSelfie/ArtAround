@@ -74,6 +74,12 @@ export const config = {
   matcher: [
     '/((?!api|_next/static|_next/image|assets|favicon.ico|sw.js|site.webmanifest|.*\\..*).*)',
     // Only for the malformed-escape guard: the i18n proxy never handles the API.
-    '/api/:path*',
+    // Uploads (multipart) skip the proxy: Next buffers every body that passes
+    // through it and silently truncates one over `proxyClientMaxBodySize`
+    // (10 MB), which corrupted larger pictures and model files.
+    {
+      source: '/api/:path*',
+      missing: [{ type: 'header', key: 'content-type', value: 'multipart/form-data.*' }],
+    },
   ],
 }

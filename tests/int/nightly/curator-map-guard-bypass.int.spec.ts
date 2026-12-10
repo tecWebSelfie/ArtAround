@@ -72,8 +72,7 @@ function scene(objectId: string) {
 
 /** A museum whose director saved a scene with one object; `curator` may edit its map. */
 async function museumWithCurator(director: Account, curator: Account, object: string) {
-  const created = await call('POST', '/api/museums', {
-    token: director.token,
+  const created = await sandbox.createMuseum(director, {
     body: {
       name: `qa-${fresh()}`,
       shortDescription: 'qa',

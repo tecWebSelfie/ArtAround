@@ -43,6 +43,7 @@ import {
 // import the Payload config) refuses a JSON module without it.
 import navMeshSchema from '@/lib/schemas/navmesh.schema.json' with { type: 'json' }
 import { museumObjectId, museumPlacedObjects } from '@/lib/tour-navigation'
+import { validateBuildJson } from '@pascal-app/core'
 import { refreshVisitableStops } from '@/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
 import { phoneNumberField } from 'payload-phone-number-plugin'
@@ -51,7 +52,8 @@ import { imageUpload } from '../fields/imageUpload'
 /**
  * Museums are run by one director and their curators (per-museum roles in
  * `user-museum-memberships`):
- * - any logged-in user may create a museum and becomes its director;
+ * - a super admin opens a museum (and is its director until appointing
+ *   one): museums are not self-service, see `access.create`;
  * - the director edits everything about it;
  * - curators edit only the map, and inside it only the placement of catalog
  *   objects: the map fields are open to curators (every other field is
@@ -181,6 +183,29 @@ const guardCuratorMapEdits: CollectionBeforeChangeHook<Museum> = async ({
     )
   }
   return data
+}
+
+/**
+ * A map the navigation can't read is refused on save (N66): one door with,
+ * say, `swingAngle: "abc"` made `validateBuildJson` reject the whole scene,
+ * and the 3D map, the plan and the route vanished for every visitor. The
+ * editor never writes such values; REST and imported configurations can.
+ * Checked only when the map changes, so a museum whose stored map predates a
+ * schema change can still save its other fields.
+ */
+const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, originalDoc }) => {
+  if (data.map === undefined || data.map === null) return data
+  if (originalDoc && JSON.stringify(data.map) === JSON.stringify(originalDoc.map)) return data
+  const result = validateBuildJson(data.map)
+  if (result.parsed) return data
+  const issue = result.errors[0]?.message ?? result.schemaIssues[0]
+  const detail =
+    typeof issue === 'string'
+      ? issue
+      : issue
+        ? `${issue.nodeId} ${issue.path}: ${issue.message}`
+        : ''
+  throw new APIError(`The map is not valid${detail ? `: ${detail}` : ''}.`, 400, null, true)
 }
 
 /** The creator of a museum becomes its (single) director. */
@@ -401,14 +426,20 @@ export const Museums: CollectionConfig = {
   access: {
     // The catalog is public; editing follows the per-museum hierarchy.
     read: anyone,
-    create: authenticated,
+    // Only super admins open a museum (then appoint its director). A museum
+    // makes its staff curators of every work placed on its map, and the
+    // works are shared by all museums: a self-made museum gave anyone
+    // moderation and paid-body access over other authors' contents (N15),
+    // and staff rights over the global subjects (N44).
+    create: superAdminOnly,
     // Curators pass collection-level update; field access narrows them to the map.
     update: museumScoped(MUSEUM_FUNCTION_CURATOR),
     delete: museumScoped(MUSEUM_FUNCTION_DIRECTOR),
   },
   hooks: {
     beforeValidate: [richTextFromHtml(['description'])],
-    beforeChange: [guardCuratorMapEdits, syncMuseumObjects, syncMuseumPalette],
+    // Who may change what first (403), then whether the new map is readable (400).
+    beforeChange: [guardCuratorMapEdits, validateChangedMap, syncMuseumObjects, syncMuseumPalette],
     afterChange: [
       appointCreatorAsDirector,
       refreshToursVisitableStops,

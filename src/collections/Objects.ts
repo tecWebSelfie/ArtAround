@@ -23,7 +23,13 @@ import { withoutObjectNodes } from '@/lib/pascal/object-assets'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
 import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
 import { Object } from '@/payload-types'
-import type { Access, Field, PayloadRequest, RelationshipFieldValidation } from 'payload'
+import type {
+  Access,
+  Field,
+  FieldAccess,
+  PayloadRequest,
+  RelationshipFieldValidation,
+} from 'payload'
 import { extractID, relationship } from 'payload/shared'
 import { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { imageUpload } from '../fields/imageUpload'
@@ -240,13 +246,13 @@ export const Objects: CollectionConfig = {
     },
     {
       // The authored object → content relation (ordered). Exclusive per
-      // content: see `validateExclusiveContents`.
+      // content: see `validateExclusiveContents`. May be empty: deleting a
+      // work's last content leaves the work without any (N81).
       name: 'contents',
       type: 'relationship',
       relationTo: 'contents',
       hasMany: true,
       required: false,
-      minRows: 1,
       validate: validateExclusiveContents,
     },
     {
@@ -439,6 +445,17 @@ export const ObjectsThumbnails: CollectionConfig = {
   ],
 }
 
+/**
+ * Fields only the server writes: the model jobs (`flat-artwork.ts`, the Mint
+ * tasks) go through the Local API, which skips field access. Over REST a
+ * placeholder flag or hanging measures would be copied onto the wall nodes of
+ * every museum map exhibiting the object at its next save (N84).
+ */
+const superAdminField: FieldAccess = ({ req }) => isSuperAdmin(req)
+const serverWritten = { create: superAdminField, update: superAdminField }
+/** Largest hanging measure accepted, in metres: no wall work comes near it. */
+const MAX_MOUNTING_METRES = 20
+
 export const ObjectsModels: CollectionConfig = {
   slug: 'objectsModels',
   upload: {
@@ -487,6 +504,7 @@ export const ObjectsModels: CollectionConfig = {
       name: 'placeholder',
       type: 'checkbox',
       defaultValue: false,
+      access: serverWritten,
       admin: { readOnly: true },
     },
     {
@@ -495,11 +513,16 @@ export const ObjectsModels: CollectionConfig = {
       // stand on the floor.
       name: 'mounting',
       type: 'group',
+      access: serverWritten,
       fields: [
         { name: 'attachTo', type: 'select', options: ['wall-side'] },
-        { name: 'width', type: 'number', min: 0, admin: { description: 'Metres' } },
-        { name: 'height', type: 'number', min: 0, admin: { description: 'Metres' } },
-        { name: 'depth', type: 'number', min: 0, admin: { description: 'Metres' } },
+        ...(['width', 'height', 'depth'] as const).map((name) => ({
+          name,
+          type: 'number' as const,
+          min: 0,
+          max: MAX_MOUNTING_METRES,
+          admin: { description: 'Metres' },
+        })),
       ],
     },
   ],

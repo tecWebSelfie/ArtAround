@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Payload } from 'payload'
-import { ensureContentAudioVariantIndex } from '@/lib/content-audio-index'
+import { ensureContentAudioVariantIndex } from '@/lib/index-upgrades'
 
 /**
  * The `onInit` upgrade of the `contentAudio` unique index
- * (`src/lib/content-audio-index.ts`): it runs at every boot, so it must also
+ * (`src/lib/index-upgrades.ts`): it runs at every boot, so it must also
  * boot an empty database (CI, a new deployment), where the collection does
  * not exist yet and MongoDB answers `listIndexes` with NamespaceNotFound.
  * Only the MongoDB driver collection is faked.

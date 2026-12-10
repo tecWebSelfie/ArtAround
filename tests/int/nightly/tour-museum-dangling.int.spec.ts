@@ -34,8 +34,7 @@ describe('moving a tour to another museum', () => {
     expect(tour.status).toBe(201)
     const id = tour.json.doc.id as string
 
-    const created = await call('POST', '/api/museums', {
-      token: other.token,
+    const created = await sandbox.createMuseum(other, {
       body: {
         name: `qa1202-${fresh()}`,
         shortDescription: 'qa',

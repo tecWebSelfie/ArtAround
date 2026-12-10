@@ -39,14 +39,19 @@ import {
   NotFound,
   type Access,
   type CollectionAfterChangeHook,
+  type CollectionAfterDeleteHook,
   type CollectionBeforeChangeHook,
+  type CollectionBeforeValidateHook,
   type CollectionConfig,
   type FieldAccess,
   type FieldHook,
   Forbidden,
   type PayloadRequest,
+  type TextFieldSingleValidation,
   type Where,
 } from 'payload'
+import { text } from 'payload/shared'
+import { relationshipIds } from '@/lib/relationship-ids'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/lib/content-audio'
 import { docExists } from '@/lib/doc-exists'
 import { estimateSeconds } from '@/lib/duration'
@@ -154,6 +159,104 @@ const deleteContents: Access = async ({ req }) => {
     })
   }
   return moderated.length ? { or: [own, ...moderated] } : own
+}
+
+/**
+ * Titles are unique per author, not across the platform: a global unique
+ * index answered "Value must be unique" to anyone trying the title of
+ * another author's PRIVATE content, so titles could be probed or squatted
+ * (N83). Validation runs after `assignAuthor`, so `data.author` is the
+ * caller on create. The check is per locale, like the title itself.
+ */
+const titleUniquePerAuthor: TextFieldSingleValidation = async (value, args) => {
+  const valid = text(value, args)
+  if (valid !== true || !value) return valid
+  const { req, id, data } = args
+  const author = asId((data as Partial<Content> | undefined)?.author)
+  if (!author) return true
+  const { totalDocs } = await req.payload.count({
+    collection: 'contents',
+    where: {
+      and: [
+        { title: { equals: value } },
+        { author: { equals: author } },
+        ...(id ? [{ id: { not_equals: id } }] : []),
+      ],
+    },
+    locale: req.locale && req.locale !== 'all' ? req.locale : undefined,
+    overrideAccess: true,
+    req,
+  })
+  return totalDocs ? 'You already have a content with this title.' : true
+}
+
+/** Largest stored body, as JSON: a long museum text is tens of kilobytes. */
+const MAX_BODY_BYTES = 5 * 1024 * 1024
+/** Deepest nesting of the body's nodes (lists in lists): MongoDB fails near 100 levels of BSON. */
+const MAX_BODY_DEPTH = 100
+
+/** How deeply a rich text's nodes nest, walked without recursion. */
+function richTextDepth(root: unknown) {
+  let deepest = 0
+  const stack: [unknown, number][] = [[root, 1]]
+  while (stack.length) {
+    const [node, depth] = stack.pop()!
+    deepest = Math.max(deepest, depth)
+    if (deepest > MAX_BODY_DEPTH) return deepest
+    const children = (node as { children?: unknown } | null)?.children
+    if (Array.isArray(children)) for (const child of children) stack.push([child, depth + 1])
+  }
+  return deepest
+}
+
+/**
+ * Refuses a body MongoDB can't store before it reaches it: a 40 MB body or
+ * one nested ~400 levels deep failed inside the BSON encoder with a 500
+ * (N82). Too big is a 413, too deep a 400.
+ */
+const limitBody: CollectionBeforeValidateHook<Content> = ({ data }) => {
+  const body = (data as { body?: { root?: unknown } } | undefined)?.body
+  if (!body) return data
+  if (Buffer.byteLength(JSON.stringify(body)) > MAX_BODY_BYTES) {
+    throw new APIError('The text is too long.', 413, null, true)
+  }
+  if (richTextDepth(body.root) > MAX_BODY_DEPTH) {
+    throw new APIError('The text is nested too deeply.', 400, null, true)
+  }
+  return data
+}
+
+/**
+ * A deleted content leaves the works and subjects it was about: their
+ * `contents` kept its id (N81). A work may be left with none; it stays in the
+ * catalog and on the maps until someone writes about it again. Regular
+ * updates, so their hooks (search rows, visitable stops) run as for any edit.
+ */
+const detachFromWorksAndSubjects: CollectionAfterDeleteHook<Content> = async ({ req, id }) => {
+  const contentId = String(id)
+  for (const collection of ['objects', 'subjects'] as const) {
+    const { docs } = await req.payload.find({
+      collection,
+      where: { contents: { contains: contentId } },
+      select: { contents: true },
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      req,
+    })
+    for (const doc of docs) {
+      await req.payload.update({
+        collection,
+        id: doc.id,
+        data: { contents: relationshipIds(doc.contents).filter((entry) => entry !== contentId) },
+        depth: 0,
+        overrideAccess: true,
+        // Unlinking a content must not regenerate the object's 3D model.
+        context: { skipMintModelGeneration: true },
+        req,
+      })
+    }
+  }
 }
 
 const assignAuthor: CollectionBeforeChangeHook<Content> = ({ data, req, operation }) => {
@@ -485,7 +588,7 @@ export const Contents: CollectionConfig = {
         return args
       },
     ],
-    beforeValidate: [richTextFromHtml(['body'])],
+    beforeValidate: [richTextFromHtml(['body']), limitBody],
     beforeChange: [
       checkAttachTargets,
       assignAuthor,
@@ -517,6 +620,7 @@ export const Contents: CollectionConfig = {
           contentIds: [String(id)],
         })
       },
+      detachFromWorksAndSubjects,
       searchSyncAfterDelete('contents'),
     ],
   },
@@ -543,7 +647,7 @@ export const Contents: CollectionConfig = {
         { label: 'Children', value: 'children' },
       ],
     },
-    editorial({ name: 'title', type: 'text', required: true, unique: true }),
+    editorial({ name: 'title', type: 'text', required: true, validate: titleUniquePerAuthor }),
     {
       ...editorial({ name: 'body', type: 'richText', required: true }),
       access: { read: canReadPaidBody },

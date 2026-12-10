@@ -25,6 +25,10 @@ import { call, Sandbox, type Account } from './helpers'
  * Correct behaviour: placing an object on a map must not grant any power over
  * contents already written about it by others (the paid body stays locked,
  * the delete is refused with 403).
+ *
+ * Fixed (2026-12-10, maintainer's choice): only super admins open museums, so
+ * a sign-up has no museum to place the object on. The two checks below still
+ * run the attack and expect it to fail.
  */
 const sandbox = new Sandbox()
 const museums: string[] = []
@@ -79,6 +83,7 @@ describe('placing an object on your own museum map', () => {
   let attacker: Account
   let victim: Account
   let object: string
+  let createStatus = 0
 
   beforeAll(async () => {
     ;[attacker, victim, { object }] = await Promise.all([
@@ -96,13 +101,18 @@ describe('placing an object on your own museum map', () => {
         location: { address: 'Via QA 1', city: 'Bologna', latlng: [11.34, 44.49] },
       },
     })
-    if (created.status !== 201) throw new Error(`museum create failed: ${created.status}`)
+    createStatus = created.status
+    if (created.status !== 201) return
     museums.push(created.json.doc.id)
     const placed = await call('PATCH', `/api/museums/${created.json.doc.id}`, {
       token: attacker.token,
       body: { map: mapPlacing(object) },
     })
     if (placed.status !== 200) throw new Error(`map save failed: ${placed.status}`)
+  })
+
+  it('cannot even open a museum of their own', () => {
+    expect(createStatus).toBe(403)
   })
 
   /** A victim's content about `object`; paid when `price` is set (by a super admin, as a verified seller would). */

@@ -14,7 +14,11 @@ import { BASE, call, Sandbox } from './helpers'
  * a script fills it in a minute.
  *
  * Correct behaviour: an upload over a sane cap (e.g. 10 MB) is refused (413/400).
- * This spec uploads 25 MB.
+ *
+ * Fixed (2026-12-10, maintainer's choice): Payload's own limit, 50 MB for
+ * every upload (`upload.limits` in src/payload.config.ts), answers 413. The
+ * spec uploads 60 MB. (Its 25 MB version passed by accident while the proxy
+ * truncated bodies over 10 MB.)
  */
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
@@ -29,13 +33,13 @@ afterAll(async () => {
 })
 
 describe('image upload size', () => {
-  it('refuses a 25 MB picture', async () => {
+  it('refuses a 60 MB picture', async () => {
     const account = await sandbox.user('uploader')
     const form = new FormData()
     form.append('_payload', JSON.stringify({ alt: 'qa-size' }))
     form.append(
       'file',
-      new Blob([Buffer.concat([PNG, Buffer.alloc(25_000_000)])], { type: 'image/png' }),
+      new Blob([Buffer.concat([PNG, Buffer.alloc(60_000_000)])], { type: 'image/png' }),
       'qa-size.png',
     )
     const res = await fetch(BASE + '/api/contentImages', {
@@ -45,6 +49,6 @@ describe('image upload size', () => {
     })
     const json = await res.json().catch(() => ({}))
     if (json?.doc?.id) uploaded.push(json.doc.id)
-    expect(res.status).toBeGreaterThanOrEqual(400)
+    expect(res.status).toBe(413)
   }, 60_000)
 })

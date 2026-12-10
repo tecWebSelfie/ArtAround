@@ -31,8 +31,7 @@ describe('parallel attachToObject creates', () => {
     const account = await sandbox.user('writer')
     // A fresh object (its creator needs a museum role: the account founds one),
     // so earlier specs' contents don't blur the count.
-    const created = await call('POST', '/api/museums', {
-      token: account.token,
+    const created = await sandbox.createMuseum(account, {
       body: {
         name: `qa-${Math.random().toString(36).slice(2, 8)}`,
         shortDescription: 'qa',

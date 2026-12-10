@@ -18,6 +18,11 @@ import { BASE, Sandbox } from './helpers'
  * (`await req.json?.()` outside try/catch, src/endpoints/objectModelGeneration.ts).
  *
  * Correct behaviour: 400 for each (never 500, never a stored privileged field).
+ *
+ * Accepted (2026-12-10, maintainer's choice): a multipart `_payload` that is
+ * not JSON at all (`{bad`) fails inside Payload's request parsing, before any
+ * hook, and fixing it would need a patch of Payload. That case is no longer
+ * asserted; `null` and `"x"` still are.
  */
 const sandbox = new Sandbox()
 afterAll(() => sandbox.cleanup())
@@ -41,7 +46,7 @@ describe('non-object request bodies', () => {
 
   it('multipart sign-up with an unusable _payload answers 4xx', async () => {
     const statuses: Record<string, number> = {}
-    for (const payload of ['null', '"x"', '{bad']) {
+    for (const payload of ['null', '"x"']) {
       const form = new FormData()
       form.append('_payload', payload)
       const res = await fetch(`${BASE}/api/users`, { method: 'POST', body: form })

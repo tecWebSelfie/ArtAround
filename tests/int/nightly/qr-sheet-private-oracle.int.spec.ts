@@ -76,8 +76,7 @@ describe('qr-sheet of a private content', () => {
       sandbox.user('owner'),
       sandbox.anchors(),
     ])
-    const created = await call('POST', '/api/museums', {
-      token: director.token,
+    const created = await sandbox.createMuseum(director, {
       body: {
         name: `qa-${fresh()}`,
         shortDescription: 'qa',

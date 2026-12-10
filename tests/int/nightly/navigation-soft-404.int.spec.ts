@@ -25,7 +25,8 @@ const status = async (path: string) => (await fetch(BASE + path, { redirect: 'ma
 
 beforeAll(async () => {
   const author = await sandbox.user('qanav')
-  const { museum, object } = await sandbox.anchors()
+  // Stops on a placed object: a tour with nothing to visit redirects to its page.
+  const { museum, object } = await sandbox.placedAnchors()
   const first = await sandbox.content(author, object)
   const second = await sandbox.content(author, object)
   const tour = await sandbox.tour(author, museum, [first.id, second.id])

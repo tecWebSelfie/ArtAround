@@ -24,8 +24,7 @@ const museums: string[] = []
 let staff: Account
 beforeAll(async () => {
   staff = await sandbox.user('staff')
-  const res = await call('POST', '/api/museums', {
-    token: staff.token,
+  const res = await sandbox.createMuseum(staff, {
     body: {
       name: `qa-${Math.random().toString(36).slice(2, 8)}`,
       shortDescription: 'qa',

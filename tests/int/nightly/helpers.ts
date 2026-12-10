@@ -88,6 +88,23 @@ export class Sandbox {
     return this.adminToken
   }
 
+  /**
+   * A museum directed by `director`. Only super admins open museums (N15), so
+   * the seeded super admin creates it and appoints the director (which
+   * replaces the creator's own director seat). Answers the creation reply.
+   */
+  async createMuseum(director: Account, options: { body: Record<string, unknown> }) {
+    const token = await this.admin()
+    const created = await call('POST', '/api/museums', { token, body: options.body })
+    if (created.status !== 201) return created
+    const appointed = await call('POST', '/api/user-museum-memberships', {
+      token,
+      body: { user: director.id, museum: created.json.doc.id, role: 'director' },
+    })
+    if (appointed.status !== 201) throw new Error(`appointing the director: ${appointed.status}`)
+    return created
+  }
+
   track(collection: string, id: string) {
     this.created.push({ collection, id })
   }

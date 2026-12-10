@@ -78,8 +78,7 @@ describe('deleting objects placed on one map', () => {
   it('bulk delete takes every deleted object off the map', async () => {
     const [owner, director] = await Promise.all([sandbox.user('owner'), sandbox.user('director')])
     // The owner needs to be museum staff to create objects.
-    const ownMuseum = await call('POST', '/api/museums', {
-      token: owner.token,
+    const ownMuseum = await sandbox.createMuseum(owner, {
       body: {
         name: `qa-${fresh()}`,
         shortDescription: 'qa',
@@ -89,8 +88,7 @@ describe('deleting objects placed on one map', () => {
     })
     expect(ownMuseum.status).toBe(201)
     museums.push(ownMuseum.json.doc.id)
-    const museum = await call('POST', '/api/museums', {
-      token: director.token,
+    const museum = await sandbox.createMuseum(director, {
       body: {
         name: `qa-${fresh()}`,
         shortDescription: 'qa',

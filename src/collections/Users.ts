@@ -19,17 +19,22 @@ import { User as UserType } from '@/payload-types'
 import { anonymiseAttemptsOfDeletedUser } from '@/lib/quiz-ownership'
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
+import { allowSignIn } from '@/lib/rate-limit'
 import type {
   Access,
   CollectionAfterChangeHook,
+  CollectionAfterErrorHook,
+  CollectionAfterLoginHook,
   CollectionAfterReadHook,
   CollectionBeforeChangeHook,
+  CollectionBeforeOperationHook,
+  CollectionBeforeValidateHook,
   CollectionConfig,
   FieldAccess,
   FieldHook,
   PayloadRequest,
 } from 'payload'
-import { GroupField, TypeWithID } from 'payload'
+import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } from 'payload'
 
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
 
@@ -125,6 +130,75 @@ const protectPrivilegedFields: CollectionBeforeChangeHook = ({ data, req, origin
   return data
 }
 
+/** Sign-in attempts per client IP (`allowSignIn`), 429 past the budget. */
+const limitSignIns: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+  if (operation === 'login' && !allowSignIn(req)) {
+    throw new APIError('Too many sign-in attempts. Try again in a minute.', 429, null, true)
+  }
+  return args
+}
+
+/**
+ * Every failed sign-in gets the same answer (N60): Payload's messages differ
+ * between an existing and an unknown username, and a locked account had its
+ * own, so they told anyone which usernames and emails are registered.
+ */
+const SIGN_IN_FAILED = 'The username, email or password is incorrect.'
+const sameSignInFailure: CollectionAfterErrorHook = ({ error }) => {
+  if (!(error instanceof AuthenticationError) && !(error instanceof LockedAuth)) return
+  return { response: { errors: [{ message: SIGN_IN_FAILED }] }, status: 401 }
+}
+
+/** Auth fields this file writes, besides the generated `User` type. */
+type AuthState = {
+  hash?: string
+  salt?: string
+  resetPasswordToken?: string | null
+  resetPasswordExpiration?: string | null
+  sessions?: { id: string }[] | null
+}
+
+/**
+ * A pending password-reset link stops working once the user proves they hold
+ * the account: on sign-in here, on a password change in `endOtherSessions`
+ * (N61). An old reset mail can't take the account over afterwards.
+ */
+const forgetResetToken: CollectionAfterLoginHook = async ({ req, user }) => {
+  const state = user as AuthState
+  if (!state.resetPasswordToken && !state.resetPasswordExpiration) return user
+  await req.payload.db.updateOne({
+    collection: USERS_COLLECTION_SLUG,
+    id: user.id,
+    data: { resetPasswordToken: null, resetPasswordExpiration: null },
+    req,
+  })
+  return user
+}
+
+/**
+ * A new password ends the sessions opened with the old one (N61): a reset is
+ * what someone does after a suspected theft, and a stolen session must not
+ * survive it. Payload's `reset-password` writes the user straight to the
+ * database after `beforeValidate` (with the new `hash`, and no
+ * `originalDoc`), then opens the new session: here every older one goes. A
+ * password change by the signed-in user keeps the session it was made from,
+ * and also voids a pending reset link.
+ */
+const endOtherSessions: CollectionBeforeValidateHook = ({ data, originalDoc, operation, req }) => {
+  if (operation !== 'update' || !data) return data
+  const state = data as AuthState & { password?: string }
+  if (!originalDoc && state.hash && state.salt) {
+    state.sessions = []
+    return data
+  }
+  if (!state.password || !originalDoc) return data
+  const current = (req.user as { _sid?: string } | null)?._sid
+  state.sessions = ((originalDoc as AuthState).sessions ?? []).filter(({ id }) => id === current)
+  state.resetPasswordToken = null
+  state.resetPasswordExpiration = null
+  return data
+}
+
 export const Users: CollectionConfig = {
   slug: USERS_COLLECTION_SLUG,
   admin: {
@@ -137,6 +211,11 @@ export const Users: CollectionConfig = {
     loginWithUsername: {
       allowEmailLogin: true,
     },
+    // No per-account lockout: five wrong passwords from anyone locked any
+    // account for ten minutes, renewably, and the lock message told which
+    // accounts exist (N60). Sign-ins are limited per client IP instead
+    // (`limitSignIns`).
+    maxLoginAttempts: 0,
   },
   access: {
     // Only RBAC super admins may open the Payload admin panel. This is
@@ -156,9 +235,12 @@ export const Users: CollectionConfig = {
     unlock: superAdminOnly,
   },
   hooks: {
-    beforeValidate: [sanitizePublicSignup],
+    beforeOperation: [limitSignIns],
+    beforeValidate: [sanitizePublicSignup, endOtherSessions],
     beforeChange: [protectPrivilegedFields],
     afterRead: [hidePrivateFields],
+    afterLogin: [forgetResetToken],
+    afterError: [sameSignInFailure],
     // Directory entry: display name, username and the museums of their work.
     afterChange: [searchSyncAfterChange('users')],
     afterDelete: [anonymiseAttemptsOfDeletedUser, searchSyncAfterDelete('users')],

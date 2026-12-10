@@ -11,6 +11,11 @@ import { call, Sandbox } from './helpers'
  * its email and username alike), so anyone can test whether a username or
  * email is registered, and 5 bad logins also reveal it by locking it.
  * Expected: one identical answer for unknown and existing accounts.
+ *
+ * Fixed (2026-12-10, maintainer's choice): one message for every failure, no
+ * per-account lockout (5 anonymous attempts locked any account: a free
+ * denial of service), and a per-IP limit on sign-ins instead. The last two
+ * cases cover those.
  */
 const sandbox = new Sandbox()
 afterAll(() => sandbox.cleanup())
@@ -41,5 +46,32 @@ describe('failed login answers', () => {
       body: { email: `missing-${user.email}`, password: 'nope' },
     })
     expect(message(registered)).toBe(message(unknown))
+  })
+
+  it('do not lock the account of somebody else', async () => {
+    const user = await sandbox.user('qa1210-lock')
+    const username = user.email.split('@')[0]
+    for (let i = 0; i < 6; i++) {
+      await call('POST', '/api/users/login', { body: { username, password: `wrong-${i}` } })
+    }
+    const owner = await call('POST', '/api/users/login', {
+      body: { username, password: 'Passw0rd!x' },
+    })
+    expect(owner.status).toBe(200)
+  })
+
+  it('are limited per client IP', async () => {
+    // One client, as the deploy's proxy reports it (the last forwarded hop).
+    const headers = { 'x-forwarded-for': `10.12.${Math.floor(Math.random() * 250)}.10` }
+    const statuses: number[] = []
+    for (let i = 0; i < 32; i++) {
+      const res = await call('POST', '/api/users/login', {
+        headers,
+        body: { username: `qa1210-nobody-${i}`, password: 'nope' },
+      })
+      statuses.push(res.status)
+    }
+    expect(statuses.slice(0, 30).every((status) => status === 401)).toBe(true)
+    expect(statuses.at(-1)).toBe(429)
   })
 })

@@ -11,6 +11,11 @@ import { call, Sandbox } from './helpers'
  * then rename a subject or change its Wikidata id for all museums
  * (docs/subjects-and-wikidata.md: "authors can't edit subjects themselves").
  * Expected: 403 for a user whose only museum is one they just created.
+ *
+ * Fixed (2026-12-10, maintainer's choice): only super admins open museums
+ * (N15) and only super admins edit subjects. The spec now checks both: the
+ * sign-up can't open a museum, and even a director appointed by a super
+ * admin can't rename a global subject.
  */
 const sandbox = new Sandbox()
 const museums: string[] = []
@@ -32,8 +37,16 @@ describe('editing a global subject', () => {
     expect(made.status).toBe(201)
     subject = made.json.doc.id as string
 
-    const museum = await call('POST', '/api/museums', {
-      token: attacker.token,
+    const body = {
+      name: `qa-${Math.random().toString(36).slice(2, 8)}`,
+      shortDescription: 'qa',
+      ticketInfo: { label: 'Tickets' },
+      location: { address: 'Via QA 1', city: 'Bologna', latlng: [11.34, 44.49] },
+    }
+    const selfMade = await call('POST', '/api/museums', { token: attacker.token, body })
+    expect(selfMade.status).toBe(403)
+
+    const museum = await sandbox.createMuseum(attacker, {
       body: {
         name: `qa-${Math.random().toString(36).slice(2, 8)}`,
         shortDescription: 'qa',

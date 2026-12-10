@@ -1,5 +1,5 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { ensureContentAudioVariantIndex } from './lib/content-audio-index'
+import { upgradeIndexes } from './lib/index-upgrades'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { hardenInternalCollections } from '@/access/internalCollections'
@@ -90,7 +90,14 @@ const localizationConfig: LocalizationConfig = {
 
 const config = buildConfig({
   graphQL: { validationRules: () => [depthLimitRule] },
-  onInit: ensureContentAudioVariantIndex,
+  onInit: upgradeIndexes,
+  // Largest file an upload over HTTP may carry, for every collection alike
+  // (Payload has no per-collection cap): pictures are a few MB, models well
+  // under this. Bigger ones are cut off while streaming with a 413 (N12): the
+  // deploy folder's quota is small, and an uploader can't delete their files.
+  // Server-side writes (Mint models, read-aloud audio) use the Local API and
+  // are not limited here.
+  upload: { limits: { fileSize: 50 * 1024 * 1024 }, abortOnLimit: true },
   endpoints: mintEndpoints,
   localization: localizationConfig,
   admin: {

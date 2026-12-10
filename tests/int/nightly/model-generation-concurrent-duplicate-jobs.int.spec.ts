@@ -23,8 +23,7 @@ const museums: string[] = []
 let owner: Account
 beforeAll(async () => {
   owner = await sandbox.user('owner')
-  const res = await call('POST', '/api/museums', {
-    token: owner.token,
+  const res = await sandbox.createMuseum(owner, {
     body: {
       name: `qa-${Math.random().toString(36).slice(2, 8)}`,
       shortDescription: 'qa',

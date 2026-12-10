@@ -27,8 +27,7 @@ const fresh = () => Math.random().toString(36).slice(2, 9)
 describe('deleting a museum', () => {
   it('removes its memberships and the staff status they gave', async () => {
     const [director, curator] = await Promise.all([sandbox.user('dir'), sandbox.user('cur')])
-    const created = await call('POST', '/api/museums', {
-      token: director.token,
+    const created = await sandbox.createMuseum(director, {
       body: {
         name: `qa1202-${fresh()}`,
         shortDescription: 'qa',

@@ -19,7 +19,8 @@ import { BASE, call, Sandbox, type Account } from './helpers'
  * Expected: every one of them behaves as for an unknown tour (404 / 'invalid').
  */
 const sandbox = new Sandbox()
-afterAll(() => sandbox.cleanup())
+// Many tours, contents and questions to delete: more than the default 10 s.
+afterAll(() => sandbox.cleanup(), 60_000)
 
 const secret = () => process.env.PAYLOAD_SECRET ?? ''
 

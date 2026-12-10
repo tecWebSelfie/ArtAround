@@ -37,8 +37,7 @@ describe('museum map with a schema-invalid door', () => {
       Object.values(m.map?.nodes ?? {}).some((node) => node.type === 'door'),
     )
     if (!donor?.map) throw new Error('no seeded museum with a door')
-    const created = await call('POST', '/api/museums', {
-      token: director.token,
+    const created = await sandbox.createMuseum(director, {
       body: {
         name: `qa1203b-${Math.random().toString(36).slice(2, 8)}`,
         shortDescription: 'qa',

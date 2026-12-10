@@ -3,11 +3,17 @@ import { BackButton } from '@/components/navigation/BackButton'
 import { MuseumCreateForm } from '@/components/editing/forms/MuseumCreateForm'
 import { requireUser } from '@/lib/session'
 import { Container } from '@mantine/core'
+import { notFound } from 'next/navigation'
 
-/** Any signed-in user may open a museum and becomes its director. */
+/**
+ * A super admin opens a museum here and becomes its director (then appoints
+ * staff). Nobody else may create one (`Museums` access, N15): for them the
+ * page does not exist.
+ */
 export default async function NewMuseumPage({ params }: PageProps<'/[lng]/museum/new'>) {
   const { lng } = await params
-  await requireUser(lng, `/${lng}/museum/new`)
+  const user = await requireUser(lng, `/${lng}/museum/new`)
+  if (!user.isSuperAdmin) notFound()
   // Up a level: back where the visitor came from, else the navigator.
   // Cancel leaves for the same place.
   const upHref = `/${lng}/navigator` as Route

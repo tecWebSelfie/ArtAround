@@ -2,6 +2,7 @@ import { APIError, type CollectionBeforeOperationHook, type Config } from 'paylo
 
 import { isSuperAdmin } from '@/access/museumRoles'
 import { serverOwnedFields } from '@/hooks/serverOwnedFields'
+import { wrongTypedField } from '@/lib/field-value-types'
 
 /**
  * Guards every collection needs against hostile REST input, installed once on
@@ -23,6 +24,19 @@ const objectBodyOnly: CollectionBeforeOperationHook = ({ args, operation }) => {
   if (data !== undefined && (data === null || typeof data !== 'object' || Array.isArray(data))) {
     throw new APIError('The request body must be an object.', 400)
   }
+  return args
+}
+
+/**
+ * A value of the wrong type for its field (`title: {a: 1}`, `price: "abc"`)
+ * reached Payload's casts and hooks before its validation and answered a bare
+ * 500 (N13, N80): it is a 400 naming the field. REST and GraphQL writes only;
+ * the app's own Local API writes are trusted.
+ */
+const typedValuesOnly: CollectionBeforeOperationHook = ({ args, collection, operation, req }) => {
+  if (!WRITES.has(operation) || req.payloadAPI === 'local') return args
+  const field = wrongTypedField(collection.fields, (args as { data?: unknown }).data)
+  if (field) throw new APIError(`The value of ${field} has the wrong type.`, 400, null, true)
   return args
 }
 
@@ -50,6 +64,7 @@ export const requestGuardsPlugin = (config: Config): Config => ({
       ...collection.hooks,
       beforeOperation: [
         objectBodyOnly,
+        typedValuesOnly,
         localeAllForSuperAdmins,
         ...(collection.hooks?.beforeOperation ?? []),
       ],
