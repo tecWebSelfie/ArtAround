@@ -99,8 +99,22 @@ export const OwnerWithLockedContents: Story = {
   },
 }
 
+// Regression: an anonymous visitor's "Replace the paid contents" used to point
+// at sign-in with `next` set to this tour, so after signing in they came back
+// to the original (its editor, for its author) instead of their own copy. It
+// must open the copy editor, which asks for sign-in and keeps the intent.
 export const AnonymousWithLockedContents: Story = {
   args: { price: 450, lockedContentIds: [lockedId], isSignedIn: false },
+  play: async ({ canvasElement }) => {
+    const body = canvasElement.ownerDocument.body
+    await userEvent.click(await within(body).findByRole('button', { name: /Unlock for/ }))
+    await expect(
+      within(body).findByRole('link', { name: /Sign in to buy/ }),
+    ).resolves.toHaveAttribute('href', `/en/login?next=/en/tour/${mockTourWithContents.id}`)
+    await expect(
+      within(body).findByRole('link', { name: /Replace the paid contents/ }),
+    ).resolves.toHaveAttribute('href', `/en/tour/new?from=${mockTourWithContents.id}`)
+  },
 }
 
 // Everything the overview can show: cover, museum, estimates, access, quiz, rating.
