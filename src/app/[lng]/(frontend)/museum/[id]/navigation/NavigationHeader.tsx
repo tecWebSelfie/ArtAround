@@ -6,6 +6,7 @@ import { formatUnit } from '@/lib/duration'
 import { roomAt, type MuseumRooms } from '@/lib/museum-rooms'
 import { readingMinutes } from '@/lib/tour-summary'
 import { tourHasQuiz as hasQuiz } from '@/lib/tour-navigation'
+import { tourStartPath } from '@/lib/tour-routes'
 import { GroupBadge } from '@/components/group/GroupBadge'
 import { X } from 'lucide-react'
 import type { Route } from 'next'
@@ -50,9 +51,13 @@ export function NavigationHeader({
   const position = useTourPosition(tour, step, rooms, stopObjectId)
   // The X leaves the map for the page the visit was opened from (the tour's
   // start page or page, the museum, a search…), skipping the map's own
-  // history entries; with none (a QR code, a shared link) it opens the tour's
-  // page, or the museum's in a free visit (`useUpNavigation`).
-  const leaveHref = (tour ? `/${lng}/tour/${tour.id}` : `/${lng}/museum/${museumId}`) as Route
+  // history entries; with none (a QR code, a shared link) it opens the
+  // visit's home, the tour's start page (resume, lead or join a group, Back
+  // up to the tour's page), or the museum's page in a free visit
+  // (`useUpNavigation`).
+  const leaveHref = tour
+    ? tourStartPath(lng, museumId, tour.id)
+    : (`/${lng}/museum/${museumId}` as Route)
   const leave = useUpNavigation(leaveHref)
   return (
     // Top padding (and the notch's inset): the title no longer touches the

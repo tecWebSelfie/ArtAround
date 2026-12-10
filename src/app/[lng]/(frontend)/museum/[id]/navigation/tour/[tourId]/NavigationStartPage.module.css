@@ -5,7 +5,7 @@
  * its panel, Mantine Button's own internal parts (`.mantine-Button-inner`),
  * and a short-viewport query that tightens the whole page. Chosen in live
  * mode: a full-height column (title, cover, then the two ways in and the
- * join form), Start Tour as a tinted panel framed by the shared tour
+ * join form, centred together under Back), Start Tour as a tinted panel framed by the shared tour
  * gradient with a solid chip riding its rim, "Lead the group" matched to it.
  */
 
@@ -21,15 +21,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--mantine-spacing-xl);
+  /* Between Back, the identity and the controls: grows with the screen's
+     height, so a tall phone isn't left with one big hole above the title
+     and a small one doesn't scroll. */
+  gap: clamp(var(--mantine-spacing-lg), 4svh, var(--mantine-spacing-xl));
   padding: var(--mantine-spacing-lg) var(--mantine-spacing-md)
     calc(var(--mantine-spacing-lg) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
 
 .identity {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,11 +39,12 @@
      title at a single point and 16px (then 20px) read as glued. */
   gap: 1.5rem;
   max-width: 24rem;
-  /* Title and cover sit centred in the space over the dock, a touch above
-     where an even split would put them: clear of the
-     controls, yet not reaching the museum badge in the top corner. svh as
-     .root's min-height above: never grown by the URL-bar collapse. */
-  padding-top: 7svh;
+  /* Identity and controls are one block centred in the height left under
+     Back (this auto margin and .controls' one), on every form factor. It
+     used to fill that height and centre the title and cover inside it,
+     with the controls pinned to the bottom: a tall phone opened with a
+     wide empty band above the title. */
+  margin-top: auto;
 
   /* The page's one heading: a step past Mantine's h2 and heavier, in the
      full text colour, so it reads as the tour's name and not as a label. */
@@ -57,8 +59,13 @@
 
 .cover {
   position: relative;
-  width: min(58vw, 15rem);
-  aspect-ratio: 1;
+  /* An explicit side for both axes, not `aspect-ratio`: as a flex item its
+     automatic minimum height followed the picture's own proportions, so a
+     portrait cover stretched the circle into an oval. svh caps it on short
+     screens (svh as .root's min-height: never grown by the URL bar). */
+  --cover-size: min(58vw, 15rem, 32svh);
+  width: var(--cover-size);
+  height: var(--cover-size);
   flex: none;
   border-radius: 50%;
   box-shadow: 0 14px 30px -18px rgb(0 0 0 / 0.55);
@@ -88,6 +95,8 @@
 .controls {
   width: 100%;
   max-width: 24rem;
+  /* Closes the centred block (see .identity's margin-top). */
+  margin-bottom: auto;
   display: flex;
   flex-direction: column;
   gap: var(--mantine-spacing-md);
@@ -291,19 +300,9 @@
   }
 }
 
-@media (min-width: 62em) {
-  .root {
-    justify-content: center;
-  }
-
-  .identity {
-    flex: none;
-  }
-}
-
 /* A short viewport (a small phone, or the browser chrome eating into a
    tall one): everything must still fit without scrolling, so the rhythm
-   tightens and the cover gives up the room first. */
+   tightens (the cover already shrinks with the height, see .cover). */
 @media (max-height: 620px) {
   .root {
     gap: var(--mantine-spacing-md);
@@ -311,9 +310,5 @@
 
   .identity {
     gap: var(--mantine-spacing-sm);
-  }
-
-  .cover {
-    width: min(42vw, 11rem);
   }
 }

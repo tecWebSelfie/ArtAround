@@ -177,4 +177,17 @@ test.describe('Back navigation', () => {
     await page.getByRole('link', { name: 'Back', exact: true }).click()
     await expect(page).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })
   })
+
+  // With no earlier page of the app (a QR code, a shared link), the X opens
+  // the visit's home, the tour's start page, whose Back leads up from there.
+  test('a tour map opened from outside leaves for its start page', async ({ context }) => {
+    const { museumId, tourId, url } = requireTourFixture()
+    test.setTimeout(180_000)
+    const page = await context.newPage()
+    await page.goto(url, { timeout: 120_000 })
+    await page.getByRole('link', { name: 'Leave the tour' }).click()
+    await expect(page).toHaveURL(`${origin}/en/museum/${museumId}/navigation/tour/${tourId}`, {
+      timeout: 60_000,
+    })
+  })
 })

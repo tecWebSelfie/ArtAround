@@ -155,7 +155,8 @@ column at 75rem with the stepper centered. Spotlight opens with mod+K or `/`.
 The site header hides on map URLs but stays on a tour's start page.
 The map header's X (in a tour and in a free visit) is therefore the way out:
 it walks the tab's history back to the page the visit was opened from,
-skipping the map's own entries, else opens the tour's (or museum's) page.
+skipping the map's own entries, else opens the tour's start page (the museum's
+page in a free visit).
 `BackButton` skips map entries the same way, so X and Back never loop
 (`src/components/navigation/use-up-navigation.ts`).
 
