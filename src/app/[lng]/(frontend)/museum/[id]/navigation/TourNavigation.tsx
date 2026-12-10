@@ -77,6 +77,13 @@ const sideColumn = () =>
   document.documentElement.dataset.navLayout === 'panel' &&
   window.matchMedia(`(min-width: ${DOCKED_PANEL_FROM})`).matches
 
+/** Of two elements, the one whose bottom edge is lower on screen (an empty one counts as absent). */
+function lowest(a: HTMLElement | null, b: HTMLElement | null) {
+  const bottom = (element: HTMLElement | null) =>
+    element?.offsetHeight ? element.getBoundingClientRect().bottom : -Infinity
+  return bottom(a) >= bottom(b) ? a : b
+}
+
 /** The tour (with its cursor) the map follows, or free navigation of the museum. */
 export type NavigationPageScope =
   { kind: 'tour'; tour: Tour; step: number } | { kind: 'free'; museumId: string }
@@ -178,7 +185,9 @@ export const TourNavigationPage = ({
     () => ({
       // In the desktop `panel` composition the header is a column on the
       // left, not a band across the top (navigation-desktop.module.css).
-      top: () => (topRow.current?.offsetHeight || sideColumn() ? topRow.current : header.current),
+      // Otherwise whichever reaches lower: the top row under the header
+      // (phones), or the header beside a top row risen into its corner.
+      top: () => (sideColumn() ? topRow.current : lowest(topRow.current, header.current)),
       bottom: controlsRow,
       right: dockedPanel,
       left: () => (sideColumn() ? header.current : null),

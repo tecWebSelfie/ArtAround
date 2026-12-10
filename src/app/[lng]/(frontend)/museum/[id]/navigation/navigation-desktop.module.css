@@ -14,8 +14,8 @@
  *
  * - `cards` (default): the tour card centred at the top, the directions
  *   card centred at the bottom, the map's tools in the corners;
- * - `panel`: both cards stacked in one column at the top left (the
- *   directions of map apps' side panels), the map's tools beside it.
+ * - `panel`: a classic full-height side panel on the left (the tour over
+ *   the directions, as map apps' directions panels), the map's tools beside it.
  *
  * Contextual content docks as a panel on the right in both, leaving the map
  * visible and draggable between.
@@ -112,46 +112,62 @@
   }
 
   /*
-   * `panel`: one column at the top left, the tour card over the directions
-   * card, joined as one panel; the map and its tools take the rest.
+   * `panel`: a classic side panel, full height on the left edge (map apps'
+   * directions panel): the tour on top, the directions under it filling the
+   * rest; the map and its tools take the rest of the screen.
    */
   :root[data-nav-layout='panel'] {
     .header,
     .footer {
+      left: 0;
       right: auto;
-      width: calc(var(--nav-side-width) + var(--nav-gap));
+      width: var(--nav-side-width);
+      padding: 0;
     }
 
-    /* Same inset as the footer below (left gap only), so both cards are one width. */
-    .header {
-      padding-right: 0;
+    .header .card,
+    .footer .card {
+      border: 0;
+      border-right: 1px solid var(--mantine-color-default-border);
+      border-radius: 0;
+      box-shadow: var(--mantine-shadow-md);
     }
 
     .header .card {
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      border-bottom-style: dashed;
+      border-bottom: 1px solid var(--mantine-color-default-border);
+      box-shadow: none;
     }
 
-    /* Right under the tour card, not at the screen's bottom. */
+    /* Right under the tour, down to the screen's bottom edge. */
     .footer {
       top: var(--navigation-header-height, 7rem);
-      bottom: auto;
-      padding: 0 0 0 var(--nav-gap);
+      bottom: 0;
+      height: auto;
     }
 
     .footer .card {
-      border-top: 0;
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-      max-height: calc(100dvh - var(--navigation-header-height, 7rem) - var(--nav-gap));
+      height: 100%;
       overflow-y: auto;
     }
 
-    /* The overlay starts beside the column, from the top of the screen. */
+    /* The overlay starts beside the panel, from the top of the screen. */
     .overlay {
       top: 0;
-      left: calc(var(--nav-side-width) + var(--nav-gap));
+      left: var(--nav-side-width);
+    }
+  }
+
+  /*
+   * `cards` on a screen wide enough: the overlay's top row (map view) rises
+   * into the free corner beside the centred tour card instead of waiting
+   * under it. The header card is at most 48rem, so from 75em both corners
+   * hold the row's controls.
+   */
+  @media (min-width: 75em) {
+    :root:not([data-nav-layout='panel']) .topRow {
+      margin-top: calc(-1 * var(--navigation-header-height, 7rem));
+      /* Its own height, not the track stretched by the negative margin. */
+      align-self: start;
     }
   }
 

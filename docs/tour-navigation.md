@@ -70,7 +70,9 @@ and cached build artifacts are not reliable handoff state.
   my position"). A resized canvas reframes until the visitor moves the
   camera. The avatar stands on a museum-colored "you are here" disc and ring
   drawn over everything (`HereRing`, fainter for the ghost) and its label sits
-  above the service markers (`AVATAR_LABEL_Z_RANGE`). The flag carries the
+  above the service markers (`AVATAR_LABEL_Z_RANGE`). Zoomed out, room names
+  that would overlap another label or a marker badge fade out
+  (`MapLabelDeclutter`). The flag carries the
   destination's name ("Stop 2 · …" for the tour's next stop).
 - Pinned at the destination itself (a QR scanned at the next stop, or a link
   whose `at` is that stop): the directions say "You are at …" instead of
@@ -156,8 +158,9 @@ modals (`NavigationModal`) dock as a right-side panel between the header (its he
 published as `--navigation-header-height` by `TourNavigation`) and the navigation bar,
 with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
 draggable. Header and directions are floating cards over a full-bleed map
-(`navigation-desktop.module.css`): centred (`cards`) or stacked as a left
-column (`panel`), picked for now with the temporary `DesktopLayoutSwitch`
+(`navigation-desktop.module.css`): centred (`cards`, the map's 3D/2D switch
+risen into the corner beside the tour card from 75em) or a classic
+full-height side panel on the left (`panel`), picked for now with the temporary `DesktopLayoutSwitch`
 (`data-nav-layout` on the root, stored per browser). Spotlight opens with
 mod+K or `/`.
 The site header hides on map URLs but stays on a tour's start page.

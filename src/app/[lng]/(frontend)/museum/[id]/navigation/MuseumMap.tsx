@@ -3,7 +3,12 @@
 import { Avatar, AVATAR_FACE_HEIGHT } from '@/components/pascal/Avatar'
 import { useWalkTo } from '@/components/pascal/use-walk-to'
 import { MapViewer } from '@/components/pascal/MapViewer'
-import { AVATAR_LABEL_Z_RANGE, MapLabel, RoomLabels } from '@/components/pascal/RoomLabels'
+import {
+  AVATAR_LABEL_Z_RANGE,
+  MapLabel,
+  MapLabelDeclutter,
+  RoomLabels,
+} from '@/components/pascal/RoomLabels'
 import { collectMuseumMarkers, placedEntrances } from '@/lib/pascal/museum-plugin/markers-in-map'
 import { museumNavigationPath, objectNavigationPoint } from '@/lib/pascal/navigation'
 import { museumObjectId, type NavigationDestination } from '@/lib/tour-navigation'
@@ -337,6 +342,8 @@ export function MuseumMap({
       {route && <FrameJourney route={route} overlays={overlays} framing={framing} />}
       {/* Room names over the plan, once the scene (and its zones) is ready. */}
       {ready && <RoomLabels />}
+      {/* Zoomed out, room names that would pile onto other labels fade out. */}
+      <MapLabelDeclutter />
       {route?.end && (
         // The flag marks the chosen destination (object, service, or exit).
         <group position={route.end}>
@@ -350,6 +357,7 @@ export function MuseumMap({
             <MapLabel
               position={[0, DESTINATION_LABEL_HEIGHT, 0]}
               className="max-w-[12rem] truncate text-(--mantine-color-text)"
+              priority="fixed"
             >
               {destinationLabel}
             </MapLabel>
@@ -463,6 +471,7 @@ function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; gh
         position={[0, AVATAR_FACE_HEIGHT + AVATAR_LABEL_GAP, 0]}
         className="text-[light-dark(var(--mantine-color-museum-8),var(--mantine-color-museum-4))]"
         zIndexRange={AVATAR_LABEL_Z_RANGE}
+        priority="fixed"
       >
         {label}
       </MapLabel>

@@ -44,6 +44,7 @@ import { GpsSimulator } from './GpsSimulator'
 import type { useGpsFix } from './gps-source'
 import type { useCompass } from './compass-source'
 import { DesktopLayoutSwitch } from './DesktopLayoutSwitch'
+import desktopClasses from './navigation-desktop.module.css'
 
 /** How the camera frames the journey: the visitor's start, or the whole route. */
 export type MapFraming = 'start' | 'route'
@@ -186,7 +187,8 @@ export function NavigationControls({
           map space beside it stays draggable. */}
         <div
           ref={topRowRef}
-          className="pointer-events-none flex min-w-0 items-center gap-2 [@container(max-height:8rem)]:*:hidden"
+          // `topRow`: on a wide desktop it rises beside the centred tour card.
+          className={`pointer-events-none flex min-w-0 items-center gap-2 [@container(max-height:8rem)]:*:hidden ${desktopClasses.topRow}`}
         >
           {planAvailable && (
             <SegmentedControl
