@@ -2,6 +2,7 @@
 
 import { GHOST_OPACITY } from './Avatar'
 import { isDoorNode, isDoorOpen } from '@/lib/pascal/doors'
+import { planAzimuth } from '@/lib/pascal/journey-view'
 import { groundLevelId } from '@/lib/pascal/museum-plugin/marker-hierarchy'
 import { museumObjectId } from '@/lib/tour-navigation'
 import { DEFAULT_PRIMARY } from '@/theme'
@@ -9,7 +10,7 @@ import { Box, Loader, useMantineTheme } from '@mantine/core'
 import { type AnyNode, useScene } from '@pascal-app/core'
 import { DoorClosed, Flag, PersonStanding, type LucideIcon } from 'lucide-react'
 import type { Vec3 } from 'navcat'
-import { lazy, Suspense, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
@@ -48,6 +49,7 @@ export function MuseumFloorplan({
   estimated = false,
   catalog,
   roots,
+  onTurn,
 }: {
   /** The tour's works: their photos become the round pictures. */
   catalog: readonly { id: string; thumbnail?: string | null }[]
@@ -65,6 +67,12 @@ export function MuseumFloorplan({
    * holds this map (`MapViewer` loads it), not the museum seen before.
    */
   roots: readonly string[]
+  /**
+   * The plan as turned on screen, as a camera azimuth (`planAzimuth`): on
+   * opening (north-up) and whenever the visitor turns it (Pascal's
+   * right-button drag), so the GPS simulator's stick follows the plan.
+   */
+  onTurn?: (azimuth: number) => void
 }) {
   // The museum's primary (blue, or the museum's own in museum mode).
   const color = useMantineTheme().colors.museum?.[6] ?? DEFAULT_PRIMARY[6]
@@ -110,6 +118,7 @@ export function MuseumFloorplan({
             path={path}
             estimated={estimated}
             color={color}
+            onTurn={onTurn}
           />
         </Suspense>
       ) : (
@@ -186,7 +195,9 @@ const WALL_COLOR = '#3d4652'
  * layer draws over the plan). A MutationObserver attaches it once the plan's
  * SVG appears (possibly after this layer's first commit, e.g. once the plan
  * has measured itself), again when the plan rebuilds it, and keeps it last,
- * so a group Pascal adds later never ends up over the layer.
+ * so a group Pascal adds later never ends up over the layer. The same
+ * observer watches the scene group's `transform`, which Pascal rewrites as
+ * the plan is turned, and reports the turn (`onTurn`).
  */
 function PlanLayer({
   frame,
@@ -196,6 +207,7 @@ function PlanLayer({
   path,
   estimated,
   color,
+  onTurn,
 }: {
   frame: React.RefObject<HTMLDivElement | null>
   works: Work[]
@@ -204,7 +216,13 @@ function PlanLayer({
   path: Vec3[] | null
   estimated: boolean
   color: string
+  onTurn?: (azimuth: number) => void
 }) {
+  // The latest callback, read by the observer (which is set up once).
+  const turned = useRef(onTurn)
+  useEffect(() => {
+    turned.current = onTurn
+  }, [onTurn])
   const [layer] = useState(() => document.createElementNS('http://www.w3.org/2000/svg', 'g'))
   useLayoutEffect(() => {
     const root = frame.current
@@ -214,13 +232,23 @@ function PlanLayer({
     // layer itself, which changes on every step the visitor takes.
     const attach = (records: MutationRecord[] = []) => {
       if (records.length && records.every((record) => layer.contains(record.target))) return
-      const scene = root.querySelector('svg[data-floorplan-preview] > g')
+      const scene = root.querySelector<SVGGElement>('svg[data-floorplan-preview] > g')
+      if (!scene) return
       // A no-op once in place, so the observer's own mutation doesn't loop.
-      if (scene && scene.lastChild !== layer) scene.appendChild(layer)
+      if (scene.lastChild !== layer) scene.appendChild(layer)
+      // The layer draws world x/z in this group, so its screen matrix is how
+      // the plan is turned (absent where SVG isn't laid out, e.g. jsdom).
+      const matrix = scene.getCTM?.()
+      if (matrix) turned.current?.(planAzimuth(matrix))
     }
     attach()
     const observer = new MutationObserver(attach)
-    observer.observe(root, { childList: true, subtree: true })
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['transform'],
+    })
     return () => {
       observer.disconnect()
       layer.remove()

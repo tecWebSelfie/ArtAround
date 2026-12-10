@@ -199,12 +199,12 @@ export function NavigationControls({
           <div className="justify-self-start">
             <GpsSimulator
               onMove={(right, up) => {
-                // The stick points on screen; the walk follows the map as the
-                // visitor turned it. The 2D plan opens north-up (Pascal's
-                // `FloorplanPreview`; only a right-button drag turns it, and
-                // it reports no rotation unsynchronized), so there up is north.
+                // The stick points on screen; the walk follows the map shown
+                // (the model or the plan) as the visitor turned it.
                 const azimuth =
-                  sensors.settings.mapView === '2d' && planAvailable ? 0 : mapCamera.azimuth
+                  sensors.settings.mapView === '2d' && planAvailable
+                    ? mapCamera.plan
+                    : mapCamera.azimuth
                 const { east, north } = screenToPlan(right, up, azimuth)
                 const walked = sensors.walk(east, north)
                 sensors.gps.move(walked.east, walked.north)

@@ -2,6 +2,7 @@ import { PerspectiveCamera, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import {
   journeyView,
+  planAzimuth,
   screenToPlan,
   type JourneyViewInput,
   type Point3,
@@ -130,6 +131,42 @@ describe('screenToPlan', () => {
         const length = Math.hypot(dx, dy)
         expect(dx / length).toBeCloseTo(right, 1)
         expect(dy / length).toBeCloseTo(up, 1)
+      }
+    }
+  })
+})
+
+/**
+ * On the 2D plan the visitor can turn the drawing (Pascal's right-button
+ * drag): the stick must follow the plan as drawn there too. The plan's scene
+ * group maps world x/z to screen through an SVG matrix (a rotation, scaled
+ * by the viewBox); `planAzimuth` reads it as a camera azimuth.
+ */
+describe('planAzimuth', () => {
+  it('walks the way the pushed direction points on the turned plan', () => {
+    for (const degrees of [0, 30, 90, 180, -135]) {
+      const turn = (degrees * Math.PI) / 180
+      const scale = 0.04
+      // SVG's rotate(θ), scaled: [a b c d] = [cos sin −sin cos].
+      const m = {
+        a: scale * Math.cos(turn),
+        b: scale * Math.sin(turn),
+        c: -scale * Math.sin(turn),
+        d: scale * Math.cos(turn),
+      }
+      for (const [right, up] of [
+        [1, 0],
+        [0, 1],
+        [-0.6, -0.8],
+      ] as const) {
+        const { east, north } = screenToPlan(right, up, planAzimuth(m))
+        // The plan draws world x across and z down (north is −z).
+        const x = east
+        const y = -north
+        const screenX = m.a * x + m.c * y
+        const screenY = m.b * x + m.d * y
+        expect(screenX / scale).toBeCloseTo(right, 6)
+        expect(-screenY / scale).toBeCloseTo(up, 6)
       }
     }
   })

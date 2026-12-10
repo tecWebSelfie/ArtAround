@@ -121,3 +121,14 @@ export function screenToPlan(right: number, up: number, azimuth: number) {
   const cos = Math.cos(azimuth)
   return { east: right * cos - up * sin, north: right * sin + up * cos }
 }
+
+/**
+ * The camera azimuth equivalent to how the 2D plan is turned on screen, for
+ * `screenToPlan`. `matrix` is the screen matrix of a group drawing world x/z
+ * as SVG x/y (`getCTM()` of the plan's scene group): a rotation scaled
+ * uniformly by the viewBox, so its angle is atan2(b, a). An SVG rotate(θ)
+ * shows the plan as a camera at azimuth θ shows the model (both 0 north-up).
+ */
+export function planAzimuth(matrix: { a: number; b: number }) {
+  return Math.atan2(matrix.b, matrix.a)
+}
