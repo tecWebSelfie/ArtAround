@@ -2,8 +2,9 @@
  * Wikidata, the universal identifiers of works, artists, styles and events
  * (requirement 5 of `docs/plan/requisiti-18-33.md`). Objects and subjects
  * store a Q-id (`wikidataId`) beside their own Payload id; nothing else is
- * kept from Wikidata but what the app shows (names, descriptions) and the
- * links it follows (author, movement, events), so other identifiers (ULAN,
+ * kept from Wikidata but what the app shows (names, descriptions, a subject's
+ * Commons image name) and the links it follows (author, movement, events),
+ * so other identifiers (ULAN,
  * AAT, VIAF) stay one request away instead of being copied.
  *
  * Plain `fetch` on the public API (`wbsearchentities`, `wbgetentities`); the
@@ -40,7 +41,14 @@ export type WikidataSearchResult = {
   match?: string
 }
 
-type Snak = { datavalue?: { value?: { id?: string; amount?: string; unit?: string } } }
+/**
+ * A statement's value: `{ id }` for an item, `{ amount, unit }` for a
+ * quantity, the file name for a Commons image (P18).
+ */
+type Snak = { datavalue?: { value?: { id?: string; amount?: string; unit?: string } | string } }
+
+/** image: the subject's picture on Wikimedia Commons (a portrait, for a person). */
+export const IMAGE_PROPERTY = 'P18'
 export type WikidataEntity = {
   id: string
   labels?: Record<string, { value: string }>
@@ -148,8 +156,22 @@ export async function getWikidataEntities(
 export function claimIds(entity: WikidataEntity, property: string): string[] {
   return (entity.claims?.[property] ?? [])
     .filter((claim) => claim.rank !== 'deprecated')
-    .map((claim) => claim.mainsnak?.datavalue?.value?.id)
+    .map((claim) => {
+      const value = claim.mainsnak?.datavalue?.value
+      return value && typeof value === 'object' ? value.id : undefined
+    })
     .filter((id): id is string => typeof id === 'string' && WIKIDATA_ID.test(id))
+}
+
+/**
+ * The Commons file of the item's image (P18): the preferred statement, else
+ * the first that isn't deprecated. Undefined when it has none.
+ */
+export function imageFile(entity: WikidataEntity): string | undefined {
+  const claims = (entity.claims?.[IMAGE_PROPERTY] ?? []).filter((c) => c.rank !== 'deprecated')
+  const claim = claims.find((c) => c.rank === 'preferred') ?? claims[0]
+  const value = claim?.mainsnak?.datavalue?.value
+  return typeof value === 'string' && value.trim() ? value : undefined
 }
 
 /** Label and description per language, for the languages Wikidata has. */

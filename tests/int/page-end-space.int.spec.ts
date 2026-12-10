@@ -23,7 +23,7 @@ const PAGES = [
   'object/[id]/page.tsx',
   'museum/[id]/(details)/MuseumPage.tsx',
   'user/[id]/UserPage.tsx',
-  'subject/[id]/page.tsx',
+  'subject/[id]/SubjectLayout.tsx',
   'my-museums/page.tsx',
   'search/tours/page.tsx',
   'search/objects/page.tsx',

@@ -7,7 +7,8 @@
  * For each demo work: its own item, then the items its author (P170),
  * movement (P135) and event (P793) statements point to; labels and
  * descriptions in the app's languages, and only the statements the import
- * follows. Run it again after adding a demo work or a language:
+ * reads (those links and the subjects' P18 image). Run it again after adding
+ * a demo work or a language:
  *
  *   pnpm exec tsx scripts/snapshot-wikidata.ts
  */
@@ -16,6 +17,8 @@ import i18nConfig from '../i18n.config'
 import {
   claimIds,
   getWikidataEntities,
+  IMAGE_PROPERTY,
+  imageFile,
   SUBJECT_PROPERTIES,
   type WikidataEntity,
 } from '../src/lib/wikidata'
@@ -32,21 +35,26 @@ const texts = (values: WikidataEntity['labels']) =>
 
 /** The entity as the import reads it: no other statements, references or qualifiers. */
 function trim(entity: WikidataEntity & { redirects?: unknown }) {
-  const claims = Object.fromEntries(
+  const claims: NonNullable<WikidataEntity['claims']> = Object.fromEntries(
     PROPERTIES.flatMap((property) =>
       entity.claims?.[property]
         ? [
             [
               property,
-              entity.claims[property].map(({ mainsnak, rank }) => ({
-                mainsnak: { datavalue: { value: { id: mainsnak?.datavalue?.value?.id } } },
-                rank,
-              })),
+              // Item statements: their value is `{ id }`.
+              entity.claims[property].map(({ mainsnak, rank }) => {
+                const value = mainsnak?.datavalue?.value
+                const id = value && typeof value === 'object' ? value.id : undefined
+                return { mainsnak: { datavalue: { value: { id } } }, rank }
+              }),
             ],
           ]
         : [],
     ),
   )
+  // The subject's Commons image (P18), a file name: kept as the import reads it.
+  const image = imageFile(entity)
+  if (image) claims[IMAGE_PROPERTY] = [{ mainsnak: { datavalue: { value: image } } }]
   return {
     id: entity.id,
     labels: texts(entity.labels),
