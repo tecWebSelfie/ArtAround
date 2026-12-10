@@ -54,7 +54,6 @@ import type { NavigationTourSummary } from './TourNavigationShell'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { mapCamera } from './map-camera'
 
 /** Mantine's `md`, where contextual modals dock as a side panel (navigation-desktop.module.css). */
 const DOCKED_PANEL_FROM = '62em'
@@ -286,8 +285,6 @@ export const TourNavigationPage = ({
               estimated={route?.confirmed === false}
               catalog={catalog}
               roots={museumMap.parsed.rootNodeIds}
-              // Turning the plan turns the simulator's stick with it.
-              onTurn={turnPlan}
             />
           )
         }
@@ -472,9 +469,4 @@ function QuizAction({ tour, step }: { tour: Tour; step: number }) {
       {t('Take the quiz')}
     </Button>
   )
-}
-
-/** Where `MuseumFloorplan` reports its turn: read by the simulator's stick. */
-function turnPlan(azimuth: number) {
-  mapCamera.plan = azimuth
 }

@@ -108,26 +108,19 @@ export function journeyView({
 
 /**
  * A push in screen directions (`right`, `up`) as a walk on the plan (`east`,
- * `north`; north is −z), for a camera at `azimuth` (camera-controls'). The
- * simulator's stick moves the visitor the way it points on the map as drawn,
- * so after the visitor turns the camera, up is still "away from me".
+ * `north`; north is −z) for a camera at `azimuth`: the camera's right on the
+ * ground is (cos, −sin) in x/z and screen up is away from it, (−sin, −cos).
  * At azimuth 0 the camera looks north and the two coincide.
  */
 export function screenToPlan(right: number, up: number, azimuth: number) {
-  // The camera's right on the ground is (cos, −sin) in x/z (see above), so
-  // east cos, north sin; "up" on screen is away from the camera, (−sin, −cos)
-  // in x/z: east −sin, north cos.
   const sin = Math.sin(azimuth)
   const cos = Math.cos(azimuth)
   return { east: right * cos - up * sin, north: right * sin + up * cos }
 }
 
 /**
- * The camera azimuth equivalent to how the 2D plan is turned on screen, for
- * `screenToPlan`. `matrix` is the screen matrix of a group drawing world x/z
- * as SVG x/y (`getCTM()` of the plan's scene group): a rotation scaled
- * uniformly by the viewBox, so its angle is atan2(b, a). An SVG rotate(θ)
- * shows the plan as a camera at azimuth θ shows the model (both 0 north-up).
+ * The camera azimuth matching a 2D plan drawn world x/z as SVG x/y under
+ * `matrix` (`getCTM()`): an SVG rotate(θ) shows what a camera at azimuth θ does.
  */
 export function planAzimuth(matrix: { a: number; b: number }) {
   return Math.atan2(matrix.b, matrix.a)
