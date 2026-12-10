@@ -28,7 +28,8 @@ export function useCanScanQr() {
     const devices = navigator.mediaDevices
     if (!devices?.enumerateDevices) return
     let active = true
-    const check = () =>
+    // An event listener returns nothing: the promise is handled here.
+    const check = () => {
       devices
         .enumerateDevices()
         .then((list) => {
@@ -36,7 +37,8 @@ export function useCanScanQr() {
         })
         // A browser that refuses to list devices: no QR button.
         .catch(() => active && setCamera(false))
-    void check()
+    }
+    check()
     devices.addEventListener('devicechange', check)
     return () => {
       active = false
