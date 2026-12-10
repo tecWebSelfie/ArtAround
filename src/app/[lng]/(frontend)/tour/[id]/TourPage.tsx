@@ -196,7 +196,7 @@ export default function TourPage({
         price={formatPrice(price, lng)}
         lockedCount={locked.size}
         isSignedIn={isSignedIn}
-        editHref={editHref}
+        copyHref={tourCopyPath(lng, tour.id)}
         loginHref={`/${lng}/login?next=/${lng}/tour/${tour.id}` as Route}
         tourId={tour.id}
       />
@@ -299,8 +299,12 @@ function TourActions({
 
 /**
  * Buying a tour buys every locked content in it. The second option keeps the
- * tour free by sending the visitor to the tour editor to replace the locked
- * contents. Anonymous visitors can't buy, so they are offered sign-in instead.
+ * tour free by opening the visitor's own copy in the editor (`/tour/new?from=`),
+ * where they replace the locked contents: never this tour's editor, so the
+ * original and its marketplace card keep their price. Anonymous visitors
+ * can't buy, so they are offered sign-in instead; the copy editor asks them
+ * to sign in itself and then reopens the copy (`requireUser`), so the
+ * replace link is the same for them.
  */
 function PurchaseModal({
   opened,
@@ -308,7 +312,7 @@ function PurchaseModal({
   price,
   lockedCount,
   isSignedIn,
-  editHref,
+  copyHref,
   loginHref,
   tourId,
 }: {
@@ -317,7 +321,7 @@ function PurchaseModal({
   price: string
   lockedCount: number
   isSignedIn: boolean
-  editHref: Route
+  copyHref: Route
   loginHref: Route
   tourId: string
 }) {
@@ -370,7 +374,7 @@ function PurchaseModal({
           fullWidth
           variant="default"
           component={ProgressLink}
-          href={isSignedIn ? editHref : loginHref}
+          href={copyHref}
           leftSection={<Replace size={16} />}
         >
           {t('Replace the paid contents')}
