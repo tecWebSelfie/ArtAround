@@ -5,7 +5,7 @@
  * its panel, Mantine Button's own internal parts (`.mantine-Button-inner`),
  * and a short-viewport query that tightens the whole page. Chosen in live
  * mode: a full-height column (title, cover, then the two ways in and the
- * join form, centred together under Back), Start Tour as a tinted panel framed by the shared tour
+ * join form, one block right under Back), Start Tour as a tinted panel framed by the shared tour
  * gradient with a solid chip riding its rim, "Lead the group" matched to it.
  */
 
@@ -39,12 +39,11 @@
      title at a single point and 16px (then 20px) read as glued. */
   gap: 1.5rem;
   max-width: 24rem;
-  /* Identity and controls are one block centred in the height left under
-     Back (this auto margin and .controls' one), on every form factor. It
-     used to fill that height and centre the title and cover inside it,
-     with the controls pinned to the bottom: a tall phone opened with a
-     wide empty band above the title. */
-  margin-top: auto;
+  /* Identity and controls are one block that starts right under Back
+     (only .root's gap above the title); the height left over on a tall
+     screen collects below it (.controls' auto margin). It used to fill that
+     height and centre the title and cover inside it, so a tall phone opened
+     with a wide empty band above the title. */
 
   /* The page's one heading: a step past Mantine's h2 and heavier, in the
      full text colour, so it reads as the tour's name and not as a label. */
@@ -95,7 +94,7 @@
 .controls {
   width: 100%;
   max-width: 24rem;
-  /* Closes the centred block (see .identity's margin-top). */
+  /* The leftover height goes below the block (see .identity). */
   margin-bottom: auto;
   display: flex;
   flex-direction: column;
