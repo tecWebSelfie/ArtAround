@@ -29,9 +29,9 @@ import classes from './navigation-desktop.module.css'
  * as far from its edge as from its top and bottom; the groups' height
  * follows from it (44px controls, the Navigation Reach Rule's targets).
  *
- * Until the visitor has said where they start, the dock is only the question
- * ("Where are you starting from?", `walk` holds it): no voice, no find
- * group, no way forward, so the landing asks one thing.
+ * While the question is open ("Where are you starting from?", `walk` holds
+ * it) the dock is only the question: no voice, no find group, no way
+ * forward, so the landing asks one thing. Folded, the dock is whole again.
  *
  * Below md the footer is the bar: the walk spans the first row, the voice
  * and find share the second; from md the groups float as cards over the map,
@@ -46,7 +46,7 @@ export function NavigationDock({
   voice: ReactNode
   walk: ReactNode
   find: ReactNode
-  /** The landing: only the question. */
+  /** The landing's question is open: only the question. */
   asking: boolean
 }) {
   return (

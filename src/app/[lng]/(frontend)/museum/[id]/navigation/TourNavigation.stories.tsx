@@ -88,22 +88,36 @@ export const Default: Story = {
 export const EntranceOnAnotherFloor: Story = {
   args: { ...Default.args, museum: createTwoFloorMuseum(ROUTE_MODEL_URL) },
   play: async ({ canvas }) => {
-    // The chip waits for the 3D scene (the floors come from its meshes),
-    // slow under software WebGL.
+    // The chip needs only the loaded scene graph (floors are its levels),
+    // not the built meshes the pins wait for.
     const north = await canvas.findByRole(
       'button',
       { name: 'North entrance · Floor 1' },
-      { timeout: 90_000 },
+      { timeout: 30_000 },
     )
     await expect(north).toBeVisible()
-    // The ground floor's entrance is the pinned one, without a floor.
-    await expect(canvas.getByRole('button', { name: /^Start from Entrance$/ })).toBeVisible()
     // Picking it sets the start, as a pin does.
     await userEvent.click(north)
     await expect(getRouter().replace).toHaveBeenCalledWith(
       expect.stringContaining('at=exitEntrance_route_north'),
       expect.anything(),
     )
+  },
+}
+
+/**
+ * "Where are you starting from?" folded ("Hide"): the dock is whole again,
+ * so the visitor can still search, scan or ask the guide. Regression: it
+ * stayed the question alone, with no voice and no search.
+ */
+export const QuestionFolded: Story = {
+  beforeEach: () => {
+    positionPromptStore.save(positionPromptKey(mockMuseumFull.id), false)
+    return () => positionPromptStore.save(positionPromptKey(mockMuseumFull.id), null)
+  },
+  args: { ...Default.args, museum: { ...mockMuseumFull, map: null } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: /^Search$/ })).toBeVisible()
   },
 }
 

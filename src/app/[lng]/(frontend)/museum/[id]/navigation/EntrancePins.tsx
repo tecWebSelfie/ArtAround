@@ -3,9 +3,8 @@
 import type { NamedEntrance } from '@/hooks/use-named-entrances'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { Html } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
 import { LogIn } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box3, Vector3 } from 'three'
 import classes from './navigation-desktop.module.css'
@@ -20,8 +19,38 @@ const PIN_Z_RANGE: [number, number] = [29, 27]
 /** Metres above an entrance's floor where its pin stands (about a door's height). */
 const PIN_HEIGHT = 2
 
-/** Elevations closer than this (metres) are one floor. */
-const FLOOR_TOLERANCE = 1
+/** What `levelOf` reads of a Pascal scene node. */
+type SceneNode = { type?: string; parentId?: string | null; level?: number }
+
+/** The Pascal level a node stands on (its `level`, 0 the ground floor). */
+function levelOf(nodes: Record<string, SceneNode>, id: string) {
+  let node: SceneNode | undefined = nodes[id]
+  while (node && node.type !== 'level') node = node.parentId ? nodes[node.parentId] : undefined
+  return node?.level ?? 0
+}
+
+/**
+ * The landing's floors: each entrance's floor (its Pascal level, read from
+ * the scene graph, so known as soon as the map is loaded, before any mesh is
+ * built or lifted into place), the floor that gets pins (the guessed
+ * entrance's, else the lowest), and the entrances on the other floors, which
+ * the page offers at the map's edge (`FloorEntrances`). Shared by the pins,
+ * inside the 3D canvas, and the page, outside it, so both read one answer.
+ */
+export function useEntranceFloors(entrances: NamedEntrance[], guessedId?: string | null) {
+  const nodes = useScene((state) => state.nodes) as Record<string, SceneNode>
+  const floored = entrances.map((entrance) => ({
+    ...entrance,
+    floor: levelOf(nodes, entrance.id),
+  }))
+  const pinnedFloor =
+    floored.find((entrance) => entrance.id === guessedId)?.floor ??
+    Math.min(...floored.map((entrance) => entrance.floor))
+  const others: OtherFloorEntrance[] = floored
+    .filter((entrance) => entrance.floor !== pinnedFloor)
+    .map(({ id, name, floor }) => ({ id, name, floor, above: floor > pinnedFloor }))
+  return { pinned: floored.filter((entrance) => entrance.floor === pinnedFloor), others }
+}
 
 /**
  * "Where are you starting from?" answered on the map (live Impeccable
@@ -40,77 +69,58 @@ const FLOOR_TOLERANCE = 1
  * On a map with entrances on more than one floor, only the floor in front of
  * the visitor (the guessed entrance's, else the ground floor) has pins: an
  * entrance one storey up would stand over another room and pass for one in
- * front of the visitor. The others are reported through `onOtherFloors`, and
- * the page shows them at the map's edge with their floor (`FloorEntrances`),
- * so a visitor who came in upstairs can still pick theirs.
+ * front of the visitor. The page shows the others at the map's edge with
+ * their floor (`useEntranceFloors`, `FloorEntrances`), so a visitor who came
+ * in upstairs can still pick theirs.
  */
 export function EntrancePins({
   entrances,
   guessedId,
   onPick,
-  onOtherFloors,
 }: {
   entrances: NamedEntrance[]
   guessedId?: string | null
   onPick: (id: string) => void
-  /** The entrances on other floors than the pinned one (empty on one floor). */
-  onOtherFloors?: (entrances: OtherFloorEntrance[]) => void
 }) {
   const { t } = useTranslation('tour-navigation')
-  // Re-read the scene when it changes, and once more when a missing
-  // entrance's mesh appears: Pascal builds the meshes after the nodes.
+  const { pinned } = useEntranceFloors(entrances, guessedId)
+  // Re-read the scene when it changes, and whenever an entrance's mesh
+  // appears or moves: Pascal builds the meshes after the nodes and lifts
+  // each floor into place afterwards. A timer, not `useFrame`: the viewer
+  // draws frames on its own schedule, which can leave the pins waiting.
   const nodes = useScene((state) => state.nodes)
-  const [built, setBuilt] = useState(0)
-  const pins = useMemo(() => {
-    const placed = entrances.flatMap((entrance) => {
-      const object = sceneRegistry.nodes.get(entrance.id)
-      if (!object) return []
-      const box = new Box3().setFromObject(object)
-      const centre = box.getCenter(new Vector3())
-      return [
-        { ...entrance, floorY: box.min.y, position: [centre.x, box.min.y, centre.z] as const },
-      ]
-    })
-    // The floors the entrances stand on, lowest first.
-    const floors: number[] = []
-    for (const y of placed.map((pin) => pin.floorY).sort((a, b) => a - b)) {
-      if (!floors.some((floor) => Math.abs(floor - y) < FLOOR_TOLERANCE)) floors.push(y)
-    }
-    return placed.map((pin) => ({
-      ...pin,
-      floor:
-        floors.length > 1
-          ? floors.findIndex((floor) => Math.abs(floor - pin.floorY) < FLOOR_TOLERANCE)
-          : null,
-    }))
-    // `nodes` and `built` only invalidate: the registry holds the live meshes.
-  }, [entrances, nodes, built])
-  const lastCheck = useRef(0)
-  useFrame(({ clock }) => {
-    if (pins.length >= entrances.length || clock.elapsedTime - lastCheck.current < 0.25) return
-    lastCheck.current = clock.elapsedTime
-    const ready = entrances.filter((entrance) => sceneRegistry.nodes.get(entrance.id)).length
-    if (ready > pins.length) setBuilt((count) => count + 1)
-  })
-
-  // The pinned floor: where the map guessed the visitor is, else the ground.
-  const shownFloor = pins.find((pin) => pin.id === guessedId)?.floor ?? 0
-  const onShownFloor = (pin: (typeof pins)[number]) =>
-    pin.floor === null || pin.floor === shownFloor
-  const others = pins
-    .filter((pin) => !onShownFloor(pin))
-    .map(({ id, name, floor }) => ({ id, name, floor: floor!, above: floor! > shownFloor }))
-  // Reported when the list itself changes, not on every render.
-  const othersKey = others.map((entrance) => `${entrance.id}:${entrance.floor}`).join()
-  const report = useRef(onOtherFloors)
-  report.current = onOtherFloors
+  const [built, setBuilt] = useState('')
   useEffect(() => {
-    report.current?.(others)
-    // `othersKey` stands for `others`.
+    const measure = () =>
+      entrances
+        .map((entrance) => {
+          const object = sceneRegistry.nodes.get(entrance.id)
+          if (!object) return '-'
+          const { min, max } = new Box3().setFromObject(object)
+          return [min.y, (min.x + max.x) / 2, (min.z + max.z) / 2].map(Math.round).join(':')
+        })
+        .join()
+    // An unchanged reading is the same string: no re-render.
+    const timer = setInterval(() => setBuilt(measure()), 250)
+    return () => clearInterval(timer)
+  }, [entrances])
+  const pinnedKey = pinned.map((entrance) => entrance.id).join()
+  const pins = useMemo(
+    () =>
+      pinned.flatMap((entrance) => {
+        const object = sceneRegistry.nodes.get(entrance.id)
+        if (!object) return []
+        const box = new Box3().setFromObject(object)
+        const centre = box.getCenter(new Vector3())
+        return [{ ...entrance, position: [centre.x, box.min.y, centre.z] as const }]
+      }),
+    // `pinnedKey` stands for `pinned`; `nodes` and `built` only invalidate:
+    // the registry holds the live meshes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [othersKey])
+    [pinnedKey, nodes, built],
+  )
 
-  return pins.filter(onShownFloor).map((pin) => {
+  return pins.map((pin) => {
     const guessed = pin.id === guessedId
     const name = guessed ? t('Start from {{entrance}}', { entrance: pin.name }) : pin.name
     return (
@@ -139,7 +149,7 @@ export function EntrancePins({
 export type OtherFloorEntrance = {
   id: string
   name: string
-  /** 0 is the lowest floor with an entrance (the ground floor). */
+  /** Its Pascal level: 0 the ground floor, negative below it. */
   floor: number
   /** Above the pinned floor (else below). */
   above: boolean

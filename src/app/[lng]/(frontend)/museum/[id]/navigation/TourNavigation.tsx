@@ -18,7 +18,7 @@ import {
   type Ref,
 } from 'react'
 import { MuseumMap, type MuseumRoute } from './MuseumMap'
-import type { OtherFloorEntrance } from './EntrancePins'
+import { useEntranceFloors } from './EntrancePins'
 import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
@@ -251,14 +251,9 @@ export const TourNavigationPage = ({
   const landing = status === 'no-position' && !guest && !planView && entrances.length > 0
   const pickEntrance = (id: string) => setNavigation('at', id)
   // Entrances on other floors than the pinned one: chips at the map's edge.
-  const [otherFloors, setOtherFloors] = useState<OtherFloorEntrance[]>([])
+  const otherFloors = useEntranceFloors(entrances, guessedEntranceId).others
   const entrancePins = landing
-    ? {
-        entrances,
-        guessedId: guessedEntranceId,
-        onPick: pickEntrance,
-        onOtherFloors: setOtherFloors,
-      }
+    ? { entrances, guessedId: guessedEntranceId, onPick: pickEntrance }
     : null
 
   // GPS notices about the works around. A guessed entrance is never treated
@@ -516,7 +511,10 @@ function NavigationFooter({
   // "I'm by a work" only where the device can scan (a touch screen with a
   // camera); group guests lack the command, as the host leads.
   const scan = canScan ? command('scan') : undefined
-  const asking = status === 'no-position'
+  // Only the question while it is open: folded ("Hide"), or with no question
+  // to ask, the voice and find come back (search, QR), the visitor's other
+  // ways to say where they are.
+  const asking = status === 'no-position' && Boolean(positionPrompt?.opened)
   return (
     <AppShellFooter ref={ref} className={`h-auto rounded-t-md ${classes.footer}`}>
       <div className="px-(--mantine-spacing-xs) py-1 from-md:p-0">
