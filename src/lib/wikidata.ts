@@ -33,10 +33,19 @@ export const SUBJECT_PROPERTIES = {
 
 export type SubjectKind = (typeof SUBJECT_PROPERTIES)[keyof typeof SUBJECT_PROPERTIES]
 
-export type WikidataSearchResult = { id: string; label: string; description: string | null }
+export type WikidataSearchResult = {
+  id: string
+  label: string
+  description: string | null
+  /** The label or alias the query matched (may differ from `label`). */
+  match?: string
+}
 
-/** An item statement's value is `{ id }`; a Commons file's (P18) is its name. */
-type Snak = { datavalue?: { value?: { id?: string } | string } }
+/**
+ * A statement's value: `{ id }` for an item, `{ amount, unit }` for a
+ * quantity, the file name for a Commons image (P18).
+ */
+type Snak = { datavalue?: { value?: { id?: string; amount?: string; unit?: string } | string } }
 
 /** image: the subject's picture on Wikimedia Commons (a portrait, for a person). */
 export const IMAGE_PROPERTY = 'P18'
@@ -91,13 +100,19 @@ export async function searchWikidata(
     },
     fetchImpl,
   )
-  return ((data.search ?? []) as { id: string; label?: string; description?: string }[]).map(
-    (item) => ({
-      id: item.id,
-      label: item.label ?? item.id,
-      description: item.description ?? null,
-    }),
-  )
+  return (
+    (data.search ?? []) as {
+      id: string
+      label?: string
+      description?: string
+      match?: { text?: string }
+    }[]
+  ).map((item) => ({
+    id: item.id,
+    label: item.label ?? item.id,
+    description: item.description ?? null,
+    ...(item.match?.text ? { match: item.match.text } : {}),
+  }))
 }
 
 /**

@@ -1,5 +1,6 @@
-import type { Object as MuseumObject } from '@/payload-types'
+import type { Object as MuseumObject, ObjectsModel } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
+import { museumObjectId } from '@/lib/tour-navigation'
 
 /**
  * Adapters from Payload museum objects to Pascal catalog assets.
@@ -11,7 +12,9 @@ import type { AssetInput } from '@pascal-app/core'
  * object ID and the `museum-objects` category, which `museumObjectId()`
  * (`src/lib/tour-navigation.ts`) reads back from placed nodes. When a real
  * model arrives later, `upgradeDefaultModelNode()` swaps it into placed nodes
- * on the next museum map save (`syncMuseumObjects` in `Museums.ts`).
+ * on the next museum map save (`syncMuseumObjects` in `Museums.ts`); a flat
+ * work hung on a wall follows its new model the same way, and its build
+ * re-saves the maps showing it (`src/lib/flat-artwork.ts`).
  */
 
 /** App-relative path of the default model; matched by pathname, so any origin works. */
@@ -93,8 +96,21 @@ export function objectAsset(object: CatalogObject): AssetInput | null {
     thumbnail: thumbnailUrl ? absolute(thumbnailUrl) : '',
     src: absolute(model.url),
     source: 'library',
+    ...wallMounting(model.mounting),
   }
 }
+
+/**
+ * A flat work's model (`src/lib/flat-artwork.ts`) hangs on a wall at its
+ * real size: Pascal's own "Picture" convention (centred model, back on
+ * z = 0, lifted by half its height, `wall-side`).
+ */
+function wallMounting(mounting: MountingFields | null | undefined): Partial<AssetInput> {
+  const { attachTo, width, height, depth } = mounting ?? {}
+  if (attachTo !== 'wall-side' || !width || !height || !depth) return {}
+  return { attachTo, dimensions: [width, height, depth], offset: [0, height / 2, 0] }
+}
+type MountingFields = NonNullable<ObjectsModel['mounting']>
 
 /** Catalog asset for any object: its Mint model, else the default standee. */
 export function placeableObjectAsset(object: CatalogObject): AssetInput {
@@ -122,25 +138,94 @@ export function usesDefaultModel(asset: { src?: unknown }): boolean {
   }
 }
 
+/** A placed asset hung on a wall: a flat work's model (`wallMounting`). */
+export function hangsOnWall(asset: { attachTo?: unknown }): boolean {
+  return asset.attachTo === 'wall-side'
+}
+
+const pathOf = (url: unknown) => {
+  try {
+    return typeof url === 'string' ? new URL(url, FALLBACK_ORIGIN).pathname : null
+  } catch {
+    return null
+  }
+}
+
 /**
- * A placed museum-object node with the default standee, re-pointed at the
- * object's Mint model once it exists; otherwise the node unchanged. Only the
- * model fields change, so the node's id, position, rotation and object ID stay
- * put and tours referencing it keep working.
+ * A placed museum-object node re-pointed at the object's current model, or
+ * the node unchanged. Two cases: the default standee, once the object has a
+ * model that stands on the floor; a work hung on a wall (a flat work's
+ * blank canvas, or its earlier picture), once the object's flat model has
+ * changed. Only the model fields change, so the node's id, position,
+ * rotation and object ID stay put and tours referencing it keep working.
  */
 export function upgradeDefaultModelNode<T extends { asset?: Record<string, unknown> }>(
   node: T,
   object: CatalogObject,
 ): T {
-  const real = node.asset && usesDefaultModel(node.asset) ? objectAsset(object) : null
-  if (!real) return node
+  const real = node.asset ? objectAsset(object) : null
+  if (!node.asset || !real) return node
+  if (usesDefaultModel(node.asset)) {
+    // A standee stands on the floor: a work that hangs on a wall can't take
+    // its place where it stands, so the curator hangs it (the standee stays).
+    if (real.attachTo) return node
+    return {
+      ...node,
+      asset: {
+        ...node.asset,
+        src: real.src,
+        thumbnail: real.thumbnail,
+        dimensions: real.dimensions ?? PASCAL_DEFAULT_DIMENSIONS,
+      },
+    }
+  }
+  if (!hangsOnWall(node.asset) || !real.attachTo || pathOf(node.asset.src) === pathOf(real.src)) {
+    return node
+  }
   return {
     ...node,
     asset: {
       ...node.asset,
       src: real.src,
       thumbnail: real.thumbnail,
-      dimensions: real.dimensions ?? PASCAL_DEFAULT_DIMENSIONS,
+      dimensions: real.dimensions,
+      offset: real.offset,
     },
+  }
+}
+
+/**
+ * The map without the nodes placing `objectId`: for a deleted object
+ * (`Objects` afterDelete), whose node would otherwise stay on the map with
+ * nothing behind it. Parents' `children` and `rootNodeIds` drop the removed
+ * ids too. The same map comes back when the object isn't on it, so callers
+ * can skip the save.
+ */
+export function withoutObjectNodes<
+  T extends { nodes: Record<string, unknown>; rootNodeIds?: unknown },
+>(map: T, objectId: string): T {
+  const removed = new Set(
+    Object.entries(map.nodes)
+      .filter(([, node]) => museumObjectId(node) === objectId)
+      .map(([id]) => id),
+  )
+  if (!removed.size) return map
+  const keep = (ids: unknown) =>
+    Array.isArray(ids) ? ids.filter((id) => !removed.has(String(id))) : ids
+  const nodes = Object.fromEntries(
+    Object.entries(map.nodes)
+      .filter(([id]) => !removed.has(id))
+      .map(([id, node]) => {
+        const children = (node as { children?: unknown } | null)?.children
+        return [
+          id,
+          Array.isArray(children) ? { ...(node as object), children: keep(children) } : node,
+        ]
+      }),
+  )
+  return {
+    ...map,
+    nodes,
+    ...(map.rootNodeIds !== undefined && { rootNodeIds: keep(map.rootNodeIds) }),
   }
 }

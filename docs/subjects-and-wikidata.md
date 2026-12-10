@@ -44,6 +44,8 @@ requirement; `docs/plan/requisiti-18-33.md`, point 5).
   warning, and the next boot tries again.
 - A merged item: Wikidata follows the redirect and the work stores the current
   id.
+- A work's item also steers its 3D model (description and picture as Mint
+  references): [Interactive object models](interactive-object-models.md#wikidata-reference).
 - `src/lib/wikidata.ts` is the client (`wbsearchentities`, `wbgetentities`),
   with retries on rate limits (429/503, `Retry-After`).
 - The demo seed (`pnpm seed:demo`, and the deploy's boot for a missing

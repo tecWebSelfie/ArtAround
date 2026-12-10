@@ -29,7 +29,7 @@ import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '@/fields/Muse
 import { richTextFromHtml, richTextHtmlInput } from '@/fields/richTextHtml'
 import { SocialLinks } from '@/fields/SocialLinks'
 import { curatorForbiddenChanges } from '@/lib/pascal/map-permissions'
-import { upgradeDefaultModelNode, usesDefaultModel } from '@/lib/pascal/object-assets'
+import { hangsOnWall, upgradeDefaultModelNode, usesDefaultModel } from '@/lib/pascal/object-assets'
 import { HEX } from '@/lib/museum-color'
 import { museumPalette, nearestAllowed, reservedHue, type ReservedHue } from '@/lib/museum-palette'
 import { relationshipIds } from '@/lib/relationship-ids'
@@ -126,10 +126,13 @@ const syncMuseumObjects: CollectionBeforeChangeHook<Museum> = async ({ data, req
     ),
   ].filter((id) => OBJECT_ID.test(id))
   // Objects placed with the default standee (no Mint model at placement time)
-  // need their model populated so a model generated since can replace it.
+  // or hung on a wall (a flat work, whose model may have changed since) need
+  // their model populated so the current one can replace it.
   const pendingDefault = Object.values(nodes).some((node) => {
-    const asset = museumObjectId(node) ? (node as { asset?: { src?: unknown } }).asset : null
-    return asset ? usesDefaultModel(asset) : false
+    const asset = museumObjectId(node)
+      ? (node as { asset?: { src?: unknown; attachTo?: unknown } }).asset
+      : null
+    return asset ? usesDefaultModel(asset) || hangsOnWall(asset) : false
   })
   const { docs } = placed.length
     ? await req.payload.find({
@@ -143,7 +146,7 @@ const syncMuseumObjects: CollectionBeforeChangeHook<Museum> = async ({ data, req
     : { docs: [] }
   data.objects = docs.map((object) => String(object.id))
   if (pendingDefault) {
-    // Swap the real model into standee nodes; position, rotation and the
+    // Swap the current model into standee and wall nodes; position, rotation and the
     // object ID are kept, so tours and the derived index are unaffected.
     // Runs after `guardCuratorMapEdits`, and only touches museum-object nodes,
     // which curators may change anyway.

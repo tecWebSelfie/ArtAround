@@ -60,7 +60,10 @@ Super admins bypass all of the above.
   save, `syncMuseumObjects` stores the ids of placed `museum-objects` items.
   `objects.museums` is its join. An object can exist without a museum and be
   exhibited by several; removing it from a map only un-exhibits it, it is
-  never deleted. Exhibits were removed.
+  never deleted. The other way round, deleting an object takes its nodes off
+  every map that placed it (`Objects` afterDelete, `withoutObjectNodes` in
+  `src/lib/pascal/object-assets.ts`), so no map keeps a node with nothing
+  behind it. Exhibits were removed.
 - Map ownership: curators may only add, move or remove `museum-objects`
   items. `guardCuratorMapEdits` diffs the stored and incoming scenes
   (`src/lib/pascal/map-permissions.ts`) and rejects any other node change

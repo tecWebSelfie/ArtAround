@@ -3,8 +3,8 @@ import type { ServiceType } from './ServiceNode'
 
 type MuseumMarkersState = {
   /**
-   * Service type the map-editor toolbar last asked the panel to show. `null`
-   * lists every service. Kept in a tiny store because the toolbar
+   * Service type the map-editor toolbar last asked the panel to scroll to
+   * (the panel lists every type and clears this once scrolled). Kept in a tiny store because the toolbar
    * (`sceneOverlay`) and the panel (`sidebarTabs`) are mounted as siblings by
    * the Pascal editor and cannot share React state directly.
    */

@@ -67,14 +67,14 @@ export type SubjectView = {
 
 export async function SubjectLayout({ view }: { view: SubjectView }) {
   return (
-    <Box component="main" pb="xl">
+    // Bottom: `--page-end` (globals.css), the shared air under a page's last block.
+    <Box component="main" className="pb-(--page-end)">
       <Box hiddenFrom="md">
         <PhoneCover view={view} />
       </Box>
       {/* Phones: `xl` between the cover and the description under it. */}
       <Container
         size="sm"
-        pb="md"
         className="pt-(--mantine-spacing-xl) from-md:max-w-[1140px] from-md:pt-(--mantine-spacing-md)"
       >
         <Stack gap="lg">

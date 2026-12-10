@@ -1,8 +1,16 @@
 import { mintServerClient } from '@/lib/mint/mint-server-client'
 import { INTERACTIVE_MODEL_QUEUE } from '@/lib/model-generation'
-import { approveOperation, getOperation, reviseOperation } from '@/lib/pascal/mint/client'
+import { whileCreditsLast } from '@/lib/mint/out-of-credits'
+import {
+  approveOperation,
+  getOperation,
+  resumeOperation,
+  reviseOperation,
+} from '@/lib/pascal/mint/client'
 import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
+import { withWikidataReference } from '@/lib/model-reference'
+import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
 import type { Field, WorkflowConfig } from 'payload'
 
 const identityFields: Field[] = [
@@ -24,7 +32,7 @@ export const interactiveObjectModelWorkflow: WorkflowConfig<'interactiveObjectMo
     payloadMintJSONField('revision', zReviseOperationBody),
     payloadMintJSONField('generation', zGenerateModelBody),
   ],
-  handler: async ({ job, tasks, inlineTask }) => {
+  handler: async ({ job, tasks, inlineTask, req }) => {
     const input = job.input
     const context = await tasks.loadObjectGenerationContext('load-context', {
       input: { objectId: input.objectId, prompt: input.prompt },
@@ -49,10 +57,28 @@ export const interactiveObjectModelWorkflow: WorkflowConfig<'interactiveObjectMo
         : await tasks.startMintModelGeneration('start-mint', {
             input: {
               objectId: input.objectId,
-              prompt: context.prompt,
               review: true,
               requestId: input.requestId,
-              generation: input.generation,
+              // The work's chosen Wikidata item (if any) sharpens the prompt
+              // and, without uploaded references, gives the picture.
+              ...(await inlineTask('wikidata-reference', {
+                retries: 1,
+                task: async () => {
+                  const object = await req.payload.findByID({
+                    collection: 'objects',
+                    id: input.objectId,
+                    depth: 0,
+                    select: { name: true, wikidataId: true },
+                    req,
+                  })
+                  const { generation } = await withWikidataReference(
+                    req,
+                    { id: input.objectId, name: object.name, wikidataId: object.wikidataId },
+                    zGenerateModelBody.parse({ ...input.generation, prompt: context.prompt }),
+                  )
+                  return { output: { prompt: generation.prompt, generation } }
+                },
+              })),
             },
           })
     await tasks.pollMintModelOperation('wait-preview', {
@@ -86,12 +112,25 @@ export const finalizeObjectModelWorkflow: WorkflowConfig<'finalizeObjectModel'> 
           throwOnError: true,
         })
         if (data.status === 'preview_ready') {
-          await approveOperation({
-            client: mintServerClient,
-            path: { operationId: input.operationId },
-            headers: { 'Idempotency-Key': `approve:${input.requestId}` },
-            throwOnError: true,
-          })
+          await whileCreditsLast(() =>
+            approveOperation({
+              client: mintServerClient,
+              path: { operationId: input.operationId },
+              headers: { 'Idempotency-Key': `approve:${input.requestId}` },
+              throwOnError: true,
+            }),
+          )
+        } else if (data.status === 'billing_required') {
+          // Approved, then paused by Mint for credits: "Retry saving model"
+          // continues it once credits are added (still short: out of credits).
+          await whileCreditsLast(() =>
+            resumeOperation({
+              client: mintServerClient,
+              path: { operationId: input.operationId },
+              headers: { 'Idempotency-Key': `resume:${input.requestId}` },
+              throwOnError: true,
+            }),
+          )
         } else if (
           !['queued', 'running', 'succeeded', 'partially_succeeded'].includes(data.status)
         ) {
@@ -110,6 +149,37 @@ export const finalizeObjectModelWorkflow: WorkflowConfig<'finalizeObjectModel'> 
         prompt: input.prompt ?? '',
         mintOperationId: input.operationId,
         mintModelId: model.mintModelId,
+      },
+    })
+  },
+}
+
+/**
+ * A flat work's model (a painting, a fresco…), built from its Wikidata
+ * picture instead of by Mint (`src/lib/flat-artwork.ts`): the start command
+ * queues it for an object whose work is flat. Nothing to review, so it
+ * ends with the saved model, like `finalizeObjectModel` (`isFinalModelJob`).
+ */
+export const flatArtworkModelWorkflow: WorkflowConfig<'flatArtworkModel'> = {
+  slug: 'flatArtworkModel',
+  queue: INTERACTIVE_MODEL_QUEUE,
+  concurrency: ({ input }) => `interactive-object:${input.objectId}`,
+  inputSchema: identityFields,
+  handler: async ({ job, inlineTask, req }) => {
+    const { objectId } = job.input
+    await inlineTask('build-flat-artwork', {
+      retries: 2,
+      task: async () => {
+        const object = await req.payload.findByID({
+          collection: 'objects',
+          id: objectId,
+          depth: 0,
+          select: { name: true, wikidataId: true, thumbnail: true, flatWork: true },
+          req,
+        })
+        const work = await flatArtworkOf(object)
+        if (!work) throw new Error('This object is not a flat work')
+        return { output: await saveFlatArtworkModel(req, objectId, work) }
       },
     })
   },

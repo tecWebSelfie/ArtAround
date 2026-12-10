@@ -803,6 +803,7 @@ export interface Config {
       generateObjectModel: WorkflowGenerateObjectModel
       interactiveObjectModel: WorkflowInteractiveObjectModel
       finalizeObjectModel: WorkflowFinalizeObjectModel
+      flatArtworkModel: WorkflowFlatArtworkModel
       translate_document_locales: WorkflowTranslateDocumentLocales
     }
   }
@@ -2130,6 +2131,20 @@ export interface Object {
   categories?: (string | MuseumCategory)[] | null
   contents?: (string | Content)[] | null
   thumbnail?: (string | null) | ObjectsThumbnail
+  /**
+   * For a painting or another flat work: its 3D model is its picture (from Wikidata, or else the thumbnail) at its real size, hung on a wall.
+   */
+  flatWork?: {
+    surface?: ('framed' | 'bare') | null
+    /**
+     * Centimetres, without the frame.
+     */
+    height?: number | null
+    /**
+     * Centimetres, without the frame.
+     */
+    width?: number | null
+  }
   model?: (string | null) | ObjectsModel
   lfrs?: {
     favouritesCount?: number | null
@@ -2213,6 +2228,23 @@ export interface ObjectsModel {
   mintModelId?: string | null
   mintOperationId?: string | null
   thumbnail?: (string | null) | ObjectsThumbnail
+  wikidataId?: string | null
+  placeholder?: boolean | null
+  mounting?: {
+    attachTo?: 'wall-side' | null
+    /**
+     * Metres
+     */
+    width?: number | null
+    /**
+     * Metres
+     */
+    height?: number | null
+    /**
+     * Metres
+     */
+    depth?: number | null
+  }
   updatedAt: string
   createdAt: string
   url?: string | null
@@ -3760,6 +3792,7 @@ export interface PayloadJob {
         | 'generateObjectModel'
         | 'interactiveObjectModel'
         | 'finalizeObjectModel'
+        | 'flatArtworkModel'
         | 'translate_document_locales'
       )
     | null
@@ -4293,6 +4326,13 @@ export interface ObjectsSelect<T extends boolean = true> {
   categories?: T
   contents?: T
   thumbnail?: T
+  flatWork?:
+    | T
+    | {
+        surface?: T
+        height?: T
+        width?: T
+      }
   model?: T
   lfrs?:
     | T
@@ -4327,6 +4367,16 @@ export interface ObjectsModelsSelect<T extends boolean = true> {
   mintModelId?: T
   mintOperationId?: T
   thumbnail?: T
+  wikidataId?: T
+  placeholder?: T
+  mounting?:
+    | T
+    | {
+        attachTo?: T
+        width?: T
+        height?: T
+        depth?: T
+      }
   updatedAt?: T
   createdAt?: T
   url?: T
@@ -5762,6 +5812,18 @@ export interface WorkflowFinalizeObjectModel {
     prompt?: string | null
     previewJobId: string
     operationId: string
+  }
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "WorkflowFlatArtworkModel".
+ */
+export interface WorkflowFlatArtworkModel {
+  input: {
+    objectId: string
+    requestedBy: string
+    requestId: string
+    prompt?: string | null
   }
 }
 /**

@@ -102,7 +102,8 @@ export default async function MyMuseumsPage({ params }: PageProps<'/[lng]/my-mus
   ))
 
   return (
-    <Container component="main" size="md" py="md" w="100%">
+    // Bottom: `--page-end` (globals.css), the shared air under a page's last block.
+    <Container component="main" size="md" pt="md" className="pb-(--page-end)" w="100%">
       {/* Up a level: back where the visitor came from, else their profile. */}
       <BackButton href={`/${lng}/user/${user.id}` as Route} />
       <Stack gap="xs" mt="sm" mb="lg">

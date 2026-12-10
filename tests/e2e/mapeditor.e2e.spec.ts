@@ -181,9 +181,7 @@ test('Italian map editor opens its object catalog and validates generation input
     expect((await catalogResponse).status()).toBe(200)
     const catalog = page.getByRole('region', { name: 'Catalogo degli oggetti' })
     await expect(catalog).toBeVisible()
-    // Listed twice on purpose (the panel header and Pascal's leading catalog
-    // tile); either opens the same modal.
-    await catalog.getByRole('button', { name: 'Crea un nuovo oggetto' }).first().click()
+    await catalog.getByRole('button', { name: 'Crea un nuovo oggetto' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
   })
 

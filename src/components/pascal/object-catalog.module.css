@@ -1,53 +1,3 @@
-.panel {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-}
-.header {
-  display: flex;
-  flex-wrap: wrap; /* Narrow sidebar: actions wrap whole rather than truncate. */
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.75rem;
-}
-.header h2 {
-  font-size: 1rem;
-  margin: 0;
-}
-.catalog {
-  flex: 1;
-  min-height: 0;
-}
-.needs {
-  padding: 0.75rem;
-  border-block: 1px solid var(--mantine-color-default-border);
-  max-height: 35%;
-  overflow: auto;
-}
-.needs summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-.list {
-  list-style: none;
-  padding: 0;
-  margin: 0.5rem 0 0;
-}
-.list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid var(--mantine-color-default-border);
-}
-.list span {
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
-}
 .form {
   display: grid;
   gap: 1rem;
@@ -63,8 +13,10 @@
   font-size: 0.875rem;
   margin: 0;
 }
+/* Mantine's error red (red.6) is 3.3:1 on white: too light for running text.
+   Same steps as the planner's validation (DESIGN.md): red.8 light, red.4 dark. */
 .error {
-  color: var(--mantine-color-error);
+  color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4));
   font-size: 0.875rem;
   margin: 0;
   overflow-wrap: anywhere;
@@ -88,7 +40,4 @@
   padding: 1rem;
   background: var(--mantine-color-default);
   border-radius: var(--mantine-radius-default);
-}
-.footer {
-  padding: 0.75rem;
 }

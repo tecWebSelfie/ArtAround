@@ -7,6 +7,7 @@ import { MuseumCreationToolbar } from '@/components/pascal/MuseumCreationToolbar
 import { MuseumServicesPanel } from '@/components/pascal/MuseumServicesPanel'
 import { MuseumServicesToolbar } from '@/components/pascal/MuseumServicesToolbar'
 import { MapLoading } from '@/components/pascal/MapLoading'
+import { ModelGenerationNotifier } from '@/components/pascal/ModelGenerationNotifier'
 import { loadableMap } from '@/lib/pascal/loadable-map'
 import { loadMuseumEditorPlugins } from '@/lib/pascal/plugins'
 import { builtinPlugin } from '@pascal-app/nodes'
@@ -19,7 +20,7 @@ import {
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { generateMuseumNavMeshesFromSceneRegistry, sceneMounted } from '@/lib/pascal/utils'
 import { payloadSdk } from '@/payload-sdk'
-import { Box } from '@mantine/core'
+import { Box, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
@@ -111,16 +112,7 @@ export function MapEditor({
 
   const [ready, setReady] = useState(false)
 
-  // Pascal 1.1 sets no theme of its own: its chrome follows a `.dark`
-  // ancestor, and its menus and tooltips portal to <body>, so the editor
-  // keeps the dark chrome it always had by marking the body while mounted.
-  // A body that was already dark (set by something else) stays dark after.
-  useEffect(() => {
-    const { classList } = document.body
-    if (classList.contains('dark')) return
-    classList.add('dark')
-    return () => classList.remove('dark')
-  }, [])
+  useEditorColorScheme()
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
@@ -190,7 +182,10 @@ export function MapEditor({
   return (
     <EditorMuseumContext.Provider value={museumId}>
       <EditorViewerContext.Provider value={viewer}>
-        <Box className="h-dvh">
+        {/* `map-editor` scopes the globals.css rule hiding Pascal's Plugins entry. */}
+        {/* Generations go on after their modal closes: this tells the user when one is ready. */}
+        <ModelGenerationNotifier onOpen={openGeneration} />
+        <Box className="map-editor h-dvh">
           <Editor
             sidebarTabs={[
               {
@@ -231,4 +226,23 @@ export function MapEditor({
       </EditorViewerContext.Provider>
     </EditorMuseumContext.Provider>
   )
+}
+
+/**
+ * Pascal's chrome in the app's color scheme, while the editor is mounted.
+ */
+function useEditorColorScheme() {
+  // Pascal sets no theme of its own: its chrome (and the menus and tooltips
+  // it portals to <body>) follows a `.dark` ancestor. Mantine's computed
+  // scheme (the visitor's system scheme, `defaultColorScheme="auto"`) is the
+  // one source of truth, so the body gets `.dark` exactly when Mantine is
+  // dark, and Pascal and Mantine's panels, modals and notifications always
+  // match. A body that was already dark (set by something else) stays so.
+  const scheme = useComputedColorScheme('dark')
+  useEffect(() => {
+    const { classList } = document.body
+    if (scheme !== 'dark' || classList.contains('dark')) return
+    classList.add('dark')
+    return () => classList.remove('dark')
+  }, [scheme])
 }
