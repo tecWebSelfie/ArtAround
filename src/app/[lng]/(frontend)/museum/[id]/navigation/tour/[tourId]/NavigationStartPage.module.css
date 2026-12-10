@@ -96,6 +96,10 @@
   max-width: 24rem;
   /* The leftover height goes below the block (see .identity). */
   margin-bottom: auto;
+  /* More air between the cover and the ways in than .root's gap alone:
+     the cover's "Edit" pill hangs below the circle and crowded the
+     panels. Grows with the height, up to twice the gap on a tall phone. */
+  margin-top: clamp(0px, 4svh, var(--mantine-spacing-xl));
   display: flex;
   flex-direction: column;
   gap: var(--mantine-spacing-md);
@@ -309,5 +313,9 @@
 
   .identity {
     gap: var(--mantine-spacing-sm);
+  }
+
+  .controls {
+    margin-top: 0;
   }
 }
