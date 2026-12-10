@@ -40,6 +40,9 @@ Guercino.</p>`,
   // Payload point fields are [longitude, latitude].
   latlng: [11.3524, 44.4972] as [number, number],
   email: 'pin-bo@cultura.gov.it',
+  phone: '+39 051 420 9411',
+  /** Author and licence of `seed-assets/museums/pinacoteca.jpg`. */
+  photoCredit: 'Photo: Sailko, CC BY-SA 3.0, via Wikimedia Commons',
   ticketLabel: 'Full €10 · Reduced €2 (18–25) · Free under 18',
   ticketUrl: 'https://www.pinacotecabologna.beniculturali.it/',
   categories: ['arte-antica', 'arte-moderna'],
@@ -773,9 +776,14 @@ closer to Reni's taste: the drama you see here belongs to his first years.</p>`,
  * Contents about a subject rather than a work, attached once the Wikidata
  * import has created the subject (matched by its Q-id).
  */
-export const SUBJECT_CONTENTS: (DemoContent & { wikidataId: string })[] = [
+export const SUBJECT_CONTENTS: (DemoContent & {
+  wikidataId: string
+  /** Key of the work whose photo illustrates the content. */
+  photo: string
+})[] = [
   {
     wikidataId: 'Q5597',
+    photo: 'raphael',
     title: 'Raphael and Bologna',
     difficulty: 'medium',
     author: 'autore1',
@@ -790,6 +798,7 @@ seventeenth-century rooms.</p>`,
   },
   {
     wikidataId: 'Q109061',
+    photo: 'reni-plague',
     title: 'Who was Guido Reni?',
     difficulty: 'easy',
     author: 'autore2',

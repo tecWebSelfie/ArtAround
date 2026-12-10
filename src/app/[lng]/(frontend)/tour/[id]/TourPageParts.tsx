@@ -296,7 +296,16 @@ function StopRow({
     >
       <Group gap="sm" wrap="nowrap">
         {image ? (
-          <Image src={image.url} alt="" w={56} h={56} radius="md" className="shrink-0" />
+          <Image
+            src={image.url}
+            alt=""
+            w={56}
+            h={56}
+            radius="md"
+            className="shrink-0"
+            // The picture's focal point is data: inline.
+            style={{ objectPosition: image.focus }}
+          />
         ) : (
           <ThemeIcon size={56} radius="md" variant="light" color="teal" className="shrink-0">
             <BookOpen size={22} aria-hidden />

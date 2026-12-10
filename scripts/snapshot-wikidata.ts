@@ -1,10 +1,11 @@
 /**
- * Records the Wikidata items the demo museum's seed needs into
+ * Records the Wikidata items the seeds need (the demo museum's and the
+ * catalog's works, `demo-museum-data.ts` and `catalog-data.ts`) into
  * `seed-assets/wikidata-entities.json`, so the seed links the demo works to
  * their authors, movements and events with no network (the deploy's boot
  * must work offline, like the works' photos in `seed-assets/objects/`).
  *
- * For each demo work: its own item, then the items its author (P170),
+ * For each work: its own item, then the items its author (P170),
  * movement (P135) and event (P793) statements point to; labels and
  * descriptions in the app's languages, and only the statements the import
  * reads (those links and the subjects' P18 image). Run it again after adding
@@ -22,6 +23,7 @@ import {
   SUBJECT_PROPERTIES,
   type WikidataEntity,
 } from '../src/lib/wikidata'
+import { CATALOG_OBJECTS } from './catalog-data'
 import { OBJECTS } from './demo-museum-data'
 import { WIKIDATA_SNAPSHOT_PATH } from './offline-wikidata'
 
@@ -65,7 +67,9 @@ function trim(entity: WikidataEntity & { redirects?: unknown }) {
 }
 
 const works = await getWikidataEntities(
-  OBJECTS.flatMap((object) => (object.wikidataId ? [object.wikidataId] : [])),
+  [...OBJECTS, ...CATALOG_OBJECTS].flatMap((object) =>
+    object.wikidataId ? [object.wikidataId] : [],
+  ),
   LANGUAGES,
 )
 const subjectIds = [...works.values()].flatMap((work) =>

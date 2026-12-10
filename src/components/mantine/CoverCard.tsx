@@ -22,12 +22,15 @@ import type { ReactNode } from 'react'
 export function CoverCard({
   href,
   imageUrl,
+  imageFocus,
   title,
   outline,
   children,
 }: {
   href: Route
   imageUrl: string | null | undefined
+  /** Where the crop centres the picture (`pictureFocus`); unset for its middle. */
+  imageFocus?: string
   title: string
   /** A CSS color for the 2px outline; `null` for the default border, `undefined` for none. */
   outline?: string | null
@@ -38,25 +41,35 @@ export function CoverCard({
     <CarouselSlide>
       <ProgressLink
         href={href}
-        className="block rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-[light-dark(var(--mantine-primary-color-filled),var(--mantine-primary-color-4))]"
+        className="group block rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-[light-dark(var(--mantine-primary-color-filled),var(--mantine-primary-color-4))]"
       >
         <AspectRatio ratio={1 / 1}>
+          {/* The frame never moves: the carousel's viewport clips its row
+              (`overflow: hidden`), so a frame grown on hover lost its
+              outline and corners at the viewport's edges. The hover zooms
+              the picture inside it instead, clipped by the frame itself. */}
           <div
             className={cn(
-              'overflow-hidden rounded-xl bg-cover bg-center transition-transform duration-300 hover:scale-[1.02]',
+              'relative overflow-hidden rounded-xl',
               outline !== undefined &&
                 'border-2 border-solid border-(--mantine-color-default-border)',
             )}
-            // The picture and a kind's or museum's color are data: inline.
-            style={{
-              backgroundImage: `url(${JSON.stringify(imageUrl ?? PLACEHOLDER_IMAGE)})`,
-              ...(outline && { borderColor: outline }),
-            }}
+            // A kind's or museum's color is data: inline.
+            style={outline ? { borderColor: outline } : undefined}
           >
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-cover bg-center transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+              // The picture is data: inline.
+              style={{
+                backgroundImage: `url(${JSON.stringify(imageUrl ?? PLACEHOLDER_IMAGE)})`,
+                backgroundPosition: imageFocus,
+              }}
+            />
             <Stack
               justify="flex-end"
               gap={6}
-              className="h-full bg-linear-to-t from-black/75 via-black/15 to-transparent"
+              className="relative h-full bg-linear-to-t from-black/75 via-black/15 to-transparent"
               p="sm"
             >
               <Title order={3} size="h6" c="white" lineClamp={2}>

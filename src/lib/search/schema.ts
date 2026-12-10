@@ -1,5 +1,11 @@
 import { Errors } from 'typesense'
-import { SEARCH_COLLECTION_NAME, typesense } from './client'
+import { SEARCH_COLLECTION_NAME, isSemanticSearchEnabled, typesense } from './client'
+
+/** Built-in Typesense model (ONNX, runs inside the node) behind `embedding`. */
+const SEARCH_EMBEDDING_MODEL = 'ts/paraphrase-multilingual-mpnet-base-v2'
+
+/** The auto-embedded field the hybrid queries add to `query_by` (`query.ts`). */
+export const SEARCH_EMBEDDING_FIELD = 'embedding'
 
 /**
  * Typesense schema of the single search collection.
@@ -45,6 +51,31 @@ const schema = {
 }
 
 /**
+ * Semantic half of the hybrid search (`query.ts`), added only with
+ * `TYPESENSE_SEMANTIC=true` (`isSemanticSearchEnabled`): Typesense embeds these
+ * fields itself with a built-in multilingual model (no remote API, no key), so
+ * a visitor's Italian or German query meets the English index by meaning.
+ * Recomputed whenever a source field changes; the node downloads the model on
+ * first use. The same public fields as the keyword side: never a paid content
+ * body.
+ */
+const embeddingField = {
+  name: SEARCH_EMBEDDING_FIELD,
+  type: 'float[]',
+  embed: {
+    from: ['title', 'excerpt', 'description', 'artist', 'museum_name', 'city'],
+    model_config: { model_name: SEARCH_EMBEDDING_MODEL },
+  },
+}
+
+/** The schema this process creates: keyword fields, plus the embedding when enabled. */
+function collectionSchema() {
+  return isSemanticSearchEnabled()
+    ? { ...schema, fields: [...schema.fields, embeddingField] }
+    : schema
+}
+
+/**
  * Creates the collection the first time a process needs it.
  *
  * Typesense has no implicit schema, so a fresh Cloud cluster answers 404 until
@@ -65,7 +96,7 @@ async function createIfMissing() {
     if (!(error instanceof Errors.ObjectNotFound)) throw error
   }
   try {
-    await collections.create(schema as Parameters<typeof collections.create>[0])
+    await collections.create(collectionSchema() as Parameters<typeof collections.create>[0])
     return true
   } catch (error) {
     if (error instanceof Errors.ObjectAlreadyExists) return false

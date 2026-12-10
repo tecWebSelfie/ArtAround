@@ -1,6 +1,6 @@
 'use client'
 
-import { pictureSrc, usablePictures, type Picture } from '@/lib/picture'
+import { pictureFocus, pictureSrc, usablePictures, type Picture } from '@/lib/picture'
 import { COVER_HEIGHT } from './detail-cover-height'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { Box, Button, Group, Image, Overlay, Paper, Skeleton, UnstyledButton } from '@mantine/core'
@@ -111,6 +111,8 @@ export function DetailCover({
           h="100%"
           fit="cover"
           fetchPriority="high"
+          // The picture's focal point is data: inline.
+          style={{ objectPosition: pictureFocus(cover) }}
         />
       </UnstyledButton>
     )

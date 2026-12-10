@@ -14,6 +14,8 @@ type MarketplaceBaseItem = {
   description?: string | null
   imageUrl?: string | null
   imageAlt?: string | null
+  /** Where the crop centres the picture (`pictureFocus`); unset for its middle. */
+  imageFocus?: string
   createdAt: string
   /** Where it runs / is on show, when the source document has it populated. */
   museumName?: string | null
@@ -273,7 +275,14 @@ export function MarketplaceCard({
         <CardSection>
           <Box style={{ position: 'relative' }}>
             {item.imageUrl ? (
-              <Image h={168} fit="cover" src={item.imageUrl} alt={item.imageAlt || item.title} />
+              <Image
+                h={168}
+                fit="cover"
+                src={item.imageUrl}
+                alt={item.imageAlt || item.title}
+                // The picture's focal point is data: inline.
+                style={{ objectPosition: item.imageFocus }}
+              />
             ) : (
               // The shared "image unavailable" placeholder (`KIND_FALLBACK`).
               <Box
