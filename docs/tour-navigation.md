@@ -37,8 +37,11 @@ and cached build artifacts are not reliable handoff state.
   no way forward). On the 3D map the answer is on the map: every placed
   entrance is a pin at its door (`EntrancePins.tsx`, drei `Html` above every
   label), the one the ghost stands at filled, "Start from …"
-  (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`), each naming its
-  floor when the entrances stand on more than one; the map dims around them
+  (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`). With entrances on
+  more than one floor, only the guessed entrance's floor (else the ground
+  floor) has pins; the others wait at the map's edge with their floor
+  (`FloorEntrances.tsx`, reported by `EntrancePins`' `onOtherFloors`), so a
+  visitor who came in upstairs picks theirs there. The map dims around them
   (`.landingScrim`) and the ghost drops its label. The prompt
   (`PositionPrompt.tsx`, `onMap`) shrinks to "Tap your entrance on the map",
   "Scan the QR code by a work" (only where `useCanScanQr`) and "Pick the work

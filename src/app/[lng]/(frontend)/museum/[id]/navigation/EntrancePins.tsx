@@ -5,7 +5,7 @@ import { sceneRegistry, useScene } from '@pascal-app/core'
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { LogIn } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box3, Vector3 } from 'three'
 import classes from './navigation-desktop.module.css'
@@ -35,18 +35,26 @@ const FLOOR_TOLERANCE = 1
  * Halo-Not-Box Rule (DESIGN.md). Plain buttons styled with Mantine's tokens
  * (`.entrancePin`), not Mantine's `Button`: drei renders `Html` in a React
  * root of its own, outside the MantineProvider, where Mantine components
- * throw. On a map with entrances on more than one
- * floor each pin names its floor, so an entrance one storey up can't pass
- * for the one in front of the visitor.
+ * throw.
+ *
+ * On a map with entrances on more than one floor, only the floor in front of
+ * the visitor (the guessed entrance's, else the ground floor) has pins: an
+ * entrance one storey up would stand over another room and pass for one in
+ * front of the visitor. The others are reported through `onOtherFloors`, and
+ * the page shows them at the map's edge with their floor (`FloorEntrances`),
+ * so a visitor who came in upstairs can still pick theirs.
  */
 export function EntrancePins({
   entrances,
   guessedId,
   onPick,
+  onOtherFloors,
 }: {
   entrances: NamedEntrance[]
   guessedId?: string | null
   onPick: (id: string) => void
+  /** The entrances on other floors than the pinned one (empty on one floor). */
+  onOtherFloors?: (entrances: OtherFloorEntrance[]) => void
 }) {
   const { t } = useTranslation('tour-navigation')
   // Re-read the scene when it changes, and once more when a missing
@@ -85,10 +93,24 @@ export function EntrancePins({
     if (ready > pins.length) setBuilt((count) => count + 1)
   })
 
-  const floorName = (floor: number) =>
-    floor === 0 ? t('Ground floor') : t('Floor {{number}}', { number: floor })
+  // The pinned floor: where the map guessed the visitor is, else the ground.
+  const shownFloor = pins.find((pin) => pin.id === guessedId)?.floor ?? 0
+  const onShownFloor = (pin: (typeof pins)[number]) =>
+    pin.floor === null || pin.floor === shownFloor
+  const others = pins
+    .filter((pin) => !onShownFloor(pin))
+    .map(({ id, name, floor }) => ({ id, name, floor: floor!, above: floor! > shownFloor }))
+  // Reported when the list itself changes, not on every render.
+  const othersKey = others.map((entrance) => `${entrance.id}:${entrance.floor}`).join()
+  const report = useRef(onOtherFloors)
+  report.current = onOtherFloors
+  useEffect(() => {
+    report.current?.(others)
+    // `othersKey` stands for `others`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [othersKey])
 
-  return pins.map((pin) => {
+  return pins.filter(onShownFloor).map((pin) => {
     const guessed = pin.id === guessedId
     const name = guessed ? t('Start from {{entrance}}', { entrance: pin.name }) : pin.name
     return (
@@ -106,9 +128,19 @@ export function EntrancePins({
           onClick={() => onPick(pin.id)}
         >
           <LogIn size={16} aria-hidden />
-          {pin.floor === null ? name : `${name} · ${floorName(pin.floor)}`}
+          {name}
         </button>
       </Html>
     )
   })
+}
+
+/** An entrance on another floor than the pinned one, for `FloorEntrances`. */
+export type OtherFloorEntrance = {
+  id: string
+  name: string
+  /** 0 is the lowest floor with an entrance (the ground floor). */
+  floor: number
+  /** Above the pinned floor (else below). */
+  above: boolean
 }

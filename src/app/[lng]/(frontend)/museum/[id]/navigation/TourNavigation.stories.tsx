@@ -2,11 +2,12 @@ import { mockMuseumFull } from '@/mocks/museum.mock'
 import { positionPromptKey, positionPromptStore } from './use-tour-navigation'
 import { mockContentsList } from '@/mocks/content.mock'
 import { mockTourFull } from '@/mocks/tour.mock'
-import { createRouteMuseum, routeCatalog } from '@/mocks/tour-navigation.mock'
+import { createRouteMuseum, createTwoFloorMuseum, routeCatalog } from '@/mocks/tour-navigation.mock'
 import { visitableTour } from '@/lib/tour-navigation'
 import { AppShell } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
 import { expect, userEvent, within } from 'storybook/test'
 import { Notifications } from '@mantine/notifications'
 import { TourNavigationPage } from './TourNavigation'
@@ -76,6 +77,33 @@ export const Default: Story = {
     const end = canvas.getByText('End')
     await expect(end).toBeVisible()
     await expect(end.closest('button')).toBeNull()
+  },
+}
+
+/**
+ * The landing on a museum with an entrance upstairs: the ground floor's
+ * entrance is a pin on the map, the north entrance on the first floor waits
+ * at the map's edge with its floor, and either one sets the start.
+ */
+export const EntranceOnAnotherFloor: Story = {
+  args: { ...Default.args, museum: createTwoFloorMuseum(ROUTE_MODEL_URL) },
+  play: async ({ canvas }) => {
+    // The chip waits for the 3D scene (the floors come from its meshes),
+    // slow under software WebGL.
+    const north = await canvas.findByRole(
+      'button',
+      { name: 'North entrance · Floor 1' },
+      { timeout: 90_000 },
+    )
+    await expect(north).toBeVisible()
+    // The ground floor's entrance is the pinned one, without a floor.
+    await expect(canvas.getByRole('button', { name: /^Start from Entrance$/ })).toBeVisible()
+    // Picking it sets the start, as a pin does.
+    await userEvent.click(north)
+    await expect(getRouter().replace).toHaveBeenCalledWith(
+      expect.stringContaining('at=exitEntrance_route_north'),
+      expect.anything(),
+    )
   },
 }
 

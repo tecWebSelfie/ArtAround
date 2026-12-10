@@ -23,6 +23,43 @@ export const routeCatalog: NavigationCatalogObject[] = [
   },
 ]
 
+/**
+ * The route museum with a first floor above it, whose only marker is the
+ * "North entrance": the landing pins the ground floor and offers the north
+ * entrance at the map's edge (`FloorEntrances`).
+ */
+export function createTwoFloorMuseum(modelURL: string) {
+  const museum = createRouteMuseum(modelURL)
+  const map = structuredClone(museum.map)
+  const ground = LevelNode.parse(
+    Object.values(map.nodes).find((node) => (node as { type?: string }).type === 'level'),
+  )
+  const upper = LevelNode.parse({ id: 'level_route_upper', parentId: ground.parentId, level: 1 })
+  const slab = SlabNode.parse({
+    parentId: upper.id,
+    polygon: [
+      [0, 0],
+      [12, 0],
+      [12, 8],
+      [0, 8],
+    ],
+    thickness: 0.2,
+  })
+  const north = ExitEntranceNode.parse({
+    parentId: upper.id,
+    id: 'exitEntrance_route_north',
+    name: 'North entrance',
+    direction: 'entrance',
+    position: [6, 0, 7],
+    placed: true,
+  })
+  upper.children = [slab.id, ...([north.id] as unknown as typeof upper.children)]
+  for (const node of [upper, slab, north]) map.nodes[node.id] = node
+  const building = map.nodes[ground.parentId!] as { children: string[] }
+  building.children = [...building.children, upper.id]
+  return { ...museum, map }
+}
+
 /** A real Navcat route must bend around the divider, rather than join two points directly. */
 export function createRouteMuseum(modelURL: string) {
   const map = createMuseumMap('route-story', {

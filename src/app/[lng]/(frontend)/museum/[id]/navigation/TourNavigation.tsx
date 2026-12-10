@@ -18,6 +18,8 @@ import {
   type Ref,
 } from 'react'
 import { MuseumMap, type MuseumRoute } from './MuseumMap'
+import type { OtherFloorEntrance } from './EntrancePins'
+import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
 import { DOCK_VOICE_SIZE, DockFind, DockLead, NavigationDock } from './NavigationDock'
@@ -247,11 +249,15 @@ export const TourNavigationPage = ({
   // (EntrancePins). Not on the 2D plan (it has no DOM pins) nor for group
   // guests (the host's position is theirs).
   const landing = status === 'no-position' && !guest && !planView && entrances.length > 0
+  const pickEntrance = (id: string) => setNavigation('at', id)
+  // Entrances on other floors than the pinned one: chips at the map's edge.
+  const [otherFloors, setOtherFloors] = useState<OtherFloorEntrance[]>([])
   const entrancePins = landing
     ? {
         entrances,
         guessedId: guessedEntranceId,
-        onPick: (id: string) => setNavigation('at', id),
+        onPick: pickEntrance,
+        onOtherFloors: setOtherFloors,
       }
     : null
 
@@ -292,6 +298,7 @@ export const TourNavigationPage = ({
 
       <NavigationStage
         landing={landing}
+        floorEntrances={landing && <FloorEntrances entrances={otherFloors} onPick={pickEntrance} />}
         map={
           museumMap.parsed && (
             <MuseumMap
@@ -397,6 +404,7 @@ function NavigationStage({
   plan,
   controls,
   landing,
+  floorEntrances,
 }: {
   map: ReactNode
   /** Pascal's 2D floor plan, drawn over the (paused) 3D map when chosen. */
@@ -404,6 +412,8 @@ function NavigationStage({
   controls: ReactNode
   /** The landing: the map dims around the entrance pins. */
   landing: boolean
+  /** The landing's entrances on other floors, at the map's end edge. */
+  floorEntrances?: ReactNode
 }) {
   const { t } = useTranslation('tour-navigation')
   return (
@@ -418,6 +428,13 @@ function NavigationStage({
             under the entrance pins (27–29) and the controls (30); it takes
             no pointer events, so the map still pans. */}
         <div aria-hidden className={classes.landingScrim} data-on={landing || undefined} />
+        {/* Entrances on other floors: centred on the map's end edge, clear
+            of the map tools (top start) and the dock (bottom centre). */}
+        {floorEntrances && (
+          <div className="pointer-events-none absolute end-(--mantine-spacing-md) bottom-0 top-[var(--navigation-header-height,7rem)] z-30 flex items-center">
+            {floorEntrances}
+          </div>
+        )}
         {/* z-30: above the map's DOM labels and markers (room names ≤ 10,
             service badges ≤ 20, the avatar's "You" ≤ 26, via drei's
             `zIndexRange`), below the app shell's bars (z 100), so a notice or
