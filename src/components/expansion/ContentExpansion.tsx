@@ -1,17 +1,20 @@
 'use client'
 
 import { EXPANSION_ANGLES, MAX_EXPANSION_STEPS, type ExpansionAngle } from '@/lib/expansion'
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group } from '@mantine/core'
 import { BookOpen, ChevronsDown, History, Lightbulb } from 'lucide-react'
 import type { Route } from 'next'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { AskComposer } from './AskComposer'
 import { ExpansionText } from './ExpansionText'
 import { readingAge } from '@/lib/reading-profile'
 
 /**
- * "Tell me more" inside a content, step or object modal: three pills and,
- * once one is chosen, the extra text right after the original.
+ * "Tell me more" and "Ask about this work" inside a content, step or object
+ * modal: the visitor's question field (`AskComposer`), then one row with the
+ * three reading angles and suggested questions; a chosen angle's extra text
+ * opens under the row, the visitor's answers after it.
  *
  * The chosen angle lives in the URL (`?more=curiosities`), like every other
  * navigation state, so the voice assistant can open it as a command and a
@@ -63,31 +66,32 @@ export function ContentExpansion({
     router.replace(`${pathname}?${query}` as Route, { scroll: false })
   }
 
+  // The angles open in place, under the row they share with the suggested
+  // questions; the visitor's own answers follow (`AskComposer`).
+  const chips = EXPANSION_ANGLES.map((option) => {
+    const Icon = ICONS[option]
+    return (
+      <Button
+        key={option}
+        size="compact-sm"
+        radius="xl"
+        // Selected reading options use the accessible museum shade.
+        color="museum.8"
+        autoContrast
+        // Match the version controls: unselected options stay neutral and readable.
+        variant={option === angle ? 'filled' : 'default'}
+        leftSection={<Icon size={14} aria-hidden />}
+        aria-pressed={option === angle}
+        // A new angle starts again from its first step.
+        onClick={() => go(option, 1)}
+      >
+        {label[option]}
+      </Button>
+    )
+  })
+
   return (
-    <Stack gap="sm" mt="md">
-      <Group gap="xs">
-        {EXPANSION_ANGLES.map((option) => {
-          const Icon = ICONS[option]
-          return (
-            <Button
-              key={option}
-              size="compact-sm"
-              radius="xl"
-              // Selected reading options use the accessible museum shade.
-              color="museum.8"
-              autoContrast
-              // Match the version controls: unselected options stay neutral and readable.
-              variant={option === angle ? 'filled' : 'default'}
-              leftSection={<Icon size={14} aria-hidden />}
-              aria-pressed={option === angle}
-              // A new angle starts again from its first step.
-              onClick={() => go(option, 1)}
-            >
-              {label[option]}
-            </Button>
-          )
-        })}
-      </Group>
+    <AskComposer target={target} id={id} age={age} chips={chips}>
       {angle &&
         Array.from({ length: step }, (_, index) => (
           <ExpansionText
@@ -115,6 +119,6 @@ export function ContentExpansion({
           </Button>
         </Group>
       )}
-    </Stack>
+    </AskComposer>
   )
 }

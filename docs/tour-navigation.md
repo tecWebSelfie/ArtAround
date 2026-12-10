@@ -539,6 +539,14 @@ ones only in their metadata (`generation` groups).
   `src/lib/expansion-variants.ts`). Asking the voice assistant again for the
   open angle goes one step further. A work with a `wikidataId` has its
   Wikidata statements read directly, without a name search.
+- **Ask about this work** (`AskComposer`, above the "Tell me more" row in
+  the same modals): a question field with dictation (`useDictation`, shared
+  with the plan form) and three suggested questions in the row beside the
+  angles. `/api/expand` with `kind: 'ask'` answers from the museum's own
+  texts and linkable entities only (`askPrompt`: no Wikidata or Wikipedia,
+  and it says so when the texts don't cover the question), streamed and
+  never saved. The last three questions and answers go with a follow-up as
+  context. Questions live in the modal's state, never in the URL.
 - **Listen** (`ContentAudioButton`, beside the length in every content view):
   the base text read aloud in the page's language. `contentAudio` keeps one
   MP3 per content and locale with a `textHash` of the text it reads

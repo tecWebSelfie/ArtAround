@@ -1,6 +1,6 @@
 import config from '@/payload.config'
 import { keepKnownLinks, LINKS_HEADER, type ExpansionLink } from '@/lib/expansion'
-import { expansionPrompt } from '@/lib/expansion-prompt'
+import { askPrompt, expansionPrompt } from '@/lib/expansion-prompt'
 import { type MoreStep, previousStepsWhere, variantWhere } from '@/lib/expansion-variants'
 import { externalSources, type ExternalSource } from '@/lib/expansion-sources'
 import { normalizeLocale } from '@/lib/localized'
@@ -22,7 +22,7 @@ import { NextResponse } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 import { extractID } from 'payload/shared'
 import { z } from 'zod'
-import { ExpansionRequestSchema } from '@/lib/expansion-request'
+import { AskRequestSchema, ExpansionRequestSchema } from '@/lib/expansion-request'
 
 /**
  * Extra text for a content or object modal, streamed as plain text:
@@ -32,6 +32,10 @@ import { ExpansionRequestSchema } from '@/lib/expansion-request'
  *   here) → museum entities it may link to + Wikidata/Wikipedia facts →
  *   one model call, streamed to the browser → saved as a `contentVariants`
  *   document (Lexical rich text) for the next visitor
+ *
+ * A visitor's question (`kind: 'ask'`, the "Ask about this work" composer)
+ * skips the saved lookup, the external facts and the saving: it is answered
+ * from the museum's own texts and the linkable entities only.
  *
  * The response header `X-Expansion-Links` lists the entities the text may
  * link to, so the browser can turn `[name](/object/ID)` into a modal link with
@@ -46,7 +50,8 @@ const Body = z.object({
   target: z.enum(['contents', 'objects']),
   id: z.string().min(1).max(64),
   lng: z.string().min(2).max(10),
-  request: ExpansionRequestSchema,
+  // A saved kind of text, or a visitor's own question (answered, never saved).
+  request: z.union([ExpansionRequestSchema, AskRequestSchema]),
 })
 
 /**
@@ -106,6 +111,22 @@ export async function POST(request: Request) {
   })
   const known = new Set(links.map((link) => link.id))
   const headers = { [LINKS_HEADER]: encodeURIComponent(JSON.stringify(links)) }
+
+  // A question is answered now, from the museum's texts only, and not kept.
+  if (ask.kind === 'ask') {
+    const answer = streamText({
+      model: await textModel(),
+      ...askPrompt({
+        request: ask,
+        language: IsoCodes.getName(locale) || 'English',
+        subject: subject.name,
+        text: subject.text,
+        links,
+      }),
+      onError: ({ error }) => console.error('Answering failed', error),
+    })
+    return answer.toTextStreamResponse({ headers })
+  }
 
   // 3. Already written for this request and language? Send it as is.
   const where = variantWhere(target, id, ask)

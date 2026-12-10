@@ -8,6 +8,7 @@ import {
   linkedIds,
   LINKS_HEADER,
   type ExpansionLink,
+  type AskRequest,
   type ExpansionRequest,
 } from '@/lib/expansion'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
@@ -23,15 +24,16 @@ import type { Route } from 'next'
 import Link from 'next/link'
 import { ProgressLink } from '@/components/navigation/ProgressLink'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import classes from './ContentExpansion.module.css'
 import { registerExpansion, speechChunks } from './read-aloud'
 
 /**
  * Shows a text from `/api/expand` the way the museum's own text looks.
- * Used by "Tell me more" (`ContentExpansion`, after the body) and by the
- * other versions of a content (`ContentVersion`, in place of the body).
+ * Used by "Tell me more" (`ContentExpansion`, after the body), by the
+ * other versions of a content (`ContentVersion`, in place of the body) and
+ * by the answers of "Ask about this work" (`AskComposer`).
  *
  *   request → stream from /api/expand → finished paragraphs fade in
  *   → (voice assistant on) each paragraph is read aloud, in order
@@ -43,7 +45,11 @@ type Expansion = { text: string; done: boolean; failed: boolean; links: Expansio
 const EMPTY: Expansion = { text: '', done: false, failed: false, links: [] }
 
 /** Streams one request's text; a new request (or closing the modal) cancels the old one. */
-function useExpansion(target: 'contents' | 'objects', id: string, request: ExpansionRequest) {
+function useExpansion(
+  target: 'contents' | 'objects',
+  id: string,
+  request: ExpansionRequest | AskRequest,
+) {
   const { lng } = useParams<{ lng: string }>()
   const key = JSON.stringify(request)
   // Remembers which request the text belongs to: a new request shows the
@@ -123,10 +129,14 @@ export function ExpansionText({
   target,
   id,
   request,
+  onDone,
 }: {
   target: 'contents' | 'objects'
   id: string
-  request: ExpansionRequest
+  /** A saved kind of text, or a visitor's question (the "Ask" composer's answers). */
+  request: ExpansionRequest | AskRequest
+  /** The finished text once streamed, '' when it failed (the composer keeps answers as context). */
+  onDone?: (text: string) => void
 }) {
   const { t } = useTranslation('tour-navigation')
   const search = useSearchParams()
@@ -136,6 +146,13 @@ export function ExpansionText({
   const expansion = useExpansion(target, id, request)
   const paragraphs = finishedParagraphs(expansion.text, expansion.done)
   useReadAloud(paragraphs, JSON.stringify(request))
+  // A failed text reports '' (done, nothing to keep).
+  const doneText = expansion.done ? (expansion.failed ? '' : expansion.text) : null
+  // Once per finished text: a new `onDone` identity doesn't report it again.
+  const reportDone = useEffectEvent((text: string) => onDone?.(text))
+  useEffect(() => {
+    if (doneText !== null) reportDone(doneText)
+  }, [doneText])
   // "Tell me more" steps join what "Listen" reads after the content's audio
   // (`read-aloud.ts`); a version already is that audio, so it stays out.
   const box = useRef<HTMLDivElement>(null)
@@ -196,7 +213,7 @@ export function ExpansionText({
       ))}
       {/* Until the first paragraph is finished, the page shows it is loading. */}
       {!expansion.done && paragraphs.length === 0 && (
-        <Stack gap={8} my="sm" aria-label={t('Loading')}>
+        <Stack gap={8} my="sm" role="status" aria-label={t('Loading')}>
           <Skeleton height={10} radius="sm" />
           <Skeleton height={10} radius="sm" />
           <Skeleton height={10} width="70%" radius="sm" />
