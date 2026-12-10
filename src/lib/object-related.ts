@@ -74,12 +74,13 @@ export async function loadObjectRelated(
           locale,
         }).then(({ docs }) => withStopPictures(payload, docs, locale, viewer))
       : [],
-    // The museum: a join the localized read leaves as ids.
+    // The museum: a join the localized read leaves as ids. Two levels, so its
+    // thumbnails populate too (`Objects.museums` maxDepth is 2).
     payload
       .findByID({
         collection: 'objects',
         id: object.id,
-        depth: 1,
+        depth: 2,
         locale,
         select: { museums: true },
         populate: {

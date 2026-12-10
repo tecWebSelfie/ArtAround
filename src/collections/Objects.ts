@@ -155,6 +155,10 @@ export const Objects: CollectionConfig = {
       type: 'join',
       collection: 'museums',
       on: 'objects',
+      // Two levels: the object page's museum row needs the museum's
+      // `thumbnails` populated (`loadObjectRelated` reads it at depth 2). A
+      // join's default (1) left them bare ids, so the row showed no picture.
+      maxDepth: 2,
     },
     editorial({ name: 'artist', type: 'text', required: false, maxLength: 120 }),
     // Universal identifier of the work (src/lib/wikidata.ts). Setting it

@@ -327,11 +327,16 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      // Two levels for all three role joins: `UserBadges` reads each
+      // membership's museum. A join's default depth (1) left it a bare id, so
+      // the profile fell back to the generic role badge (and a verified-only
+      // creator lost the badge entirely).
       name: 'curatorOf',
       type: 'join',
       collection: 'user-museum-memberships',
       on: 'user',
       where: { role: { equals: MUSEUM_FUNCTION_CURATOR } },
+      maxDepth: 2,
     },
     {
       name: 'directorOf',
@@ -339,6 +344,7 @@ export const Users: CollectionConfig = {
       collection: 'user-museum-memberships',
       on: 'user',
       where: { role: { equals: MUSEUM_FUNCTION_DIRECTOR } },
+      maxDepth: 2,
     },
     {
       // The verified badge is per museum, granted by its curators/director.
@@ -347,6 +353,7 @@ export const Users: CollectionConfig = {
       collection: 'user-museum-memberships',
       on: 'user',
       where: { role: { equals: MUSEUM_FUNCTION_VERIFIED } },
+      maxDepth: 2,
     },
     {
       name: 'highestStatus',
