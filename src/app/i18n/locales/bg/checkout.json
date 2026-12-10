@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Нищо не е таксувано. Можеш да го отключиш, когато пожелаеш.",
   "Payment not confirmed yet": "Плащането още не е потвърдено",
   "Payment received": "Плащането е получено",
-  "Payment reference {{id}}": "Референция на плащането {{id}}",
+  "Payment reference": "Референция на плащането",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Покупките се запазват в профила, от който е платено. Влез с него, за да ги намериш отключени.",
   "Sign in": "Вход",
   "Sign in to see your purchase": "Влез, за да видиш покупката си",

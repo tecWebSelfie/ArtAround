@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Der blev ikke trukket nogen betaling. Du kan låse op, når du har lyst.",
   "Payment not confirmed yet": "Betalingen er ikke bekræftet endnu",
   "Payment received": "Betaling modtaget",
-  "Payment reference {{id}}": "Betalingsreference {{id}}",
+  "Payment reference": "Betalingsreference",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Køb gemmes på den konto, der betalte. Log ind med den for at finde dine køb låst op.",
   "Sign in": "Log ind",
   "Sign in to see your purchase": "Log ind for at se dit køb",

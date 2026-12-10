@@ -44,7 +44,8 @@ export default async function CheckoutSuccess(props: {
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('checkout')
   const { payload, user } = await session
-  const reference = sessionId ? t('Payment reference {{id}}', { id: sessionId }) : undefined
+  // Label and id apart: CheckoutOutcome puts the long id on its own line.
+  const reference = sessionId ? { label: t('Payment reference'), value: sessionId } : undefined
 
   if (!user) {
     const here = `/${lng}/checkout/success?${new URLSearchParams(

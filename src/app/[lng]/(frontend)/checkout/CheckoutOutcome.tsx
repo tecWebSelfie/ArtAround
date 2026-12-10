@@ -11,6 +11,11 @@ import type { Route } from 'next'
  * (The Thumb-Reach Rule), so a buyer back from Stripe knows where to go next.
  * From md there is no thumb to reach for: the same action sits right under
  * the message instead of ~600px below it, and the footer is hidden.
+ *
+ * The detail's value (a Stripe session id, ~66 characters with no spaces)
+ * sits on its own line and breaks anywhere: unbroken, it widened the page
+ * past a phone's viewport, which zoomed it out and pushed the footer button
+ * off screen.
  */
 export function CheckoutOutcome({
   title,
@@ -20,21 +25,26 @@ export function CheckoutOutcome({
 }: {
   title: string
   description: string
-  /** Secondary line, e.g. the Stripe reference to quote to support. */
-  detail?: string
+  /** Secondary note, e.g. the Stripe reference to quote to support. */
+  detail?: { label: string; value: string }
   action: { label: string; href: Route }
 }) {
   return (
     <>
       <AppShellMain>
         <Container size="xs" px="md" py="xl">
-          <Stack gap={4}>
+          <Stack gap="xs">
             <Title order={1}>{title}</Title>
             <Text c="dimmed">{description}</Text>
             {detail && (
-              <Text c="dimmed" size="xs" mt="sm">
-                {detail}
-              </Text>
+              <Stack gap={2} mt="md">
+                <Text c="dimmed" size="xs">
+                  {detail.label}
+                </Text>
+                <Text c="dimmed" size="xs" ff="monospace" className="wrap-anywhere">
+                  {detail.value}
+                </Text>
+              </Stack>
             )}
           </Stack>
           {/* Phones: the footer. From md: right under the message. */}
