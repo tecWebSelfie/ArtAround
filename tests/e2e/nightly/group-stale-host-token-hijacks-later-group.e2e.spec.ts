@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { RoomServiceClient } from 'livekit-server-sdk'
+import { createHash } from 'node:crypto'
 
 /**
  * Nightly QA 2026-12-04, group tours (C4): host variant of N54. The token of
@@ -15,6 +16,10 @@ import { RoomServiceClient } from 'livekit-server-sdk'
  * Expected: a token minted for an ended room cannot join a later room, so no
  * participant with identity `host` appears in room B.
  * Actual: the stale token connects and `host` is listed in room B.
+ *
+ * Fixed (2026-12-10, maintainer's choice): each group has its own LiveKit
+ * room, `<code>-<random>`, so the stale token names A's room, not B's. Room B
+ * is found by its metadata (the hash of B's host key).
  */
 test.setTimeout(120_000)
 const svc = new RoomServiceClient('http://localhost:7880', 'devkey', 'secret')
@@ -76,10 +81,21 @@ test('a host token of an ended group does not become host of the next group of t
       { url: stale.server_url, token: stale.participant_token },
     )
     await page.waitForTimeout(1_000)
-    const identities = (await svc.listParticipants(b.code).catch(() => [])).map((p) => p.identity)
+    const hashB = createHash('sha256').update(b.hostKey).digest('hex')
+    const [roomB] = (await svc.listRooms()).filter(
+      (r) => r.name.startsWith(`${b.code}-`) && r.metadata.includes(hashB),
+    )
+    expect(roomB).toBeDefined()
+    const identities = (await svc.listParticipants(roomB!.name)).map((p) => p.identity)
     expect(identities).not.toContain('host')
   } finally {
-    await svc.deleteRoom(b.code).catch(() => {})
+    await fetch(`${origin}/api/rooms/${b.code}`, {
+      method: 'DELETE',
+      headers: { 'X-Host-Key': b.hostKey },
+    })
+    for (const room of await svc.listRooms()) {
+      if (room.name.startsWith(`${b.code}-`)) await svc.deleteRoom(room.name).catch(() => {})
+    }
     await page.close()
   }
 })

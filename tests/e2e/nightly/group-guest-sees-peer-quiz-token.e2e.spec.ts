@@ -18,6 +18,11 @@ import { requireTourFixture } from '../../helpers/tour-fixture'
  * nothing of the other guests (classmates) seeing it.
  *
  * Expected secure behavior: a guest's quiz token reaches the host only.
+ *
+ * Fixed (2026-12-10, maintainer's choice): the app sends the token and the
+ * requests as a data message addressed to the host (`HOST_ONLY_TOPIC`,
+ * `src/components/group/host-inbox.ts`), never as attributes. This spec
+ * sends Alice's token the way the app does and checks who receives it.
  */
 test.setTimeout(180_000)
 
@@ -59,8 +64,16 @@ test('a guest does not receive the quiz token of another guest', async ({ browse
         // oxlint-disable-next-line typescript/no-explicit-any -- UMD global of the injected script
         const room = new (window as any).LivekitClient.Room()
         await room.connect(server_url, participant_token)
+        // Every data message this client receives, and every attribute it sees.
+        const received: string[] = []
+        // oxlint-disable-next-line typescript/no-explicit-any
+        room.on('dataReceived', (payload: Uint8Array) =>
+          received.push(new TextDecoder().decode(payload)),
+        )
         // oxlint-disable-next-line typescript/no-explicit-any
         ;(window as any).room = room
+        // oxlint-disable-next-line typescript/no-explicit-any
+        ;(window as any).received = received
       },
       [code, key, guestId, name] as const,
     )
@@ -71,18 +84,25 @@ test('a guest does not receive the quiz token of another guest', async ({ browse
     const alice = await client(null, 'qa-alice-0001', 'Alice')
     const mallory = await client(null, 'qa-mallory-001', 'Mallory')
 
-    await alice.evaluate(
+    // What the app does when Alice hands in (GroupSync → `sendToHost`).
+    await alice.evaluate(() =>
       // oxlint-disable-next-line typescript/no-explicit-any
-      () =>
-        (window as any).room.localParticipant.setAttributes({ quizToken: 'ALICE-RESULT-TOKEN' }),
+      (window as any).room.localParticipant.publishData(
+        new TextEncoder().encode(JSON.stringify({ quizToken: 'ALICE-RESULT-TOKEN' })),
+        { reliable: true, destinationIdentities: ['host'], topic: 'aa-host-only' },
+      ),
     )
     const seenBy = (page: typeof host) =>
       page.evaluate(() =>
-        // oxlint-disable-next-line typescript/no-explicit-any
-        [...(window as any).room.remoteParticipants.values()].flatMap(
+        [
           // oxlint-disable-next-line typescript/no-explicit-any
-          (participant: any) => participant.attributes.quizToken ?? [],
-        ),
+          ...(window as any).received,
+          // oxlint-disable-next-line typescript/no-explicit-any
+          ...[...(window as any).room.remoteParticipants.values()].flatMap(
+            // oxlint-disable-next-line typescript/no-explicit-any
+            (participant: any) => participant.attributes.quizToken ?? [],
+          ),
+        ].join(' '),
       )
     // Control: the host receives it (the board needs it).
     await expect.poll(() => seenBy(host)).toContain('ALICE-RESULT-TOKEN')

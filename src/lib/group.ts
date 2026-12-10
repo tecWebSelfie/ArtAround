@@ -1,18 +1,20 @@
 /**
  * Group tours: shared rules used by the browser (GroupProvider) and the
- * server (`/api/rooms`). A group is one LiveKit room whose name is the
- * 6-character code people type or scan. Nothing about the room is stored in
+ * server (`/api/rooms`). A group is one LiveKit room, found by the code
+ * people type or scan (`src/lib/group-room.ts`). Nothing about the room is stored in
  * Payload: the host's device keeps a secret host key, every device keeps its
  * own membership in localStorage, and live state travels as LiveKit
  * participant attributes:
  *
  *   host  → `path`  where the group is (tour step, open modal, quiz)
  *         → `quiz`  'ended' once the host closes the group quiz
- *   guest → `quizAnswered` / `quizTotal` / `quizToken` (progress, then result)
- *         → `requests`  what they asked for at each stop (src/lib/group-requests.ts)
+ *   guest → `quizAnswered` / `quizTotal` / `quizDone` (progress, then handed in)
  *
  * Attributes are delivered to people who join late too, so a latecomer
- * lands where the group is without extra messages.
+ * lands where the group is without extra messages. They reach every
+ * participant, though, so what only the host may see — a guest's quiz result
+ * token and "who asked what" (`HOST_ONLY_KEYS`) — goes to the host alone, as
+ * a LiveKit data message on `HOST_ONLY_TOPIC` (`src/components/group/host-inbox.ts`).
  */
 
 import { z } from 'zod'
@@ -90,6 +92,26 @@ export function parseRoomMetadata(metadata: string | undefined): RoomMetadata | 
   } catch {
     return null
   }
+}
+
+/**
+ * A guest's values only the host receives: the quiz result token (the whole
+ * credential of the guest's result page) and the reading requests. Every
+ * other guest would get them as attributes (N32).
+ */
+export const HOST_ONLY_KEYS = ['quizToken', 'requests'] as const
+/** The data message topic that carries them, guest → host. */
+export const HOST_ONLY_TOPIC = 'aa-host-only'
+
+/** Splits saved attributes into the ones for everyone and the ones for the host only. */
+export function splitHostOnly(attributes: Record<string, string> | undefined) {
+  const shared: Record<string, string> = {}
+  const hostOnly: Record<string, string> = {}
+  for (const [key, value] of Object.entries(attributes ?? {})) {
+    if ((HOST_ONLY_KEYS as readonly string[]).includes(key)) hostOnly[key] = value
+    else shared[key] = value
+  }
+  return { shared, hostOnly }
 }
 
 /** A guest handed the group quiz in: with a result token, or just "done". */

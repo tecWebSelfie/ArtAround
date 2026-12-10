@@ -3,7 +3,12 @@
 import { GroupMembers } from '@/components/group/GroupMembers'
 import { GroupNameForm } from '@/components/group/GroupNameForm'
 import { GroupRoomHostActions } from '@/components/group/GroupRoomHostActions'
-import { useGroup, useGroupSettings, useJoinGroup } from '@/components/group/GroupProvider'
+import {
+  useGroup,
+  useGroupElsewhere,
+  useGroupSettings,
+  useJoinGroup,
+} from '@/components/group/GroupProvider'
 import { GroupRoom } from '@/components/group/GroupRoom'
 import { ShareGroup } from '@/components/group/ShareGroup'
 import { useGroupExit } from '@/components/group/use-group-exit'
@@ -196,6 +201,7 @@ function WaitingRoom({
   const router = useRouter()
   const { lng } = useParams<{ lng: string }>()
   const connection = useConnectionState()
+  const elsewhere = useGroupElsewhere()
   const search = useSearchParams()
   const { hostName } = useGroupSettings()
   const hostHere = Boolean(useRemoteParticipant(HOST_IDENTITY))
@@ -226,6 +232,10 @@ function WaitingRoom({
       <Divider />
       {connection === ConnectionState.Connected ? (
         <GroupMembers />
+      ) : elsewhere ? (
+        <Text size="sm" c="dimmed">
+          {t('The group is open in another tab')}
+        </Text>
       ) : (
         <Group gap="xs" c="dimmed">
           <Loader size="xs" />

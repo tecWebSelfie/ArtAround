@@ -194,8 +194,10 @@ test('a group room whose tour became empty shows as ended, not as an error', asy
     process.env.LIVEKIT_API_KEY!,
     process.env.LIVEKIT_API_SECRET!,
   )
+  // Each group's LiveKit room is `<code>-<random>` (`createGroupRoom`).
+  const livekitName = `${code}-e2e0`
   await livekit.createRoom({
-    name: code,
+    name: livekitName,
     metadata: JSON.stringify({
       tourId: tourNoStops,
       hostKeyHash: 'x'.repeat(64),
@@ -208,7 +210,7 @@ test('a group room whose tour became empty shows as ended, not as an error', asy
   expect(response?.status()).toBe(200)
   await expect(page.getByRole('heading', { name: 'This group has ended' })).toBeVisible()
   await expect(page.getByText('Hostess')).toHaveCount(0)
-  await livekit.deleteRoom(code)
+  await livekit.deleteRoom(livekitName)
 })
 
 async function loginAs(page: Page) {

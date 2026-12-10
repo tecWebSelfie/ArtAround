@@ -10,9 +10,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * guest's LiveKit attributes (see `src/lib/group.ts`):
  *
  *   answers → `quizAnswered` / `quizTotal` (the host's board shows "3 of 5")
- *   submit  → `quizToken` (the host's board reads the score with it), only when the
- *             host chose to see results; otherwise just `quizDone` ("Finished")
- *   host ends the quiz (`quiz: 'ended'`) → whatever is answered is submitted now
+ *   submit  → `quizDone` ("Finished"), plus `quizToken` (the host's board reads
+ *             the score with it) only when the host chose to see results; the
+ *             token goes to the host alone, never to the other guests
+ *   host ends the quiz (`quiz: 'ended'`) → whatever is answered is submitted now;
+ *             a guest with no answer (or who arrived after the end) submits
+ *             nothing, just `quizDone`, and is told the quiz is over: an
+ *             attempt nobody took would count in the tour's statistics (N73)
  *
  * Everything goes through `publish`, which also keeps the attributes on this
  * device: after a reload the host still sees this guest as finished.
@@ -21,11 +25,14 @@ export function useGroupQuizGuest({
   tourId,
   answered,
   total,
+  ready,
   submit,
 }: {
   tourId: string
   answered: number
   total: number
+  /** The saved answers are restored: `answered` is final. */
+  ready: boolean
   submit: () => void
 }) {
   const group = useGroup()
@@ -57,10 +64,11 @@ export function useGroupQuizGuest({
 
   useEffect(() => {
     // Already handed in (this visit, or before a reload): nothing to submit.
-    if (!ended || submitted.current || handedIn) return
+    if (!ended || !ready || submitted.current || handedIn) return
     submitted.current = true
-    submit()
-  }, [ended, submit, handedIn, retry])
+    if (answered === 0) publish?.({ quizDone: '1' })
+    else submit()
+  }, [ended, ready, answered, submit, publish, handedIn, retry])
 
   /**
    * Called by the quiz when a hand-in threw. The host already ended the quiz, so
@@ -87,11 +95,13 @@ export function useGroupQuizGuest({
   return {
     /** True for a group guest: the host leads, so there is no way back to the map. */
     active,
+    /** The host ended the quiz and this guest has nothing (more) to hand in. */
+    over: ended && handedIn && ready && answered === 0,
     handInFailed,
     /** Tells the host this guest is done, with the result only if the host may see it. */
     finished: (token: string) => {
       submitted.current = true
-      if (active) publish?.(showResults ? { quizToken: token } : { quizDone: '1' })
+      if (active) publish?.(showResults ? { quizDone: '1', quizToken: token } : { quizDone: '1' })
     },
   }
 }

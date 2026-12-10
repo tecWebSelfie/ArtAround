@@ -7,7 +7,8 @@ import {
   tourQuizResultPath,
   withNavigationPosition,
 } from '@/lib/tour-navigation'
-import { AppShellMain, Button, Center, Loader, Container, Stack } from '@mantine/core'
+import { useGroupSettings } from '@/components/group/GroupProvider'
+import { AppShellMain, Button, Center, Loader, Container, Stack, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { ArrowRight } from 'lucide-react'
 import type { Route } from 'next'
@@ -58,6 +59,9 @@ export function TourQuiz({
   const { answer, pendingKey } = useAnswerCheck({ tourId: tour.id, lng, session, update })
 
   const failureShown = useRef(false)
+  // Set once this device's attempt is saved, so the "quiz is over" screen
+  // doesn't flash while it moves on to the result.
+  const [handedIn, setHandedIn] = useState(false)
   const submit = () =>
     startSubmit(async () => {
       try {
@@ -68,6 +72,7 @@ export function TourQuiz({
           choices: session.choices,
         })
         if (result.status === 'ok') {
+          setHandedIn(true)
           groupQuiz.finished(result.token)
           leave()
           router.push(tourQuizResultPath(lng, tour.id, result.token))
@@ -95,6 +100,7 @@ export function TourQuiz({
     tourId: tour.id,
     answered,
     total: questions.length,
+    ready: restored,
     submit,
   })
   // Guests follow the host, so the way back to the map is the host's to take.
@@ -104,6 +110,8 @@ export function TourQuiz({
         tourNavigationPath(lng, tour.museumId, tour.id, from),
         search.toString(),
       ) as Route)
+
+  if (groupQuiz.over && !handedIn) return <QuizOver title={tour.title} />
 
   // A deep link to a question waits for the restored answers instead of flashing the intro.
   if (index !== null && !restored) {
@@ -184,6 +192,31 @@ export function TourQuiz({
         onClose={() => setDrawerContent(null)}
       />
     </>
+  )
+}
+
+/**
+ * A group guest's quiz once the host ended it with no answer of theirs to hand
+ * in (they never started, or arrived late): nothing was recorded, and the
+ * host leads on from here.
+ */
+function QuizOver({ title }: { title: string }) {
+  const { t } = useTranslation('group')
+  const { hostName } = useGroupSettings()
+  return (
+    <AppShellMain>
+      <Container size="xs" px="md" py="xl">
+        <Stack gap={4}>
+          <Title order={1} size="h2">
+            {t('The quiz is over')}
+          </Title>
+          <Text c="dimmed">{title}</Text>
+          {hostName && (
+            <Text mt="md">{t('{{name}} will continue when ready', { name: hostName })}</Text>
+          )}
+        </Stack>
+      </Container>
+    </AppShellMain>
   )
 }
 

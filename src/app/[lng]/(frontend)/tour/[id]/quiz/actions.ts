@@ -101,7 +101,7 @@ export async function submitQuizAttempt(
   return { status: 'ok', token }
 }
 
-// Tokens are published by guests as LiveKit attributes they control, so a
+// Tokens are sent to the host by guests' clients, which they control, so a
 // hostile guest can send junk. `tourId` is validated strictly, but the token
 // list is only a lookup key set: we sanitize it (see `sanitizeTokens`) instead
 // of rejecting it, so one bad token can't blank every other guest's score.

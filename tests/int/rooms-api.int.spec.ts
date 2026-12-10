@@ -8,14 +8,18 @@ const rooms = vi.hoisted(
   () => new Map<string, { tourId: string; hostName: string; showResults: boolean; key: string }>(),
 )
 vi.mock('@/lib/group-room', () => ({
-  findGroupRoom: async (code: string) => rooms.get(code) ?? null,
+  findGroupRoom: async (code: string) => {
+    const room = rooms.get(code)
+    return room ? { ...room, livekitName: `${code}-0123abcd` } : null
+  },
   isHostKey: (room: { key: string }, request: Request) =>
     request.headers.get('X-Host-Key') === room.key,
   groupToken: async (_code: string, who: { identity: string; name: string }) => ({
     serverUrl: 'ws://livekit.test',
     token: `token-for:${who.identity}:${who.name}`,
   }),
-  endGroupRoom: async (code: string) => void rooms.delete(code),
+  endGroupRoom: async (room: { livekitName: string }) =>
+    void rooms.delete(room.livekitName.split('-')[0]!),
 }))
 
 const { POST: token } = await import('@/app/api/rooms/token/route')
@@ -55,7 +59,8 @@ describe('group room API', () => {
       'X-Guest-Id': 'device-123456',
       'X-Host-Key': 'guess',
     })
-    expect((await impostor.json()).participant_token).toBe('token-for:guest-device-123456:Anna')
+    // A guest's identity is a hash of its device id, never the id itself (N3).
+    expect((await impostor.json()).participant_token).toMatch(/^token-for:guest-[0-9a-f]{32}:Anna$/)
   })
 
   it('rejects ended rooms, bad codes and missing device ids', async () => {

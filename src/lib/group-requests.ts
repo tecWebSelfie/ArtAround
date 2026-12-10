@@ -4,9 +4,10 @@
  * ask for more about a work or for a different wording; the host (the
  * teacher) sees, at any moment, which guest asked what at which stop.
  *
- * A guest's requests travel as one LiveKit participant attribute,
- * `requests`, like the quiz progress (`src/lib/group.ts`): attributes reach
- * people who reconnect too, so a host who reloads still sees everything.
+ * A guest's requests are kept as one saved value, `requests`, like the quiz
+ * progress (`src/lib/group.ts`), but sent to the host alone
+ * (`HOST_ONLY_KEYS`), again whenever the host connects, so a host who reloads
+ * still sees everything and the other guests never do.
  * They are read from the guest's own URL state — the reading options and
  * "Tell me more" are URL parameters of the content modal — so nothing in the
  * reading components has to know about groups.
@@ -27,9 +28,9 @@ export type GroupRequestKind =
 /** One request: what, at which tour stop (0-based), when (ms). */
 export type GroupRequest = { kind: GroupRequestKind; stop: number; at: number }
 
-/** Attribute name on the guest's participant. */
+/** Key of the saved value (`GroupMembership.attributes`), sent to the host only. */
 export const REQUESTS_ATTRIBUTE = 'requests'
-/** Attributes share 64 KiB per participant: a visit's worth of requests is plenty. */
+/** A visit's worth of requests; keeps the message to the host small. */
 const MAX_REQUESTS = 60
 
 const ANGLES = new Set(['more', 'curiosities', 'story'])

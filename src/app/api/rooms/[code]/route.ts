@@ -36,6 +36,6 @@ export async function DELETE(request: Request, { params }: RouteContext<'/api/ro
   if (!isHostKey(room, request)) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   }
-  await endGroupRoom(code)
+  await endGroupRoom(room)
   return new NextResponse(null, { status: 204 })
 }

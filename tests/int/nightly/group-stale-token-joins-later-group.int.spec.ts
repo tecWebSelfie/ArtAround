@@ -14,6 +14,9 @@ import { call, Sandbox } from './helpers'
  * through `POST /api/rooms/token`, which is where the group cookie and the
  * room check live).
  * Actual: G joins B's room as a participant.
+ *
+ * Fixed (2026-12-10, maintainer's choice): each group has its own LiveKit
+ * room, `<code>-<random>`, so G's token names A's room, not B's.
  */
 const sandbox = new Sandbox()
 afterAll(() => sandbox.cleanup())
@@ -77,14 +80,21 @@ describe('an old guest token and a later group with the same name', () => {
         socket.onclose = resolve
         setTimeout(resolve, 3000)
       })
-      const people = (await lk.listParticipants(code)).map((p) => p.identity)
-      expect(people).not.toContain('guest-nightly-reuse-guest-01')
+      // B's group, under whatever LiveKit name it has, has no guest yet.
+      const [roomOfB] = (await lk.listRooms()).filter(
+        (r) => r.name.startsWith(`${code}-`) && r.metadata.includes('Host B'),
+      )
+      expect(roomOfB).toBeDefined()
+      const people = (await lk.listParticipants(roomOfB!.name)).map((p) => p.identity)
+      expect(people.filter((id) => id.startsWith('guest-'))).toEqual([])
     } finally {
       socket.close()
       await call('DELETE', `/api/rooms/${code}`, {
         headers: { ...ip, 'X-Host-Key': roomB.json.hostKey },
       })
-      await lk.deleteRoom(code).catch(() => {})
+      const ghosts = (await lk.listRooms()).filter((r) => r.name.startsWith(`${code}-`))
+      for (const ghost of ghosts) await lk.deleteRoom(ghost.name).catch(() => {})
     }
-  })
+    // Two authors, two private tours and a 3 s wait on the signal socket.
+  }, 30_000)
 })

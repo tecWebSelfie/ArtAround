@@ -15,6 +15,10 @@ import { call, Sandbox } from './helpers'
  * stays free: `POST /api/rooms` with the same name answers 200 again.
  * Actual: the metadata-less ghost room blocks the name (409 "taken") while
  * `GET /api/rooms/{code}` says 404, until the ghost empties (minutes).
+ *
+ * Fixed (2026-12-10, maintainer's choice): each group has its own LiveKit
+ * room, `<code>-<random>` (`src/lib/group-room.ts`). The old token can still
+ * revive its own room, but without metadata it holds no group and no name.
  */
 const sandbox = new Sandbox()
 afterAll(() => sandbox.cleanup())
@@ -69,7 +73,8 @@ describe('an ended group and its old guest token', () => {
       socket.onclose = resolve
       setTimeout(resolve, 3000)
     })
-    const ghosts = await lk.listRooms([code])
+    // Rooms under the code that carry no group: what the old token revived.
+    const ghosts = (await lk.listRooms()).filter((r) => r.name.startsWith(`${code}-`))
     socket.close()
     try {
       const again = await call('POST', '/api/rooms', {
@@ -77,15 +82,18 @@ describe('an ended group and its old guest token', () => {
         headers: ip,
         body: { tourId, name: 'Author', groupName: name },
       })
-      // The group name must be free again (and no ghost may exist).
-      expect({ ghosts: ghosts.length, status: again.status }).toEqual({ ghosts: 0, status: 200 })
+      // The group name must be free again, and the ended group stays ended.
+      expect((await call('GET', `/api/rooms/${code}`)).status).toBe(
+        again.status === 200 ? 200 : 404,
+      )
+      expect(again.status).toBe(200)
       if (again.status === 200) {
         await call('DELETE', `/api/rooms/${again.json.code}`, {
           headers: { ...ip, 'X-Host-Key': again.json.hostKey },
         })
       }
     } finally {
-      await lk.deleteRoom(code).catch(() => {})
+      for (const ghost of ghosts) await lk.deleteRoom(ghost.name).catch(() => {})
     }
   })
 })

@@ -21,6 +21,9 @@ import { requireTourFixture } from '../../helpers/tour-fixture'
  * "unfinished guests hand in what they answered"); a guest with no answer at
  * all records nothing.
  * Actual: one all-'unanswered' attempt per such guest (+1 for the late guest).
+ *
+ * Fixed (2026-12-10, maintainer's choice): such a guest hands in nothing and
+ * sees "The quiz is over"; the host's board counts it as finished.
  */
 const expect = baseExpect.configure({ timeout: 60_000 })
 test.setTimeout(300_000)
@@ -93,9 +96,11 @@ test('a late guest of an ended quiz does not record an empty attempt', async ({ 
     await expect(host.getByRole('heading', { name: 'Your group is taking the quiz' })).toBeVisible()
     await host.getByRole('button', { name: 'End the quiz' }).click()
     await host.getByRole('dialog').getByRole('button', { name: 'End the quiz' }).click()
-    // The on-time guest answered nothing either: let its hand-in settle first.
-    await expect(guest).toHaveURL(/\/quiz\/result\//)
+    // The on-time guest answered nothing either: no attempt, the quiz is over.
+    await expect(guest.getByRole('heading', { name: 'The quiz is over' })).toBeVisible()
+    await expect(host.getByText('1 of 1 finished')).toBeVisible()
     const before = (await attempts(host)).ids.length
+    expect(before, 'a guest with no answer must not record an attempt').toBe(baseline.length)
 
     // Only now does the late guest arrive: it never saw a question.
     await joinAs(late, 'Late')
