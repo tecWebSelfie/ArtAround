@@ -39,12 +39,18 @@ test('simulated GPS offers the nearby destination without silently confirming po
   await expect(page.getByText('Start in West hall')).toBeVisible({ timeout: 180_000 })
   await expect(page.getByText(/Step 1 of 3/)).toBeVisible()
 
-  // 6 m east and 2 m south: from Object 1 (x 2, z 2) to (8, 4), inside the East
-  // hall and clearly past the 5 m first leg once snapped onto the route.
-  // Tapped arrows on the joystick nudge 1 m each (holding one would walk).
+  // About 6 m east and 2 m south: from Object 1 (x 2, z 2) to (8.4, 4.1),
+  // inside the East hall and clearly past the 5 m first leg once snapped onto
+  // the route. Tapped arrows on the joystick nudge 1 m each (holding one would
+  // walk) the way they point on screen, and the map opens turned 45° (the
+  // camera looks from +x +z, `MapViewer`): right walks north-east, down
+  // south-east. Interleaved, so the walk crosses into the East hall near z 3.
   await page.getByRole('application', { name: /Simulated GPS/ }).focus()
-  for (let press = 0; press < 6; press++) await page.keyboard.press('ArrowRight')
-  for (let press = 0; press < 2; press++) await page.keyboard.press('ArrowDown')
+  for (let step = 0; step < 3; step++) {
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('ArrowDown')
+  }
 
   // The live position is past the hall boundary on the route, so the bar has
   // left the first step (entering the East hall, or arriving).

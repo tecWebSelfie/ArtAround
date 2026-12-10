@@ -105,3 +105,19 @@ export function journeyView({
   ]
   return { position, target, distance }
 }
+
+/**
+ * A push in screen directions (`right`, `up`) as a walk on the plan (`east`,
+ * `north`; north is −z), for a camera at `azimuth` (camera-controls'). The
+ * simulator's stick moves the visitor the way it points on the map as drawn,
+ * so after the visitor turns the camera, up is still "away from me".
+ * At azimuth 0 the camera looks north and the two coincide.
+ */
+export function screenToPlan(right: number, up: number, azimuth: number) {
+  // The camera's right on the ground is (cos, −sin) in x/z (see above), so
+  // east cos, north sin; "up" on screen is away from the camera, (−sin, −cos)
+  // in x/z: east −sin, north cos.
+  const sin = Math.sin(azimuth)
+  const cos = Math.cos(azimuth)
+  return { east: right * cos - up * sin, north: right * sin + up * cos }
+}
