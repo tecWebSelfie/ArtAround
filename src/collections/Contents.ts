@@ -173,7 +173,17 @@ const guardRights: CollectionBeforeChangeHook<Content> = async ({
   data.license = effectiveLicense(price, license)
   if (!req.user || isSuperAdmin(req)) return data
 
+  // Fail closed: `rightsMuseum` is a single relationship, so any set value
+  // `asId` can't resolve (e.g. `["<id>"]`, which Payload would still store as
+  // its first element) must be refused, not treated as "no museum", or the
+  // curator check below would be skipped. Null/empty clears the field.
   const museum = data.rightsMuseum ? asId(data.rightsMuseum) : null
+  if (data.rightsMuseum && !museum) {
+    throw new APIError(
+      'The rights holder must be a single museum the author is curator or director of.',
+      403,
+    )
+  }
   if (museum && museum !== asId(originalDoc?.rightsMuseum)) {
     const roles = await getMuseumRoles(req)
     if (!hasRank(roles.get(museum), MUSEUM_FUNCTION_CURATOR)) {
