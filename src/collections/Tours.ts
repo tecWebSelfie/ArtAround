@@ -125,11 +125,17 @@ const guardTourContents: CollectionBeforeChangeHook<TourType> = async ({
   req,
   originalDoc,
 }) => {
-  if (!data.contents && !data.visibility) return data
+  // `null` is a value too (a client can clear the field): the checks run
+  // whenever the save carries a visibility, whatever it is.
+  const clearsOrSetsVisibility = data.visibility !== undefined
+  if (!data.contents && !clearsOrSetsVisibility) return data
   const contents = data.contents ?? originalDoc?.contents
   if (!contents?.length) return data
   const author = data.author ?? originalDoc?.author
-  const visibility = data.visibility ?? originalDoc?.visibility
+  // Only an explicit 'private' hides the tour: a cleared (null) visibility is
+  // public for `readVisible`, so it is checked as public here, not inherited
+  // from the stored value.
+  const visibility = clearsOrSetsVisibility ? data.visibility : originalDoc?.visibility
   const { docs } = await req.payload.find({
     collection: 'contents',
     where: { id: { in: contents.map(asId).filter(Boolean) } },
