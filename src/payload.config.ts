@@ -36,6 +36,7 @@ import { sk } from '@payloadcms/translations/languages/sk'
 import { sl } from '@payloadcms/translations/languages/sl'
 import { sv } from '@payloadcms/translations/languages/sv'
 import IsoCodes from 'iso-639-1'
+import { superAdminOnly } from './access/museumRoles'
 import { mintEndpoints } from './endpoints/mint'
 import { generateObjectModelWorkflow } from './jobs/generateObjectModelWorkflow'
 import { MODEL_WORKFLOWS } from './lib/model-generation'
@@ -195,8 +196,28 @@ export default buildConfig({
         'checkout.session.completed': onCheckoutCompleted,
       },
     }),
+    // The app does not use forms, but the plugin registers `forms` and
+    // `form-submissions` anyway. Its access defaults fall back to Payload's
+    // `Boolean(user)`, i.e. any self-registered user could rewrite forms and
+    // read/delete visitors' personal data. Restrict management to super
+    // admins; keep what the plugin needs public (read a form, submit to it).
     formBuilderPlugin({
-      // see below for a list of available options
+      formOverrides: {
+        access: {
+          read: () => true,
+          create: superAdminOnly,
+          update: superAdminOnly,
+          delete: superAdminOnly,
+        },
+      },
+      formSubmissionOverrides: {
+        access: {
+          create: () => true,
+          read: superAdminOnly,
+          update: () => false,
+          delete: superAdminOnly,
+        },
+      },
     }),
     mcpPlugin({
       // see below for a list of available options
