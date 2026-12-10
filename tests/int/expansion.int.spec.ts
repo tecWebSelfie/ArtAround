@@ -5,6 +5,8 @@ import {
   inlineParts,
   keepKnownLinks,
   linkedIds,
+  linksLine,
+  splitExpansionBody,
   speakableText,
 } from '@/lib/expansion'
 
@@ -70,5 +72,33 @@ describe('progressive "Tell me more"', async () => {
     expect(prompt.prompt).toContain('already read the original text and these additions')
     expect(prompt.prompt).toContain('Addition 1:\nThe instruments at her feet.')
     expect(expansionPrompt(base).prompt).not.toContain('Addition 1')
+  })
+})
+
+describe('/api/expand body: links line, then text', () => {
+  const links = [{ kind: 'object' as const, id: 'a1', title: 'A work', thumbnail: null }]
+
+  it('round-trips the links and keeps the text', () => {
+    const body = linksLine(links) + '[A work](/object/a1) is old.\n\nMore.'
+    expect(splitExpansionBody(body)).toEqual({
+      ready: true,
+      links,
+      text: '[A work](/object/a1) is old.\n\nMore.',
+    })
+  })
+
+  it('waits while the links line is still arriving', () => {
+    const line = linksLine(links)
+    expect(splitExpansionBody(line.slice(0, 3)).ready).toBe(false)
+    expect(splitExpansionBody(line.slice(0, -1)).ready).toBe(false)
+    expect(splitExpansionBody(line)).toEqual({ ready: true, links, text: '' })
+  })
+
+  it('reads a body without the marker as plain text', () => {
+    expect(splitExpansionBody('[A work](/object/a1)')).toEqual({
+      ready: true,
+      links: [],
+      text: '[A work](/object/a1)',
+    })
   })
 })

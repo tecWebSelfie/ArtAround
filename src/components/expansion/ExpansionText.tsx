@@ -6,7 +6,7 @@ import {
   inlineParts,
   type InlinePart,
   linkedIds,
-  LINKS_HEADER,
+  splitExpansionBody,
   type ExpansionLink,
   type ExpansionRequest,
 } from '@/lib/expansion'
@@ -61,17 +61,17 @@ function useExpansion(target: 'contents' | 'objects', id: string, request: Expan
           signal: controller.signal,
         })
         if (!response.ok || !response.body) throw new Error(String(response.status))
-        const links = JSON.parse(
-          decodeURIComponent(response.headers.get(LINKS_HEADER) ?? '%5B%5D'),
-        ) as ExpansionLink[]
+        // The body opens with the links line, then the text (`splitExpansionBody`).
         const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
-        let text = ''
+        let body = ''
         for (;;) {
           const { value, done } = await reader.read()
           if (done) break
-          text += value
-          setState({ text, done: false, failed: false, links, key })
+          body += value
+          const { ready, links, text } = splitExpansionBody(body)
+          if (ready) setState({ text, done: false, failed: false, links, key })
         }
+        const { links, text } = splitExpansionBody(body)
         setState({ text, done: true, failed: !text.trim(), links, key })
       } catch {
         if (!controller.signal.aborted) setState({ ...EMPTY, done: true, failed: true, key })

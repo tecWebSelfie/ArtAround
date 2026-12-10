@@ -1,5 +1,5 @@
 import config from '@/payload.config'
-import { keepKnownLinks, LINKS_HEADER, type ExpansionLink } from '@/lib/expansion'
+import { keepKnownLinks, linksLine, type ExpansionLink } from '@/lib/expansion'
 import { expansionPrompt } from '@/lib/expansion-prompt'
 import { type MoreStep, previousStepsWhere, variantWhere } from '@/lib/expansion-variants'
 import { externalSources, type ExternalSource } from '@/lib/expansion-sources'
@@ -102,7 +102,9 @@ export async function POST(request: Request) {
   const lockedMuseum = await locked
   const links = await museumLinks(payload, subject.object, { locale, viewer, locked: lockedMuseum })
   const known = new Set(links.map((link) => link.id))
-  const headers = { [LINKS_HEADER]: encodeURIComponent(JSON.stringify(links)) }
+  // The links go first in the body (`linksLine`), never in a header: the
+  // list can outgrow a reverse proxy's header buffer (nginx: 502).
+  const headers = { 'Content-Type': 'text/plain; charset=utf-8' }
 
   // 3. Already written for this request and language? Send it as is.
   const where = variantWhere(target, id, ask)
@@ -118,9 +120,7 @@ export async function POST(request: Request) {
   const editorConfig = await editorConfigFactory.default({ config: payload.config })
   if (existing?.body) {
     const markdown = convertLexicalToMarkdown({ data: existing.body, editorConfig })
-    return new Response(markdown, {
-      headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
-    })
+    return new Response(linksLine(links) + markdown, { headers })
   }
 
   // The saved text (step 5) is served to every later visitor, so it may only
@@ -175,7 +175,12 @@ export async function POST(request: Request) {
       )
     },
   })
-  return result.toTextStreamResponse({ headers })
+  const body = result.textStream.pipeThrough(
+    new TransformStream<string, string>({
+      start: (controller) => controller.enqueue(linksLine(links)),
+    }),
+  )
+  return new Response(body.pipeThrough(new TextEncoderStream()), { headers })
 }
 
 type Viewer = Awaited<ReturnType<typeof asViewer>>

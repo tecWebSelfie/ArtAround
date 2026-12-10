@@ -39,8 +39,45 @@ export type ExpansionLink = {
   thumbnail?: string | null
 }
 
-/** Response header carrying the linkable entities (URI-encoded JSON). */
-export const LINKS_HEADER = 'X-Expansion-Links'
+/**
+ * The linkable entities travel at the start of the response body, on a first
+ * line that begins with this marker (an ASCII record separator, never in
+ * model text), then the text itself. Not a header: with every work of the
+ * museum the list grows past nginx's default 4–8 KB header buffer, and the
+ * proxy answers 502 instead of the text.
+ */
+export const LINKS_PREFIX = '\u001eLINKS '
+
+/** The first line of an `/api/expand` body: the links the text may use. */
+export function linksLine(links: ExpansionLink[]) {
+  return `${LINKS_PREFIX}${JSON.stringify(links)}\n`
+}
+
+/**
+ * Splits a (partial) `/api/expand` body into its links and text. `ready` is
+ * false while the links line has not fully arrived yet. A body without the
+ * marker (older server, test mocks) is all text, with no links.
+ */
+export function splitExpansionBody(body: string): {
+  ready: boolean
+  links: ExpansionLink[]
+  text: string
+} {
+  if (!body.startsWith(LINKS_PREFIX)) {
+    return LINKS_PREFIX.startsWith(body)
+      ? { ready: false, links: [], text: '' }
+      : { ready: true, links: [], text: body }
+  }
+  const end = body.indexOf('\n')
+  if (end === -1) return { ready: false, links: [], text: '' }
+  let links: ExpansionLink[] = []
+  try {
+    links = JSON.parse(body.slice(LINKS_PREFIX.length, end)) as ExpansionLink[]
+  } catch {
+    links = []
+  }
+  return { ready: true, links, text: body.slice(end + 1) }
+}
 
 const LINK = /\[([^\]]+)\]\(\/(object|content)\/([A-Za-z0-9_-]+)\)/g
 

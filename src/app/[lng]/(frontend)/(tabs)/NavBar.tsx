@@ -11,7 +11,7 @@ function ItemContent({ Icon, label }: { Icon: typeof Compass; label: string }) {
     <Center>
       <Stack gap={4} align="center">
         <Icon size={20} />
-        <Text size="xs" lh={1}>
+        <Text size="xs" lh={1.3}>
           {label}
         </Text>
       </Stack>
@@ -52,7 +52,7 @@ export const NavBar: React.FC<{ account: NavAccount | null }> = function ({ acco
             autoContrast
             aria-current={active ? 'page' : undefined}
             h="auto"
-            py="sm"
+            py={8}
             px={4}
           >
             <ItemContent Icon={item.Icon} label={t(item.label)} />
@@ -72,20 +72,20 @@ export const NavBar: React.FC<{ account: NavAccount | null }> = function ({ acco
           variant="subtle"
           fullWidth
           h="auto"
-          py="sm"
+          py={8}
           px={4}
         >
           <Center>
             <Stack gap={4} align="center">
               <Avatar size={20} src={signedIn.avatarUrl} name={displayName} aria-hidden />
-              <Text size="xs" lh={1} lineClamp={1} maw="10ch">
+              <Text size="xs" lh={1.3} lineClamp={1} maw="10ch">
                 {displayName}
               </Text>
             </Stack>
           </Center>
         </Button>
       ) : (
-        <Button component={ProgressLink} href={signInHref} variant="subtle" h="auto" py="sm" px={4}>
+        <Button component={ProgressLink} href={signInHref} variant="subtle" h="auto" py={8} px={4}>
           <ItemContent Icon={LogIn} label={t('SignIn')} />
         </Button>
       )}
