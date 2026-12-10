@@ -194,5 +194,8 @@
   "Open stop {{number}}": "Apri la tappa {{number}}",
   "I'm by a work": "Sono accanto a un’opera",
   "Search a work or a place": "Cerca un’opera o un luogo",
-  "Scan the QR code of a work to update your position": "Scansiona il QR di un’opera per aggiornare la tua posizione"
+  "Scan the QR code of a work to update your position": "Scansiona il QR di un’opera per aggiornare la tua posizione",
+  "Tap your entrance on the map": "Tocca il tuo ingresso sulla mappa",
+  "Ground floor": "Piano terra",
+  "Floor {{number}}": "Piano {{number}}"
 }

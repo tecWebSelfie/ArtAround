@@ -37,6 +37,7 @@ import { routeStart } from '@/lib/route-start'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
 import { usePathname } from 'next/navigation'
+import { EntrancePins } from './EntrancePins'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -133,6 +134,7 @@ export function MuseumMap({
   overlays,
   framing = { mode: 'route', nonce: 0 },
   ghostLabel,
+  entrancePins,
   renderPaused,
   ...props
 }: ComponentProps<typeof MapViewer> & {
@@ -169,6 +171,12 @@ export function MuseumMap({
   framing?: JourneyFraming
   /** The guessed start's label, naming its entrance ("Main entrance: start here?"). */
   ghostLabel?: string | null
+  /**
+   * "Where are you starting from?" answered on the map (`EntrancePins`):
+   * every placed entrance a button at its door. While they show, the
+   * ghost avatar drops its label, which the guessed entrance's pin says.
+   */
+  entrancePins?: ComponentProps<typeof EntrancePins> | null
 }) {
   const [ready, setReady] = useState(false)
   const { t } = useTranslation('tour-navigation')
@@ -310,8 +318,9 @@ export function MuseumMap({
   const shownPath = path ?? route?.path
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
-  let avatarLabel = t('You')
+  let avatarLabel: string | null = t('You')
   if (!route?.confirmed) avatarLabel = guest ? t('Entrance') : (ghostLabel ?? t('Are you here?'))
+  if (!route?.confirmed && entrancePins) avatarLabel = null
   return (
     <MapViewer
       map={map}
@@ -344,6 +353,7 @@ export function MuseumMap({
       {ready && <RoomLabels />}
       {/* Zoomed out, room names that would pile onto other labels fade out. */}
       <MapLabelDeclutter />
+      {ready && entrancePins && <EntrancePins {...entrancePins} />}
       {route?.end && (
         // The flag marks the chosen destination (object, service, or exit).
         <group position={route.end}>
@@ -455,7 +465,16 @@ function useHoveredWork() {
  * The avatar carried to `point` at walking pace (`useWalkTo`), facing the
  * way it walks.
  */
-function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; ghost: boolean }) {
+function WalkingAvatar({
+  point,
+  label,
+  ghost,
+}: {
+  point: Vec3
+  /** None while the entrance pins ask where the visitor starts. */
+  label: string | null
+  ghost: boolean
+}) {
   const { group, heading } = useWalkTo(point)
   return (
     <group ref={group}>
@@ -467,14 +486,16 @@ function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; gh
           QR link finds themselves at a glance among the room names, in the
           museum color so it never reads as one of them; it walks with the
           avatar, above every service badge (`AVATAR_LABEL_Z_RANGE`). */}
-      <MapLabel
-        position={[0, AVATAR_FACE_HEIGHT + AVATAR_LABEL_GAP, 0]}
-        className="text-[light-dark(var(--mantine-color-museum-8),var(--mantine-color-museum-4))]"
-        zIndexRange={AVATAR_LABEL_Z_RANGE}
-        priority="fixed"
-      >
-        {label}
-      </MapLabel>
+      {label && (
+        <MapLabel
+          position={[0, AVATAR_FACE_HEIGHT + AVATAR_LABEL_GAP, 0]}
+          className="text-[light-dark(var(--mantine-color-museum-8),var(--mantine-color-museum-4))]"
+          zIndexRange={AVATAR_LABEL_Z_RANGE}
+          priority="fixed"
+        >
+          {label}
+        </MapLabel>
+      )}
     </group>
   )
 }

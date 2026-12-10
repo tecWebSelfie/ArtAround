@@ -189,5 +189,8 @@
   "Open stop {{number}}": "Open stop {{number}}",
   "I'm by a work": "I'm by a work",
   "Search a work or a place": "Search a work or a place",
-  "Scan the QR code of a work to update your position": "Scan the QR code of a work to update your position"
+  "Scan the QR code of a work to update your position": "Scan the QR code of a work to update your position",
+  "Tap your entrance on the map": "Tap your entrance on the map",
+  "Ground floor": "Ground floor",
+  "Floor {{number}}": "Floor {{number}}"
 }

@@ -259,3 +259,67 @@
 .currentMarker {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--mantine-color-museum-filled) 30%, transparent);
 }
+
+/*
+ * The landing's scrim (TourNavigation): the map steps back around its
+ * entrance pins, darker towards the edges; it fades in and out with the
+ * question and never takes pointer events.
+ */
+.landingScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 25%, rgb(0 0 0 / 0.38) 80%);
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landingScrim[data-on] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landingScrim {
+    transition: none;
+  }
+}
+
+/*
+ * An entrance pin on the landing map (EntrancePins): a pill like Mantine's
+ * `Button` (sm, radius xl), white with the museum colour's text, filled in
+ * the museum colour for the guessed entrance, the screen's one filled
+ * control. 44px tall: a touch target.
+ */
+.entrancePin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: var(--mantine-radius-xl);
+  background: var(--mantine-color-white);
+  color: var(--mantine-color-museum-8);
+  font: 600 var(--mantine-font-size-sm) / 1 var(--mantine-font-family);
+  white-space: nowrap;
+  box-shadow: var(--mantine-shadow-lg);
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.entrancePin[data-guessed] {
+  background: var(--mantine-color-museum-8);
+  color: var(--mantine-color-white);
+}
+
+.entrancePin:focus-visible {
+  outline: 2px solid var(--mantine-color-museum-filled);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .entrancePin:hover {
+    transform: translateY(-2px);
+  }
+}

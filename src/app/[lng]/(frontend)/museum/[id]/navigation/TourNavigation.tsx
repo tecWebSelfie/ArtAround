@@ -242,6 +242,19 @@ export const TourNavigationPage = ({
     hasSteps: guidance.steps.length > 0,
   })
 
+  // The landing: until the visitor says where they start, the 3D map itself
+  // asks, with a pin at every entrance and the rest of the map dimmed
+  // (EntrancePins). Not on the 2D plan (it has no DOM pins) nor for group
+  // guests (the host's position is theirs).
+  const landing = status === 'no-position' && !guest && !planView && entrances.length > 0
+  const entrancePins = landing
+    ? {
+        entrances,
+        guessedId: guessedEntranceId,
+        onPick: (id: string) => setNavigation('at', id),
+      }
+    : null
+
   // GPS notices about the works around. A guessed entrance is never treated
   // as the visitor's position; group guests keep following the host,
   // including `at`.
@@ -278,6 +291,7 @@ export const TourNavigationPage = ({
       {tour && <RemovedStopsModal tour={tour} step={step} />}
 
       <NavigationStage
+        landing={landing}
         map={
           museumMap.parsed && (
             <MuseumMap
@@ -300,6 +314,7 @@ export const TourNavigationPage = ({
                   : null
               }
               previewEntranceId={previewEntranceId}
+              entrancePins={entrancePins}
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
               // computed on its meshes) but draws no frames, and is hidden
@@ -365,7 +380,7 @@ export const TourNavigationPage = ({
           tour && complete && hasQuiz(tour) && !guest && <QuizAction tour={tour} step={step} />
         }
         voiceGuidance={settings.voiceGuidance && positioned}
-        positionPrompt={positionPrompt}
+        positionPrompt={positionPrompt && { ...positionPrompt, onMap: landing }}
         startEntranceId={guessedEntranceId}
         voiceSlot={voiceSlot}
       />
@@ -381,11 +396,14 @@ function NavigationStage({
   map,
   plan,
   controls,
+  landing,
 }: {
   map: ReactNode
   /** Pascal's 2D floor plan, drawn over the (paused) 3D map when chosen. */
   plan: ReactNode
   controls: ReactNode
+  /** The landing: the map dims around the entrance pins. */
+  landing: boolean
 }) {
   const { t } = useTranslation('tour-navigation')
   return (
@@ -396,6 +414,10 @@ function NavigationStage({
       <Box pos="relative" h="100%">
         <Suspense fallback={<MapLoading />}>{map || <Box>{t('Map not available')}</Box>}</Suspense>
         {plan}
+        {/* The landing's scrim: over the map and its room names (z ≤ 10),
+            under the entrance pins (27–29) and the controls (30); it takes
+            no pointer events, so the map still pans. */}
+        <div aria-hidden className={classes.landingScrim} data-on={landing || undefined} />
         {/* z-30: above the map's DOM labels and markers (room names ≤ 10,
             service badges ≤ 20, the avatar's "You" ≤ 26, via drei's
             `zIndexRange`), below the app shell's bars (z 100), so a notice or
@@ -517,7 +539,9 @@ function NavigationFooter({
                   // "set as my position" and "go here".
                   onSearch={spotlight.open}
                   action={action}
-                  positionPrompt={positionPrompt && { ...positionPrompt, startEntranceId }}
+                  positionPrompt={
+                    positionPrompt && { ...positionPrompt, startEntranceId, scan: canScan }
+                  }
                   dense
                 />
               </div>
