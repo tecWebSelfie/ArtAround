@@ -43,7 +43,6 @@ import { GuidanceSettings, type GuidanceSettingsValue } from './GuidanceSettings
 import { GpsSimulator } from './GpsSimulator'
 import type { useGpsFix } from './gps-source'
 import type { useCompass } from './compass-source'
-import { DesktopLayoutSwitch } from './DesktopLayoutSwitch'
 import desktopClasses from './navigation-desktop.module.css'
 
 /** How the camera frames the journey: the visitor's start, or the whole route. */
@@ -204,7 +203,6 @@ export function NavigationControls({
               className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
             />
           )}
-          <DesktopLayoutSwitch />
         </div>
         <div
           ref={scrollRef}

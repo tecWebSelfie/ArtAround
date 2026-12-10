@@ -8,17 +8,10 @@
  * edge, and the navigation's parts float over it as cards sized to their
  * content, never as bars across the whole width holding a narrow column
  * (Material's floating vs docked toolbars; Google Maps' 2024 directions
- * redesign). Two compositions are on trial (`DesktopLayoutSwitch`, a
- * temporary picker; the attribute lives on `<html>` because the docked
- * panel is portalled out of the page):
- *
- * - `cards` (default): the tour card centred at the top, the directions
- *   card centred at the bottom, the map's tools in the corners;
- * - `panel`: a classic full-height side panel on the left (the tour over
- *   the directions, as map apps' directions panels), the map's tools beside it.
- *
- * Contextual content docks as a panel on the right in both, leaving the map
- * visible and draggable between.
+ * redesign): the tour card centred at the top, the directions card centred
+ * at the bottom, the map's tools in the corners. Contextual content docks as
+ * a panel on the right, leaving the map visible and draggable between. (A
+ * full-height left side panel was tried and dropped, 2026-12.)
  *
  * Mantine's styles are imported as a cascade layer (`styles.layer.css`) and
  * Tailwind's utilities live in one too, so these unlayered rules win over
@@ -27,8 +20,7 @@
 
 @media (min-width: $mantine-breakpoint-md) {
   :root {
-    /* The left column of the `panel` composition, and the docked panel on the right. */
-    --nav-side-width: clamp(22rem, 28vw, 27rem);
+    /* The docked panel on the right. */
     --nav-docked-width: clamp(26.25rem, 34vw, 30rem);
     --nav-gap: var(--mantine-spacing-md);
   }
@@ -88,83 +80,34 @@
     padding-bottom: 0;
   }
 
-  /* `cards`: the tour card centred at the top, the directions centred at the bottom. */
-  :root:not([data-nav-layout='panel']) {
-    .header .card {
-      max-width: 48rem;
-      margin-inline: auto;
-    }
+  /* The tour card centred at the top, the directions centred at the bottom. */
+  .header .card {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
 
-    .footer .card {
-      max-width: 40rem;
-      margin-inline: auto;
-    }
+  .footer .card {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
 
-    /* Controls between the two cards' levels. */
-    .overlay {
-      bottom: var(--navigation-footer-height, 4rem);
-    }
+  /* Controls between the two cards' levels. */
+  .overlay {
+    bottom: var(--navigation-footer-height, 4rem);
+  }
 
-    /* A docked panel on the right: the directions card stays clear of it. */
-    &:has(.panelInner > *) .footer {
-      padding-right: calc(var(--nav-docked-width) + 2 * var(--nav-gap));
-    }
+  /* A docked panel on the right: the directions card stays clear of it. */
+  :root:has(.panelInner > *) .footer {
+    padding-right: calc(var(--nav-docked-width) + 2 * var(--nav-gap));
   }
 
   /*
-   * `panel`: a classic side panel, full height on the left edge (map apps'
-   * directions panel): the tour on top, the directions under it filling the
-   * rest; the map and its tools take the rest of the screen.
-   */
-  :root[data-nav-layout='panel'] {
-    .header,
-    .footer {
-      left: 0;
-      right: auto;
-      width: var(--nav-side-width);
-      padding: 0;
-    }
-
-    .header .card,
-    .footer .card {
-      border: 0;
-      border-right: 1px solid var(--mantine-color-default-border);
-      border-radius: 0;
-      box-shadow: var(--mantine-shadow-md);
-    }
-
-    .header .card {
-      border-bottom: 1px solid var(--mantine-color-default-border);
-      box-shadow: none;
-    }
-
-    /* Right under the tour, down to the screen's bottom edge. */
-    .footer {
-      top: var(--navigation-header-height, 7rem);
-      bottom: 0;
-      height: auto;
-    }
-
-    .footer .card {
-      height: 100%;
-      overflow-y: auto;
-    }
-
-    /* The overlay starts beside the panel, from the top of the screen. */
-    .overlay {
-      top: 0;
-      left: var(--nav-side-width);
-    }
-  }
-
-  /*
-   * `cards` on a screen wide enough: the overlay's top row (map view) rises
-   * into the free corner beside the centred tour card instead of waiting
-   * under it. The header card is at most 48rem, so from 75em both corners
+   * On a screen wide enough the overlay's top row (map view) rises into
+   * the free corner beside the centred tour card instead of waiting under it. The header card is at most 48rem, so from 75em both corners
    * hold the row's controls.
    */
   @media (min-width: 75em) {
-    :root:not([data-nav-layout='panel']) .topRow {
+    .topRow {
       margin-top: calc(-1 * var(--navigation-header-height, 7rem));
       /* Its own height, not the track stretched by the negative margin. */
       align-self: start;
@@ -189,8 +132,9 @@
     display: none;
   }
 
+  /* Under the tour card, which spans the top centre. */
   .panelInner {
-    top: var(--nav-gap);
+    top: var(--navigation-header-height, 7rem);
     bottom: var(--nav-gap);
     justify-content: flex-end;
     --modal-inner-align: stretch;
@@ -201,10 +145,5 @@
     --modal-content-flex: 0 0 var(--nav-docked-width);
     --modal-content-max-height: 100%;
     --modal-content-height: 100%;
-  }
-
-  /* `cards`: the tour card spans the top centre, so the panel starts under it. */
-  :root:not([data-nav-layout='panel']) .panelInner {
-    top: var(--navigation-header-height, 7rem);
   }
 }

@@ -597,7 +597,7 @@ function FrameJourney({
         insets: {
           top: insets.top + LABEL_GUTTER.top,
           bottom: insets.bottom,
-          left: insets.left + side,
+          left: side,
           right: insets.right + side,
         },
         azimuth: controls?.azimuthAngle ?? 0,
@@ -664,8 +664,6 @@ export type MapOverlays = {
   bottom?: RefObject<HTMLElement | null>
   /** The panel docked on the right (desktop), when one is open. */
   right?: () => Element | null
-  /** A column of UI along the left edge (the desktop side-panel layout), when there is one. */
-  left?: () => Element | null
 }
 
 /**
@@ -676,12 +674,10 @@ function overlayInsets(canvas: DOMRect, overlays: MapOverlays = {}) {
   const top = overlays.top?.()?.getBoundingClientRect()
   const bottom = overlays.bottom?.current?.getBoundingClientRect()
   const right = overlays.right?.()?.getBoundingClientRect()
-  const left = overlays.left?.()?.getBoundingClientRect()
   return {
     top: top?.height ? Math.max(0, top.bottom - canvas.top) : 0,
     bottom: bottom?.height ? Math.max(0, canvas.bottom - bottom.top) : 0,
     right: right?.width ? Math.max(0, canvas.right - right.left) : 0,
-    left: left?.width ? Math.max(0, left.right - canvas.left) : 0,
   }
 }
 

@@ -59,7 +59,7 @@ and cached build artifacts are not reliable handoff state.
   selectable).
 - **The camera frames the journey** (`FrameJourney` in `MuseumMap.tsx`,
   geometry in `src/lib/pascal/journey-view.ts`) in the band of the canvas left
-  free by the header, the side column (panel layout) and the controls' bottom
+  free by the header and the controls' bottom
   row (refs the page passes as `overlays`) plus a gutter for the labels,
   keeping the compass direction. Whenever the journey changes (entering, a new
   position, a new destination) it starts in `start` framing: the avatar and
@@ -158,11 +158,9 @@ modals (`NavigationModal`) dock as a right-side panel between the header (its he
 published as `--navigation-header-height` by `TourNavigation`) and the navigation bar,
 with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
 draggable. Header and directions are floating cards over a full-bleed map
-(`navigation-desktop.module.css`): centred (`cards`, the map's 3D/2D switch
-risen into the corner beside the tour card from 75em) or a classic
-full-height side panel on the left (`panel`), picked for now with the temporary `DesktopLayoutSwitch`
-(`data-nav-layout` on the root, stored per browser). Spotlight opens with
-mod+K or `/`.
+(`navigation-desktop.module.css`): the tour card centred at the top, the
+directions card centred at the bottom, the map's 3D/2D switch risen into the
+corner beside the tour card from 75em. Spotlight opens with mod+K or `/`.
 The site header hides on map URLs but stays on a tour's start page.
 
 The overlay uses the measured header and footer heights rather than a fixed

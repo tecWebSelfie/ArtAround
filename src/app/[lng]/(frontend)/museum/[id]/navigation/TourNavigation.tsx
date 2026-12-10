@@ -68,15 +68,6 @@ const dockedPanel = () =>
     ? document.querySelector(`.${classes.panelInner} > *`)
     : null
 
-/**
- * Whether the desktop `panel` composition is on (`DesktopLayoutSwitch`): the
- * header is then a column on the left, which the camera keeps the journey
- * clear of instead of a band across the top.
- */
-const sideColumn = () =>
-  document.documentElement.dataset.navLayout === 'panel' &&
-  window.matchMedia(`(min-width: ${DOCKED_PANEL_FROM})`).matches
-
 /** Of two elements, the one whose bottom edge is lower on screen (an empty one counts as absent). */
 function lowest(a: HTMLElement | null, b: HTMLElement | null) {
   const bottom = (element: HTMLElement | null) =>
@@ -183,14 +174,11 @@ export const TourNavigationPage = ({
   const topRow = useRef<HTMLDivElement>(null)
   const overlays = useMemo(
     () => ({
-      // In the desktop `panel` composition the header is a column on the
-      // left, not a band across the top (navigation-desktop.module.css).
-      // Otherwise whichever reaches lower: the top row under the header
-      // (phones), or the header beside a top row risen into its corner.
-      top: () => (sideColumn() ? topRow.current : lowest(topRow.current, header.current)),
+      // Whichever reaches lower: the top row under the header (phones), or
+      // the header beside a top row risen into its corner (wide desktop).
+      top: () => lowest(topRow.current, header.current),
       bottom: controlsRow,
       right: dockedPanel,
-      left: () => (sideColumn() ? header.current : null),
     }),
     [],
   )
