@@ -20,6 +20,7 @@ import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
 import type {
   Access,
   CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
   CollectionAfterReadHook,
   CollectionBeforeChangeHook,
   CollectionConfig,
@@ -123,6 +124,24 @@ const protectPrivilegedFields: CollectionBeforeChangeHook = ({ data, req, origin
   return data
 }
 
+/**
+ * A museum seat belongs to an account: left behind after the account is
+ * deleted, a director row keeps the seat taken by a ghost (`canManage` needs a
+ * strictly lower rank, so the curators can't manage staff and only a super
+ * admin can repair it). The rows go with the user, in the same request; the
+ * membership collection's own `afterDelete` drops the cached roles. A museum
+ * left without a director is not handled here; rows orphaned by earlier
+ * deletes are not cleaned up (that would need a migration).
+ */
+const deleteMembershipsOfDeletedUser: CollectionAfterDeleteHook = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'user-museum-memberships',
+    where: { user: { equals: String(id) } },
+    req,
+    overrideAccess: true,
+  })
+}
+
 export const Users: CollectionConfig = {
   slug: USERS_COLLECTION_SLUG,
   admin: {
@@ -155,7 +174,7 @@ export const Users: CollectionConfig = {
     afterRead: [hidePrivateFields],
     // Directory entry: display name, username and the museums of their work.
     afterChange: [searchSyncAfterChange('users')],
-    afterDelete: [searchSyncAfterDelete('users')],
+    afterDelete: [searchSyncAfterDelete('users'), deleteMembershipsOfDeletedUser],
   },
   fields: [
     {
