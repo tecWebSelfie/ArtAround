@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Le haghaidh priontála: osclaíonn an cód íoslódáilte an aip sa mhúsaem seo.",
   "Full screen": "Lánscáileán",
   "Go to photo {{current}}": "Téigh go grianghraf {{current}}",
+  "Go to the navigator": "Téigh chuig an loingseoir",
   "Hide thumbnails": "Folaigh mionsamhlacha",
   "Import a config file": "Iompórtáil comhad cumraíochta",
   "Language: {{name}}": "Teanga: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Oscail na grianghraif",
   "or": "nó",
   "Page {{page}}": "Leathanach {{page}}",
+  "Page not found": "Níor aimsíodh an leathanach",
   "Photo": "Grianghraf",
   "Photo {{current}} of {{total}}": "Grianghraf {{current}} as {{total}}",
   "Photos": "Grianghraif",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Níorbh fhéidir an léarscáil a lódáil. Athlódáil an leathanach chun triail eile a bhaint as.",
   "This file is not a museum export.": "Ní easpórtáil músaeim é an comhad seo.",
   "This museum was not found here.": "Níor aimsíodh an músaem seo anseo.",
+  "This page does not exist, or it was moved or removed.": "Níl an leathanach seo ann, nó bogadh nó baineadh é.",
   "Translating into your language…": "Á aistriú go do theanga…",
   "Use the museum's app": "Úsáid aip an mhúsaeim"
 }

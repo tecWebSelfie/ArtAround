@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Za tisk: preneseno kodo odpre aplikacijo v tem muzeju.",
   "Full screen": "Celoten zaslon",
   "Go to photo {{current}}": "Pojdi na fotografijo {{current}}",
+  "Go to the navigator": "Pojdi v navigator",
   "Hide thumbnails": "Skrij sličice",
   "Import a config file": "Uvozi konfiguracijsko datoteko",
   "Language: {{name}}": "Jezik: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Odpri fotografije",
   "or": "ali",
   "Page {{page}}": "Stran {{page}}",
+  "Page not found": "Strani ni mogoče najti",
   "Photo": "Fotografija",
   "Photo {{current}} of {{total}}": "Fotografija {{current}} od {{total}}",
   "Photos": "Fotografije",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Zemljevida ni bilo mogoče naložiti. Znova naložite stran in poskusite znova.",
   "This file is not a museum export.": "Ta datoteka ni izvoz muzeja.",
   "This museum was not found here.": "Tega muzeja tukaj ni bilo mogoče najti.",
+  "This page does not exist, or it was moved or removed.": "Ta stran ne obstaja ali pa je bila premaknjena ali odstranjena.",
   "Translating into your language…": "Prevajamo v tvoj jezik…",
   "Use the museum's app": "Uporabi aplikacijo muzeja"
 }

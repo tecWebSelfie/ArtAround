@@ -15,6 +15,7 @@ import { Button, Container, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } f
 import { SearchX } from 'lucide-react'
 import { getPayload, type TypedLocale } from 'payload'
 import type { Route } from 'next'
+import { redirect } from 'next/navigation'
 import {
   MarketplaceResultsHeader,
   type MarketplaceActiveFilter,
@@ -111,7 +112,9 @@ export default async function Marketplace(props: {
   // so `?kind=users&price=free` behaves the same as the Users tab in the UI.
   const price =
     kind === 'users' || kind === 'objects' ? 'all' : parsePrice(firstValue(searchParams.price))
-  const page = Math.max(1, Number(firstValue(searchParams.page)) || 1)
+  // Whole pages only: `?page=1.5` reached the search as a fractional page and
+  // left no pagination button active.
+  const page = Math.max(1, Math.floor(Number(firstValue(searchParams.page))) || 1)
 
   const basePath = `/${lng}/marketplace`
 
@@ -141,6 +144,16 @@ export default async function Marketplace(props: {
   const total = results?.total ?? 0
 
   const totalPages = Math.max(1, Math.ceil(total / MARKETPLACE_PAGE_SIZE))
+  // A page past the last one (an old link after results shrank, a typed URL)
+  // showed "103 results" above "No results found": go to the last page.
+  if (!searchFailed && page > totalPages) {
+    const lastHref = marketplaceHref(basePath, query, kind, price)
+    redirect(
+      (totalPages > 1
+        ? `${lastHref}${lastHref.includes('?') ? '&' : '?'}page=${totalPages}`
+        : lastHref) as Route,
+    )
+  }
   const hasFilters = Boolean(query) || kind !== 'all' || price !== 'all'
   const labels = {
     searchPlaceholder: t('Search tours, contents, objects and people'),

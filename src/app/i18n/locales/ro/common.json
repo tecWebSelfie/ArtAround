@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Pentru tipărire: codul descărcat deschide aplicația în acest muzeu.",
   "Full screen": "Ecran complet",
   "Go to photo {{current}}": "Mergi la fotografia {{current}}",
+  "Go to the navigator": "Mergi la navigator",
   "Hide thumbnails": "Ascunde miniaturile",
   "Import a config file": "Importă un fișier de configurare",
   "Language: {{name}}": "Limbă: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Deschide fotografiile",
   "or": "sau",
   "Page {{page}}": "Pagina {{page}}",
+  "Page not found": "Pagina nu a fost găsită",
   "Photo": "Fotografie",
   "Photo {{current}} of {{total}}": "Fotografia {{current}} din {{total}}",
   "Photos": "Fotografii",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Harta nu s-a putut încărca. Reîncărcați pagina pentru a încerca din nou.",
   "This file is not a museum export.": "Acest fișier nu este un export de muzeu.",
   "This museum was not found here.": "Acest muzeu nu a fost găsit aici.",
+  "This page does not exist, or it was moved or removed.": "Această pagină nu există sau a fost mutată ori eliminată.",
   "Translating into your language…": "Se traduce în limba ta…",
   "Use the museum's app": "Folosește aplicația muzeului"
 }

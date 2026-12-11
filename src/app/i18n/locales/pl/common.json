@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Do druku: pobrany kod otwiera aplikację w tym muzeum.",
   "Full screen": "Pełny ekran",
   "Go to photo {{current}}": "Przejdź do zdjęcia {{current}}",
+  "Go to the navigator": "Przejdź do nawigatora",
   "Hide thumbnails": "Ukryj miniatury",
   "Import a config file": "Importuj plik konfiguracyjny",
   "Language: {{name}}": "Język: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Otwórz zdjęcia",
   "or": "lub",
   "Page {{page}}": "Strona {{page}}",
+  "Page not found": "Nie znaleziono strony",
   "Photo": "Zdjęcie",
   "Photo {{current}} of {{total}}": "Zdjęcie {{current}} z {{total}}",
   "Photos": "Zdjęcia",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Nie udało się wczytać mapy. Odśwież stronę, aby spróbować ponownie.",
   "This file is not a museum export.": "Ten plik nie jest eksportem muzeum.",
   "This museum was not found here.": "Nie znaleziono tu tego muzeum.",
+  "This page does not exist, or it was moved or removed.": "Ta strona nie istnieje albo została przeniesiona lub usunięta.",
   "Translating into your language…": "Tłumaczenie na Twój język…",
   "Use the museum's app": "Użyj aplikacji muzeum"
 }

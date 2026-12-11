@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "За печат: изтегленият код отваря приложението в този музей.",
   "Full screen": "Цял екран",
   "Go to photo {{current}}": "Към снимка {{current}}",
+  "Go to the navigator": "Към навигатора",
   "Hide thumbnails": "Скриване на миниатюри",
   "Import a config file": "Импортирай конфигурационен файл",
   "Language: {{name}}": "Език: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Отваряне на снимките",
   "or": "или",
   "Page {{page}}": "Страница {{page}}",
+  "Page not found": "Страницата не е намерена",
   "Photo": "Снимка",
   "Photo {{current}} of {{total}}": "Снимка {{current}} от {{total}}",
   "Photos": "Снимки",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Картата не можа да се зареди. Презаредете страницата, за да опитате отново.",
   "This file is not a museum export.": "Този файл не е експорт на музей.",
   "This museum was not found here.": "Този музей не е намерен тук.",
+  "This page does not exist, or it was moved or removed.": "Тази страница не съществува или е преместена или премахната.",
   "Translating into your language…": "Превеждаме на твоя език…",
   "Use the museum's app": "Използвай приложението на музея"
 }

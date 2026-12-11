@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Om af te drukken: de gedownloade code opent de app in dit museum.",
   "Full screen": "Volledig scherm",
   "Go to photo {{current}}": "Naar foto {{current}}",
+  "Go to the navigator": "Naar de navigator",
   "Hide thumbnails": "Miniaturen verbergen",
   "Import a config file": "Een configuratiebestand importeren",
   "Language: {{name}}": "Taal: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Foto’s openen",
   "or": "of",
   "Page {{page}}": "Pagina {{page}}",
+  "Page not found": "Pagina niet gevonden",
   "Photo": "Foto",
   "Photo {{current}} of {{total}}": "Foto {{current}} van {{total}}",
   "Photos": "Foto’s",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "De kaart kon niet worden geladen. Laad de pagina opnieuw om het nog eens te proberen.",
   "This file is not a museum export.": "Dit bestand is geen museumexport.",
   "This museum was not found here.": "Dit museum is hier niet gevonden.",
+  "This page does not exist, or it was moved or removed.": "Deze pagina bestaat niet, of is verplaatst of verwijderd.",
   "Translating into your language…": "Bezig met vertalen naar jouw taal…",
   "Use the museum's app": "De app van het museum gebruiken"
 }

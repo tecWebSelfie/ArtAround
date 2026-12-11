@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Tulostettavaksi: ladattu koodi avaa sovelluksen tässä museossa.",
   "Full screen": "Koko näyttö",
   "Go to photo {{current}}": "Siirry kuvaan {{current}}",
+  "Go to the navigator": "Siirry navigaattoriin",
   "Hide thumbnails": "Piilota pikkukuvat",
   "Import a config file": "Tuo määritystiedosto",
   "Language: {{name}}": "Kieli: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Avaa kuvat",
   "or": "tai",
   "Page {{page}}": "Sivu {{page}}",
+  "Page not found": "Sivua ei löytynyt",
   "Photo": "Kuva",
   "Photo {{current}} of {{total}}": "Kuva {{current}}/{{total}}",
   "Photos": "Kuvat",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Karttaa ei voitu ladata. Yritä uudelleen lataamalla sivu uudelleen.",
   "This file is not a museum export.": "Tämä tiedosto ei ole museon vientitiedosto.",
   "This museum was not found here.": "Museota ei löytynyt täältä.",
+  "This page does not exist, or it was moved or removed.": "Tätä sivua ei ole, tai se on siirretty tai poistettu.",
   "Translating into your language…": "Käännetään kielellesi…",
   "Use the museum's app": "Käytä museon sovellusta"
 }

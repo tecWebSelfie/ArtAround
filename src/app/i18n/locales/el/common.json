@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Για εκτύπωση: ο κωδικός που κατεβάζετε ανοίγει την εφαρμογή σε αυτό το μουσείο.",
   "Full screen": "Πλήρης οθόνη",
   "Go to photo {{current}}": "Μετάβαση στη φωτογραφία {{current}}",
+  "Go to the navigator": "Μετάβαση στον πλοηγό",
   "Hide thumbnails": "Απόκρυψη μικρογραφιών",
   "Import a config file": "Εισαγωγή αρχείου ρυθμίσεων",
   "Language: {{name}}": "Γλώσσα: {{name}}",
@@ -81,6 +82,7 @@
   "Open photos": "Άνοιγμα φωτογραφιών",
   "or": "ή",
   "Page {{page}}": "Σελίδα {{page}}",
+  "Page not found": "Η σελίδα δεν βρέθηκε",
   "Photo": "Φωτογραφία",
   "Photo {{current}} of {{total}}": "Φωτογραφία {{current}} από {{total}}",
   "Photos": "Φωτογραφίες",
@@ -108,6 +110,7 @@
   "The map could not load. Reload the page to try again.": "Δεν ήταν δυνατή η φόρτωση του χάρτη. Ανανεώστε τη σελίδα για να δοκιμάσετε ξανά.",
   "This file is not a museum export.": "Αυτό το αρχείο δεν είναι εξαγωγή μουσείου.",
   "This museum was not found here.": "Αυτό το μουσείο δεν βρέθηκε εδώ.",
+  "This page does not exist, or it was moved or removed.": "Αυτή η σελίδα δεν υπάρχει ή μετακινήθηκε ή αφαιρέθηκε.",
   "Translating into your language…": "Μετάφραση στη γλώσσα σου…",
   "Use the museum's app": "Χρήση της εφαρμογής του μουσείου"
 }
