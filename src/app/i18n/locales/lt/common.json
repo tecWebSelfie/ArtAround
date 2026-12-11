@@ -105,6 +105,7 @@
   "Share link": "Bendrinti nuorodą",
   "Show thumbnails": "Rodyti miniatiūras",
   "Skip to main content": "Pereiti prie pagrindinio turinio",
+  "Slide {{current}} of {{total}}": "Skaidrė {{current}} iš {{total}}",
   "The 3D view is not available on this device.": "3D vaizdas šiame įrenginyje nepasiekiamas.",
   "The link could not be shared. Copy it from the address bar.": "Nepavyko bendrinti nuorodos. Nukopijuok ją iš adreso juostos.",
   "The map could not load. Reload the page to try again.": "Nepavyko įkelti žemėlapio. Įkelkite puslapį iš naujo ir bandykite dar kartą.",

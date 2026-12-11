@@ -105,6 +105,7 @@
   "Share link": "Dela länk",
   "Show thumbnails": "Visa miniatyrer",
   "Skip to main content": "Hoppa till huvudinnehållet",
+  "Slide {{current}} of {{total}}": "Bild {{current}} av {{total}}",
   "The 3D view is not available on this device.": "3D-vyn är inte tillgänglig på den här enheten.",
   "The link could not be shared. Copy it from the address bar.": "Länken kunde inte delas. Kopiera den från adressfältet.",
   "The map could not load. Reload the page to try again.": "Kartan kunde inte läsas in. Läs in sidan igen för att försöka på nytt.",

@@ -105,6 +105,7 @@
   "Share link": "Link megosztása",
   "Show thumbnails": "Bélyegképek megjelenítése",
   "Skip to main content": "Ugrás a fő tartalomhoz",
+  "Slide {{current}} of {{total}}": "{{current}}. dia / {{total}}",
   "The 3D view is not available on this device.": "A 3D nézet ezen az eszközön nem érhető el.",
   "The link could not be shared. Copy it from the address bar.": "Nem sikerült megosztani a linket. Másold ki a címsorból.",
   "The map could not load. Reload the page to try again.": "A térképet nem sikerült betölteni. Töltsd újra az oldalt, és próbáld újra.",

@@ -105,6 +105,7 @@
   "Share link": "Jaa linkki",
   "Show thumbnails": "Näytä pikkukuvat",
   "Skip to main content": "Siirry pääsisältöön",
+  "Slide {{current}} of {{total}}": "Dia {{current}}/{{total}}",
   "The 3D view is not available on this device.": "3D-näkymä ei ole käytettävissä tällä laitteella.",
   "The link could not be shared. Copy it from the address bar.": "Linkkiä ei voitu jakaa. Kopioi se osoiteriviltä.",
   "The map could not load. Reload the page to try again.": "Karttaa ei voitu ladata. Yritä uudelleen lataamalla sivu uudelleen.",

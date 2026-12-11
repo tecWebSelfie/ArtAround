@@ -105,6 +105,7 @@
   "Share link": "Zdieľať odkaz",
   "Show thumbnails": "Zobraziť miniatúry",
   "Skip to main content": "Prejsť na hlavný obsah",
+  "Slide {{current}} of {{total}}": "Snímka {{current}} z {{total}}",
   "The 3D view is not available on this device.": "3D zobrazenie nie je na tomto zariadení k dispozícii.",
   "The link could not be shared. Copy it from the address bar.": "Odkaz sa nepodarilo zdieľať. Skopíruj ho z panela s adresou.",
   "The map could not load. Reload the page to try again.": "Mapu sa nepodarilo načítať. Skúste to znova obnovením stránky.",

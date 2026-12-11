@@ -105,6 +105,7 @@
   "Share link": "Deli povezavo",
   "Show thumbnails": "Pokaži sličice",
   "Skip to main content": "Skoči na glavno vsebino",
+  "Slide {{current}} of {{total}}": "Diapozitiv {{current}} od {{total}}",
   "The 3D view is not available on this device.": "3D-pogled na tej napravi ni na voljo.",
   "The link could not be shared. Copy it from the address bar.": "Povezave ni bilo mogoče deliti. Kopiraj jo iz naslovne vrstice.",
   "The map could not load. Reload the page to try again.": "Zemljevida ni bilo mogoče naložiti. Znova naložite stran in poskusite znova.",

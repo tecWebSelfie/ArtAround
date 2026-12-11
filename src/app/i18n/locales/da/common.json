@@ -105,6 +105,7 @@
   "Share link": "Del link",
   "Show thumbnails": "Vis miniaturer",
   "Skip to main content": "Gå til hovedindholdet",
+  "Slide {{current}} of {{total}}": "Dias {{current}} af {{total}}",
   "The 3D view is not available on this device.": "3D-visningen er ikke tilgængelig på denne enhed.",
   "The link could not be shared. Copy it from the address bar.": "Linket kunne ikke deles. Kopiér det fra adresselinjen.",
   "The map could not load. Reload the page to try again.": "Kortet kunne ikke indlæses. Genindlæs siden for at prøve igen.",

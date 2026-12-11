@@ -15,7 +15,7 @@
  */
 import { formatUnit } from '@/lib/duration'
 import type { RailMuseum, RailTour } from '@/lib/discover'
-import { Carousel } from '@mantine/carousel'
+import { Carousel } from './LocalizedCarousel'
 import { Group, Stack, Title } from '@mantine/core'
 import { CoverCard } from './CoverCard'
 import { Clock, MapPin, Navigation } from 'lucide-react'

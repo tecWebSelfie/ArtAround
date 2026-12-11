@@ -105,6 +105,7 @@
   "Share link": "Link teilen",
   "Show thumbnails": "Miniaturen anzeigen",
   "Skip to main content": "Zum Hauptinhalt springen",
+  "Slide {{current}} of {{total}}": "Folie {{current}} von {{total}}",
   "The 3D view is not available on this device.": "Die 3D-Ansicht ist auf diesem Gerät nicht verfügbar.",
   "The link could not be shared. Copy it from the address bar.": "Der Link konnte nicht geteilt werden. Kopiere ihn aus der Adressleiste.",
   "The map could not load. Reload the page to try again.": "Die Karte konnte nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",

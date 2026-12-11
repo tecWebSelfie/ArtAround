@@ -105,6 +105,7 @@
   "Share link": "Jaga linki",
   "Show thumbnails": "Näita pisipilte",
   "Skip to main content": "Liigu põhisisu juurde",
+  "Slide {{current}} of {{total}}": "Slaid {{current}}/{{total}}",
   "The 3D view is not available on this device.": "3D-vaade pole selles seadmes saadaval.",
   "The link could not be shared. Copy it from the address bar.": "Linki ei õnnestunud jagada. Kopeeri see aadressiribalt.",
   "The map could not load. Reload the page to try again.": "Kaarti ei õnnestunud laadida. Proovi uuesti, laadides lehe uuesti.",

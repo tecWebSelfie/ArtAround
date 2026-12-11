@@ -105,6 +105,7 @@
   "Share link": "Сподели връзка",
   "Show thumbnails": "Показване на миниатюри",
   "Skip to main content": "Към основното съдържание",
+  "Slide {{current}} of {{total}}": "Слайд {{current}} от {{total}}",
   "The 3D view is not available on this device.": "3D изгледът не е наличен на това устройство.",
   "The link could not be shared. Copy it from the address bar.": "Връзката не можа да бъде споделена. Копирай я от адресната лента.",
   "The map could not load. Reload the page to try again.": "Картата не можа да се зареди. Презаредете страницата, за да опитате отново.",
