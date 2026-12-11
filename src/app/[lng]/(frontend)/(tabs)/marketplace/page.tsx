@@ -8,7 +8,10 @@ import {
   type MarketplacePrice,
 } from '@/features/marketplace/components/MarketplaceControls'
 import { getT } from '@/i18n.server'
-import { getMarketplaceResults, MARKETPLACE_PAGE_SIZE } from '@/features/navigator/lib/marketplace'
+import {
+  getMarketplaceResults,
+  MARKETPLACE_PAGE_SIZE,
+} from '@/features/marketplace/lib/marketplace'
 import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import config from '@/payload.config'
 import { Button, Container, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'

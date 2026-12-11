@@ -49,12 +49,20 @@ deploy](docs/standalone-deploy.md)):
   migrations, imports) must be bundled into the standalone and run by the
   boot script.
 
+## Where is the code?
+
+**Start with [Project structure](docs/project-structure.md)**: the map "feature → folder"
+(`src/features/<feature>/`), the naming rules and what the structure lint
+enforces. Route files in `src/app` stay thin and import from features; shared
+code never imports a feature.
+
 ## Feature guides
 
 Read the guide for the area you touch. Improve and simplify these
 implementations as needed; the guides describe the current design and evolve
 with the code.
 
+- [Project structure](docs/project-structure.md): feature map, naming, layering.
 - [Tour navigation](docs/tour-navigation.md): behavior, code map, QR routes,
   avatar, directions, Spotlight and voice commands, local fixture.
 - [Tour quiz](docs/tour-quiz.md), [Group tours](docs/group-tours.md)

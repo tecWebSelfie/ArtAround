@@ -39,7 +39,7 @@ Dove:
 - `buildSearchDoc()` (`src/lib/search-index.ts`): `priceCents` del contenuto =
   `content.price`; quello del tour = `tourListPrice()`, che somma i prezzi dei
   contenuti con una query.
-- `src/features/navigator/lib/marketplace.ts`: le card leggono gli stessi valori (`mapTour`,
+- `src/features/marketplace/lib/marketplace.ts`: le card leggono gli stessi valori (`mapTour`,
   `mapContent`), quindi i filtri "Gratis/A pagamento" e il prezzo mostrato
   coincidono.
 

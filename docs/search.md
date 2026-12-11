@@ -145,7 +145,7 @@ surface passes its kinds, fields (`queryBy`) and filters; ranking is relevance,
 then `priority` (tours 10, contents 8, museums 6, objects 5, users 4), then
 recency (browsing without a query: priority and recency only).
 
-- **Marketplace** (`src/features/navigator/lib/marketplace.ts`): tours, contents, objects, users
+- **Marketplace** (`src/features/marketplace/lib/marketplace.ts`): tours, contents, objects, users
   (people only with a text query); price filters on tours and contents.
 - **Navigator** (`/api/navigator-search`): tours, contents and museums; in
   museum mode (`museumSearchMuseumId`) the locked museum's tours, contents and

@@ -27,6 +27,10 @@ This project is designed as a flexible foundation for:
 
 ## Project Structure
 
+The code is organized by feature: **[docs/project-structure.md](docs/project-structure.md)
+has the map "feature → folder", the naming rules and the reasons** (read it
+first to find where something lives).
+
 ```txt
 .
 ├── src/
@@ -34,15 +38,12 @@ This project is designed as a flexible foundation for:
 │   │   ├── (frontend)           # public-facing frontend routes
 │   │   ├── (payload)            # Payload admin and related setup
 │   │   ├── api/                 # custom API routes
-│   │   ├── my-route/            # example custom route
 │   │   └── global-error.tsx
-│   ├── collections/
-│   │   ├── Media.ts             # media upload collection
-│   │   ├── Pages.ts             # pages collection
-│   │   └── Users.ts             # auth-enabled user collection
-│   ├── components/
-│   ├── hooks/
-│   ├── lib/
+│   ├── features/<feature>/      # one folder per feature: components/, hooks/, lib/, actions.ts
+│   ├── collections/             # Payload collections (Tours.ts, Museums.ts, Users.ts, ...)
+│   ├── components/              # shared UI, no feature imports
+│   ├── lib/                     # shared helpers, no feature imports
+│   ├── hooks/                   # Payload collection hooks
 │   ├── mocks/
 │   ├── stories/
 │   ├── payload.config.ts        # Payload CMS configuration
