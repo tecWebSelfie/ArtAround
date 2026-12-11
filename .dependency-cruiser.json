@@ -1,6 +1,20 @@
 {
   "forbidden": [
     {
+      "name": "shared-code-does-not-import-features",
+      "comment": "Layering (docs/project-structure.md): src/lib and src/components are shared building blocks, so they must not depend on a feature. If a shared file needs something from a feature, either the file belongs in that feature or the needed piece belongs in shared code. The vendored agents-ui kit and Payload-side folders (collections, fields, access, hooks) are outside this rule on purpose: the Payload layer wires features into the CMS.",
+      "severity": "error",
+      "from": { "path": "^src/(lib|components)/", "pathNot": "^src/components/agents-ui/" },
+      "to": { "path": "^src/features/" }
+    },
+    {
+      "name": "features-do-not-import-routes",
+      "comment": "Route files in src/app are thin and import from features, never the other way round: a feature that imports a route file couples business code to a URL layout.",
+      "severity": "error",
+      "from": { "path": "^src/features/" },
+      "to": { "path": "^src/app/" }
+    },
+    {
       "name": "no-typesense-in-the-browser",
       "comment": "The Typesense admin key lives in src/features/search/lib/client.ts, and the browser must never reach it, not even transitively: client components and stories ask the Next server instead (SSR search pages, /api/navigator-search, Payload hooks - docs/search.md). src/app is not in the from-set on purpose: it mixes server components that legitimately import the search modules with client ones, so a static rule there would be all noise; UI code lives in src/components.",
       "severity": "error",
@@ -9,6 +23,7 @@
     }
   ],
   "options": {
-    "doNotFollow": ["^node_modules"]
+    "doNotFollow": ["^node_modules"],
+    "tsConfig": { "fileName": "tsconfig.json" }
   }
 }

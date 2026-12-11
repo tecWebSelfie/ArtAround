@@ -1,5 +1,5 @@
-import { mintServerClient } from '@/features/object-models/lib/mint'
-import { downloadMintArtifact } from '@/features/object-models/lib/mint/download'
+import { mintServerClient } from '@/features/object-models/mint'
+import { downloadMintArtifact } from '@/features/object-models/mint/download'
 import { getModel } from '@/features/object-models/mint/client'
 import { TaskConfig } from 'payload'
 

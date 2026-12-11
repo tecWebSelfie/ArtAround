@@ -1,6 +1,6 @@
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
 import { payloadSdk } from '@/payload-sdk'
-import { mintBrowserClient } from '@/features/object-models/lib/mint/mint-browser-client'
+import { mintBrowserClient } from '@/features/object-models/mint/mint-browser-client'
 import { getOperationOptions } from '@/features/object-models/mint/client/@tanstack/react-query.gen'
 import { uploadReferenceImage } from '@/features/object-models/mint/client'
 import { zUploadReferenceImageBody } from '@/features/object-models/mint/client/zod.gen'

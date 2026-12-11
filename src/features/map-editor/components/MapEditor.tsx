@@ -1,6 +1,6 @@
 'use client'
 
-import '@/features/object-models/lib/gltf-decoder'
+import '@/lib/gltf-decoder'
 
 import {
   ObjectCatalogPanel,

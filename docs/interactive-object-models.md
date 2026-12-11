@@ -201,7 +201,7 @@ hand-uploaded model is never offered for regeneration.
 Mint running out of credits, however it says so (a 402 `billing-required`
 problem, an operation paused in `billing_required`, our own start check),
 fails the job with the one error `MINT_OUT_OF_CREDITS`
-(`src/features/object-models/lib/mint/out-of-credits.ts`), which the modal and the notifier show as
+(`src/features/object-models/mint/out-of-credits.ts`), which the modal and the notifier show as
 a translated "Mint has run out of credits…" (`modelErrorMessage`). A final
 model paused for credits is resumed (`:resume`) by "Retry saving model" once
 credits are added.
@@ -254,7 +254,7 @@ changes, update `DEFAULT_MODEL_DIMENSIONS` in `object-assets.ts`.
   credentials for reference uploads and fresh operation/model reads.
 - Reference uploads (the curator's images through the bridge, the object's
   photo and the Wikidata picture in the workflows) go through `uploadMintReferenceImage`
-  (`src/features/object-models/lib/mint/reference-image.ts`): Mint answers an upload with an
+  (`src/features/object-models/mint/reference-image.ts`): Mint answers an upload with an
   operation whose resource is the image, not with the image the generated
   types promise, so the URL is read from the image once the operation has
   succeeded. Reading `thumbnailUrl` off the answer silently dropped every

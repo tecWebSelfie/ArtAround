@@ -1,6 +1,6 @@
 'use client'
 
-import '@/features/object-models/lib/gltf-decoder'
+import '@/lib/gltf-decoder'
 
 import { useAnimations, useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'

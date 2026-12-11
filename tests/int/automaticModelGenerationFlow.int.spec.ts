@@ -26,7 +26,7 @@ const mint = vi.hoisted(() => ({
   uploadReferenceImage: vi.fn(),
   getOperation: vi.fn(),
 }))
-vi.mock('@/features/object-models/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/mint-server-client', () => ({ mintServerClient: {} }))
 vi.mock('@/features/object-models/mint/client', async (original) => ({
   ...(await original<object>()),
   ...mint,

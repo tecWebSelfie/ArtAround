@@ -10,7 +10,7 @@ import {
   type AuthUser,
   type LoginInput,
   type RegisterInput,
-} from '@/features/auth/lib/auth-client'
+} from '@/lib/auth-client'
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated'
 

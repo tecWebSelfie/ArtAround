@@ -29,7 +29,7 @@ const mint = vi.hoisted(() => ({
   estimatePricing: vi.fn(),
   generateModel: vi.fn(),
 }))
-vi.mock('@/features/object-models/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/mint-server-client', () => ({ mintServerClient: {} }))
 vi.mock('@/features/object-models/mint/client', () => mint)
 const operation = (status: ModelGenerationOperation['status']): ModelGenerationOperation => ({
   object: 'operation',

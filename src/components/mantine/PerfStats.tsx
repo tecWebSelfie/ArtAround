@@ -2,7 +2,7 @@
 
 import { addAfterEffect, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
-import { fetchCurrentUser } from '@/features/auth/lib/auth-client'
+import { fetchCurrentUser } from '@/lib/auth-client'
 
 /**
  * Opt-in frame-time overlay for the object model viewer's React Three Fiber

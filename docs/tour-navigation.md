@@ -680,7 +680,7 @@ record. Preserve the historical evidence without treating old failures as open t
 ## Local GLTF decoder (2026-11-07)
 
 The editor regression exposed an uncaught request failure for Drei's default
-Google-hosted Draco decoder. `src/features/object-models/lib/gltf-decoder.ts` now sets the documented
+Google-hosted Draco decoder. `src/lib/gltf-decoder.ts` now sets the documented
 `useGLTF.setDecoderPath` before viewer/editor/model/Avatar preload. Postinstall
 copies the matching JS/WASM trio already shipped by the installed Three package
 into ignored `public/draco`; no decoder dependency or network exception is added.

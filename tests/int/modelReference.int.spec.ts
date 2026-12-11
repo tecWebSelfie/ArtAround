@@ -17,7 +17,7 @@ const mint = vi.hoisted(() => ({
   getUsage: vi.fn(),
   estimatePricing: vi.fn(),
 }))
-vi.mock('@/features/object-models/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/mint-server-client', () => ({ mintServerClient: {} }))
 vi.mock('@/features/object-models/mint/client', () => mint)
 // The object's photo file, as Payload serves it.
 const photo = vi.hoisted(() => ({ objectThumbnailFile: vi.fn() }))

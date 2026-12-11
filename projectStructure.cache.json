@@ -1,6 +1,6 @@
 [
   {
-    "filename": "/home/user/ArtAround/src/lib/pascal/map-azimuth.ts",
-    "errorMessage": "🔥 Folder 'lib' is invalid. 🔥\n\nAccording to the structure, the 'src' folder can only contain files.\nError location = ./src/lib\n\n"
+    "filename": "/home/user/ArtAround/src/features/object-models/mint/client/core/types.gen.ts",
+    "errorMessage": "🔥 Folder 'mint' is invalid. 🔥\n\nAllowed names  = components, hooks, lib, __mocks__\nError location = ./src/features/object-models/mint\n\n"
   }
 ]

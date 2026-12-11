@@ -114,7 +114,7 @@ the sources (AST-aware, so the numbers match Istanbul's).
   draws its own panel (FPS, frame CPU/GPU ms, draw calls, triangles, memory,
   long tasks), for anyone who adds the flag: it is built into
   `@pascal-app/viewer`. On an object's 3D model (`ModelViewer`) our
-  `src/features/map/components/PerfStats.tsx` shows a `stats-gl` overlay (FPS, CPU
+  `src/components/mantine/PerfStats.tsx` shows a `stats-gl` overlay (FPS, CPU
   and GPU ms per frame), always on `next dev`, on the production build only
   for a signed-in super admin. GPU time needs the browser's timer queries
   (WebGPU `timestamp-query`, WebGL `EXT_disjoint_timer_query`); without them

@@ -1,5 +1,5 @@
-import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
-import { outOfCredits } from '@/features/object-models/lib/mint/out-of-credits'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
+import { outOfCredits } from '@/features/object-models/mint/out-of-credits'
 import { getOperation } from '@/features/object-models/mint/client'
 import { zModelGenerationOperation } from '@/features/object-models/mint/client/zod.gen'
 import { payloadMintJSONField } from '@/features/object-models/lib/payload-mint-json-field'

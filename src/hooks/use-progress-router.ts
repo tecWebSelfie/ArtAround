@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useMemo, useTransition } from 'react'
-import { useNavigationPending } from '@/features/tour-navigation/lib/navigation-progress'
+import { useNavigationPending } from '@/lib/navigation-progress'
 
 /**
  * `useRouter()` whose `push`/`replace` drive the global navigation bar, for

@@ -1,5 +1,5 @@
-import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
-import { outOfCredits, whileCreditsLast } from '@/features/object-models/lib/mint/out-of-credits'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
+import { outOfCredits, whileCreditsLast } from '@/features/object-models/mint/out-of-credits'
 import { MINT_GENERATION_PRESET, mintPrompt } from '@/features/object-models/lib/model-generation'
 import {
   estimatePricing,

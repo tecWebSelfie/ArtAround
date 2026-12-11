@@ -7,10 +7,10 @@ import {
   beginNavigation,
   endAllNavigations,
   navigationProgressStore,
-} from '@/features/tour-navigation/lib/navigation-progress'
+} from '@/lib/navigation-progress'
 
 /**
- * Timing rules of the global navigation bar (src/features/tour-navigation/lib/navigation-progress.ts):
+ * Timing rules of the global navigation bar (src/lib/navigation-progress.ts):
  * no flash for fast navigations, a minimum time once shown, one bar for
  * overlapping navigations, and a safety timeout that never fakes 100%.
  */

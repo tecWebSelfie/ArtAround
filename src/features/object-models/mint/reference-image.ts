@@ -1,4 +1,4 @@
-import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import {
   getOperation,
   getReferenceImage,

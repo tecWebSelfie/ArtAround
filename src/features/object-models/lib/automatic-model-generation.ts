@@ -1,4 +1,4 @@
-import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { MINT_GENERATION_PRESET } from '@/features/object-models/lib/model-generation'
 import { estimatePricing, getUsage } from '@/features/object-models/mint/client'
 import type { Object } from '@/payload-types'

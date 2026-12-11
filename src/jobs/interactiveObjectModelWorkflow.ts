@@ -1,6 +1,6 @@
-import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { INTERACTIVE_MODEL_QUEUE } from '@/features/object-models/lib/model-generation'
-import { whileCreditsLast } from '@/features/object-models/lib/mint/out-of-credits'
+import { whileCreditsLast } from '@/features/object-models/mint/out-of-credits'
 import {
   approveOperation,
   getOperation,

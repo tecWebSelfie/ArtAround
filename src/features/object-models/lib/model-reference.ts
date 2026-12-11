@@ -1,4 +1,4 @@
-import { uploadMintReferenceImage } from '@/features/object-models/lib/mint/reference-image'
+import { uploadMintReferenceImage } from '@/features/object-models/mint/reference-image'
 import { objectThumbnailFile } from '@/features/objects/lib/object-thumbnail'
 import {
   zGenerateModelBody,

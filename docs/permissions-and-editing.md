@@ -398,7 +398,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
 4. **Delete** — `DeleteDocumentButton` (confirm modal) when
    `can(collection, id, 'delete')`; contents and tours only.
 5. **Auth** — Payload's own REST auth (`/api/users/{login,logout,me}`,
-   `POST /api/users`) through `src/features/auth/lib/auth-client.ts`, mirrored into React by
+   `POST /api/users`) through `src/lib/auth-client.ts`, mirrored into React by
    `AuthProvider` (frontend layout):
    - server pages still read the session with `getSession()` (Local API
      `payload.auth({ headers })`); the tabs layout passes it to `NavBar` so the

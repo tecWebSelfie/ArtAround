@@ -4,10 +4,7 @@ import { NavigationProgress, useNprogress } from '@mantine/nprogress'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { Suspense, useEffect } from 'react'
-import {
-  endAllNavigations,
-  navigationProgressStore,
-} from '@/features/tour-navigation/lib/navigation-progress'
+import { endAllNavigations, navigationProgressStore } from '@/lib/navigation-progress'
 
 /**
  * The app's one navigation indicator: a 3px bar at the top edge of the
@@ -15,7 +12,7 @@ import {
  * place present on every surface (phones have no fixed header, the desktop
  * header and the tab bar both disappear on immersive map/scan views).
  *
- * It only shows what `src/features/tour-navigation/lib/navigation-progress.ts` decides (delay,
+ * It only shows what `src/lib/navigation-progress.ts` decides (delay,
  * minimum time, opt-in callers). Colour: the theme primary, so the museum's
  * colour in museum mode; on dark surfaces the lighter shade DESIGN.md uses
  * for the primary there, so a dark museum colour stays visible.

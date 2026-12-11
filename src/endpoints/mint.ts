@@ -1,7 +1,7 @@
 import type { Endpoint } from 'payload'
-import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { getModel, getOperation } from '@/features/object-models/mint/client'
-import { uploadMintReferenceImage } from '@/features/object-models/lib/mint/reference-image'
+import { uploadMintReferenceImage } from '@/features/object-models/mint/reference-image'
 import {
   zGetModelPath,
   zGetOperationPath,

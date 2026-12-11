@@ -1,7 +1,7 @@
 'use client'
 
 import Link, { useLinkStatus, type LinkProps } from 'next/link'
-import { useNavigationPending } from '@/features/tour-navigation/lib/navigation-progress'
+import { useNavigationPending } from '@/lib/navigation-progress'
 
 /**
  * `next/link` that drives the global navigation bar while its navigation

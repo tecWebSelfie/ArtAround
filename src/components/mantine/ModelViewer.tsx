@@ -1,6 +1,6 @@
 'use client'
 
-import '@/features/object-models/lib/gltf-decoder'
+import '@/lib/gltf-decoder'
 
 import { Center as MantineCenter, Loader, Text } from '@mantine/core'
 import {
@@ -14,7 +14,7 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Box3, type Group } from 'three'
 import { RenderErrorBoundary } from '@/components/RenderErrorBoundary'
-import { PerfStats } from '@/features/map/components/PerfStats'
+import { PerfStats } from '@/components/mantine/PerfStats'
 
 /**
  * An object's 3D model in a card: React Three Fiber with drei, loaded only
