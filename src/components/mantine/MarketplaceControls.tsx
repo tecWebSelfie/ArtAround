@@ -6,7 +6,6 @@ import {
   Collapse,
   Group,
   Indicator,
-  Pagination,
   Paper,
   SegmentedControl,
   SimpleGrid,
@@ -16,6 +15,7 @@ import {
 } from '@mantine/core'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { ClearSearchButton } from './ClearSearchButton'
+import { LabeledPagination } from './LabeledPagination'
 import type { Route } from 'next'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useProgressRouter } from '@/lib/use-progress-router'
@@ -304,7 +304,9 @@ export function MarketplacePagination({
 
   return (
     <Group justify="center" mt="xl">
-      <Pagination
+      {/* Named controls in a named `nav`: Mantine's bare arrows were unnamed
+          buttons to screen readers (as on the search pages). */}
+      <LabeledPagination
         value={page}
         total={totalPages}
         onChange={(nextPage) =>
