@@ -4,13 +4,13 @@ import {
   MUSEUM_FUNCTION_NONE,
 } from '@/fields/MuseumFunction'
 import config from '@/payload.config'
-import type { RequiredDataFromCollectionSlug } from 'payload'
 import { getPayload } from 'payload'
 import { mockMuseumFull } from './mocks/museum.mock'
 import { PROJECT_ACCOUNTS } from './seed-accounts'
 import { must } from '@/lib/must'
 import { placeableObjectAsset } from '@/lib/pascal/object-assets'
 import { seedCatalog } from '../scripts/seed-catalog'
+import { seedMuseumCategories } from '../scripts/seed-categories'
 import { unsetStaleJoinValues } from '../scripts/seed-legacy-data'
 import { seedDemoMuseum } from '../scripts/seed-demo-museum'
 import { backfillSubjectImages } from '@/tasks/importWikidataSubjects'
@@ -355,56 +355,9 @@ try {
   }
 
   console.log('Seeding museum categories...')
-  const categorySeed = [
-    {
-      slug: 'arte-antica',
-      name: 'Arte antica',
-      featured: true,
-      description: 'Collections from antiquity through the early Renaissance.',
-      icon: 'landmark',
-      color: '#B45309',
-    },
-    {
-      slug: 'arte-moderna',
-      name: 'Arte moderna',
-      description: 'Painting and sculpture from the Renaissance to the 19th century.',
-      icon: 'palette',
-      color: '#7C3AED',
-    },
-    {
-      slug: 'arte-contemporanea',
-      name: 'Arte contemporanea',
-      featured: true,
-      description: 'Twentieth-century and contemporary art.',
-      icon: 'sparkles',
-      color: '#DB2777',
-    },
-    {
-      slug: 'archeologia',
-      name: 'Archeologia',
-      description: 'Archaeological finds and ancient civilisations.',
-      icon: 'amphora',
-      color: '#0F766E',
-    },
-    {
-      slug: 'scienza',
-      name: 'Scienza',
-      description: 'Science, technology and the history of ideas.',
-      icon: 'atom',
-      color: '#0369A1',
-    },
-  ] satisfies RequiredDataFromCollectionSlug<'museumCategories'>[]
-  const categoryIdBySlug: Record<string, string> = {}
-  for (const category of categorySeed) {
-    const foundId = await findId('museumCategories', 'slug', category.slug)
-    if (foundId) {
-      categoryIdBySlug[category.slug] = foundId
-      continue
-    }
-    const created = await payload.create({ collection: 'museumCategories', data: category })
-    categoryIdBySlug[category.slug] = String(created.id)
-    console.log(`Category "${category.slug}" created`)
-  }
+  // English names in the source locale, Italian under `it`; older databases
+  // holding the Italian names in English are repaired (scripts/seed-categories.ts).
+  const categoryIdBySlug = await seedMuseumCategories(payload)
 
   console.log('Seeding the example museum...')
   // The editor tests' fixture (tests/e2e/mapeditor.e2e.spec.ts): the full story
