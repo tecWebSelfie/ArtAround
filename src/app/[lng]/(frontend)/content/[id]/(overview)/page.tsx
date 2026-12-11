@@ -17,7 +17,7 @@ import { loadContentDetails } from '@/lib/content-details'
 import { contentNavigationEntry } from '@/lib/navigation-entry'
 import { museumAffordances } from '@/lib/qr-museum'
 import { MuseumModeOffer } from '@/components/MuseumModeOffer'
-import { can } from '@/lib/session'
+import { can, getSession } from '@/lib/session'
 import { ShareButton } from '@/components/ShareButton'
 import { AppShellMain, Container, Divider, Grid, GridCol, Stack } from '@mantine/core'
 import { BACK_ROW_GAP } from '@/theme'
@@ -70,6 +70,9 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
   const { t: tn } = await getT('tour-navigation')
   const [canEdit, canDelete, navigationHref, details, { printMuseumId, offer, museumId }] =
     await reads
+  // The inline editor is author-only, so the signed-in visitor is the author:
+  // their avatar and name stand for the rights holder in the form.
+  const { user } = await getSession()
 
   // The cover pictures: the content's own, else its object's photo (the piece
   // the text is about); with neither, the content teal stands in.
@@ -159,7 +162,18 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                     </>
                   }
                   // The editor fetches its source text itself, when opened.
-                  form={canEdit && <ContentEditForm id={id} />}
+                  form={
+                    canEdit &&
+                    user && (
+                      <ContentEditForm
+                        id={id}
+                        author={{
+                          name: user.name?.fullName ?? user.email,
+                          avatarUrl: isPopulated(user.avatar) ? user.avatar.url : null,
+                        }}
+                      />
+                    )
+                  }
                 >
                   <ContentDetailsModalContent
                     lng={lng}

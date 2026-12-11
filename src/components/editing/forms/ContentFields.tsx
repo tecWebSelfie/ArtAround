@@ -1,6 +1,10 @@
 'use client'
 
-import { DIFFICULTY_LABEL_KEY } from '@/components/mantine/DifficultyBadge'
+import {
+  DIFFICULTY_LABEL_KEY,
+  DIFFICULTY_MARK_COLOR,
+  DIFFICULTY_META,
+} from '@/components/mantine/DifficultyBadge'
 import {
   DEFAULT_LICENSE,
   effectiveLicense,
@@ -9,9 +13,10 @@ import {
   type License,
 } from '@/lib/content-rights'
 import type { Difficulty } from '@/payload-types'
-import { Checkbox, Group, Select, Skeleton, TextInput } from '@mantine/core'
+import { Avatar, Checkbox, Group, Input, Select, Skeleton, Text, TextInput } from '@mantine/core'
 import type { UseFormReturnType } from '@mantine/form'
 import { useQuery } from '@tanstack/react-query'
+import { Landmark, Scale, UserRound } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -71,10 +76,12 @@ export const contentFieldValidators = (t: (key: string) => string) => ({
 })
 
 // TipTap is heavy: load the editor with the form (an author opening it), not
-// with the pages that merely link to it.
+// with the pages that merely link to it. 328px: the editor's fixed writing
+// height plus its toolbar, so the loaded editor doesn't visibly resize the
+// skeleton it replaces.
 const RichTextInput = dynamic(() => import('../RichTextInput').then((m) => m.RichTextInput), {
   ssr: false,
-  loading: () => <Skeleton h={240} radius="sm" />,
+  loading: () => <Skeleton h={328} radius="sm" />,
 })
 
 /**
@@ -86,10 +93,13 @@ export type ContentCover = ComponentProps<typeof CoverImageInput>
 export function ContentFields({
   form,
   cover,
+  author,
   isNew = false,
 }: {
   form: UseFormReturnType<ContentFormValues>
   cover: ContentCover
+  /** The signed-in author: their avatar and name stand for "You, the author". */
+  author: { name: string; avatarUrl?: string | null }
   /** Creating: asks for the rights declaration (`rightsDeclaredAt`). */
   isNew?: boolean
 }) {
@@ -103,6 +113,9 @@ export function ContentFields({
   // A paid content is always "all rights reserved" (the server enforces it too).
   const paid = (form.values.price ?? 0) > 0
   const license = effectiveLicense(form.values.price, form.values.license)
+  // The chosen level's own mark (Leaf/Gauge/Flame in its color), so the
+  // field speaks the same difficulty language as every badge in the app.
+  const DifficultyIcon = DIFFICULTY_META[form.values.difficulty].icon
   return (
     <>
       <TextInput label={t('Title')} required {...form.getInputProps('title')} />
@@ -111,6 +124,13 @@ export function ContentFields({
         label={t('Difficulty')}
         data={difficultyOptions(t)}
         allowDeselect={false}
+        leftSection={
+          <DifficultyIcon
+            size={16}
+            aria-hidden
+            style={{ color: DIFFICULTY_MARK_COLOR[form.values.difficulty] }}
+          />
+        }
         {...form.getInputProps('difficulty')}
       />
       <PriceInput
@@ -122,32 +142,63 @@ export function ContentFields({
         value={form.values.visibility}
         onChange={(value) => form.setFieldValue('visibility', value)}
       />
-      <Group grow align="start">
+      {rightsMuseums.data?.length === 0 ? (
+        /* Only the author can hold the rights: no dropdown for one option,
+            the value stands as read-only text (a disabled control would read
+            as broken instead). The person's own avatar and name say who,
+            like the account entries elsewhere in the app. */
+        <Input.Wrapper
+          label={t('Rights holder')}
+          description={t('The rights stay with you as the author.')}
+        >
+          <Group gap="xs" mt={4}>
+            <Avatar
+              size="sm"
+              radius="xl"
+              color="initials"
+              name={author.name}
+              src={author.avatarUrl}
+            />
+            <Text size="sm" fw={500}>
+              {t('You, the author')} · {author.name}
+            </Text>
+          </Group>
+        </Input.Wrapper>
+      ) : (
         <Select
           label={t('Rights holder')}
           data={[
             { value: AUTHOR_HOLDER, label: t('You, the author') },
             ...(rightsMuseums.data ?? []).map(({ id, name }) => ({ value: id, label: name })),
           ]}
+          // The holder in the field: the author's mark, or the museum's.
+          leftSection={
+            form.values.rightsMuseum ? (
+              <Landmark size={16} aria-hidden />
+            ) : (
+              <UserRound size={16} aria-hidden />
+            )
+          }
           value={form.values.rightsMuseum ?? AUTHOR_HOLDER}
           onChange={(value) =>
             form.setFieldValue('rightsMuseum', value && value !== AUTHOR_HOLDER ? value : null)
           }
           allowDeselect={false}
         />
-        <Select
-          label={t('License')}
-          description={paid ? t('Paid contents are always all rights reserved') : undefined}
-          data={LICENSES.map((value) => ({
-            value,
-            label: value === 'all-rights-reserved' ? t('All rights reserved') : LICENSE_NAME[value],
-          }))}
-          value={license}
-          onChange={(value) => value && form.setFieldValue('license', value as License)}
-          disabled={paid}
-          allowDeselect={false}
-        />
-      </Group>
+      )}
+      <Select
+        label={t('License')}
+        description={paid ? t('Paid contents are always all rights reserved') : undefined}
+        data={LICENSES.map((value) => ({
+          value,
+          label: value === 'all-rights-reserved' ? t('All rights reserved') : LICENSE_NAME[value],
+        }))}
+        leftSection={<Scale size={16} aria-hidden />}
+        value={license}
+        onChange={(value) => value && form.setFieldValue('license', value as License)}
+        disabled={paid}
+        allowDeselect={false}
+      />
       <RichTextInput
         label={t('Text')}
         required
@@ -158,6 +209,11 @@ export function ContentFields({
       {isNew && (
         <Checkbox
           label={t('I am the author of this text, or I hold its rights')}
+          // Not the same as the holder above: that names who is credited,
+          // this is the legal declaration the server stamps on publish
+          // (`rightsDeclaredAt`), so the two never silently stand for one
+          // another.
+          description={t('Your declaration, recorded when you publish.')}
           {...form.getInputProps('rightsDeclared', { type: 'checkbox' })}
         />
       )}

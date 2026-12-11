@@ -9,10 +9,15 @@ import { tourQuizQuestionIds } from '@/lib/quiz-ownership'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { asId } from '@/access/museumRoles'
 import { mapPlacedEntrances } from '@/lib/pascal/museum-plugin/markers-in-map'
+import { isPopulated } from '@/lib/isPopulated'
+import { PICTURE_SELECT, pictureSrc } from '@/lib/picture'
+import { withContentObjects } from '@/lib/stop-objects'
+import { stopPicture } from '@/lib/tour-summary'
 import { isLocked } from '@/lib/price'
 import { copyableStops } from '@/lib/tour-copy'
 import { asViewer, getSession } from '@/lib/session'
-import type { Museum, Tour } from '@/payload-types'
+import type { Content, Museum, Tour } from '@/payload-types'
+import type { Payload, TypedLocale } from 'payload'
 
 /**
  * The visitor's existing visit copy (`tours.visitCopyOf`) for "Edit" on
@@ -87,7 +92,18 @@ export async function getTourEditorData(museumId: string, stopIds: string[] = []
         depth: 1,
         pagination: false,
         select: { name: true, contents: true },
-        populate: { contents: { title: true, price: true, body: true } },
+        // `difficulty` and `durationSeconds` feed the picker's option rows;
+        // `body` still decides `locked` (a paid content the viewer can read
+        // is not locked, `isLocked`).
+        populate: {
+          contents: {
+            title: true,
+            price: true,
+            body: true,
+            difficulty: true,
+            durationSeconds: true,
+          },
+        },
         ...viewer,
       })
     : { docs: [] }
@@ -102,11 +118,15 @@ export async function getTourEditorData(museumId: string, stopIds: string[] = []
               objectName: object.name,
               price: content.price ?? 0,
               locked: isLocked(content),
+              difficulty: content.difficulty,
+              durationSeconds: content.durationSeconds ?? null,
+              imageUrl: null,
             },
           ]
         : [],
     ),
   )
+  const unavailable = await getUnavailableStops(stopIds, candidates, payload, viewer)
   return {
     museum: {
       id: String(museum.id),
@@ -114,8 +134,45 @@ export async function getTourEditorData(museumId: string, stopIds: string[] = []
       // The start entrance's choices: only ids and names leave the server.
       entrances: startEntranceChoices(museum.map),
     },
-    candidates: [...candidates, ...(await getUnavailableStops(stopIds, candidates))],
+    candidates: await withCandidatePictures(payload, [...candidates, ...unavailable], viewer),
   }
+}
+
+/**
+ * Each stop candidate's picture at card size — the content's own image, else
+ * its work's thumbnail — under the same rule as every stop row in the app
+ * (`stopPicture`), so the picker's option rows and the timeline show what
+ * visiting the stop looks like instead of a bare title. Two reads over all
+ * candidates at once (their images, then their works' photos through
+ * `withContentObjects`), as the viewer, so a private picture never leaks.
+ */
+async function withCandidatePictures(
+  payload: Payload,
+  candidates: TourCandidate[],
+  viewer: Awaited<ReturnType<typeof asViewer>>,
+): Promise<TourCandidate[]> {
+  if (candidates.length === 0) return candidates
+  // The editor writes in the source locale (`SOURCE_LOCALE`), like the rest
+  // of its reads here.
+  const locale = 'en' as TypedLocale
+  const { docs } = await payload.find({
+    collection: 'contents',
+    where: { id: { in: candidates.map((candidate) => candidate.id) } },
+    select: { images: true, objects: true },
+    populate: { contentImages: PICTURE_SELECT },
+    depth: 1,
+    limit: candidates.length,
+    pagination: false,
+    locale,
+    ...viewer,
+  })
+  // The works come back from the join as ids: fill in their photos.
+  const filled = await withContentObjects(payload, docs as Content[], locale, viewer)
+  const pictureOf = new Map(filled.map((content) => [content.id, stopPicture(content)]))
+  return candidates.map((candidate) => ({
+    ...candidate,
+    imageUrl: pictureSrc(pictureOf.get(candidate.id) ?? null, 'card'),
+  }))
 }
 
 /**
@@ -127,19 +184,27 @@ export async function getTourEditorData(museumId: string, stopIds: string[] = []
 async function getUnavailableStops(
   contentIds: string[],
   candidates: TourCandidate[],
+  payload: Payload,
+  viewer: Awaited<ReturnType<typeof asViewer>>,
 ): Promise<TourCandidate[]> {
   const known = new Set(candidates.map((candidate) => candidate.id))
   const missing = contentIds.filter((id) => !known.has(id))
   if (missing.length === 0) return []
-  const { payload } = await getSession()
   const found = await payload.find({
     collection: 'contents',
     where: { id: { in: missing } },
     depth: 1,
     pagination: false,
-    select: { title: true, price: true, body: true, objects: true },
+    select: {
+      title: true,
+      price: true,
+      body: true,
+      difficulty: true,
+      durationSeconds: true,
+      objects: true,
+    },
     populate: { objects: { name: true } },
-    ...(await asViewer()),
+    ...viewer,
   })
   const byId = new Map(found.docs.map((content) => [String(content.id), content]))
   return missing.map((id) => {
@@ -151,6 +216,11 @@ async function getUnavailableStops(
       objectName: typeof object === 'object' && object ? object.name : '',
       price: content?.price ?? 0,
       locked: content ? isLocked(content) : false,
+      difficulty: content?.difficulty ?? 'easy',
+      durationSeconds: content?.durationSeconds ?? null,
+      // The picture is filled with every other candidate's, one read for
+      // all (`withCandidatePictures`), so the timeline rows look alike.
+      imageUrl: null,
       unavailable: true,
     }
   })

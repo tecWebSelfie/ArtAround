@@ -3,6 +3,7 @@ import type { Route } from 'next'
 import { BackButton } from '@/components/navigation/BackButton'
 import { ContentForm } from '@/components/editing/forms/ContentForm'
 import { lockedMuseumId } from '@/lib/museum-mode'
+import { isPopulated } from '@/lib/isPopulated'
 import { getSession, requireUser } from '@/lib/session'
 import { safeTourReturnTo } from '@/lib/tour-picker'
 import { Container } from '@mantine/core'
@@ -42,7 +43,7 @@ export default async function NewContentPage({
       returnTo: tourFlow ? returnTo : null,
     }).filter((entry): entry is [string, string] => Boolean(entry[1])),
   )
-  await requireUser(lng, `/${lng}/content/new${ownQuery.size ? `?${ownQuery}` : ''}`)
+  const user = await requireUser(lng, `/${lng}/content/new${ownQuery.size ? `?${ownQuery}` : ''}`)
 
   const { payload } = await getSession()
   // The object picker offers one museum's objects: the one the link names
@@ -75,11 +76,17 @@ export default async function NewContentPage({
   else if (subject) backHref = `/${lng}/subject/${subject.id}`
 
   return (
-    <Container size="md" py="md">
+    // A form reads best at a form's measure: the surveyor's md container left
+    // every field half-empty on a wide screen (DESIGN.md → Layout).
+    <Container size="sm" py="md">
       <BackButton href={backHref as Route} />
       <ContentForm
         // Cancel leaves for the same parent as the BackButton above.
         cancelHref={backHref as Route}
+        author={{
+          name: user.name?.fullName ?? user.email,
+          avatarUrl: isPopulated(user.avatar) ? user.avatar.url : null,
+        }}
         initialObject={object ? { id: object.id, name: object.name } : null}
         initialSubject={subject ? { id: subject.id, name: subject.name } : null}
         museum={

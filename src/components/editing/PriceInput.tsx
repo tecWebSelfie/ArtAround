@@ -1,12 +1,15 @@
 'use client'
 
 import { NumberInput } from '@mantine/core'
+import { Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 /**
  * Price editor in euros for a value stored as integer euro cents
  * (`contents.price`); empty or 0 means free. The server decides whether the
  * author may sell (verified creator, curator or director of the museum).
+ * A set price carries the paid mark (the orange lock, as on locked
+ * contents), so the field says what the price does: locks the text.
  */
 export function PriceInput({
   cents,
@@ -18,6 +21,7 @@ export function PriceInput({
   error?: string
 }) {
   const { t } = useTranslation('editing')
+  const paid = (cents ?? 0) > 0
   return (
     <NumberInput
       label={t('Price')}
@@ -25,6 +29,11 @@ export function PriceInput({
         'Leave empty for a free content. Selling needs the verified badge of the object’s museum.',
       )}
       prefix="€ "
+      leftSection={
+        paid ? (
+          <Lock size={16} aria-hidden style={{ color: 'var(--mantine-color-orange-8)' }} />
+        ) : undefined
+      }
       decimalScale={2}
       fixedDecimalScale
       allowNegative={false}
