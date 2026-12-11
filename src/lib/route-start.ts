@@ -73,7 +73,9 @@ export function nearestEntrance<P>(
   for (const { id, point } of entrances) {
     if (!point) continue
     const current = distance(point, end)
-    if (current < best) {
+    // The first resolvable one when none reaches `end` (every distance
+    // Infinity): the route then says there is none, from a real entrance.
+    if (current < best || !nearest) {
       best = current
       nearest = { id, point }
     }

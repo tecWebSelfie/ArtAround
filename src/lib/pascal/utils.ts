@@ -5,6 +5,7 @@ import {
 } from './navmesh-options'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
+import { addFloorConnections } from './floor-connections'
 import { collectNavGeometry, type NavScene } from './nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
@@ -50,12 +51,21 @@ export function sceneMounted(timeoutMs = 60_000) {
   })
 }
 
-/** Generate both visitor profiles from one extraction of Pascal navigation geometry. */
+/**
+ * Generate both visitor profiles from one extraction of Pascal navigation
+ * geometry, then join their floors: stairs and lifts for walkers, lifts only
+ * for wheelchairs (`floor-connections.ts`; each floor is an island until
+ * then). This is what the editor saves.
+ */
 export function generateMuseumNavMeshesFromSceneRegistry(scene?: NavScene) {
-  return fromNavScene(scene, (input) => ({
-    pedestrian: generateSoloNavMesh(input, museumNavMeshOptions).navMesh,
-    wheelchair: generateSoloNavMesh(input, wheelchairNavMeshOptions).navMesh,
-  }))
+  const nodes = scene?.nodes ?? useScene.getState().nodes
+  return fromNavScene(scene, (input) => {
+    const pedestrian = generateSoloNavMesh(input, museumNavMeshOptions).navMesh
+    const wheelchair = generateSoloNavMesh(input, wheelchairNavMeshOptions).navMesh
+    addFloorConnections(pedestrian, nodes)
+    addFloorConnections(wheelchair, nodes, { stairs: false })
+    return { pedestrian, wheelchair }
+  })
 }
 
 export function generateNavMeshFromSceneRegistry(

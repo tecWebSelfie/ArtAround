@@ -371,8 +371,8 @@ Other shared files:
   - Navmesh: generated at every map save from the mounted scene's meshes
     (`src/lib/pascal/nav-geometry.ts`, public Pascal registries only, with the
     rules of Pascal's walkthrough collider: structure and furnish nodes, no
-    ceilings, elevators, hidden nodes or helper meshes, and not the site
-    ground). A door contributes no meshes of its own: a closed door becomes one
+    ceilings, elevators, stairs (an obstacle over their footprint: see
+    Floors below), hidden nodes or helper meshes, and not the site ground). A door contributes no meshes of its own: a closed door becomes one
     box across the doorway (leaf size, 6 cm deep: an obstacle, in both
     profiles) and an open one nothing (Pascal models an open leaf as one
     full-width slab swung 90°, even a double door's two leaves, a fin that
@@ -408,12 +408,53 @@ testing so the full route remains visible from the map camera.
 `NavigationPath` updates its geometry in a layout effect when Navcat points change:
 changing an `onUpdate` callback alone does not update R3F geometry after a URL change.
 
-Elevator endpoints are not currently authored in the Pascal map. NavCat's
-`addOffMeshConnection` should run when saving each profile mesh once those
-endpoints are represented in map data, then the connections can be persisted with
-the navmeshes. This avoids mutating a shared loaded mesh on every visitor route
-query. An elevator connection needs a known start/end landing and an attachment
-check with `isOffMeshConnectionConnected`; a visual elevator alone is insufficient.
+### Floors (multi-floor maps)
+
+A museum map may stack several Pascal levels (`level` ordinal, `height`
+storey; floors are computed, never stored: `src/lib/pascal/levels.ts`,
+`levelOf`/`levelAtHeight` on `getLevelElevations`). Decided with the
+maintainer, 2026-12-11:
+
+- **Stairs and lifts are navcat off-mesh connections**
+  (`src/lib/pascal/floor-connections.ts`), never walkable geometry: each
+  floor is an island of one stacked navmesh, joined only by them, as Pascal's
+  own circulation graph models them. A stair is one connection from just
+  before its first step to just past its last (`stairEnds`, straight stairs
+  only for now), a lift one per pair of consecutive served floors, between
+  the landings in front of its doors (`liftLandings`, Pascal's
+  `LIFT_PROBE`). Flags `STAIR_FLAG`/`LIFT_FLAG` let a filter leave one kind
+  out. The editor's save (`generateMuseumNavMeshesFromSceneRegistry`) and the
+  seed add them after generating each mesh, stairs only to the walking one:
+  wheelchairs change floor by lift. The stair itself is an obstacle over its
+  footprint (`nav-geometry.ts`, `map-nav-geometry.ts`); ramps stay geometry
+  (wheelchair slope limit 4.8°, so an 8 % ramp passes).
+- **The visitor's floor is never guessed from the live position** (indoor
+  GPS has no height): it is the pin's until the visitor confirms the ride
+  ahead with the floor step's "I'm on floor N" (`confirmFloor` in
+  `use-route-guidance.ts`, which relays the GPS anchor to where the ride
+  arrives); the walk simulator rides by itself when it reaches the ride's
+  start, and a QR scan on another floor is a new pin. Snapping
+  (`SNAP_EXTENTS`, half-height 1.2 m) and the corridor (`FLOOR_SLACK`) never
+  cross floors; navcat's corridor stops at an off-mesh connection, so the line
+  ahead goes on from the route's own points (`continuePastRide`), and a live
+  position on the next floor re-plans from there.
+- **Directions** (`tour-directions.ts`): rooms, doors and objects carry their
+  `levelId` (`museum-rooms.ts`, `roomAt(rooms, point, levelId)`); a floor
+  change is a `floor` step ("Take the stairs up to …", "Take the lift to …";
+  the map's `LevelNode.name`, else "Ground floor"/"Floor N"), named after the
+  connector nearest where the route boards it; the room after it is entered
+  straight on. Progress along the route counts only the visitor's floor.
+- **Nearest** service, exit and entrance rank by route length in 3D plus a
+  lift's wait (`museumRouteLength`), unreachable ones last; tour order
+  (`tour-order.ts`) finishes a floor before changing it; proximity notices
+  and nearby suggestions keep to the visitor's floor.
+- The two-floor fixture (`src/mocks/two-floor-museum.mock.ts`) and
+  `tests/int/multi-floor-navmesh.int.spec.ts` cover all of the above,
+  including the connections' round trip through MongoDB.
+- Still to do: the floor shown in the 3D and 2D maps (hide the floors above,
+  a floor switcher), the floor step's button and icon in the dock, floor
+  names on services, and the seed's multi-floor maps.
+
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
 

@@ -3,13 +3,15 @@
 import { distanceAlongPath, estimatePlanPoint, gpsOffsetMetres, type GpsFix } from '@/lib/gps'
 import {
   followRoute,
+  nextRide,
   snapToNavMesh,
   startRoute,
   walkOnNavMesh,
   type FollowedRoute,
+  type Ride,
 } from '@/lib/live-route'
 import type { MuseumRooms } from '@/lib/museum-rooms'
-import { buildDirections, samplePath, stepAtDistance } from '@/lib/tour-directions'
+import { buildDirections, sampleHeights, samplePath, stepAtDistance } from '@/lib/tour-directions'
 import type { PolygonPoint2D } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
 import { useMemo, useState } from 'react'
@@ -28,6 +30,14 @@ import type { MuseumRoute } from './MuseumMap'
  * changes, so every QR scan, "set as my position", arrival or completed stop
  * cancels the GPS drift collected so far and puts the avatar back on the pin.
  * See `src/lib/live-route.ts` for the pinned/live split.
+ *
+ * Floors: GPS can't tell them apart, so the visitor stays on the pin's floor
+ * until they say they took the stair or lift ahead (`confirmFloor`, the
+ * "I'm on floor N" button; the walk simulator and a QR scan confirm by
+ * themselves). Confirming relays the anchor to where the ride arrives, as a
+ * pin would but without changing the URL: the avatar stands there, GPS drift
+ * counts from there, and the route goes on from that floor. Never guessed
+ * from the live position: a wrong floor confuses more than one tap.
  */
 export function useRouteGuidance({
   route,
@@ -50,20 +60,35 @@ export function useRouteGuidance({
   // Prefer the map's reachable pinned point; use the work's centre only
   // while no navmesh route/start has been resolved yet. An entrance only
   // guessed to preview the route is no pin: GPS never anchors on a guess.
-  const pinned = route ? route.position : null
+  // A ride confirmed on this route: the anchor moves to where it arrives.
+  // Cleared by a new map route (a new pin or destination).
+  const [relay, setRelay] = useState<{ route: MuseumRoute | null; at: Vec3 } | null>(null)
+  const relayed = relay && relay.route === route ? relay.at : null
+  const pinned = relayed ?? (route ? route.position : null)
   const fallback = route ? null : (startPoint ?? null)
   const pin: PolygonPoint2D | null = pinned ? [pinned[0], pinned[2]] : fallback
-  const estimate = useGpsEstimate(pin, fix, anchorScope)
-  const position = useLivePosition(estimate, route?.start ?? null, navMesh)
-  const path = useActivePath(route, position, navMesh)
+  const estimate = useGpsEstimate(pin, fix, `${anchorScope}:${relayed?.join(',') ?? ''}`)
+  const position = useLivePosition(estimate, relayed ?? route?.start ?? null, navMesh)
+  const path = useActivePath(route, position ?? relayed, navMesh)
+  const live = position ?? relayed ?? route?.start ?? null
+  /** The stair or lift the visitor is heading for on their floor, if any. */
+  const ride: Ride | null = path.full && live ? nextRide(path.full, live) : null
 
   const steps = useMemo(
     () => buildDirections(path.full, rooms, route?.target),
     [path.full, rooms, route?.target],
   )
   const samples = useMemo(() => (path.full ? samplePath(path.full) : []), [path.full])
+  const heights = useMemo(() => (path.full ? sampleHeights(path.full) : []), [path.full])
+  // Only the visitor's floor: the route may pass under or over them.
   const progress =
-    position && samples.length > 1 ? distanceAlongPath(samples, [position[0], position[2]]) : null
+    live && samples.length > 1 && (position || relayed)
+      ? distanceAlongPath(
+          samples,
+          [live[0], live[2]],
+          (index) => Math.abs((heights[index] ?? live[1]) - live[1]) <= 1,
+        )
+      : null
   const gpsStep = progress ? stepAtDistance(steps, progress.distance) : null
 
   // The shown step: GPS moves it when progress passes a step, the arrows move
@@ -88,7 +113,16 @@ export function useRouteGuidance({
     /** Where the GPS puts the visitor on the plan [x, z], before snapping. */
     estimate,
     /** The live position (the avatar): the pin until GPS moves it. */
-    position: position ?? route?.start ?? null,
+    position: live,
+    /** The stair or lift ride ahead on the visitor's floor (its floor step's button). */
+    ride,
+    /**
+     * The visitor took `ride` (the floor step's "I'm on floor N", or the
+     * simulator arriving at its start): they now stand where it arrives.
+     */
+    confirmFloor: () => {
+      if (ride) setRelay({ route, at: ride.end })
+    },
     /** The route still ahead of the live position (what the map draws). */
     path: path.ahead,
     /**
@@ -96,8 +130,15 @@ export function useRouteGuidance({
      * from the live position, so the fake GPS never passes through a wall.
      */
     walk: (east: number, north: number) => {
-      const from = position ?? route?.start
-      return navMesh && from ? walkOnNavMesh(navMesh, from, east, north) : { east, north }
+      const from = live
+      if (!navMesh || !from) return { east, north }
+      const walked = walkOnNavMesh(navMesh, from, east, north)
+      // The simulator knows when it reaches the stair or lift: it rides it.
+      const [x, z] = [from[0] + walked.east, from[2] - walked.north]
+      if (ride && Math.hypot(x - ride.start[0], z - ride.start[2]) < RIDE_REACH) {
+        setRelay({ route, at: ride.end })
+      }
+      return walked
     },
   }
 }
@@ -122,7 +163,7 @@ function useGpsEstimate(start: PolygonPoint2D | null, fix: GpsFix | null, anchor
 
 /**
  * The estimate as a point the avatar can stand on: snapped onto the navmesh
- * at the pin's floor height. Without a navmesh (tests, a map without one) it
+ * at the pin's floor height (the confirmed floor's, after a ride). Without a navmesh (tests, a map without one) it
  * stays where the GPS puts it; with no walkable point near, on the pin.
  */
 function useLivePosition(
@@ -138,6 +179,9 @@ function useLivePosition(
     return snapToNavMesh(navMesh, [x, z], floor) ?? pin
   }, [x, z, floor, navMesh, pin])
 }
+
+/** Metres from a stair's foot or a lift's doors at which the simulator rides it. */
+const RIDE_REACH = 1
 
 /**
  * Metres (in plan) the live position must be from the destination before a

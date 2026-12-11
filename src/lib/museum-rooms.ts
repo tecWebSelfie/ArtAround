@@ -1,4 +1,6 @@
 import { pointInPolygon2D, type PolygonPoint2D } from '@pascal-app/core'
+import { liftLandings, stairEnds } from './pascal/floor-connections'
+import { levelElevations, levelOf } from './pascal/levels'
 import { museumObjectId } from './tour-navigation'
 
 /**
@@ -6,14 +8,34 @@ import { museumObjectId } from './tour-navigation'
  * (`museum.map` JSON). Route directions name the rooms and doors a path goes
  * through; nearby suggestions look up which room the visitor is in.
  *
- * Coordinates are the plan's [x, z] metres. Museums are one level whose
- * building sits at the origin, so level-local plan coordinates equal world
- * coordinates (the same assumption the navmesh is baked with).
+ * Coordinates are the plan's [x, z] metres. A museum's building sits at the
+ * origin, so level-local plan coordinates equal world x/z (the same
+ * assumption the navmesh is baked with); floors stack in y only, so rooms of
+ * different floors can share plan points: everything here carries the level
+ * it stands on (`levelId`), and plan lookups take the floor they mean.
  */
-export type Room = { id: string; name: string; polygon: PolygonPoint2D[] }
-export type Door = { id: string; name: string; point: PolygonPoint2D }
-export type PlacedObject = { objectId: string; point: PolygonPoint2D }
-export type MuseumRooms = { rooms: Room[]; doors: Door[]; objects: PlacedObject[] }
+export type Room = { id: string; name: string; polygon: PolygonPoint2D[]; levelId?: string | null }
+export type Door = { id: string; name: string; point: PolygonPoint2D; levelId?: string | null }
+export type PlacedObject = { objectId: string; point: PolygonPoint2D; levelId?: string | null }
+/**
+ * A floor of the building, lowest first: `name` is the map's own (`LevelNode
+ * .name`, not localized, may be absent: the UI then says "Ground floor" or
+ * "Floor N" from `ordinal`), `baseY` its world floor height.
+ */
+export type Floor = { id: string; name: string | null; ordinal: number; baseY: number }
+/** Where a stair or lift is boarded on each floor it joins (`floor-connections.ts`). */
+export type FloorConnector = {
+  via: 'stairs' | 'lift'
+  ends: { levelId: string; point: PolygonPoint2D }[]
+}
+export type MuseumRooms = {
+  rooms: Room[]
+  doors: Door[]
+  objects: PlacedObject[]
+  /** Absent on a hand-built single-floor map (stories, specs): one floor. */
+  floors?: Floor[]
+  connectors?: FloorConnector[]
+}
 
 type RawNode = {
   id?: unknown
@@ -30,12 +52,59 @@ const isPoint = (value: unknown): value is PolygonPoint2D =>
   Array.isArray(value) && typeof value[0] === 'number' && typeof value[1] === 'number'
 
 export function museumRooms(nodes: Record<string, unknown> | null | undefined): MuseumRooms {
-  const all = Object.values(nodes ?? {}) as RawNode[]
-  return { rooms: roomsOf(all), doors: doorsOf(all), objects: objectsOf(all) }
+  const record = nodes ?? {}
+  const all = Object.values(record) as RawNode[]
+  const level = (id: unknown) => (typeof id === 'string' ? levelOf(record, id) : null)
+  return {
+    rooms: roomsOf(all, level),
+    doors: doorsOf(all, level),
+    objects: objectsOf(all, level),
+    floors: floorsOf(record),
+    connectors: connectorsOf(record),
+  }
+}
+
+type LevelOf = (id: unknown) => string | null
+
+function floorsOf(nodes: Record<string, unknown>): Floor[] {
+  return [...levelElevations(nodes)]
+    .map(([id, { baseY, ordinal }]) => {
+      const name = (nodes[id] as RawNode | undefined)?.name
+      return { id, name: typeof name === 'string' && name ? name : null, ordinal, baseY }
+    })
+    .sort((a, b) => a.baseY - b.baseY)
+}
+
+function connectorsOf(nodes: Record<string, unknown>): FloorConnector[] {
+  const plan = ({ levelId, position }: { levelId: string; position: number[] }) => ({
+    levelId,
+    point: [position[0]!, position[2]!] as PolygonPoint2D,
+  })
+  return [
+    ...stairEnds(nodes).map(({ foot, head }) => ({
+      via: 'stairs' as const,
+      ends: [plan(foot), plan(head)],
+    })),
+    ...liftLandings(nodes).map(({ landings }) => ({
+      via: 'lift' as const,
+      ends: landings.map(plan),
+    })),
+  ]
+}
+
+/**
+ * The floor a world height `y` is on: the highest whose floor is at or below
+ * it, give or take a slab's thickness (as `levelAtHeight` in `levels.ts`, on
+ * the already sorted `floors`). Null on a map with no levels.
+ */
+export function floorAtHeight(floors: Floor[], y: number): Floor | null {
+  let found: Floor | null = floors[0] ?? null
+  for (const floor of floors) if (floor.baseY <= y + 0.3) found = floor
+  return found
 }
 
 /** Zones are Pascal's rooms: a named polygon on the floor plan. */
-function roomsOf(all: RawNode[]): Room[] {
+function roomsOf(all: RawNode[], level: LevelOf): Room[] {
   return all.flatMap((node) =>
     node.type === 'zone' &&
     typeof node.id === 'string' &&
@@ -46,6 +115,7 @@ function roomsOf(all: RawNode[]): Room[] {
             id: node.id,
             name: typeof node.name === 'string' ? node.name : '',
             polygon: node.polygon,
+            levelId: level(node.id),
           },
         ]
       : [],
@@ -57,7 +127,7 @@ function roomsOf(all: RawNode[]): Room[] {
  * distance along its host wall (`position[0]`), so its plan point is the wall
  * start moved that far towards the wall end.
  */
-function doorsOf(all: RawNode[]): Door[] {
+function doorsOf(all: RawNode[], level: LevelOf): Door[] {
   const walls = new Map(
     all.flatMap((node) =>
       node.type === 'wall' && isPoint(node.start) && isPoint(node.end)
@@ -80,23 +150,40 @@ function doorsOf(all: RawNode[]): Door[] {
         wall.start[0] + ((wall.end[0] - wall.start[0]) * along) / length,
         wall.start[1] + ((wall.end[1] - wall.start[1]) * along) / length,
       ],
+      levelId: level(node.id),
     })
   }
   return doors
 }
 
 /** Museum objects are catalog items: their asset id is the Payload object id. */
-function objectsOf(all: RawNode[]): PlacedObject[] {
+function objectsOf(all: RawNode[], level: LevelOf): PlacedObject[] {
   return all.flatMap((node) => {
     const objectId = museumObjectId(node)
     const position = node.position
     return objectId && Array.isArray(position)
-      ? [{ objectId, point: [Number(position[0]), Number(position[2])] as PolygonPoint2D }]
+      ? [
+          {
+            objectId,
+            point: [Number(position[0]), Number(position[2])] as PolygonPoint2D,
+            levelId: level(node.id),
+          },
+        ]
       : []
   })
 }
 
-/** The room containing a plan point, if any (corridors without a zone have none). */
-export function roomAt(rooms: Room[], point: PolygonPoint2D): Room | null {
-  return rooms.find((room) => pointInPolygon2D(point, room.polygon)) ?? null
+/**
+ * The room containing a plan point, if any (corridors without a zone have
+ * none). With `levelId`, only that floor's rooms: on stacked floors a plan
+ * point lies in a room of each.
+ */
+export function roomAt(rooms: Room[], point: PolygonPoint2D, levelId?: string | null): Room | null {
+  return (
+    rooms.find(
+      (room) =>
+        (levelId == null || room.levelId == null || room.levelId === levelId) &&
+        pointInPolygon2D(point, room.polygon),
+    ) ?? null
+  )
 }

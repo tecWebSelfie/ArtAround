@@ -3,7 +3,9 @@ import type { SoloNavMeshOptions } from 'navcat/blocks'
 /** Metre-based visitor profiles used when the editor saves both route networks. */
 const profiles = {
   pedestrian: { radius: 0.25, climb: 0.17, slope: 35 },
-  wheelchair: { radius: 0.35, climb: 0.02, slope: 4.57 },
+  // 4.8°, not 4.57°: an 8 % ramp (4.574°) must pass; stairs never count
+  // (they are off-mesh connections, `floor-connections.ts`).
+  wheelchair: { radius: 0.35, climb: 0.02, slope: 4.8 },
 } as const
 
 export type MuseumNavMeshProfile = keyof typeof profiles

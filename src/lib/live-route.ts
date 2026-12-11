@@ -31,10 +31,28 @@ import { museumNavigationRoute } from './pascal/navigation'
  * along the surface (a wall in between: the visitor went another way, or a
  * GPS jump). Directions therefore keep their steps while the visitor follows
  * them, even sideways across a room.
+ *
+ * Floors: indoor GPS has no height, so the live position stays on the floor
+ * it was snapped on (the pin's, or the one the visitor confirmed: see
+ * `use-route-guidance.ts`). Stairs and lifts are off-mesh connections
+ * (`floor-connections.ts`), which navcat's corridor never crosses: the line
+ * ahead is drawn up to the ride and continued from the route's own points,
+ * and a live position on another floor than the corridor's searches a new
+ * route from there (the visitor took the ride).
  */
 
-/** Search box around a GPS estimate for the closest walkable point (metres). */
-const SNAP_EXTENTS: Vec3 = [4, 2, 4]
+/**
+ * Search box around a GPS estimate for the closest walkable point (metres):
+ * its half-height stays under half the lowest storey (Pascal's default is
+ * 2.5 m), so an estimate never snaps onto the floor above or below.
+ */
+const SNAP_EXTENTS: Vec3 = [4, 1.2, 4]
+
+/**
+ * A corridor walk that ends more than this far (metres, height) from the live
+ * position ended on another floor: the visitor rode a stair or lift.
+ */
+const FLOOR_SLACK = 1
 
 /**
  * How far (metres, in plan) the corridor's walk may end from the live
@@ -120,7 +138,8 @@ export function followRoute(navMesh: NavMesh, route: FollowedRoute, end: Vec3, l
   const corridor = { position: [...route.from] as Vec3, target: end, path: [...route.nodes] }
   const moved =
     pathCorridor.movePosition(corridor, live, navMesh, DEFAULT_QUERY_FILTER) &&
-    Math.hypot(corridor.position[0] - live[0], corridor.position[2] - live[2]) <= CORRIDOR_SLACK
+    Math.hypot(corridor.position[0] - live[0], corridor.position[2] - live[2]) <= CORRIDOR_SLACK &&
+    Math.abs(corridor.position[1] - live[1]) <= FLOOR_SLACK
   const followed = moved
     ? { points: route.points, nodes: corridor.path, from: corridor.position }
     : startRoute(navMesh, live, end)
@@ -130,6 +149,44 @@ export function followRoute(navMesh: NavMesh, route: FollowedRoute, end: Vec3, l
     navMesh,
     MAX_CORNERS,
   )
-  const ahead = corners ? [followed.from, ...corners.map(({ position }) => position)] : null
+  const ahead = corners
+    ? continuePastRide([followed.from, ...corners.map(({ position }) => position)], followed.points)
+    : null
   return { route: followed, ahead, rerouted: !moved }
+}
+
+/**
+ * The corridor's corners stop at the first off-mesh connection (a stair or
+ * lift ride): the rest of the line ahead is the route's own points from that
+ * ride on, so the map still draws the way on the other floor.
+ */
+function continuePastRide(ahead: Vec3[], points: Vec3[]): Vec3[] {
+  const last = ahead.at(-1)
+  if (!last) return ahead
+  const ride = points.findIndex(
+    (point, index) =>
+      index + 1 < points.length &&
+      Math.abs(points[index + 1]![1] - point[1]) > FLOOR_SLACK &&
+      Math.hypot(point[0] - last[0], point[1] - last[1], point[2] - last[2]) < 0.5,
+  )
+  return ride === -1 ? ahead : [...ahead, ...points.slice(ride + 1)]
+}
+
+/** A stair or lift ride along a route: where it is boarded and left. */
+export type Ride = { start: Vec3; end: Vec3 }
+
+/** The rides of a route, in order: consecutive points on different floors. */
+export function routeRides(points: Vec3[]): Ride[] {
+  return points.flatMap((point, index) => {
+    const next = points[index + 1]
+    return next && Math.abs(next[1] - point[1]) > FLOOR_SLACK ? [{ start: point, end: next }] : []
+  })
+}
+
+/**
+ * The ride the visitor at `live` is heading for: the first of the route's
+ * rides boarded on the visitor's floor, or null when the route stays on it.
+ */
+export function nextRide(points: Vec3[], live: Vec3): Ride | null {
+  return routeRides(points).find(({ start }) => Math.abs(start[1] - live[1]) <= FLOOR_SLACK) ?? null
 }

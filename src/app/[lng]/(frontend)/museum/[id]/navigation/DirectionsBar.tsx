@@ -52,6 +52,19 @@ export function useStepSentence() {
             ahead: t('Go straight through {{door}} into {{room}}', values),
           })
         }
+        case 'floor': {
+          // The map's own floor name, else "Ground floor" / "Floor N" by
+          // its place in the stack.
+          const floor =
+            step.to.name ??
+            (step.to.ordinal === 0
+              ? t('Ground floor')
+              : t('Floor {{number}}', { number: step.to.ordinal }))
+          if (step.via === 'lift') return t('Take the lift to {{floor}}', { floor })
+          return step.direction === 'up'
+            ? t('Take the stairs up to {{floor}}', { floor })
+            : t('Take the stairs down to {{floor}}', { floor })
+        }
         case 'arrive':
           return bySide(step.side, {
             left: t('{{destination}} is on your left', { destination }),
@@ -200,7 +213,7 @@ export function DirectionsBar({
     )
   }
 
-  const metres = step.kind === 'arrive' ? null : step.metres
+  const metres = 'metres' in step ? step.metres : null
   return (
     <>
       {/* Container width follows text scaling and the assistant's footprint.
@@ -280,7 +293,7 @@ export function DirectionsBar({
               {item.kind !== 'arrive' && (
                 <Box>
                   <Text size="xs" c="dimmed">
-                    {t('about {{metres}} m', { metres: item.metres })}
+                    {'metres' in item ? t('about {{metres}} m', { metres: item.metres }) : null}
                   </Text>
                 </Box>
               )}

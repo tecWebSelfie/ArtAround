@@ -61,7 +61,16 @@ export function estimatePlanPoint(
  * Step 3: metres walked along the route to its closest point to `point`,
  * checking each straight segment of the path (`samples` are plan points).
  */
-export function distanceAlongPath(samples: PolygonPoint2D[], point: PolygonPoint2D) {
+export function distanceAlongPath(
+  samples: PolygonPoint2D[],
+  point: PolygonPoint2D,
+  /**
+   * Whether the segment ending at sample `index` may hold the point: on a
+   * route over several floors, only the visitor's floor (a plan point lies
+   * over the route on every floor). Skipped segments still count as walked.
+   */
+  include: (index: number) => boolean = () => true,
+) {
   let best = { distance: 0, gap: Number.POSITIVE_INFINITY, point: samples[0] ?? point }
   let walked = 0
   for (let index = 1; index < samples.length; index++) {
@@ -83,7 +92,8 @@ export function distanceAlongPath(samples: PolygonPoint2D[], point: PolygonPoint
           )
     const closest: PolygonPoint2D = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
     const gap = Math.hypot(point[0] - closest[0], point[1] - closest[1])
-    if (gap < best.gap) best = { distance: walked + length * t, gap, point: closest }
+    if (gap < best.gap && include(index))
+      best = { distance: walked + length * t, gap, point: closest }
     walked += length
   }
   return best

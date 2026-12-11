@@ -5,6 +5,7 @@ import {
   StairNode,
   StairSegmentNode,
   WallNode,
+  ZoneNode,
 } from '@pascal-app/core'
 import { createMuseumMap } from './museum.mock'
 
@@ -112,10 +113,30 @@ export function createTwoFloorMuseumMap({ risers = 24 }: { risers?: number } = {
     toLevelId: upper.id,
   })
 
-  ground.children = [...ground.children, groundSlab.id, stair.id] as typeof ground.children
-  upper.children = [upperSlab.id, ...upperWalls.map(({ id }) => id)] as typeof upper.children
+  // One room per floor, the same plan polygon: directions must tell them apart
+  // by floor.
+  const hall = ZoneNode.parse({
+    id: 'zone_two_floor_hall',
+    name: 'Entrance hall',
+    parentId: ground.id,
+    polygon: footprint,
+  })
+  const gallery = ZoneNode.parse({
+    id: 'zone_two_floor_gallery',
+    name: 'Upper gallery',
+    parentId: upper.id,
+    polygon: footprint,
+  })
+
+  ground.children = [...ground.children, groundSlab.id, stair.id, hall.id] as typeof ground.children
+  upper.children = [
+    upperSlab.id,
+    ...upperWalls.map(({ id }) => id),
+    gallery.id,
+  ] as typeof upper.children
   building.children = [...building.children, upper.id, lift.id]
-  for (const node of [ground, upper, groundSlab, upperSlab, ...upperWalls, flight, stair, lift]) {
+  const added = [ground, upper, groundSlab, upperSlab, ...upperWalls, flight, stair, lift]
+  for (const node of [...added, hall, gallery]) {
     nodes[node.id] = node
   }
   return map

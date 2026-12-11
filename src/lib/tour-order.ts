@@ -13,39 +13,56 @@ import { roomAt, type Room } from './museum-rooms'
  *
  * Straight-line distances are enough to avoid zig-zagging between rooms; the
  * real walking path is still computed by the navigation map at each step.
- * Stops whose object is not on the map keep their order and go last.
+ * On several floors a room is looked up on its stop's own floor, and going to
+ * another floor costs `FLOOR_CHANGE_METRES` more: the tour finishes a floor
+ * before it takes the stairs. Stops whose object is not on the map keep their
+ * order and go last.
  */
 
-export type TourStop = { id: string; point: PolygonPoint2D | null }
+export type TourStop = { id: string; point: PolygonPoint2D | null; levelId?: string | null }
 
-const distance = (a: PolygonPoint2D, b: PolygonPoint2D) => Math.hypot(a[0] - b[0], a[1] - b[1])
+/** What changing floor costs, in metres of walking (stairs or a lift's wait). */
+const FLOOR_CHANGE_METRES = 30
+
+type Placed = { id: string; point: PolygonPoint2D; levelId?: string | null }
+type Here = { point: PolygonPoint2D; levelId?: string | null }
+
+const distance = (a: Here, b: Here) =>
+  Math.hypot(a.point[0] - b.point[0], a.point[1] - b.point[1]) +
+  (a.levelId && b.levelId && a.levelId !== b.levelId ? FLOOR_CHANGE_METRES : 0)
 
 const centre = (stops: { point: PolygonPoint2D }[]): PolygonPoint2D => [
   stops.reduce((sum, stop) => sum + stop.point[0], 0) / stops.length,
   stops.reduce((sum, stop) => sum + stop.point[1], 0) / stops.length,
 ]
 
-export function orderStops(stops: TourStop[], rooms: Room[], start: PolygonPoint2D | null) {
-  const placed = stops.filter((stop): stop is { id: string; point: PolygonPoint2D } =>
-    Boolean(stop.point),
-  )
+export function orderStops(
+  stops: TourStop[],
+  rooms: Room[],
+  start: PolygonPoint2D | null,
+  /** The start's floor (an entrance's), when the map has several. */
+  startLevelId?: string | null,
+) {
+  const placed = stops.filter((stop): stop is Placed => Boolean(stop.point))
   const unplaced = stops.filter((stop) => !stop.point)
 
   // A stop outside every zone (e.g. a corridor) is a "room" of its own.
-  const groups = new Map<string, { id: string; point: PolygonPoint2D }[]>()
+  const groups = new Map<string, Placed[]>()
   for (const stop of placed) {
-    const key = roomAt(rooms, stop.point)?.id ?? `alone:${stop.id}`
+    const key = roomAt(rooms, stop.point, stop.levelId)?.id ?? `alone:${stop.id}`
     groups.set(key, [...(groups.get(key) ?? []), stop])
   }
 
   const order: string[] = []
-  let here = start ?? placed[0]?.point ?? null
+  let here: Here | null = start ? { point: start, levelId: startLevelId } : (placed[0] ?? null)
   while (groups.size) {
-    // 2. Closest room.
+    // 2. Closest room (a room's stops share its floor).
     let nextRoom = ''
     let best = Infinity
     for (const [key, roomStops] of groups) {
-      const d = here ? distance(here, centre(roomStops)) : 0
+      const d = here
+        ? distance(here, { point: centre(roomStops), levelId: roomStops[0]?.levelId })
+        : 0
       if (d < best) [nextRoom, best] = [key, d]
     }
     // 3. Closest stop first inside it.
@@ -57,14 +74,14 @@ export function orderStops(stops: TourStop[], rooms: Room[], start: PolygonPoint
         const from = here
         let closest = Infinity
         left.forEach((stop, i) => {
-          const d = distance(from, stop.point)
+          const d = distance(from, stop)
           if (d < closest) [index, closest] = [i, d]
         })
       }
       const [stop] = left.splice(index, 1)
       if (!stop) break // `left` is non-empty here
       order.push(stop.id)
-      here = stop.point
+      here = stop
     }
   }
   return [...order, ...unplaced.map((stop) => stop.id)]

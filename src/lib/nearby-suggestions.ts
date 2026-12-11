@@ -22,17 +22,22 @@ export function nearbySuggestions({
   catalog,
   tourContentIds,
   alreadySuggested,
+  levelId,
 }: {
   map: MuseumRooms
   point: PolygonPoint2D | null
   catalog: NavigationCatalogObject[]
   tourContentIds: ReadonlySet<string>
   alreadySuggested: ReadonlySet<string>
+  /** The visitor's floor: on stacked floors a plan point is in a room of each. */
+  levelId?: string | null
 }): { room: string | null; suggestions: NearbySuggestion[] } {
-  const room = point ? roomAt(map.rooms, point) : null
+  const room = point ? roomAt(map.rooms, point, levelId) : null
   if (!room) return { room: null, suggestions: [] }
   const objectIdsInRoom = new Set(
-    map.objects.filter((object) => roomAt([room], object.point)).map((object) => object.objectId),
+    map.objects
+      .filter((object) => roomAt([room], object.point, object.levelId))
+      .map((object) => object.objectId),
   )
   const suggestions = catalog
     .filter((object) => objectIdsInRoom.has(object.id))

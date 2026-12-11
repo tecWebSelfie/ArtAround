@@ -22,8 +22,11 @@ export function NavigationProximity({
   scopeKey,
   onOpen,
   onConfirm,
+  levelId,
 }: {
   point: PolygonPoint2D | null
+  /** The visitor's floor: works on other floors are never "in front". */
+  levelId?: string | null
   heading: number | null
   rooms: MuseumRooms
   catalog: NavigationCatalogObject[]
@@ -39,14 +42,17 @@ export function NavigationProximity({
   onOpen: (id: string) => void
   onConfirm: (id: string) => void
 }) {
-  const room = point ? roomAt(rooms.rooms, point) : null
+  const room = point ? roomAt(rooms.rooms, point, levelId) : null
   const catalogById = useMemo(() => new Map(catalog.map((work) => [work.id, work])), [catalog])
   // A placed work never changes room: look each one up once per map, not on
   // every room change of the estimate.
   const roomOf = useMemo(
     () =>
       new Map(
-        rooms.objects.map(({ objectId, point }) => [objectId, roomAt(rooms.rooms, point)?.id]),
+        rooms.objects.map((work) => [
+          work.objectId,
+          roomAt(rooms.rooms, work.point, work.levelId)?.id,
+        ]),
       ),
     [rooms],
   )
@@ -58,8 +64,9 @@ export function NavigationProximity({
     () =>
       rooms.objects
         .filter(
-          ({ objectId }) =>
+          ({ objectId, levelId: workLevel }) =>
             catalogById.has(objectId) &&
+            (!levelId || !workLevel || workLevel === levelId) &&
             objectId !== currentId &&
             (!rooms.rooms.length || roomOf.get(objectId) === room?.id) &&
             (objectId === nextId || (discoveries && !tourObjectIds.has(objectId))),
@@ -67,7 +74,7 @@ export function NavigationProximity({
         .map(({ objectId, point }) => ({ id: objectId, point }))
         // Prefer the requested destination when several works share one direction.
         .sort((a, b) => Number(b.id === nextId) - Number(a.id === nextId)),
-    [rooms, roomOf, catalogById, room, nextId, currentId, discoveries, tourObjectIds],
+    [rooms, roomOf, catalogById, room, nextId, currentId, discoveries, tourObjectIds, levelId],
   )
   const [seen, setSeen] = useState({
     key: scopeKey,

@@ -19,10 +19,16 @@ import {
   stairEnds,
 } from '@/lib/pascal/floor-connections'
 import { mapNavigationMeshes } from '@/lib/pascal/map-nav-geometry'
-import { museumNavigationPath } from '@/lib/pascal/navigation'
+import { museumNavigationPath, museumRouteLength } from '@/lib/pascal/navigation'
 import { museumNavMeshOptions, wheelchairNavMeshOptions } from '@/lib/pascal/navmesh-options'
 import { createTwoFloorMuseumMap, TWO_FLOOR } from '@/mocks/two-floor-museum.mock'
+import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
+import { museumRooms, roomAt } from '@/lib/museum-rooms'
+import { buildDirections } from '@/lib/tour-directions'
+import { followRoute, nextRide, startRoute } from '@/lib/live-route'
+import { Group, Mesh, PlaneGeometry, type Object3D } from 'three'
 import { requireMongoDB } from '../helpers/mongodb'
+import { navScene, type NavEntry } from './nav-scene'
 
 /**
  * The two-floor prototype: before any navigation code reads floors, the
@@ -104,7 +110,7 @@ describe('the two-floor prototype navmeshes', { timeout: 120_000 }, () => {
 
   /** A walker's route that leaves out the connections flagged `excluded`. */
   const avoiding = (excluded: number) => {
-    const filter = { ...createDefaultQueryFilter(), excludeFlags: excluded }
+    const filter = Object.assign(createDefaultQueryFilter(), { excludeFlags: excluded })
     const result = findPath(pedestrian, ground, upper, [0.5, 0.6, 0.5], filter)
     expect(result.flags & FindPathResultFlags.COMPLETE_PATH).toBeTruthy()
     return result.path.map(({ position }) => position)
@@ -137,6 +143,78 @@ describe('the two-floor prototype navmeshes', { timeout: 120_000 }, () => {
     expect(path!.some(([x, y, z]) => Math.hypot(x - lx, z - lz) < 0.6 && y < 1)).toBe(true)
     expect(path!.some(([x, y, z]) => Math.hypot(x - lx, z - lz) < 0.6 && y > 3)).toBe(true)
     expect(path!.every(([x]) => x > 2.5)).toBe(true)
+  })
+
+  it('directs walkers up the stair, then into the room upstairs', () => {
+    const rooms = museumRooms(map.nodes)
+    expect(rooms.floors!.map(({ name, ordinal }) => [name, ordinal])).toEqual([
+      ['Ground floor', 0],
+      ['First floor', 1],
+    ])
+    expect(rooms.rooms.map(({ name, levelId }) => [name, levelId])).toEqual([
+      ['Entrance hall', 'level_two_floor'],
+      ['Upper gallery', 'level_two_floor_upper'],
+    ])
+    // Same plan point, two rooms: the floor decides.
+    expect(roomAt(rooms.rooms, [8, 2], 'level_two_floor_upper')?.name).toBe('Upper gallery')
+
+    const steps = buildDirections(avoiding(LIFT_FLAG), rooms)
+    expect(steps.map((step) => step.kind)).toEqual(['start', 'floor', 'enter', 'arrive'])
+    expect(steps[0]).toMatchObject({ kind: 'start', room: 'Entrance hall' })
+    expect(steps[1]).toMatchObject({
+      kind: 'floor',
+      via: 'stairs',
+      direction: 'up',
+      to: { id: 'level_two_floor_upper', name: 'First floor' },
+    })
+    expect(steps[2]).toMatchObject({ kind: 'enter', room: 'Upper gallery', turn: 'straight' })
+    // Steps follow each other along the route.
+    const froms = steps.map((step) => step.from)
+    expect([...froms].sort((a, b) => a - b)).toEqual(froms)
+  })
+
+  it('directs walkers who avoid stairs to the lift, and back down', () => {
+    const rooms = museumRooms(map.nodes)
+    const up = buildDirections(avoiding(STAIR_FLAG), rooms)
+    expect(up.find((step) => step.kind === 'floor')).toMatchObject({ via: 'lift', direction: 'up' })
+    const filter = Object.assign(createDefaultQueryFilter(), { excludeFlags: STAIR_FLAG })
+    const down = findPath(pedestrian, upper, ground, [0.5, 0.6, 0.5], filter).path.map(
+      ({ position }) => position,
+    )
+    expect(buildDirections(down, rooms).find((step) => step.kind === 'floor')).toMatchObject({
+      via: 'lift',
+      direction: 'down',
+      to: { name: 'Ground floor' },
+    })
+  })
+
+  it('follows a route across floors: the line runs past the ride, a visitor upstairs re-plans', () => {
+    const route = startRoute(pedestrian, ground, upper)!
+    const ride = nextRide(route.points, ground)!
+    expect(near(ride.start, TWO_FLOOR.liftLanding)).toBe(true)
+    expect(ride.end[1]).toBeCloseTo(upper[1], 1)
+    // Still downstairs: navcat's corridor stops at the ride, the line goes on.
+    const below = followRoute(pedestrian, route, upper, ground)!
+    expect(below.rerouted).toBe(false)
+    expect(below.ahead!.at(-1)![1]).toBeCloseTo(upper[1], 1)
+    // Arrived upstairs (confirmed): the route goes on from that floor only.
+    const above = followRoute(pedestrian, below.route, upper, ride.end)!
+    expect(above.rerouted).toBe(true)
+    expect(above.ahead!.every(([, y]) => y > 3)).toBe(true)
+    expect(nextRide(above.route.points, ride.end)).toBeNull()
+  })
+
+  it('ranks places by route, not by plan distance', () => {
+    // Straight above the visitor is 0 m away in plan, a storey and a walk by route.
+    const above: Vec3 = [ground[0], upper[1], ground[2]]
+    const across: Vec3 = [14, ground[1], 2]
+    const upstairs = museumRouteLength(wheelchair, ground, above)
+    expect(upstairs).toBeGreaterThan(museumRouteLength(wheelchair, ground, across))
+    // The lift's wait counts on top of its height.
+    expect(upstairs).toBeGreaterThan(20 + TWO_FLOOR.storey)
+    expect(museumRouteLength(wheelchair, ground, ground)).toBe(0)
+    // Out of reach: never the nearest.
+    expect(museumRouteLength(wheelchair, ground, [30, 0, 30])).toBe(Number.POSITIVE_INFINITY)
   })
 
   it('keeps the connections through a JSON round trip', () => {
@@ -189,6 +267,37 @@ describe('the two-floor prototype navmeshes', { timeout: 120_000 }, () => {
         expect(climbs(museumNavigationPath(restored, ground, upper))).toBeGreaterThan(3)
       }
     })
+  })
+})
+
+describe('the navmeshes the editor saves', { timeout: 120_000 }, () => {
+  it('join a mounted two-floor scene by its stair and lift', () => {
+    // The scene as Pascal mounts it: each level a group at its storey's
+    // height, each slab a flat surface in it. Every other node mounts empty.
+    const map = createTwoFloorMuseumMap()
+    const entries = Object.fromEntries(
+      Object.entries(map.nodes).map(([id, node]) => [
+        id,
+        { node: node as NavEntry['node'], object: new Group() as Object3D },
+      ]),
+    )
+    const floors = [
+      ['level_two_floor', 'slab_two_floor_ground', 0],
+      ['level_two_floor_upper', 'slab_two_floor_upper', TWO_FLOOR.storey],
+    ] as const
+    for (const [levelId, slabId, y] of floors) {
+      entries[levelId]!.object.position.y = y
+      const slab = new Mesh(new PlaneGeometry(16, 10).rotateX(-Math.PI / 2).translate(8, 0.05, 5))
+      entries[slabId]!.object.add(slab)
+      entries[levelId]!.object.add(entries[slabId]!.object)
+    }
+    const meshes = generateMuseumNavMeshesFromSceneRegistry(navScene(entries))!
+    expect(museumNavigationPath(meshes.pedestrian, ground, upper)).not.toBeNull()
+    const wheelchairPath = museumNavigationPath(meshes.wheelchair, ground, upper)
+    expect(wheelchairPath!.some((point) => near(point, TWO_FLOOR.liftLanding))).toBe(true)
+    // The stair's footprint stands as an obstacle: no route runs under it.
+    const under: Vec3 = [1.5, 0.05, 4.8]
+    expect(museumNavigationPath(meshes.pedestrian, ground, under)).toBeNull()
   })
 })
 

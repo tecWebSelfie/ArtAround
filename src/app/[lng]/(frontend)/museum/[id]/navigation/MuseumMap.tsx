@@ -5,7 +5,11 @@ import { useWalkTo } from '@/components/pascal/use-walk-to'
 import { MapViewer } from '@/components/pascal/MapViewer'
 import { MapLabel, RoomLabels } from '@/components/pascal/RoomLabels'
 import { collectMuseumMarkers, placedEntrances } from '@/lib/pascal/museum-plugin/markers-in-map'
-import { museumNavigationPath, objectNavigationPoint } from '@/lib/pascal/navigation'
+import {
+  museumNavigationPath,
+  museumRouteLength,
+  objectNavigationPoint,
+} from '@/lib/pascal/navigation'
 import { museumObjectId, type NavigationDestination } from '@/lib/tour-navigation'
 import { emitter, sceneRegistry, useScene, type ItemEvent } from '@pascal-app/core'
 import { useGLTF, type CameraControlsImpl } from '@react-three/drei'
@@ -193,8 +197,10 @@ export function MuseumMap({
       return object ? objectNavigationPoint(navMesh, object) : null
     }
     const toPoint = ({ id }: { id: string }) => markerPoint(id)
+    // By route, not in plan: a service on the floor above is not 0 m away,
+    // one the visitor can't reach (closed doors, no lift) is never nearest.
     const distance = (from: Vec3 | null, to: Vec3) =>
-      from ? Math.hypot(from[0] - to[0], from[2] - to[2]) : 0
+      from ? museumRouteLength(navMesh, from, to) : 0
     /** Closest of the given markers, measured from the visitor's position. */
     const nearest = (ids: readonly string[], from: Vec3 | null) => {
       let best: { id: string; point: Vec3 } | null = null

@@ -1,14 +1,17 @@
 import {
   nodeRegistry,
   sceneRegistry,
+  stairFootprintAABB,
   useScene,
   type AnyNode,
   type AnyNodeId,
   type DoorNode,
+  type StairNode,
 } from '@pascal-app/core'
 import { BoxGeometry, BufferGeometry, Material, Mesh, Object3D } from 'three'
 
 import { isDoorNode, isDoorOpen } from './doors'
+import { levelOf } from './levels'
 
 /**
  * The geometry the saved visitor navmeshes are built from, read from the
@@ -21,7 +24,7 @@ import { isDoorNode, isDoorOpen } from './doors'
  * build-collider-world.js` (checked against 1.1.6: compare it on upgrades):
  *
  * - Nodes: the `structure` and `furnish` categories, except ceilings (a mount
- *   surface, not a floor), elevators and hidden nodes. Windows and doors
+ *   surface, not a floor), elevators, stairs and hidden nodes. Windows and doors
  *   marked `openingKind: 'opening'` are bare holes and add nothing.
  * - Meshes: each node's visible meshes (a wall's whatever its material, see
  *   below), down to (not into) a child node that is itself collected; no
@@ -33,6 +36,10 @@ import { isDoorNode, isDoorOpen } from './doors'
  *   Open/Close preview (`useInteractive.doors`); the navmesh must follow the
  *   saved door instead, which the director sets with the door panel's
  *   "Open" slider, so that preview is never read here.
+ * - Stairs (our rule, not Pascal's collider's): no walkable flight, only a box
+ *   over the stair's footprint on its own floor, so nobody is routed under
+ *   it. Stairs and lifts join the floors as off-mesh connections instead
+ *   (`floor-connections.ts`), added to each mesh after generation.
  * - Not collected, on purpose: the site ground (a 2 km slab that would make
  *   everything walkable) and the walkthrough's spawn and BVH.
  *
@@ -42,7 +49,14 @@ import { isDoorNode, isDoorOpen } from './doors'
 
 const SKIPPED_MESH_NAMES = new Set(['cutout', 'collision-mesh'])
 const COLLIDER_NODE_CATEGORIES = new Set(['structure', 'furnish'])
-const DEDICATED_COLLIDER_NODE_TYPES = new Set<string>(['elevator'])
+const DEDICATED_COLLIDER_NODE_TYPES = new Set<string>(['elevator', 'stair', 'stair-segment'])
+
+/**
+ * How tall a stair's obstacle stands: enough to stop a walker, low enough
+ * that its top is an island no stair end or floor reaches (as in
+ * `map-nav-geometry.ts`).
+ */
+const STAIR_OBSTACLE_HEIGHT = 1.2
 
 /** Pascal's `DOOR_LEAF_COLLIDER_DEPTH`: a closed leaf blocks as a slab 6 cm thick. */
 const DOOR_LEAF_COLLIDER_DEPTH = 0.06
@@ -128,6 +142,26 @@ function closedDoorLeaf(root: Object3D, node: DoorNode) {
   return new Mesh(geometry)
 }
 
+/**
+ * A box over a stair's plan footprint, standing on its level, in world space:
+ * the footprint is in the level's frame, which the level's mounted group
+ * places (building position, storey height).
+ */
+function stairObstacle(stair: StairNode, scene: NavScene) {
+  const levelId = levelOf(scene.nodes, stair.id)
+  const level = levelId ? scene.objects.get(levelId) : undefined
+  const box = stairFootprintAABB(stair, scene.nodes as Record<string, AnyNode>)
+  if (!level || !box) return null
+  level.updateWorldMatrix(true, false)
+  const geometry = new BoxGeometry(
+    box.maxX - box.minX,
+    STAIR_OBSTACLE_HEIGHT,
+    box.maxZ - box.minZ,
+  ).translate((box.minX + box.maxX) / 2, STAIR_OBSTACLE_HEIGHT / 2, (box.minZ + box.maxZ) / 2)
+  geometry.applyMatrix4(level.matrixWorld)
+  return new Mesh(geometry)
+}
+
 /** Collects the navigation meshes of `scene` (the mounted scene by default). */
 export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeometry {
   const meshes: Mesh[] = []
@@ -192,6 +226,15 @@ export function collectNavGeometry(scene: NavScene = mountedNavScene()): NavGeom
     // mode (cutaway, translucent, down) or a selection hides it in the editor:
     // a wall hidden for the view still stands, so it must not leave the navmesh.
     visit(root, node.type === 'wall')
+  }
+
+  for (const node of Object.values(scene.nodes)) {
+    if (node.type !== 'stair' || node.visible === false) continue
+    const obstacle = stairObstacle(node as StairNode, scene)
+    if (obstacle) {
+      meshes.push(obstacle)
+      owned.push(obstacle.geometry)
+    }
   }
 
   return { meshes, dispose: () => owned.forEach((geometry) => geometry.dispose()) }

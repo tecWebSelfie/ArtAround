@@ -15,6 +15,7 @@ import {
 import { spotlight } from '@mantine/spotlight'
 import { useMergedRef } from '@mantine/hooks'
 import { useNamedEntrances } from '@/hooks/use-named-entrances'
+import { floorAtHeight } from '@/lib/museum-rooms'
 import { prewarmQrScanner } from '@/lib/qr-scanner-module'
 import {
   Suspense,
@@ -228,6 +229,9 @@ export const TourNavigationPage = ({
   const proximity = !guest && positioned && currentObjectId && settings.gpsMode !== 'off' && (
     <NavigationProximity
       point={guidance.estimate}
+      levelId={
+        guidance.position ? floorAtHeight(rooms.floors ?? [], guidance.position[1])?.id : null
+      }
       heading={compass.heading}
       rooms={rooms}
       catalog={catalog}

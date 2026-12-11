@@ -1,6 +1,7 @@
 import { toMinutes } from '@/lib/duration'
 import config from '@/payload.config'
 import { museumRooms, roomAt } from '@/lib/museum-rooms'
+import { levelOf } from '@/lib/pascal/levels'
 import { lockedMuseumId } from '@/lib/museum-mode'
 import {
   collectMuseumMarkers,
@@ -126,6 +127,7 @@ export async function POST(request: Request) {
       const nodes = mapNodes(museum.map)
       const { rooms, objects: placed } = museumRooms(nodes)
       const pointOf = new Map(placed.map((entry) => [entry.objectId, entry.point]))
+      const levelOfObject = new Map(placed.map((entry) => [entry.objectId, entry.levelId]))
 
       // 3. The museum's contents this visitor can read for free, with where they are.
       const objectIds = (museum.objects ?? []).map((entry) =>
@@ -153,7 +155,7 @@ export async function POST(request: Request) {
       })
       const candidates = freeCandidates(objects, (objectId) => {
         const point = pointOf.get(objectId)
-        return point ? (roomAt(rooms, point)?.name ?? null) : null
+        return point ? (roomAt(rooms, point, levelOfObject.get(objectId))?.name ?? null) : null
       })
       if (!candidates.length) return NextResponse.json({ error: 'empty' }, { status: 422 })
       const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]))
@@ -192,9 +194,14 @@ export async function POST(request: Request) {
       if (!fitted.length) return NextResponse.json({ error: 'budget' }, { status: 422 })
       const [entrance] = placedEntrances(collectMuseumMarkers(nodes).exitEntrances)
       const order = orderStops(
-        fitted.map((stop) => ({ id: stop.id, point: pointOf.get(stop.objectId) ?? null })),
+        fitted.map((stop) => ({
+          id: stop.id,
+          point: pointOf.get(stop.objectId) ?? null,
+          levelId: levelOfObject.get(stop.objectId),
+        })),
         rooms,
         entrance ? [entrance.position[0], entrance.position[2]] : null,
+        entrance ? levelOf(nodes ?? {}, entrance.id) : null,
       )
 
       // 6. Saved as an ordinary tour, marked as generated in its metadata only.
