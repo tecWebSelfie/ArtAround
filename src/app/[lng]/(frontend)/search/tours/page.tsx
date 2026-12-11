@@ -5,6 +5,7 @@ import { SearchHeading } from '@/components/mantine/SearchHeading'
 import { SearchUnavailableAlert } from '@/components/mantine/SearchUnavailableAlert'
 import { ToursSearchResults } from '@/components/mantine/ToursSearchResults'
 import { getT } from '@/i18n.server'
+import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
 import { museumSearchMuseumId } from '@/lib/museum-mode'
 import { scopeParams, resolveSearchScopes } from '@/lib/search-scope'
 import { docsInHitOrder } from '@/lib/search/hydrate'
@@ -44,7 +45,8 @@ export default async function SearchToursPage(props: {
   const firstValue = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value
   const query = (firstValue(searchParams.q) ?? '').trim()
-  const page = Math.max(1, Number(firstValue(searchParams.page)) || 1)
+  // Whole pages only (`src/lib/page-param.ts`).
+  const page = parsePageParam(searchParams.page)
   const { filters, scopes } = await scoping
 
   // Tours only: this page's own bar. Museum mode scopes it through `museum_id`,
@@ -75,6 +77,8 @@ export default async function SearchToursPage(props: {
     locale: lng as TypedLocale,
   })
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  // A page past the last one goes to the last page, every other parameter kept.
+  if (!searchFailed) redirectPastLastPage({ basePath, searchParams, page, totalPages })
 
   return (
     // Desktop (≥ md): the page sits in the shared `lg` container (≤ 1140px,

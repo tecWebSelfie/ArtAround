@@ -6,6 +6,7 @@ import { SearchHeading } from '@/components/mantine/SearchHeading'
 import { SearchShell } from '@/components/mantine/SearchShell'
 import { SearchUnavailableAlert } from '@/components/mantine/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
+import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
 import { activeFiltersToWhere, parseFilterSearchParams } from '@/lib/searchFilters'
 import { Container, Group, Stack, Text, Title } from '@mantine/core'
 import type { FilterDefinition } from 'mantine-composite-filters'
@@ -61,7 +62,8 @@ export default async function SearchObjectsPage(props: {
   const firstValue = (value: string | string[] | undefined) =>
     Array.isArray(value) ? value[0] : value
   const query = (firstValue(searchParams.q) ?? '').trim()
-  const page = Math.max(1, Number(firstValue(searchParams.page)) || 1)
+  // Whole pages only (`src/lib/page-param.ts`).
+  const page = parsePageParam(searchParams.page)
   const { filters, scopes } = await scoping
 
   const requested = parseMuseumPicker(lng, searchParams)
@@ -142,6 +144,9 @@ export default async function SearchObjectsPage(props: {
       searchFailed = true
     }
   }
+
+  // A page past the last one goes to the last page, every other parameter kept.
+  if (!searchFailed) redirectPastLastPage({ basePath, searchParams, page, totalPages })
 
   return (
     // Desktop (≥ md): the page sits in the shared `lg` container (≤ 1140px,

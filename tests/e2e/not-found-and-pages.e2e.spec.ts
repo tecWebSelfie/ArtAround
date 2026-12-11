@@ -6,7 +6,9 @@ import { expect, test } from '@playwright/test'
  *   does not exist) showed Next's bare black "404 | This page could not be
  *   found." screen, with no header, no translation and no way back;
  * - `/en/marketplace?page=999` showed "103 results" above "No results found",
- *   and a fractional `?page=1.5` reached the search as page 1.5.
+ *   and a fractional `?page=1.5` reached the search as page 1.5; the
+ *   `/search/*` pages did the same ("12 results" above "No visits found",
+ *   a pager reading "0.5 1.5 / 5 2.5").
  * Needs a dev server (the config reuses the running one) and the search
  * index of `pnpm seed:e2e`.
  */
@@ -52,5 +54,23 @@ test.describe('marketplace pages', () => {
     await expect(page.locator('[data-active="true"]', { hasText: /^1$/ })).toBeVisible({
       timeout: 60_000,
     })
+  })
+})
+
+test.describe('search pages', () => {
+  test('a page past the last one goes to the last page, keeping the query', async ({ page }) => {
+    await page.goto(`${origin}/en/search/contents?q=a&page=999`)
+    await expect(page).toHaveURL(/\/en\/search\/contents\?q=a(&page=(?!999$)\d+)?$/, {
+      timeout: 60_000,
+    })
+    expect(page.url()).not.toContain('page=999')
+  })
+
+  test('a fractional page is read as a whole page', async ({ page }) => {
+    await page.goto(`${origin}/en/search/contents?page=1.5`)
+    await expect(page.getByRole('heading', { name: 'Search contents' })).toBeVisible({
+      timeout: 60_000,
+    })
+    await expect(page.getByText(/\b\d+\.5\b/)).toHaveCount(0)
   })
 })
