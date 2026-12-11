@@ -44,7 +44,8 @@ import {
   type CatalogMuseum,
   type CatalogObject,
 } from './catalog-data'
-import { generateMapNavMeshes } from './map-kit'
+import { generateMapNavMeshes, placeWorkItems } from './map-kit'
+import { createBorgheseMap } from './museum-maps/borghese'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { seedAssetPath, seedPhoto, seedPhotoOnce } from './seed-media'
 
@@ -321,17 +322,19 @@ export async function seedCatalog(
   const museumIdByKey: Record<string, string> = {}
   for (const museum of CATALOG_MUSEUMS) {
     const works = museum.objects.map((object) => ({
+      key: object.key,
       id: objectIdByKey[object.key]!,
       name: object.name,
     }))
-    const freshMap = () =>
-      placeObjects(
-        // The Borghese has two entrances: a museum with a choice of them.
-        createRealisticMuseumMap(`seed-${museum.key}`, {
-          gardenEntrance: museum.key === 'borghese',
-        }),
-        works,
-      )
+    const freshMap = () => {
+      // Built museums get their own plan; the others keep the shared fixture
+      // until their builder lands (`reports/Guida Fase 2 builder mappe.md`).
+      if (museum.key === 'borghese') {
+        const { map, levels, spots } = createBorgheseMap()
+        return placeWorkItems(map, levels, spots, works, `seed-${museum.key}`)
+      }
+      return placeObjects(createRealisticMuseumMap(`seed-${museum.key}`), works)
+    }
     /**
      * Both navmeshes of a map, measured: the boot's memory budget matters
      * (`reports/Guida Fase 2 builder mappe.md`, step 2).

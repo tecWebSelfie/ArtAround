@@ -3,6 +3,7 @@ import {
   BuildingNode,
   DoorNode,
   ElevatorNode,
+  ItemNode,
   LevelNode,
   SceneMaterial,
   SiteNode,
@@ -24,6 +25,7 @@ import { addFloorConnections } from '../src/lib/pascal/floor-connections'
 import { levelElevations } from '../src/lib/pascal/levels'
 import { mapNavigationMeshes } from '../src/lib/pascal/map-nav-geometry'
 import { museumNavMeshOptions, wheelchairNavMeshOptions } from '../src/lib/pascal/navmesh-options'
+import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
 
 /**
  * Kit for the seed's museum maps (`reports/Guida Fase 2 builder mappe.md`):
@@ -346,17 +348,24 @@ export function museumMapKit(
     return node
   }
 
-  /** An entrance (`direction: 'entrance'`) or exit marker on `level`. */
+  /**
+   * An entrance (`direction: 'entrance'`) or exit marker on `level`. `id`
+   * overrides the name-derived id: tours reference `exitEntrance_<key>_main`,
+   * so a seeded entrance keeps that id when its name changes.
+   */
   function entrance(
     level: LevelNode,
     name: string,
     position: [number, number, number],
-    direction: 'entrance' | 'exit' = 'entrance',
+    {
+      direction = 'entrance',
+      id = `exitEntrance_${key}_${slug(name)}`,
+    }: { direction?: 'entrance' | 'exit'; id?: string } = {},
   ) {
     const node = add(
       ExitEntranceNode.parse({
         parentId: level.id,
-        id: `exitEntrance_${key}_${slug(name)}`,
+        id,
         name,
         position,
         direction,
@@ -499,6 +508,38 @@ export function museumMapKit(
 }
 
 export type MuseumMapKit = ReturnType<typeof museumMapKit>
+
+/**
+ * Stands the seed's works on a kit map at the spots its builder reserved, one
+ * item per work under its floor: `museums.objects` is derived from these items
+ * when the museum is saved (`syncMuseumObjects`). Ids are stable
+ * (`item_<key>_<work>`) so the protected seed's fingerprint can judge them.
+ */
+export function placeWorkItems(
+  map: ParsedBuildJson,
+  levels: Record<string, LevelNode>,
+  spots: Record<string, { level: string; position: [number, number] }>,
+  works: { key: string; id: string; name: string }[],
+  key: string,
+) {
+  for (const work of works) {
+    const spot = spots[work.key]
+    if (!spot) throw new Error(`No spot for "${work.key}" on ${key}`)
+    const level = levels[spot.level]
+    if (!level) throw new Error(`Unknown floor "${spot.level}" for "${work.key}" on ${key}`)
+    const item = ItemNode.parse({
+      id: `item_${slug(key)}_${slug(work.key)}`,
+      parentId: level.id,
+      position: [spot.position[0], 0, spot.position[1]],
+      // Catalog works have no Mint model yet: the default standee, as the
+      // editor places it (`upgradeDefaultModelNode` swaps the real one later).
+      asset: placeableObjectAsset({ id: work.id, name: work.name }),
+    })
+    ;(map.nodes as Record<string, unknown>)[item.id] = item
+    level.children = [...level.children, item.id] as typeof level.children
+  }
+  return map
+}
 
 /**
  * Both visitor navmeshes of a saved map, with their floor connections: the

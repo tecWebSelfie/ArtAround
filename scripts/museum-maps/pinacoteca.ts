@@ -268,8 +268,8 @@ export function createPinacotecaMap() {
     main: kit.entrance(ground, 'Ingresso principale', [20, -0.55, -4.5]),
     accessible: kit.entrance(ground, 'Ingresso accessibile', [-1, 0.05, 12]),
   }
-  kit.entrance(ground, 'Uscita di sicurezza ovest', [10, 0.05, 23.5], 'exit')
-  kit.entrance(ground, 'Uscita di sicurezza est', [30, 0.05, 23.5], 'exit')
+  kit.entrance(ground, 'Uscita di sicurezza ovest', [10, 0.05, 23.5], { direction: 'exit' })
+  kit.entrance(ground, 'Uscita di sicurezza est', [30, 0.05, 23.5], { direction: 'exit' })
 
   return { map: kit.map(), kit, levels: { basement, ground, first }, entrances }
 }
