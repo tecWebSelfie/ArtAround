@@ -25,14 +25,37 @@ const centre = (stops: { point: PolygonPoint2D }[]): PolygonPoint2D => [
   stops.reduce((sum, stop) => sum + stop.point[1], 0) / stops.length,
 ]
 
+type PlacedStop = { id: string; point: PolygonPoint2D }
+
+/** Index of the item whose point is closest to `from` (0 without a position). */
+function closestIndex(items: { point: PolygonPoint2D }[], from: PolygonPoint2D | null) {
+  if (!from) return 0
+  let index = 0
+  let closest = Infinity
+  items.forEach((item, i) => {
+    const d = distance(from, item.point)
+    if (d < closest) [index, closest] = [i, d]
+  })
+  return index
+}
+
+/** Key of the room whose stops' centre is closest to `from` (the first one without a position). */
+function closestRoomKey(groups: Map<string, PlacedStop[]>, from: PolygonPoint2D | null) {
+  let nextRoom = ''
+  let best = Infinity
+  for (const [key, roomStops] of groups) {
+    const d = from ? distance(from, centre(roomStops)) : 0
+    if (d < best) [nextRoom, best] = [key, d]
+  }
+  return nextRoom
+}
+
 export function orderStops(stops: TourStop[], rooms: Room[], start: PolygonPoint2D | null) {
-  const placed = stops.filter((stop): stop is { id: string; point: PolygonPoint2D } =>
-    Boolean(stop.point),
-  )
+  const placed = stops.filter((stop): stop is PlacedStop => Boolean(stop.point))
   const unplaced = stops.filter((stop) => !stop.point)
 
   // A stop outside every zone (e.g. a corridor) is a "room" of its own.
-  const groups = new Map<string, { id: string; point: PolygonPoint2D }[]>()
+  const groups = new Map<string, PlacedStop[]>()
   for (const stop of placed) {
     const key = roomAt(rooms, stop.point)?.id ?? `alone:${stop.id}`
     groups.set(key, [...(groups.get(key) ?? []), stop])
@@ -42,26 +65,12 @@ export function orderStops(stops: TourStop[], rooms: Room[], start: PolygonPoint
   let here = start ?? placed[0]?.point ?? null
   while (groups.size) {
     // 2. Closest room.
-    let nextRoom = ''
-    let best = Infinity
-    for (const [key, roomStops] of groups) {
-      const d = here ? distance(here, centre(roomStops)) : 0
-      if (d < best) [nextRoom, best] = [key, d]
-    }
+    const nextRoom = closestRoomKey(groups, here)
     // 3. Closest stop first inside it.
     const left = [...groups.get(nextRoom)!]
     groups.delete(nextRoom)
     while (left.length) {
-      let index = 0
-      if (here) {
-        const from = here
-        let closest = Infinity
-        left.forEach((stop, i) => {
-          const d = distance(from, stop.point)
-          if (d < closest) [index, closest] = [i, d]
-        })
-      }
-      const [stop] = left.splice(index, 1)
+      const [stop] = left.splice(closestIndex(left, here), 1)
       if (!stop) break // `left` is non-empty here
       order.push(stop.id)
       here = stop.point

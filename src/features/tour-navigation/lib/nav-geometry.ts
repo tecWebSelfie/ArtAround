@@ -118,7 +118,8 @@ function closedDoorLeaf(root: Object3D, node: DoorNode) {
   const width = node.width - 2 * node.frameThickness
   const height = node.height - node.frameThickness
   // Negated so a missing field (NaN) adds no box either.
-  if (!(width > 0) || !(height > 0)) return null
+  const hasSize = width > 0 && height > 0
+  if (!hasSize) return null
 
   root.updateWorldMatrix(true, false)
   const geometry = new BoxGeometry(width, height, DOOR_LEAF_COLLIDER_DEPTH)

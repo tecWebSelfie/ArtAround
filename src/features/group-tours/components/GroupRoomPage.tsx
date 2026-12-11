@@ -185,6 +185,31 @@ function JoinGroup({
   )
 }
 
+/** The live connection state of the room: members once connected, else why not. */
+function GroupConnection({
+  connection,
+  elsewhere,
+}: {
+  connection: ConnectionState
+  elsewhere: boolean
+}) {
+  const { t } = useTranslation('group')
+  if (connection === ConnectionState.Connected) return <GroupMembers />
+  if (elsewhere) {
+    return (
+      <Text size="sm" c="dimmed">
+        {t('The group is open in another tab')}
+      </Text>
+    )
+  }
+  return (
+    <Group gap="xs" c="dimmed">
+      <Loader size="xs" />
+      <Text size="sm">{t('Connecting to the group')}</Text>
+    </Group>
+  )
+}
+
 /**
  * Before the start: the code, who has arrived, and for the host the ways to
  * invite and the start button. Guests see who they are waiting for; once the
@@ -233,18 +258,7 @@ function WaitingRoom({
       </Stack>
       {isHost && <ShareGroup code={code} />}
       <Divider />
-      {connection === ConnectionState.Connected ? (
-        <GroupMembers />
-      ) : elsewhere ? (
-        <Text size="sm" c="dimmed">
-          {t('The group is open in another tab')}
-        </Text>
-      ) : (
-        <Group gap="xs" c="dimmed">
-          <Loader size="xs" />
-          <Text size="sm">{t('Connecting to the group')}</Text>
-        </Group>
-      )}
+      <GroupConnection connection={connection} elsewhere={elsewhere} />
       <Divider />
       {isHost ? (
         <GroupRoomHostActions

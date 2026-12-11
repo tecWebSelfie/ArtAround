@@ -13,37 +13,17 @@ import {
   Text,
 } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
-import { useMergedRef } from '@mantine/hooks'
-import { useNamedEntrances } from '@/features/museums/hooks/use-named-entrances'
-import { prewarmQrScanner } from '@/features/qr/lib/qr-scanner-module'
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-  type Ref,
-} from 'react'
-import { MuseumMap, type MuseumRoute } from './MuseumMap'
+import { Suspense, type ComponentProps, type ReactNode, type Ref } from 'react'
+import { useNavigationPage } from '../hooks/use-navigation-page'
+import { useMapOverlays } from '../hooks/use-map-overlays'
+import { MuseumMap } from './MuseumMap'
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { NavigationControls } from './NavigationControls'
 import { NavigationHeader } from './NavigationHeader'
 import {
   assistantContext,
-  destinationKey,
-  directionsStatus,
-  useDestinationName,
-  useFlagLabel,
   useMeasuredBars,
-  useMuseumMapData,
-  usePositionPrompt,
-  useTourCursor,
-  useTourEntrance,
   useGuidance,
-  useTourCommands,
-  useTourIds,
   useVoiceGuidance,
 } from '../hooks/use-tour-navigation'
 import { MuseumFloorplan } from '@/features/map-editor/components/MuseumFloorplan'
@@ -108,119 +88,46 @@ export const TourNavigationPage = ({
   catalog: NavigationCatalogObject[]
   tours?: NavigationTourSummary[]
 } & Omit<AppShellMainProps, 'step'>) => {
-  const tour = scope.kind === 'tour' ? scope.tour : null
-  const step = scope.kind === 'tour' ? scope.step : 0
-  // URL state stays in the URL; this component reads it where map behavior needs it.
-  const search = useSearchParams()
-  // "Scan" is one tap away: load the scanner's code while the visitor looks at
-  // the map, not after the tap (src/features/qr/lib/qr-scanner-module.ts).
-  useEffect(prewarmQrScanner, [])
-  const { museumMap, markers, rooms } = useMuseumMapData(museum.map)
-
-  const [routeUnavailable, setRouteUnavailable] = useState(false)
-  const [route, setRoute] = useState<MuseumRoute | null>(null)
-  const { defaultDestination, destination, notes } = useTourCursor(tour, step, catalog)
-  // In a tour, heading to its next stop (not somewhere the visitor chose).
-  const onTourRoute =
-    tour !== null && destination?.kind === 'object' && destination.id === defaultDestination
-  // The work the route leads to, if it is one (not a service or an exit).
-  const nextObjectId = destination?.kind === 'object' ? destination.id : null
-  // A work's id, or an entrance's node id when the visitor said they stand there.
-  const currentObjectId = search.get('at')
-  // Positioned once the map resolved `at` to a work or an entrance on it (an
-  // `at` naming nothing there, e.g. an entrance since removed, is no
-  // position: the map shows a guess, so the strip asks again). Without a
-  // resolved route yet (or a museum with no map) the URL is all there is.
-  const positioned = route ? route.confirmed : Boolean(currentObjectId)
-  const entrances = useNamedEntrances(markers.exitEntrances)
-  const { tourEntranceId, previewEntranceId } = useTourEntrance({
+  const {
     tour,
     step,
-    catalog,
-    exitEntrances: markers.exitEntrances,
-    objects: rooms.objects,
-    onTourRoute,
-  })
-  const tourEntranceName = entrances.find((entrance) => entrance.id === tourEntranceId)?.name
-  // A stale/shared wheelchair URL still uses the standard mesh when this
-  // museum has no wheelchair-specific mesh saved.
-  const wheelchairRoute =
-    Boolean(museum.navMeshWheelchair) && search.get('mobility') === 'wheelchair'
-  const complete = tour !== null && step === tour.contents.length
-  // Group guests follow the host, who leads them into the quiz too.
-  const guest = useIsGroupGuest()
-
-  const navMesh = (wheelchairRoute ? museum.navMeshWheelchair : museum.navMesh) ?? null
-  const { settings, gps, compass, positionScope, guidance, here } = useGuidance({
-    museumId: museum.id,
-    currentObjectId,
+    museumMap,
+    markers,
     rooms,
-    route,
-    navMesh,
-  })
-  // The plan needs a map to draw: without one the view stays 3D.
-  const planView = settings.mapView === '2d' && Boolean(museumMap.parsed)
-  const destinationName = useDestinationName(destination, catalog, markers)
-  const { headerRef, footerRef } = useMeasuredBars()
-  // The UI over the map, which the camera keeps the journey clear of.
-  const header = useRef<HTMLElement>(null)
-  const controlsRow = useRef<HTMLDivElement>(null)
-  // The overlay's top row (map view, services rail) sits under the header:
-  // when it shows anything, its bottom edge is how far the UI reaches down.
-  const topRow = useRef<HTMLDivElement>(null)
-  const overlays = useMemo(
-    () => ({
-      top: () => (topRow.current?.offsetHeight ? topRow.current : header.current),
-      bottom: controlsRow,
-      right: dockedPanel,
-    }),
-    [],
-  )
-  const measuredHeaderRef = useMergedRef(headerRef, header)
-
-  const destinationLabel = useFlagLabel({
+    defaultDestination,
     destination,
-    catalog,
-    markers,
-    // The flag marks the tour's next stop: it carries the stop's number.
-    stop: onTourRoute && !complete ? step + 1 : null,
-  })
-  const { tourContentIds, tourObjectIds } = useTourIds(tour?.contents, catalog)
-  const { commands, run, runId, nearbyCommands, setNavigation } = useTourCommands({
-    museum,
-    scope,
-    tours,
-    catalog,
-    markers,
-    nearby: {
-      enabled: settings.suggestions,
-      notify: settings.gpsMode === 'off',
-      rooms,
-      point: here,
-      tourContentIds,
-    },
-  })
-
-  const positionPrompt = usePositionPrompt({
-    museumId: museum.id,
-    entrances,
-    guest,
-    onEntrance: (id) => setNavigation('at', id),
-    onScan: () => runId('scan'),
-  })
-  const status = directionsStatus({
-    complete,
+    notes,
+    nextObjectId,
+    currentObjectId,
+    route,
+    mapRouteProps,
+    tourEntranceName,
     positioned,
-    // Only while there is no way back to give: once the visitor walks
-    // away, directions lead them back to it.
-    atDestination: positioned && currentObjectId === nextObjectId && guidance.steps.length === 0,
-    routeUnavailable,
-    hasDestination: Boolean(destination),
-    hasSteps: guidance.steps.length > 0,
-  })
-  // "Where are you?" is opened in the strip: it carries scan and search, so
-  // the map's controls leave them out instead of offering them twice.
-  const asking = status === 'no-position' && Boolean(positionPrompt?.opened)
+    guest,
+    navMesh,
+    settings,
+    sensors,
+    proximityScopeKey,
+    guidance,
+    planView,
+    destinationLabel,
+    tourObjectIds,
+    commands,
+    nearbyCommands,
+    run,
+    runId,
+    setNavigation,
+    positionPrompt,
+    status,
+    asking,
+    destinationName,
+    complete,
+  } = useNavigationPage({ scope, museum, catalog, tours })
+  const { headerRef, footerRef } = useMeasuredBars()
+  const { measuredHeaderRef, controlsRow, topRow, overlays } = useMapOverlays(
+    dockedPanel,
+    headerRef,
+  )
 
   // GPS notices about the works around. A guessed entrance is never treated
   // as the visitor's position; group guests keep following the host,
@@ -228,14 +135,14 @@ export const TourNavigationPage = ({
   const proximity = !guest && positioned && currentObjectId && settings.gpsMode !== 'off' && (
     <NavigationProximity
       point={guidance.estimate}
-      heading={compass.heading}
+      heading={sensors.compass.heading}
       rooms={rooms}
       catalog={catalog}
       nextId={nextObjectId}
       currentId={currentObjectId}
       tourObjectIds={tourObjectIds}
       discoveries={settings.suggestions}
-      scopeKey={`${positionScope}:${destinationKey(destination)}`}
+      scopeKey={proximityScopeKey}
       onOpen={(id) => runId(`object:${id}`)}
       onConfirm={(id) => setNavigation('at', id)}
     />
@@ -267,13 +174,11 @@ export const TourNavigationPage = ({
               navMesh={navMesh}
               currentObjectId={currentObjectId}
               destination={destination}
-              onRouteUnavailable={setRouteUnavailable}
-              onRouteChange={setRoute}
               position={guidance.position}
               path={guidance.path}
               destinationLabel={destinationLabel}
               overlays={overlays}
-              previewEntranceId={previewEntranceId}
+              {...mapRouteProps}
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
               // computed on its meshes) but draws no frames, and is hidden
@@ -305,7 +210,7 @@ export const TourNavigationPage = ({
             onRun={run}
             services={markers.services}
             exits={markers.exitEntrances}
-            sensors={{ settings, gps, compass, walk: guidance.walk }}
+            sensors={sensors}
             proximity={proximity}
             planAvailable={Boolean(museumMap.parsed)}
             asking={asking}

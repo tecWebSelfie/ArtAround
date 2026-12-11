@@ -222,6 +222,39 @@ const FOOTER_BUTTON = {
   classNames: { label: 'whitespace-normal text-center leading-tight' },
 } as const
 
+/** "Start tour", disabled while the tour has no visitable stop. */
+function StartTourButton({ startHref }: { startHref: Route | null }) {
+  const { t } = useTranslation('tour-page')
+  if (!startHref) {
+    // No visitable stop (the tour page says so): nothing to start.
+    return (
+      <Button
+        {...FOOTER_BUTTON}
+        disabled
+        variant="gradient"
+        gradient={TOUR_GRADIENT}
+        rightSection={<Play size={16} />}
+      >
+        {t('Start tour')}
+      </Button>
+    )
+  }
+  return (
+    <Button
+      {...FOOTER_BUTTON}
+      component={ProgressLink}
+      href={startHref}
+      // The tour gradient: starting a tour is the app's main way in
+      // (DESIGN.md → Colors, tour identity); moving freely stays blue.
+      variant="gradient"
+      gradient={TOUR_GRADIENT}
+      rightSection={<Play size={16} />}
+    >
+      {t('Start tour')}
+    </Button>
+  )
+}
+
 /**
  * The tour's actions, shared by the phone footer and desktop summary pane:
  * unlock or edit/customize, plus "Start tour" only for entitled readers or
@@ -243,6 +276,7 @@ function TourActions({
 }) {
   const { t } = useTranslation('tour-page')
   const { lng } = useParams<{ lng: string }>()
+  const lockedStops = price > 0 && !canEdit
   return (
     // Two equal halves of a 390px phone leave ~170px per button: tighter
     // padding and sm text keep "Customize tour" / "Unlock for €4.99" whole,
@@ -273,31 +307,7 @@ function TourActions({
       )}
       {/* Locked paid stops: only buying or replacing them is offered, except
           to the owner, who may walk their own tour. */}
-      {price > 0 && !canEdit ? null : startHref ? (
-        <Button
-          {...FOOTER_BUTTON}
-          component={ProgressLink}
-          href={startHref}
-          // The tour gradient: starting a tour is the app's main way in
-          // (DESIGN.md → Colors, tour identity); moving freely stays blue.
-          variant="gradient"
-          gradient={TOUR_GRADIENT}
-          rightSection={<Play size={16} />}
-        >
-          {t('Start tour')}
-        </Button>
-      ) : (
-        // No visitable stop (the tour page says so): nothing to start.
-        <Button
-          {...FOOTER_BUTTON}
-          disabled
-          variant="gradient"
-          gradient={TOUR_GRADIENT}
-          rightSection={<Play size={16} />}
-        >
-          {t('Start tour')}
-        </Button>
-      )}
+      {!lockedStops && <StartTourButton startHref={startHref} />}
     </Group>
   )
 }

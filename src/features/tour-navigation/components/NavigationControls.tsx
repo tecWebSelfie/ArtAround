@@ -115,7 +115,6 @@ export function NavigationControls({
   /** The top row (map view, services), which the map keeps the journey clear of too. */
   topRowRef?: React.Ref<HTMLDivElement>
 }) {
-  const { t } = useTranslation('tour-navigation')
   const command = (id: string) => commands.find((item) => item.id === id)
   const runId = (id: string) => {
     const found = command(id)
@@ -123,26 +122,18 @@ export function NavigationControls({
   }
   // Toggling an active service/exit off returns to the tour route.
   const resume = command('resume-tour')
-  const nextStop = command('next-stop')
-  const desktop = useMatches({ base: false, md: true })
-  // The map stays light in both themes, so the shutter is always dark ink.
-  const scanColor = 'dark'
-  const { scrollRef, contentRef, overflowing } = useOverflowing()
-
   const serviceActions = useServiceActions({ museum, services, exits, runId })
 
   // The centre's contextual action (see the header comment): arriving at
   // the destination, else the tour's next stop, else choosing where to go.
   const arrived = command('arrived')
-  const lead = arrived ?? nextStop
+  const lead = arrived ?? command('next-stop')
   // While "Where are you?" asks, it offers scan and search itself.
-  const scan = !asking && command('scan')
   const offerSearch = !asking
   // On a squeezed map (see the container below) the capsules lie flat, so
   // the bottom row is one tool high and stays above the footer.
   const capsule =
     'pointer-events-auto flex flex-col items-stretch gap-1 [@container(max-height:8rem)]:flex-row'
-  const pill = `${NAVIGATION_COMPACT_ACTION_CLASS} shadow-(--mantine-shadow-md)`
 
   return (
     // The overlay is a size container: on a map squeezed to a strip (a phone
@@ -158,58 +149,15 @@ export function NavigationControls({
     // Rule).
     <div className="h-full min-h-0 [container-type:size]">
       <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] gap-2 p-2 [@container(max-height:8rem)]:gap-0">
-        {/* Top: the map as a model or as a plan (a per-device choice, like the
-          guidance settings), then the services rail on the same line, so the
-          shortcuts are always in sight without taking a row of map height
-          (see NavigationServices). From md it stops short of the panel that
-          docks on the right (navigation-desktop.module.css). The row itself
-          takes no pointer events: empty map space beside it stays draggable. */}
-        <div
-          ref={topRowRef}
-          className={`pointer-events-none flex min-w-0 items-center gap-2 [@container(max-height:8rem)]:*:hidden ${desktopClasses.topRow}`}
-        >
-          {planAvailable && (
-            <SegmentedControl
-              aria-label={t('Map view')}
-              value={sensors.settings.mapView}
-              onChange={sensors.settings.setMapView}
-              data={[
-                { value: '3d', label: t('3D') },
-                { value: '2d', label: t('2D') },
-              ]}
-              radius="xl"
-              size="xs"
-              className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
-            />
-          )}
-          <NavigationServices actions={serviceActions} />
-        </div>
-        <div
-          ref={scrollRef}
-          className={`min-h-0 w-full max-w-sm overflow-y-auto ${overflowing ? 'pointer-events-auto' : 'pointer-events-none'}`}
-        >
-          <div
-            ref={contentRef}
-            className="pointer-events-auto flex w-fit max-w-full flex-col gap-2"
-          >
-            {proximity}
-          </div>
-        </div>
-        {/* The simulated GPS stick: its own row on the start edge, just above
-          the controls (where a game pad's stick sits), so the map above it
-          stays clear. Only in builds with the simulator, when chosen. */}
+        <TopRow
+          topRowRef={topRowRef}
+          planAvailable={planAvailable}
+          settings={sensors.settings}
+          serviceActions={serviceActions}
+        />
+        <NoticeColumn>{proximity}</NoticeColumn>
         {sensors.settings.gpsMode === 'simulated' && (
-          <div className="justify-self-start">
-            <GpsSimulator
-              onMove={(right, up) => {
-                // The stick points on screen; the walk follows the map shown as turned.
-                const { east, north } = screenToPlan(right, up, mapAzimuth())
-                const walked = sensors.walk(east, north)
-                sensors.gps.move(walked.east, walked.north)
-                sensors.compass.turn(east, north)
-              }}
-            />
-          </div>
+          <SimulatorRow gps={sensors.gps} compass={sensors.compass} walk={sensors.walk} />
         )}
         {/* Phones: support | centre | support, one bottom row within the
           thumbs' reach. From md the right of the map belongs to docked
@@ -218,133 +166,284 @@ export function NavigationControls({
         {/* `bottomRowRef`: the map frames the visitor's journey above this row
           (FrameJourney in MuseumMap), so the route never hides under it. */}
         <div ref={bottomRowRef} className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-          {/* A shutter over its caption-sized action: Scan is the constant
-            anchor (a 52px circle, the assistant button's size, like a camera's shutter),
-            the contextual action a smaller pill beneath it. On a short screen
-            (a phone held sideways) the two sit side by side instead. */}
-          <div className="pointer-events-auto col-start-2 row-start-1 flex flex-col items-center gap-2 from-md:row-span-2 [@media(max-height:30rem)]:flex-row">
-            {/* Only when the visitor has the command. Group guests lack it,
-              as the host leads (see guestCommands); a button that does
-              nothing is worse than none. */}
-            {scan && (
-              <Tooltip
-                label={t('Scan a QR code')}
-                disabled={!desktop}
-                events={{ hover: true, focus: true, touch: false }}
-              >
-                <ActionIcon
-                  onClick={() => runId('scan')}
-                  size={52}
-                  radius="xl"
-                  variant="filled"
-                  color={scanColor}
-                  autoContrast
-                  aria-label={t('Scan a QR code')}
-                  className="shadow-(--mantine-shadow-md)"
-                >
-                  <ScanQrCode size={24} aria-hidden />
-                </ActionIcon>
-              </Tooltip>
-            )}
-            {lead ? (
-              <Button
-                color="museum.8"
-                autoContrast
-                radius="xl"
-                size="sm"
-                leftSection={
-                  arrived ? (
-                    <MapPinCheck size={16} aria-hidden />
-                  ) : (
-                    <Navigation size={16} aria-hidden />
-                  )
-                }
-                className={pill}
-                onClick={() => onRun(lead)}
-              >
-                {lead.label}
-              </Button>
-            ) : (
-              offerSearch && (
-                <Button
-                  color="museum.8"
-                  autoContrast
-                  radius="xl"
-                  size="sm"
-                  leftSection={<Search size={16} aria-hidden />}
-                  aria-keyshortcuts="/ Control+K Meta+K"
-                  className={pill}
-                  onClick={spotlight.open}
-                >
-                  {t('Where to?')}
-                </Button>
-              )
-            )}
-          </div>
-          {/* Start edge: search (when the centre isn't already search) and
-            leaving the chosen destination. */}
-          {((lead && offerSearch) || resume) && (
-            <Paper
-              radius="xl"
-              shadow="md"
-              p={3}
-              withBorder
-              role="group"
-              aria-label={t('Find a work')}
-              className={`${capsule} col-start-1 row-start-1 justify-self-start from-md:row-start-2`}
-            >
-              {lead && offerSearch && (
-                <Tooltip
-                  disabled={!desktop}
-                  events={{ hover: true, focus: true, touch: false }}
-                  label={
-                    <Group gap={6} wrap="nowrap">
-                      {t('Search')}
-                      <Kbd size="xs">/</Kbd>
-                    </Group>
-                  }
-                >
-                  <DockButton
-                    label={t('Search')}
-                    icon={<Search size={18} aria-hidden />}
-                    aria-keyshortcuts="/ Control+K Meta+K"
-                    onClick={spotlight.open}
-                  />
-                </Tooltip>
-              )}
-              {resume && (
-                <DockButton
-                  label={resume.label}
-                  icon={<Route size={18} aria-hidden />}
-                  onClick={() => onRun(resume)}
-                />
-              )}
-            </Paper>
-          )}
+          <CentreActions
+            scan={!asking && Boolean(command('scan'))}
+            lead={lead}
+            arrived={Boolean(arrived)}
+            offerSearch={offerSearch}
+            onRun={onRun}
+            runId={runId}
+          />
+          <StartEdge
+            capsule={capsule}
+            showSearch={Boolean(lead) && offerSearch}
+            resume={resume}
+            onRun={onRun}
+          />
           {/* End edge: how to be guided. */}
-          <Paper
-            radius="xl"
-            shadow="md"
-            p={3}
-            withBorder
-            role="group"
-            aria-label={t('Route')}
-            className={`${capsule} col-start-3 row-start-1 justify-self-end from-md:col-start-1 from-md:justify-self-start`}
-          >
-            {/* The services rail's stand-in on a squeezed map only (see above). */}
-            <div className="hidden [@container(max-height:8rem)]:contents">
-              <NavigationServicesMenu actions={serviceActions} />
-            </div>
-            <GuidanceSettings
-              settings={sensors.settings}
-              gpsError={sensors.gps.error}
-              compass={sensors.compass}
-            />
-          </Paper>
+          <EndEdge capsule={capsule} sensors={sensors} serviceActions={serviceActions} />
           <NavigationSpotlight commands={commands} nearby={nearby} onRun={onRun} />
         </div>
       </div>
     </div>
+  )
+}
+
+type Sensors = Parameters<typeof NavigationControls>[0]['sensors']
+
+/**
+ * Top: the map as a model or as a plan (a per-device choice, like the
+ * guidance settings), then the services rail on the same line, so the
+ * shortcuts are always in sight without taking a row of map height
+ * (see NavigationServices). From md it stops short of the panel that
+ * docks on the right (navigation-desktop.module.css). The row itself
+ * takes no pointer events: empty map space beside it stays draggable.
+ */
+function TopRow({
+  topRowRef,
+  planAvailable,
+  settings,
+  serviceActions,
+}: {
+  topRowRef?: React.Ref<HTMLDivElement>
+  planAvailable: boolean
+  settings: Sensors['settings']
+  serviceActions: NavigationServiceAction[]
+}) {
+  const { t } = useTranslation('tour-navigation')
+  return (
+    <div
+      ref={topRowRef}
+      className={`pointer-events-none flex min-w-0 items-center gap-2 [@container(max-height:8rem)]:*:hidden ${desktopClasses.topRow}`}
+    >
+      {planAvailable && (
+        <SegmentedControl
+          aria-label={t('Map view')}
+          value={settings.mapView}
+          onChange={settings.setMapView}
+          data={[
+            { value: '3d', label: t('3D') },
+            { value: '2d', label: t('2D') },
+          ]}
+          radius="xl"
+          size="xs"
+          className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
+        />
+      )}
+      <NavigationServices actions={serviceActions} />
+    </div>
+  )
+}
+
+/** The GPS notices column: it takes pointer events only while it overflows and scrolls. */
+function NoticeColumn({ children }: { children: React.ReactNode }) {
+  const { scrollRef, contentRef, overflowing } = useOverflowing()
+  return (
+    <div
+      ref={scrollRef}
+      className={`min-h-0 w-full max-w-sm overflow-y-auto ${overflowing ? 'pointer-events-auto' : 'pointer-events-none'}`}
+    >
+      <div ref={contentRef} className="pointer-events-auto flex w-fit max-w-full flex-col gap-2">
+        {children}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The simulated GPS stick: its own row on the start edge, just above
+ * the controls (where a game pad's stick sits), so the map above it
+ * stays clear. Only in builds with the simulator, when chosen.
+ */
+function SimulatorRow({ gps, compass, walk }: Pick<Sensors, 'gps' | 'compass' | 'walk'>) {
+  return (
+    <div className="justify-self-start">
+      <GpsSimulator
+        onMove={(right, up) => {
+          // The stick points on screen; the walk follows the map shown as turned.
+          const { east, north } = screenToPlan(right, up, mapAzimuth())
+          const walked = walk(east, north)
+          gps.move(walked.east, walked.north)
+          compass.turn(east, north)
+        }}
+      />
+    </div>
+  )
+}
+
+/**
+ * The bottom row's centre: a shutter over its caption-sized action. Scan is
+ * the constant anchor (a 52px circle, the assistant button's size, like a
+ * camera's shutter), the contextual action a smaller pill beneath it. On a
+ * short screen (a phone held sideways) the two sit side by side instead.
+ */
+function CentreActions({
+  scan,
+  lead,
+  arrived,
+  offerSearch,
+  onRun,
+  runId,
+}: {
+  scan: boolean
+  lead: NavigationCommand | undefined
+  arrived: boolean
+  offerSearch: boolean
+  onRun: (command: NavigationCommand) => void
+  runId: (id: string) => void
+}) {
+  const { t } = useTranslation('tour-navigation')
+  const desktop = useMatches({ base: false, md: true })
+  const pill = `${NAVIGATION_COMPACT_ACTION_CLASS} shadow-(--mantine-shadow-md)`
+  return (
+    <div className="pointer-events-auto col-start-2 row-start-1 flex flex-col items-center gap-2 from-md:row-span-2 [@media(max-height:30rem)]:flex-row">
+      {/* Only when the visitor has the command. Group guests lack it,
+        as the host leads (see guestCommands); a button that does
+        nothing is worse than none. */}
+      {scan && (
+        <Tooltip
+          label={t('Scan a QR code')}
+          disabled={!desktop}
+          events={{ hover: true, focus: true, touch: false }}
+        >
+          <ActionIcon
+            onClick={() => runId('scan')}
+            size={52}
+            radius="xl"
+            variant="filled"
+            // The map stays light in both themes, so the shutter is always dark ink.
+            color="dark"
+            autoContrast
+            aria-label={t('Scan a QR code')}
+            className="shadow-(--mantine-shadow-md)"
+          >
+            <ScanQrCode size={24} aria-hidden />
+          </ActionIcon>
+        </Tooltip>
+      )}
+      {lead ? (
+        <Button
+          color="museum.8"
+          autoContrast
+          radius="xl"
+          size="sm"
+          leftSection={
+            arrived ? <MapPinCheck size={16} aria-hidden /> : <Navigation size={16} aria-hidden />
+          }
+          className={pill}
+          onClick={() => onRun(lead)}
+        >
+          {lead.label}
+        </Button>
+      ) : (
+        offerSearch && (
+          <Button
+            color="museum.8"
+            autoContrast
+            radius="xl"
+            size="sm"
+            leftSection={<Search size={16} aria-hidden />}
+            aria-keyshortcuts="/ Control+K Meta+K"
+            className={pill}
+            onClick={spotlight.open}
+          >
+            {t('Where to?')}
+          </Button>
+        )
+      )}
+    </div>
+  )
+}
+
+/**
+ * Start edge: search (when the centre isn't already search) and leaving the
+ * chosen destination.
+ */
+function StartEdge({
+  capsule,
+  showSearch,
+  resume,
+  onRun,
+}: {
+  capsule: string
+  showSearch: boolean
+  resume: NavigationCommand | undefined
+  onRun: (command: NavigationCommand) => void
+}) {
+  const { t } = useTranslation('tour-navigation')
+  const desktop = useMatches({ base: false, md: true })
+  if (!showSearch && !resume) return null
+  return (
+    <Paper
+      radius="xl"
+      shadow="md"
+      p={3}
+      withBorder
+      role="group"
+      aria-label={t('Find a work')}
+      className={`${capsule} col-start-1 row-start-1 justify-self-start from-md:row-start-2`}
+    >
+      {showSearch && (
+        <Tooltip
+          disabled={!desktop}
+          events={{ hover: true, focus: true, touch: false }}
+          label={
+            <Group gap={6} wrap="nowrap">
+              {t('Search')}
+              <Kbd size="xs">/</Kbd>
+            </Group>
+          }
+        >
+          <DockButton
+            label={t('Search')}
+            icon={<Search size={18} aria-hidden />}
+            aria-keyshortcuts="/ Control+K Meta+K"
+            onClick={spotlight.open}
+          />
+        </Tooltip>
+      )}
+      {resume && (
+        <DockButton
+          label={resume.label}
+          icon={<Route size={18} aria-hidden />}
+          onClick={() => onRun(resume)}
+        />
+      )}
+    </Paper>
+  )
+}
+
+/** End edge: the guidance settings, and the services menu on a squeezed map. */
+function EndEdge({
+  capsule,
+  sensors,
+  serviceActions,
+}: {
+  capsule: string
+  sensors: Sensors
+  serviceActions: NavigationServiceAction[]
+}) {
+  const { t } = useTranslation('tour-navigation')
+  return (
+    <Paper
+      radius="xl"
+      shadow="md"
+      p={3}
+      withBorder
+      role="group"
+      aria-label={t('Route')}
+      className={`${capsule} col-start-3 row-start-1 justify-self-end from-md:col-start-1 from-md:justify-self-start`}
+    >
+      {/* The services rail's stand-in on a squeezed map only (see above). */}
+      <div className="hidden [@container(max-height:8rem)]:contents">
+        <NavigationServicesMenu actions={serviceActions} />
+      </div>
+      <GuidanceSettings
+        settings={sensors.settings}
+        gpsError={sensors.gps.error}
+        compass={sensors.compass}
+      />
+    </Paper>
   )
 }
 
