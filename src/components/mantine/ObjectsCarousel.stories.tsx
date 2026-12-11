@@ -39,6 +39,9 @@ export const Default: Story = {
     const announced = canvas
       .getAllByRole('status')
       .filter((node) => /Slide/.test(node.textContent ?? ''))
+    // Each slide is named by its card, not Mantine's English "Carousel slide".
+    await expect(canvas.getByRole('group', { name: 'Anfora a figure rosse' })).toBeTruthy()
+    await expect(canvas.queryByRole('group', { name: 'Carousel slide' })).toBeNull()
     await expect(announced.map((node) => node.textContent)).toEqual([
       `Slide 1 of ${mockObjectsList.length}`,
     ])

@@ -48,6 +48,8 @@ export const Default: Story = {
   // As a museum page passes it: the whole list, narrowed to that museum.
   args: { seeAllHref: '/en/search/tours?at=museum-1' as Route },
   play: async ({ canvas, userEvent }) => {
+    // The deck's listbox is named like its section, not "Depth select".
+    await expect(canvas.getByRole('listbox', { name: 'Tours' })).toBeTruthy()
     await expect(canvas.getByRole('heading', { level: 2, name: 'Tours' })).toBeVisible()
     await expect(canvas.getByRole('link', { name: /see all/i })).toHaveAttribute(
       'href',

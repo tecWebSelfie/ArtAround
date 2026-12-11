@@ -91,6 +91,9 @@ export const ToursCarousel = ({
             value={current?.id}
             onChange={select}
             withControls={false}
+            // The deck's listbox, named like its section (the library's
+            // default, "Depth select", is English on every page).
+            ariaLabel={t('Tours')}
             visibleCards={3}
             transitionDuration={500}
             scaleStep={0.06}
