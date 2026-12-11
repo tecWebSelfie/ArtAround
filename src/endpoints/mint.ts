@@ -1,12 +1,20 @@
+/**
+ * Payload endpoints `/api/mint/v1/*`: a narrow, validated proxy to the Mint API
+ * (operation status, model info, reference-image upload) so the browser never
+ * holds the Mint key. Registered globally in `src/payload.config.ts`. Feature:
+ * Object 3D models (docs/interactive-object-models.md); paid generation is decided
+ * in `objectModelGeneration.ts`, not here.
+ */
+
 import type { Endpoint } from 'payload'
-import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { getModel, getOperation } from '@/lib/pascal/mint/client'
-import { uploadMintReferenceImage } from '@/lib/mint/reference-image'
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
+import { getModel, getOperation } from '@/features/object-models/mint/client'
+import { uploadMintReferenceImage } from '@/features/object-models/mint/reference-image'
 import {
   zGetModelPath,
   zGetOperationPath,
   zUploadReferenceImageBody,
-} from '@/lib/pascal/mint/client/zod.gen'
+} from '@/features/object-models/mint/client/zod.gen'
 
 /**
  * A Mint id as the proxy forwards it: no control characters (a `%00` reached

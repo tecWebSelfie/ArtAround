@@ -1,3 +1,9 @@
+/**
+ * Payload collection `museumCategories`: the translatable taxonomy used to filter and
+ * group museums in the catalog (public read, RBAC `Museum` permission to edit).
+ * Feature: Museums.
+ */
+
 import type { CollectionConfig } from 'payload'
 
 import { editorial } from '@/fields/editorial'

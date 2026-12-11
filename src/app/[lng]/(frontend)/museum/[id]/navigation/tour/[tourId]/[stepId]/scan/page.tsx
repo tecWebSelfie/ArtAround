@@ -1,5 +1,8 @@
-import { navigationScanPath, withNavigationPosition } from '@/lib/tour-navigation'
-import { tourStartPath } from '@/lib/tour-routes'
+import {
+  navigationScanPath,
+  withNavigationPosition,
+} from '@/features/tour-navigation/lib/tour-navigation'
+import { tourStartPath } from '@/features/tour-navigation/lib/tour-routes'
 import { redirect } from 'next/navigation'
 
 /**

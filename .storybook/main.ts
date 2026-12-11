@@ -5,17 +5,23 @@ import { mergeConfig, type Plugin } from 'vite'
 
 /**
  * Server Actions read Payload on the server, so a story must never load the
- * real module: an import of `./actions` resolves to the `__mocks__/actions.ts`
- * beside it when there is one. Resolving here (not with `sb.mock`) also keeps
- * Vite's dependency scan from following the real module into Payload, whose
+ * real module: an import of an `actions` module (relative, or the `@/features/
+ * <feature>/actions` alias) resolves to the `__mocks__/actions.ts` beside that
+ * module when there is one (features keep `actions.ts` and `__mocks__/` at
+ * their root). Resolving here (not with `sb.mock`) also keeps Vite's
+ * dependency scan from following the real module into Payload, whose
  * server-only dependencies can't be bundled for the browser.
  */
 const serverActionMocks: Plugin = {
   name: 'server-action-mocks',
   enforce: 'pre',
-  resolveId(source, importer) {
-    if (source !== './actions' || !importer) return null
-    const mock = path.join(path.dirname(importer.split('?')[0]), '__mocks__', 'actions.ts')
+  async resolveId(source, importer, options) {
+    if (!importer || !/(^|\/)actions$/.test(source)) return null
+    // Let Vite resolve the import first (relative or `@/` alias alike), then
+    // look for the mock beside the module it found.
+    const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+    if (!resolved || !/[\\/]actions\.tsx?$/.test(resolved.id)) return null
+    const mock = path.join(path.dirname(resolved.id), '__mocks__', 'actions.ts')
     return existsSync(mock) ? mock : null
   },
 }

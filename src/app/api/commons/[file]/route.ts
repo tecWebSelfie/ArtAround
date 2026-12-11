@@ -1,5 +1,5 @@
 import { commonsFileUrl, commonsThumbUrl } from '@/lib/commons'
-import { WIKIMEDIA_USER_AGENT } from '@/lib/wikidata'
+import { WIKIMEDIA_USER_AGENT } from '@/features/subjects/lib/wikidata'
 
 /**
  * A subject's Commons picture (`commonsPictureSrc`, src/lib/commons.ts),

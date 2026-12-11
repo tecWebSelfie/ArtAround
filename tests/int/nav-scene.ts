@@ -1,6 +1,6 @@
 import type { AnyNode } from '@pascal-app/core'
 import { Group, Mesh, type Object3D } from 'three'
-import type { NavScene } from '@/lib/pascal/nav-geometry'
+import type { NavScene } from '@/features/tour-navigation/lib/nav-geometry'
 
 /**
  * A fake mounted scene for the navigation-geometry specs: what the real

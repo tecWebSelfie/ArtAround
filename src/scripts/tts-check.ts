@@ -23,8 +23,13 @@
  */
 // First: the working directory and `.env` files the boot script would give.
 import './standalone-env'
-import { AUDIO_MODEL, AUDIO_QUEUE, AUDIO_VOICE, contentAudioWhere } from '@/lib/content-audio'
-import { speechAvailable, speechModel } from '@/lib/ai-models'
+import {
+  AUDIO_MODEL,
+  AUDIO_QUEUE,
+  AUDIO_VOICE,
+  contentAudioWhere,
+} from '@/features/contents/lib/content-audio'
+import { speechAvailable, speechModel } from '@/features/ai/lib/ai-models'
 import { generateContentAudio } from '@/tasks/generateContentAudio'
 import { generateSpeech } from 'ai'
 import { access, constants, mkdir, rm, stat, statfs, writeFile } from 'node:fs/promises'

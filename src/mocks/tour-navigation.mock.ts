@@ -1,11 +1,17 @@
+/**
+ * Storybook/test fixtures: a small museum with a real navmesh (a divider the route
+ * must bend around) and a catalog, for the tour navigation stories and the live-route
+ * and GPS int specs.
+ */
+
 import { ItemNode, LevelNode, SlabNode, ZoneNode } from '@pascal-app/core'
-import { ExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
-import { ServiceNode } from '@/lib/pascal/museum-plugin/ServiceNode'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
+import { ServiceNode } from '@/features/map-editor/museum-plugin/service-node'
 import { generateSoloNavMesh } from 'navcat/blocks'
 import { getPositionsAndIndices } from 'navcat/three'
 import { BoxGeometry, Mesh, PlaneGeometry } from 'three'
-import { museumNavMeshOptions } from '@/lib/pascal/navmesh-options'
-import type { NavigationCatalogObject } from '@/lib/tour-navigation'
+import { museumNavMeshOptions } from '@/features/tour-navigation/lib/navmesh-options'
+import type { NavigationCatalogObject } from '@/features/tour-navigation/lib/tour-navigation'
 import { createMuseumMap, mockMuseumFull } from './museum.mock'
 
 // Off-tour contents (one free, one paid and locked) so nearby suggestions and

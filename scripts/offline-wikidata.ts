@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { recordedWikidataFetch } from '../src/lib/wikidata'
+import { recordedWikidataFetch } from '../src/features/subjects/lib/wikidata'
 
 /**
  * The demo seed's Wikidata, offline: a `fetch` that answers the Wikidata API's

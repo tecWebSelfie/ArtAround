@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getT } from '@/i18n.server'
-import { CheckoutOutcome } from '../CheckoutOutcome'
-import { checkoutReturn } from '../return-path'
+import { CheckoutOutcome } from '@/features/checkout/components/CheckoutOutcome'
+import { checkoutReturn } from '@/features/checkout/lib/return-path'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT('checkout')

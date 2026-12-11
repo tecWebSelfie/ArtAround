@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Room } from 'livekit-client'
 import { requireLiveKit } from '../../helpers/livekit'
 import { requireTourFixture } from '../../helpers/tour-fixture'
 
@@ -17,6 +18,9 @@ import { requireTourFixture } from '../../helpers/tour-fixture'
  */
 test.setTimeout(240_000)
 const UMD = 'node_modules/livekit-client/dist/livekit-client.umd.js'
+
+/** The guest page's globals: the injected UMD script and the room the test joins. */
+type GuestWindow = { LivekitClient: { Room: new () => Room }; room: Room }
 
 test('the host board clamps a guest’s quiz progress', async ({ browser }) => {
   await requireLiveKit()
@@ -54,11 +58,9 @@ test('the host board clamps a guest’s quiz progress', async ({ browser }) => {
         body: JSON.stringify({ room_name: roomCode, participant_name: 'Mallory' }),
       })
       const { server_url, participant_token } = await response.json()
-      // oxlint-disable-next-line typescript/no-explicit-any -- UMD global of the injected script
-      const room = new (window as any).LivekitClient.Room()
+      const room = new (window as unknown as GuestWindow).LivekitClient.Room()
       await room.connect(server_url, participant_token)
-      // oxlint-disable-next-line typescript/no-explicit-any
-      ;(window as any).room = room
+      ;(window as unknown as GuestWindow).room = room
     }, code)
 
     await host.getByRole('button', { name: 'Start the tour' }).click()
@@ -70,9 +72,10 @@ test('the host board clamps a guest’s quiz progress', async ({ browser }) => {
 
     for (const value of ['x', '-1', '1e9']) {
       await guest.evaluate(
-        // oxlint-disable-next-line typescript/no-explicit-any
         (answered) =>
-          (window as any).room.localParticipant.setAttributes({ quizAnswered: answered }),
+          (window as unknown as GuestWindow).room.localParticipant.setAttributes({
+            quizAnswered: answered,
+          }),
         value,
       )
       await expect(host.getByText('Mallory')).toBeVisible()

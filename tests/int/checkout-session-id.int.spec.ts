@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkoutSessionId } from '@/app/[lng]/(frontend)/checkout/return-path'
+import { checkoutSessionId } from '@/features/checkout/lib/return-path'
 
 // Regression: the checkout success page printed any `?session_id=` as the
 // "Payment reference" (and sent it to Stripe and the log), so a crafted link

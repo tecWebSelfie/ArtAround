@@ -34,8 +34,8 @@ or `.env.production` ([Standalone deploy](standalone-deploy.md)).
 ## What is indexed
 
 One document per source document, `id` = `{kind}_{sourceId}`
-(`buildSearchDocument()` in `src/lib/search/documents.ts`; the schema is
-`src/lib/search/schema.ts`, the vocabulary `src/lib/search/types.ts`):
+(`buildSearchDocument()` in `src/features/search/lib/documents.ts`; the schema is
+`src/features/search/lib/schema.ts`, the vocabulary `src/features/search/lib/types.ts`):
 
 | Payload collection | `kind`    | Searched text                                   | Also                                  |
 | ------------------ | --------- | ----------------------------------------------- | ------------------------------------- |
@@ -46,13 +46,13 @@ One document per source document, `id` = `{kind}_{sourceId}`
 | `users`            | `user`    | full name, username                             |                                       |
 
 - Text is indexed in English (`locale: 'en'`) so matching stays stable; cards
-  are hydrated from Payload in the visitor's locale (`src/lib/search/hydrate.ts`
+  are hydrated from Payload in the visitor's locale (`src/features/search/lib/hydrate.ts`
   and the routes' own hydration), so titles, prices and images stay correct.
 - A content body is never indexed, so a paid body can't leak through a match or
   a subtitle.
 - `museum_id` lists every museum a document belongs to (museum mode is one
   `filter_by`); `author_id` and `subject_ids` back the scoped search pages
-  (`?author=`, `?subject=`, `src/lib/search-scope.ts`).
+  (`?author=`, `?subject=`, `src/features/search/lib/search-scope.ts`).
 - A tour counts only its visitable stops (`withVisitableStops`) for its price,
   duration and difficulty, as its card, page and checkout do.
 - "Works" in tour and content rows: the names and artists of the works behind
@@ -67,7 +67,7 @@ together.
 ## Hybrid (semantic) search
 
 Opt-in: with `TYPESENSE_SEMANTIC=true` (`isSemanticSearchEnabled()` in
-`src/lib/search/client.ts`) a text query is a hybrid one (`searchItems()`):
+`src/features/search/lib/client.ts`) a text query is a hybrid one (`searchItems()`):
 besides the keyword fields it looks at `embedding`, a vector Typesense computes itself from the title,
 excerpt, description, artist, museum name and city with the built-in
 multilingual model `ts/paraphrase-multilingual-mpnet-base-v2` (no remote API,
@@ -100,7 +100,7 @@ Costs, measured on the local node limited to 2 CPUs (Dec 2026, 129 rows):
 
 ## Keeping the index in step
 
-- `searchSyncAfterChange` / `searchSyncAfterDelete` (`src/lib/search/sync.ts`)
+- `searchSyncAfterChange` / `searchSyncAfterDelete` (`src/features/search/lib/sync.ts`)
   on each indexed collection: one sync per save. Writes for one row go through
   a per-document queue and decide upsert vs delete from a fresh read of the
   stored document (never the hook's own doc), after the save's transaction has
@@ -117,7 +117,7 @@ Costs, measured on the local node limited to 2 CPUs (Dec 2026, 129 rows):
   museum that exhibits the object); a
   content's price or a work's name refreshes the tours that include it
   (`resyncToursIncluding`); a tour's visitable stops changing (map edit,
-  deleted content: `src/lib/visitable-stops.ts`, `src/lib/tour-stop-cleanup.ts`)
+  deleted content: `src/features/tour-navigation/lib/visitable-stops.ts`, `src/features/tour-navigation/lib/tour-stop-cleanup.ts`)
   re-syncs those tours (`resyncSearchDocuments`).
 - The collection is created on first use (`ensureSearchCollection`), so
   `pnpm seed` fills a fresh cluster.
@@ -131,7 +131,7 @@ contents and tours, the tours of one visitor (planned visits, visit copies:
 [permissions](permissions-and-editing.md#visitable-stops-derived-server-written))
 get no row; a document that becomes unlisted has its row deleted, and gets it
 back when it is listed again. The same rules (`LISTED_TOURS`, a `where`, in
-`src/lib/visibility.ts`) keep them out of every list of tours.
+`src/features/permissions/lib/visibility.ts`) keep them out of every list of tours.
 
 The museum navigation's actions ("Open next stop", "Nearest food", the
 reading options) are client-side commands built from the navigation state
@@ -140,12 +140,12 @@ beside the catalog, and they never enter the index.
 
 ## Result scopes
 
-`searchItems()` (`src/lib/search/query.ts`) is the single read path: each
+`searchItems()` (`src/features/search/lib/query.ts`) is the single read path: each
 surface passes its kinds, fields (`queryBy`) and filters; ranking is relevance,
 then `priority` (tours 10, contents 8, museums 6, objects 5, users 4), then
 recency (browsing without a query: priority and recency only).
 
-- **Marketplace** (`src/lib/marketplace.ts`): tours, contents, objects, users
+- **Marketplace** (`src/features/marketplace/lib/marketplace.ts`): tours, contents, objects, users
   (people only with a text query); price filters on tours and contents.
 - **Navigator** (`/api/navigator-search`): tours, contents and museums; in
   museum mode (`museumSearchMuseumId`) the locked museum's tours, contents and
@@ -154,7 +154,7 @@ recency (browsing without a query: priority and recency only).
   priority, then hydrates the rows (length, difficulty, stops, price,
   thumbnail, the museum's position for "near you").
 - **Search pages** (`/search/{tours,contents,objects}`): one kind each, with
-  the URL scopes of `src/lib/search-scope.ts`.
+  the URL scopes of `src/features/search/lib/search-scope.ts`.
 
 ## Reindex
 

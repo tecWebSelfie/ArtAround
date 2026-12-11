@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { copiedDirections, copyableStops } from '@/lib/tour-copy'
+import { copiedDirections, copyableStops } from '@/features/tours/lib/tour-copy'
 
 /**
  * What a copy of someone's tour (`/tour/new?from=`) starts with: only the

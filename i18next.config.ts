@@ -7,8 +7,9 @@ export default defineConfig({
     input: [
       'src/app/**/*.{js,jsx,ts,tsx}',
       'src/components/**/*.{js,jsx,ts,tsx}',
-      'src/lib/pascal/**/*.{ts,tsx}',
-      // Shared hooks that translate (useEntranceNames).
+      // Feature code (components, hooks, map plugin nodes): see docs/project-structure.md.
+      'src/features/**/*.{ts,tsx}',
+      // Shared hooks that translate.
       'src/hooks/**/*.{ts,tsx}',
       '!**/*.stories.{js,jsx,ts,tsx}',
     ],

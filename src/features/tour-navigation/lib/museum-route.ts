@@ -1,0 +1,141 @@
+/**
+ * Tour navigation: turns the visitor's `at` / `to` / `service` / `exit` targets
+ * into navmesh positions from the live Pascal scene (works, services, entrance
+ * and exit markers). Client-only: needs the scene mounted by `MuseumMap.tsx`.
+ * See docs/tour-navigation.md.
+ */
+
+import {
+  collectMuseumMarkers,
+  placedEntrances,
+} from '@/features/map-editor/museum-plugin/markers-in-map'
+import { museumNavigationPath, objectNavigationPoint } from './navigation'
+import { museumObjectId, type NavigationDestination } from './tour-navigation'
+import { routeStart } from './route-start'
+import { sceneRegistry, useScene } from '@pascal-app/core'
+import type { NavMesh, Vec3 } from 'navcat'
+import { Box3, Vector3, type Object3D } from 'three'
+import type { MuseumRoute } from '../components/MuseumMap'
+
+/** Plan centre [x, z] of a scene object, from its world bounds. */
+function planCentre(object: Object3D): [number, number] {
+  const centre = new Box3().setFromObject(object).getCenter(new Vector3())
+  return [centre.x, centre.z]
+}
+
+/** The live scene object of the work with this Payload object ID, if mounted. */
+function workObject(id: string) {
+  const node = Object.values(useScene.getState().nodes).find((node) => museumObjectId(node) === id)
+  return node && sceneRegistry.nodes.get(node.id)
+}
+
+const distance = (from: Vec3 | null, to: Vec3) =>
+  from ? Math.hypot(from[0] - to[0], from[2] - to[2]) : 0
+
+/**
+ * Resolves the visitor's route on the mounted scene: `at` / `to` / `service`
+ * / `exit` become navmesh positions, from the live meshes of works and of
+ * the service and entrance/exit marker nodes. Null-valued parts mean the
+ * scene can't resolve them (yet).
+ */
+export function resolveMuseumRoute(
+  navMesh: NavMesh,
+  {
+    currentObjectId,
+    destination,
+    previewEntranceId,
+  }: {
+    currentObjectId?: string | null
+    destination?: NavigationDestination | null
+    previewEntranceId?: string | null
+  },
+): MuseumRoute {
+  const markers = collectMuseumMarkers(useScene.getState().nodes as Record<string, unknown>)
+
+  // The map node stores the Payload object ID; resolve its live mesh so
+  // navigation uses world-space bounds, including parent transforms.
+  const point = (id: string | null | undefined) => {
+    const object = id ? workObject(id) : null
+    return object ? objectNavigationPoint(navMesh, object) : null
+  }
+  // Marker nodes are registered under their own id; a marker without a live
+  // mesh (unplaced, or not rendered yet) simply has no routable point.
+  const markerPoint = (nodeId: string) => {
+    const object = sceneRegistry.nodes.get(nodeId)
+    return object ? objectNavigationPoint(navMesh, object) : null
+  }
+  /** Closest of the given markers, measured from the visitor's position. */
+  const nearest = (ids: readonly string[], from: Vec3 | null) => {
+    let best: Vec3 | null = null
+    let bestDistance = Number.POSITIVE_INFINITY
+    for (const id of ids) {
+      const candidate = markerPoint(id)
+      if (!candidate) continue
+      const current = distance(from, candidate)
+      if (current < bestDistance) {
+        best = candidate
+        bestDistance = current
+      }
+    }
+    return best
+  }
+
+  const placedServices = markers.services.filter((node) => node.placed)
+  const placedExits = markers.exitEntrances.filter((node) => node.placed)
+
+  // Where the route starts and whether that is the visitor's confirmed
+  // position (`at`: a work or an entrance) or an entrance guessed to
+  // preview the route to `end` (`routeStart`, src/features/tour-navigation/lib/route-start.ts).
+  // The points are resolved once (scene scan, navmesh lookup) for both calls.
+  const workPoint = point(currentObjectId)
+  const entrancePoints = placedEntrances(markers.exitEntrances).map((node) => ({
+    id: node.id,
+    point: markerPoint(node.id),
+  }))
+  const startFrom = (end: Vec3 | null) =>
+    routeStart({
+      at: currentObjectId,
+      workPoint,
+      entrances: entrancePoints,
+      end,
+      distance,
+      preferredEntranceId: previewEntranceId,
+    })
+  // The confirmed position alone: services and exits route to the closest
+  // instance from it.
+  const reference = startFrom(null).start
+  // A service button routes to the closest instance of that type (an exit
+  // button, to the closest exit); spotlight entries carry the exact node id
+  // and win over the "closest" fallback.
+  const routeEnd = () => {
+    if (!destination) return null
+    if (destination.kind === 'object') return point(destination.id)
+    const [placed, candidates] =
+      destination.kind === 'service'
+        ? [placedServices, placedServices.filter((node) => node.service === destination.target)]
+        : [placedExits, placedExits]
+    if (placed.some((node) => node.id === destination.target)) {
+      return markerPoint(destination.target)
+    }
+    return (
+      nearest(
+        candidates.map((node) => node.id),
+        reference,
+      ) ?? null
+    )
+  }
+  const end = routeEnd()
+
+  const { start, confirmed } = startFrom(end)
+  // Directions say which side an object stands on, so they need the object's
+  // own centre; markers (services, exits) are small enough to be "ahead".
+  const targetObject = destination?.kind === 'object' ? workObject(destination.id) : null
+  return {
+    start,
+    end,
+    target: targetObject ? planCentre(targetObject) : null,
+    confirmed,
+    position: confirmed ? start : null,
+    path: start && end ? museumNavigationPath(navMesh, start, end) : null,
+  }
+}

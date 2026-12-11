@@ -39,7 +39,7 @@ Pattern: render `doc` immediately (EN fallback on MISS), show a badge while
 reuse the endpoint. Playground: `/test-translation?collection=objects&id=…&locale=ja`.
 
 Typed DX (no `any`, no raw fetch): server code uses `resolveLocalized(payload, origin, …)`
-from `src/lib/localized.ts` (pure Local-API reads, same contract the endpoint serves);
+from `src/features/translation/lib/localized.ts` (pure Local-API reads, same contract the endpoint serves);
 browser/client code uses `getLocalizedDoc()` from `src/payload-sdk.ts`
 (`PayloadSDK<Config>` + typed `doc` per collection). The endpoint itself
 (`src/endpoints/localized.ts`) is only the thin HTTP shell (validation, throttle,
@@ -47,10 +47,10 @@ status codes) over `resolveLocalized()`.
 
 Server pages never go through that endpoint, so they queue the translation
 themselves: `requestTranslations(payload, collection, ids, locale)` in
-`src/lib/localized.ts` (once per document and window; `requestTourTranslations`
+`src/features/translation/lib/localized.ts` (once per document and window; `requestTourTranslations`
 for a tour with its stops and quiz) returns whether anything is
 still on its English fallback, and the page then renders `TranslationPending`
-(`src/components/TranslationPending.tsx`, or `TranslationNotice` for the documents
+(`src/features/translation/components/TranslationPending.tsx`, or `TranslationNotice` for the documents
 read with `getLocalizedPageDocument`), which refreshes the route until the text
 arrives. The queue runs one document every 10 s on purpose (the provider's
 tokens-per-minute are shared with the live AI features; `TRANSLATION_JOBS_PER_RUN`

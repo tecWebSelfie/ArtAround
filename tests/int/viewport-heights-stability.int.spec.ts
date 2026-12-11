@@ -28,7 +28,7 @@ const SCROLLABLE: [file: string, svh: string, dvh: string][] = [
     '--tabs-first-screen:calc(100dvh',
   ],
   [
-    'app/[lng]/(frontend)/(tabs)/navigator/NavigatorPage.tsx',
+    'features/navigator/components/NavigatorPage.tsx',
     'h-[10svh] from-md:h-[6svh]',
     'h-[10dvh] from-md:h-[6dvh]',
   ],
@@ -42,33 +42,21 @@ const SCROLLABLE: [file: string, svh: string, dvh: string][] = [
     '--site-pane-height: calc(100svh',
     '--site-pane-height: calc(100dvh',
   ],
+  ['features/tour-navigation/components/GuidanceSettings.tsx', 'max-h-[60svh]', 'max-h-[60dvh]'],
+  ['features/tour-navigation/components/NavigationServices.tsx', 'max-h-[50svh]', 'max-h-[50dvh]'],
+  ['features/tour-navigation/components/NearbyWorksNotice.tsx', 'max-h-[45svh]', 'max-h-[45dvh]'],
   [
-    'app/[lng]/(frontend)/museum/[id]/navigation/GuidanceSettings.tsx',
-    'max-h-[60svh]',
-    'max-h-[60dvh]',
-  ],
-  [
-    'app/[lng]/(frontend)/museum/[id]/navigation/NavigationServices.tsx',
-    'max-h-[50svh]',
-    'max-h-[50dvh]',
-  ],
-  [
-    'app/[lng]/(frontend)/museum/[id]/navigation/NearbyWorksNotice.tsx',
-    'max-h-[45svh]',
-    'max-h-[45dvh]',
-  ],
-  [
-    'app/[lng]/(frontend)/museum/[id]/navigation/tour/[tourId]/[stepId]/@modal/open/StepModal.tsx',
+    'features/tour-navigation/components/StepModal.tsx',
     'height="clamp(120px, 26svh, 280px)"',
     'height="clamp(120px, 26dvh, 280px)"',
   ],
   [
-    'app/[lng]/(frontend)/museum/[id]/navigation/tour/[tourId]/NavigationStartPage.module.css',
+    'features/tour-navigation/components/NavigationStartPage.module.css',
     'min-height: calc(100svh',
     'min-height: calc(100dvh',
   ],
   [
-    'app/[lng]/(frontend)/museum/[id]/navigation/tour/[tourId]/NavigationStartPage.module.css',
+    'features/tour-navigation/components/NavigationStartPage.module.css',
     // The cover's side, capped by the screen's height (the 7svh top padding
     // this guarded left with the centred layout of 4451229).
     '--cover-size: min(58vw, 15rem, 32svh)',
@@ -79,12 +67,12 @@ const SCROLLABLE: [file: string, svh: string, dvh: string][] = [
 /** Full-screen non-scrolling shells: [file, the dvh fragment they keep] */
 const IMMERSIVE: [file: string, dvh: string][] = [
   // The map stage: a full-viewport canvas, the page never scrolls.
-  ['app/[lng]/(frontend)/museum/[id]/navigation/TourNavigation.tsx', 'h="100dvh"'],
+  ['features/tour-navigation/components/TourNavigation.tsx', 'h="100dvh"'],
   // The map editor's shell, same rule.
-  ['app/[lng]/(frontend)/museum/[id]/edit/mapeditor/MapEditor.tsx', 'className="map-editor h-dvh"'],
+  ['features/map-editor/components/MapEditor.tsx', 'className="map-editor h-dvh"'],
   // The scanner's viewfinder frame, `position: fixed` behind it and md-gated.
   [
-    'app/[lng]/(frontend)/scan/scan.module.css',
+    'features/qr/components/scan.module.css',
     'calc((100dvh - 2 * var(--mantine-spacing-xl)) * 4 / 3)',
   ],
 ]

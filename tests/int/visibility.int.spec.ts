@@ -8,7 +8,7 @@ import type { CollectionBeforeChangeHook, PayloadRequest } from 'payload'
  * room token route sets. In-memory requests; LiveKit is a fake room store.
  */
 vi.mock('server-only', () => ({}))
-vi.mock('@/lib/group-room', () => ({
+vi.mock('@/features/group-tours/lib/group-room', () => ({
   findGroupRoom: async (code: string) =>
     code === 'AB3X9K'
       ? { tourId: 'tour-private', hostName: 'Anna', showResults: false, key: 'k' }
@@ -38,7 +38,7 @@ const {
   readTours,
   signGroupTourToken,
   verifyGroupTourToken,
-} = await import('@/lib/visibility')
+} = await import('@/features/permissions/lib/visibility')
 const { Contents } = await import('@/collections/Contents')
 const { Tour } = await import('@/collections/Tours')
 const { POST: joinRoom } = await import('@/app/api/rooms/token/route')

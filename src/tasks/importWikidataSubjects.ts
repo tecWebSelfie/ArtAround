@@ -1,3 +1,9 @@
+/**
+ * Subjects and Wikidata: task that links a work to its author, movement and events
+ * from its Wikidata item (see docs/subjects-and-wikidata.md). Queued by the `objects`
+ * hook when `wikidataId` changes; the seeds call it directly.
+ */
+
 import {
   claimIds,
   getWikidataEntities,
@@ -5,7 +11,7 @@ import {
   localizedTexts,
   SUBJECT_PROPERTIES,
   type SubjectKind,
-} from '@/lib/wikidata'
+} from '@/features/subjects/lib/wikidata'
 import i18nConfig from '@/../i18n.config'
 import type { PayloadRequest, TaskConfig } from 'payload'
 

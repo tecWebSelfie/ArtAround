@@ -1,3 +1,8 @@
+/**
+ * Storybook/test fixtures: MSW handlers for the address autocomplete (Photon) and the
+ * map basemap, so the museum location stories and specs run offline.
+ */
+
 import { http, HttpResponse } from 'msw'
 
 /**

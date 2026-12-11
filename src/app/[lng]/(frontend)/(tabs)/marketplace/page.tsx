@@ -1,25 +1,28 @@
-import { MarketplaceCard } from '@/components/mantine/MarketplaceCard'
-import { SearchUnavailableAlert } from '@/components/mantine/SearchUnavailableAlert'
+import { MarketplaceEmptyState } from '@/features/marketplace/components/MarketplaceEmptyState'
+import { MarketplaceCard } from '@/features/marketplace/components/MarketplaceCard'
+import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import {
   MarketplacePagination,
   MarketplaceSearch,
   type MarketplaceKind,
   type MarketplaceLabels,
   type MarketplacePrice,
-} from '@/components/mantine/MarketplaceControls'
+} from '@/features/marketplace/components/MarketplaceControls'
 import { getT } from '@/i18n.server'
-import { getMarketplaceResults, MARKETPLACE_PAGE_SIZE } from '@/lib/marketplace'
-import { museumSearchMuseumId } from '@/lib/museum-mode'
+import {
+  getMarketplaceResults,
+  MARKETPLACE_PAGE_SIZE,
+} from '@/features/marketplace/lib/marketplace'
+import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import config from '@/payload.config'
-import { Button, Container, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
-import { SearchX } from 'lucide-react'
+import { Container, SimpleGrid, Stack, Title } from '@mantine/core'
 import { getPayload, type TypedLocale } from 'payload'
 import type { Metadata, Route } from 'next'
 import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
 import {
   MarketplaceResultsHeader,
   type MarketplaceActiveFilter,
-} from '@/components/mantine/MarketplaceResultsHeader'
+} from '@/features/marketplace/components/MarketplaceResultsHeader'
 import type { ReactNode } from 'react'
 
 type SearchParams = Record<string, string | string[] | undefined>
@@ -213,26 +216,7 @@ export default async function Marketplace(props: {
     )
   } else if (!searchFailed) {
     // The empty state follows the same result heading and active filter chips.
-    resultContent = (
-      <Paper withBorder radius="lg" p="xl">
-        <Stack align="center" gap="xs">
-          <ThemeIcon size={48} radius="xl" variant="light" color="gray">
-            <SearchX size={24} aria-hidden />
-          </ThemeIcon>
-          <Title order={2} size="h4">
-            {t('noResults')}
-          </Title>
-          <Text c="dimmed" ta="center">
-            {t('noResultsHint')}
-          </Text>
-          {hasFilters && (
-            <Button component="a" href={basePath} variant="light" mt="xs">
-              {t('clearFilters')}
-            </Button>
-          )}
-        </Stack>
-      </Paper>
-    )
+    resultContent = <MarketplaceEmptyState basePath={basePath} hasFilters={hasFilters} />
   }
 
   return (

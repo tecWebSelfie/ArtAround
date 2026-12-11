@@ -35,7 +35,9 @@ const jpeg = (width: number, height: number, red: number) =>
 
 async function upload(token: string, collection: string, filename: string, image: Buffer) {
   const form = new FormData()
-  form.append('alt', 'qa')
+  // Fields ride in `_payload` (JSON): a localized required field like `alt`,
+  // sent as a plain multipart field, reads as missing to Payload's validation.
+  form.append('_payload', JSON.stringify({ alt: 'qa' }))
   form.append('file', new Blob([new Uint8Array(image)], { type: 'image/jpeg' }), filename)
   const res = await fetch(`${BASE}/api/${collection}`, {
     method: 'POST',

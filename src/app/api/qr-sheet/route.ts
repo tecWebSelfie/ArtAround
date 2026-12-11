@@ -1,11 +1,17 @@
+/**
+ * `GET /api/qr-sheet`: printable QR codes (PDF/SVG/PNG) of a tour, object, content
+ * or museum, for that museum's staff only. Feature: QR, linked by `ShareButton`
+ * and the museum/my-museums pages. Printed URLs are built only here.
+ */
+
 import i18nConfig from '@/../i18n.config'
 import { getT } from '@/i18n.server'
 import { asId } from '@/access/museumRoles'
-import { normalizeLocale } from '@/lib/localized'
-import { OBJECT_ID } from '@/lib/museum-cookie'
-import { itemMuseums, printedCodeUrl, staffMuseumId } from '@/lib/qr-museum'
-import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/lib/qr-sheet'
-import { getSession } from '@/lib/session'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { OBJECT_ID } from '@/features/museums/lib/museum-cookie'
+import { itemMuseums, printedCodeUrl, staffMuseumId } from '@/features/qr/lib/qr-museum'
+import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/features/qr/lib/qr-sheet'
+import { getSession } from '@/features/auth/lib/session'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { NextResponse, type NextRequest } from 'next/server'
 import QRCode from 'qrcode'

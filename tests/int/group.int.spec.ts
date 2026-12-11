@@ -7,9 +7,9 @@ import {
   isTourLocation,
   normalizeRoomCode,
   ROOM_CODE_PATTERN,
-} from '@/lib/group'
+} from '@/features/group-tours/lib/group'
 
-// The group-tour follow rules (src/lib/group.ts): what the host shares and
+// The group-tour follow rules (src/features/group-tours/lib/group.ts): what the host shares and
 // where a guest goes, keeping the guest's own language and reading choices.
 describe('group tours', () => {
   it('normalizes typed codes and group names', () => {

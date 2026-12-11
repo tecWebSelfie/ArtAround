@@ -32,7 +32,7 @@ afterAll(async () => {
 
 const fresh = () => Math.random().toString(36).slice(2, 8)
 
-// Same normalization as `planRequestKey` (src/lib/tour-plan.ts, plannerVersion 2).
+// Same normalization as `planRequestKey` (src/features/plan-visit/lib/tour-plan.ts, plannerVersion 2).
 const keyOf = (museumId: string, request: Record<string, unknown> & { interests: string }) =>
   createHash('sha256')
     .update(

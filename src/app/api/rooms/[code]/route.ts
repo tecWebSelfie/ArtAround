@@ -1,5 +1,11 @@
-import { ROOM_CODE_PATTERN } from '@/lib/group'
-import { endGroupRoom, findGroupRoom, isHostKey } from '@/lib/group-room'
+/**
+ * `GET/DELETE /api/rooms/:code`: is a group room still open (and for which tour),
+ * and "end the group tour" (host key only). Feature: Group tours
+ * (docs/group-tours.md), used by `features/group-tours`.
+ */
+
+import { ROOM_CODE_PATTERN } from '@/features/group-tours/lib/group'
+import { endGroupRoom, findGroupRoom, isHostKey } from '@/features/group-tours/lib/group-room'
 import { allowRequest } from '@/lib/rate-limit'
 import { NextResponse } from 'next/server'
 

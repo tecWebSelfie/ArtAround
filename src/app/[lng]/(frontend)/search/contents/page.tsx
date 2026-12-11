@@ -1,29 +1,26 @@
 import type { Metadata } from 'next'
-import { ContentsSearchResults } from '@/components/mantine/ContentsSearchResults'
-import { EntitySearch } from '@/components/mantine/EntitySearch'
-import { SearchHeading } from '@/components/mantine/SearchHeading'
-import { SearchShell } from '@/components/mantine/SearchShell'
-import { SearchUnavailableAlert } from '@/components/mantine/SearchUnavailableAlert'
+import { ContentsSearchResults } from '@/features/search/components/ContentsSearchResults'
+import { EntitySearch } from '@/features/search/components/EntitySearch'
+import { SearchHeading } from '@/features/search/components/SearchHeading'
+import { SearchShell } from '@/features/search/components/SearchShell'
+import { TourPickerHeading } from '@/features/search/components/TourPickerHeading'
+import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
-import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
-import { activeFiltersToWhere, parseFilterSearchParams } from '@/lib/searchFilters'
+import { redirectPastLastPage } from '@/lib/page-param'
+import { parseFilterSearchParams } from '@/features/search/lib/search-filters'
 import config from '@/payload.config'
-import { Container, Group, Stack, Text, Title } from '@mantine/core'
-import type { FilterDefinition } from 'mantine-composite-filters'
+import { Container, Stack } from '@mantine/core'
 import { getPayload, type TypedLocale } from 'payload'
-import type { Where } from 'payload'
-import { museumSearchMuseumId } from '@/lib/museum-mode'
-import { LinkButton } from '@/components/editing/LinkButton'
-import { getTourEditorData } from '../../tour/tour-editing'
-import { backToTourHref, newStopHref, parseTourPicker, tourPickerParams } from '@/lib/tour-picker'
-import { docsInHitOrder } from '@/lib/search/hydrate'
-import { searchItems } from '@/lib/search/query'
-import { resolveSearchScopes, scopeParams } from '@/lib/search-scope'
+import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
+import { getTourEditorData } from '@/features/tours/lib/tour-editing'
+import { parseTourPicker, tourPickerParams } from '@/features/tours/lib/tour-picker'
+import { resolveSearchScopes, scopeParams } from '@/features/search/lib/search-scope'
+import {
+  contentPickerDefinitions,
+  readTourPickerContents,
+} from '@/features/search/lib/picker-reads'
+import { readSearchPageParams, searchEntityPage } from '@/features/search/lib/search-page'
 import type { Content } from '@/payload-types'
-import { ArrowLeft, PenLine } from 'lucide-react'
-import type { Route } from 'next'
-
-const PAGE_SIZE = 12
 
 /**
  * Contents search. Two modes:
@@ -35,7 +32,7 @@ const PAGE_SIZE = 12
  *   (`getTourEditorData`), each card adding itself to the tour, plus "Write a
  *   new content" for a stop that doesn't exist yet. It stays on Payload because
  *   it is a permission-scoped candidate list, not a site search. See
- *   `src/lib/tour-picker.ts`.
+ *   `src/features/tours/lib/tour-picker.ts`.
  */
 /** The tab names the search. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -60,101 +57,39 @@ export default async function SearchContentsPage(props: {
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('search')
-  const { t: tCard } = await getT('contents-carousel-card')
   const [payload, museumId] = await setup
 
-  const firstValue = (value: string | string[] | undefined) =>
-    Array.isArray(value) ? value[0] : value
-  const query = (firstValue(searchParams.q) ?? '').trim()
-  // Whole pages only (`src/lib/page-param.ts`).
-  const page = parsePageParam(searchParams.page)
+  const { query, page } = readSearchPageParams(searchParams)
   const { filters, scopes } = await scoping
 
   const picker = parseTourPicker(lng, searchParams)
   const editor = picker ? await getTourEditorData(picker.museumId) : null
-
-  const definitions: FilterDefinition[] = picker
-    ? [
-        {
-          key: 'title',
-          label: t('Title'),
-          type: 'text',
-          operators: ['contains', 'starts_with', 'ends_with', '='],
-        },
-        {
-          key: 'difficulty',
-          label: t('Difficulty'),
-          type: 'select',
-          operators: ['='],
-          options: [
-            { value: 'easy', label: tCard('Easy') },
-            { value: 'medium', label: tCard('Medium') },
-            { value: 'hard', label: tCard('Hard') },
-          ],
-        },
-        {
-          // Exact length in seconds (`src/lib/duration.ts`).
-          key: 'durationSeconds',
-          label: t('Length in seconds'),
-          type: 'number',
-          operators: ['=', '!=', '>', '<', '>=', '<='],
-        },
-      ]
-    : []
+  const definitions = picker ? await contentPickerDefinitions() : []
   const initialFilters = picker ? parseFilterSearchParams(searchParams, definitions) : []
 
-  let contents: Content[] = []
-  let total = 0
-  let totalPages = 1
-  let lockedPrices: ReadonlyMap<string, number> | undefined
-  let searchFailed = false
-
-  if (editor) {
-    // Picker: the museum's tour candidates (permission-scoped, on Payload).
-    const allowedIds = editor.candidates.map((candidate) => candidate.id)
-    const where: Where = {
-      and: [activeFiltersToWhere(initialFilters, definitions), { id: { in: allowedIds } }],
-    }
-    const result =
-      allowedIds.length === 0
-        ? { docs: [] as Content[], totalPages: 1 }
-        : await payload.find({ collection: 'contents', where, page, limit: PAGE_SIZE, depth: 1 })
-    contents = result.docs
-    total = 'totalDocs' in result ? result.totalDocs : result.docs.length
-    totalPages = result.totalPages ?? 1
-    lockedPrices = new Map(
-      editor.candidates
-        .filter((candidate) => candidate.locked)
-        .map((candidate) => [candidate.id, candidate.price]),
-    )
-  } else {
-    // Contents only: this page's own bar. Museum mode scopes it through
-    // `museum_id`, a "See all" link through the URL scopes (`filters`).
-    // No Payload fallback: an outage is shown, not replaced by other results.
-    try {
-      const { hits, total: found } = await searchItems({
-        q: query,
-        kinds: ['content'],
-        museumId,
-        page,
-        limit: PAGE_SIZE,
-        queryBy: ['title', 'excerpt'],
-        queryByWeights: '5,2',
-        filterBy: filters,
-      })
-      total = found
-      contents = await docsInHitOrder<Content>({
+  // Picker: the museum's tour candidates (on Payload). Otherwise this page's
+  // own search bar: museum mode scopes it through `museum_id`, a "See all"
+  // link through the URL scopes (`filters`).
+  const picked = editor
+    ? await readTourPickerContents({ payload, editor, filters: initialFilters, definitions, page })
+    : null
+  const found = picked
+    ? null
+    : await searchEntityPage<Content>({
         payload,
         collection: 'contents',
-        hits,
         locale: lng as TypedLocale,
+        query,
+        page,
+        museumId,
+        filterBy: filters,
+        queryBy: ['title', 'excerpt'],
+        queryByWeights: '5,2',
       })
-      totalPages = Math.max(1, Math.ceil(found / PAGE_SIZE))
-    } catch (error) {
-      console.error('[search] Typesense contents search failed', error)
-      searchFailed = true
-    }
-  }
+  const contents = picked?.contents ?? found?.docs ?? []
+  const total = picked?.total ?? found?.total ?? 0
+  const totalPages = picked?.totalPages ?? found?.totalPages ?? 1
+  const searchFailed = found?.searchFailed ?? false
 
   // A page past the last one goes to the last page, every other parameter kept.
   if (!searchFailed) redirectPastLastPage({ basePath, searchParams, page, totalPages })
@@ -174,35 +109,7 @@ export default async function SearchContentsPage(props: {
     >
       <Stack>
         {picker && editor ? (
-          <Stack gap="xs">
-            <Title order={1} size="h2">
-              {t('Add a stop')}
-            </Title>
-            <Text c="dimmed" size="sm">
-              {t('Contents about the objects on show at {{museum}}', {
-                museum: editor.museum.name,
-              })}
-            </Text>
-            <Group gap="xs">
-              <LinkButton
-                href={backToTourHref(picker.returnTo) as Route}
-                variant="default"
-                leftSection={<ArrowLeft size={16} aria-hidden />}
-              >
-                {t('Back to the tour')}
-              </LinkButton>
-              {/* A stop that doesn't exist yet: write it, then it joins the tour. */}
-              <LinkButton
-                href={newStopHref(lng, picker) as Route}
-                variant="light"
-                color="teal"
-                autoContrast
-                leftSection={<PenLine size={16} aria-hidden />}
-              >
-                {t('Write a new content')}
-              </LinkButton>
-            </Group>
-          </Stack>
+          <TourPickerHeading lng={lng} picker={picker} museumName={editor.museum.name} />
         ) : (
           <SearchHeading
             title={t('Search contents')}
@@ -231,7 +138,7 @@ export default async function SearchContentsPage(props: {
               // Cards open the content's page, except while picking a stop for
               // the tour editor: there a stray click would leave the round trip.
               picker={picker}
-              lockedPrices={lockedPrices}
+              lockedPrices={picked?.lockedPrices}
             />
           </SearchShell>
         ) : (

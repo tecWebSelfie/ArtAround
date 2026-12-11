@@ -7,7 +7,7 @@ vi.mock('server-only', () => ({}))
 const rooms = vi.hoisted(
   () => new Map<string, { tourId: string; hostName: string; showResults: boolean; key: string }>(),
 )
-vi.mock('@/lib/group-room', () => ({
+vi.mock('@/features/group-tours/lib/group-room', () => ({
   findGroupRoom: async (code: string) => {
     const room = rooms.get(code)
     return room ? { ...room, livekitName: `${code}-0123abcd` } : null

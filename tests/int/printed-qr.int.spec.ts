@@ -15,10 +15,10 @@ import { NextRequest } from 'next/server'
  * `tests/e2e/tour-qr.e2e.spec.ts`.
  */
 vi.mock('server-only', () => ({}))
-const { printedCodeUrl } = await import('@/lib/qr-museum')
+const { printedCodeUrl } = await import('@/features/qr/lib/qr-museum')
 const { proxy } = await import('@/proxy')
 const { parseAppUrl } = await import('@/lib/app-url')
-const { MUSEUM_MODE_COOKIE } = await import('@/lib/museum-cookie')
+const { MUSEUM_MODE_COOKIE } = await import('@/features/museums/lib/museum-cookie')
 
 const ORIGIN = 'https://artaround.example'
 const MUSEUM = 'a1b2c3d4e5f6a1b2c3d4e5f6'

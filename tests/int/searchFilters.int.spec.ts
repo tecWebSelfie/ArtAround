@@ -2,7 +2,7 @@ import type { FilterDefinition } from 'mantine-composite-filters'
 import { must } from '@/lib/must'
 import { describe, expect, it } from 'vitest'
 
-import { activeFiltersToWhere, parseFilterSearchParams } from '@/lib/searchFilters'
+import { activeFiltersToWhere, parseFilterSearchParams } from '@/features/search/lib/search-filters'
 
 const definitions: FilterDefinition[] = [
   {

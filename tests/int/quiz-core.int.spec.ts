@@ -8,7 +8,7 @@ import {
   questionView,
   resolveOption,
   scoreBand,
-} from '@/lib/quiz-core'
+} from '@/features/quiz/lib/quiz-core'
 
 const SECRET = 'test-secret'
 const question = {

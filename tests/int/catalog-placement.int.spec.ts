@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { validateBuildJson, ItemNode, LevelNode } from '@pascal-app/core'
-import { museumRooms, roomAt } from '@/lib/museum-rooms'
-import { placeableObjectAsset } from '@/lib/pascal/object-assets'
+import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
-import {
-  exhibitionRooms,
-  placeObjects,
-  worksSeededInServiceRooms,
-} from '../../scripts/seed-catalog'
+import { exhibitionRooms, placeObjects, worksSeededInServiceRooms } from '../../scripts/catalog-map'
 
 /**
  * Where the catalog seed stands the works on a museum's map

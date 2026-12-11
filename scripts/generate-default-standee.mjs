@@ -2,7 +2,7 @@
  * Generates `public/models/default-standee.glb`, the DEFAULT model of museum
  * objects that have no Mint model yet (generation failed, pending or never
  * started). The map editor's object catalog falls back to it in
- * `objectAsset()` (`src/lib/pascal/object-assets.ts`) so every object can be
+ * `objectAsset()` (`src/features/object-models/lib/object-assets.ts`) so every object can be
  * placed on the museum map; see docs/interactive-object-models.md.
  *
  * The model is a plain exhibition info standee — the lectern-style stand

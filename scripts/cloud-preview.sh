@@ -98,7 +98,7 @@ fi
 (cd "$ROOT" && node scripts/services-start.mjs --seed-if-new)
 
 # 4. The browser uses the public URL; the server calls itself on localhost
-# (`SELF_ORIGIN`, src/lib/localized.ts), since the tailnet name only answers
+# (`SELF_ORIGIN`, src/features/translation/lib/localized.ts), since the tailnet name only answers
 # from the tailnet.
 drop_env_block
 cat >>"$ROOT/.env.local" <<EOF

@@ -22,7 +22,7 @@ import {
   imageFile,
   SUBJECT_PROPERTIES,
   type WikidataEntity,
-} from '../src/lib/wikidata'
+} from '../src/features/subjects/lib/wikidata'
 import { CATALOG_OBJECTS } from './catalog-data'
 import { OBJECTS } from './demo-museum-data'
 import { WIKIDATA_SNAPSHOT_PATH } from './offline-wikidata'

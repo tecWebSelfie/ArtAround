@@ -7,7 +7,7 @@
  *
  * The hooks keep the fields up to date on every later change (tour save,
  * museum map, object contents, content deletion/visibility:
- * src/lib/visitable-stops.ts); this is the one-off for the existing data. It
+ * src/features/tour-navigation/lib/visitable-stops.ts); this is the one-off for the existing data. It
  * recomputes every tour with the same rule as navigation and the hooks,
  * writes only the ones that differ, and refreshes the search rows of those
  * (a tour with no visitable stop leaves the index). It first drops the ids of
@@ -17,8 +17,8 @@
 import { getPayload } from 'payload'
 import config from '../payload.config'
 import { relationshipIds } from '../lib/relationship-ids'
-import { removeContentsFromTours } from '../lib/tour-stop-cleanup'
-import { refreshVisitableStops } from '../lib/visitable-stops'
+import { removeContentsFromTours } from '../features/tour-navigation/lib/tour-stop-cleanup'
+import { refreshVisitableStops } from '../features/tour-navigation/lib/visitable-stops'
 
 /** Ids per `$in` query (existence check and cleanup). */
 const SLICE = 500

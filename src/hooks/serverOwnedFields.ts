@@ -1,3 +1,9 @@
+/**
+ * Permissions: `beforeValidate` hook that drops client-sent `createdAt`, `updatedAt` and
+ * `createdBy` (N14), so ownership and the search browsing order stay server-owned.
+ * Installed on every collection by `plugins/requestGuards.ts`; seeds and super admins bypass.
+ */
+
 import { isSuperAdmin } from '@/access/museumRoles'
 import type { CollectionBeforeValidateHook } from 'payload'
 
@@ -12,7 +18,7 @@ import type { CollectionBeforeValidateHook } from 'payload'
  *
  * Payload accepts both timestamps from the request body, and the search index
  * copies `createdAt` into `source_created_at`, the last key of the browsing
- * order (src/lib/search/query.ts): an author sending `createdAt: "2099-..."`
+ * order (src/features/search/lib/query.ts): an author sending `createdAt: "2099-..."`
  * would pin their card at the top of every empty-query listing (or bury it).
  * Dropping the keys lets Payload stamp "now" on create and leave the stored
  * value alone on update.
@@ -21,9 +27,10 @@ import type { CollectionBeforeValidateHook } from 'payload'
  * left untouched, so seeds can still backdate documents on purpose.
  */
 export const serverOwnedFields: CollectionBeforeValidateHook = ({ data, req }) => {
-  if (!data || !req.user || isSuperAdmin(req)) return data
-  delete data.createdAt
-  delete data.updatedAt
-  delete data.createdBy
+  if (data && req.user && !isSuperAdmin(req)) {
+    delete data.createdAt
+    delete data.updatedAt
+    delete data.createdBy
+  }
   return data
 }

@@ -1,16 +1,23 @@
+/**
+ * `POST /api/plan-tour`: "Plan my visit", the model picks contents from the
+ * museum's free catalog and the result is saved as a normal generated tour.
+ * Feature: Planned visit (docs/planned-visits.md), called by
+ * `features/plan-visit/hooks/use-plan-visit.ts`.
+ */
+
 import { toMinutes } from '@/lib/duration'
 import config from '@/payload.config'
-import { museumRooms, roomAt } from '@/lib/museum-rooms'
-import { lockedMuseumId } from '@/lib/museum-mode'
+import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import {
   collectMuseumMarkers,
   mapNodes,
   placedEntrances,
-} from '@/lib/pascal/museum-plugin/markers-in-map'
-import { isLocked } from '@/lib/price'
+} from '@/features/map-editor/museum-plugin/markers-in-map'
+import { isLocked } from '@/features/checkout/lib/price'
 import { allowRequest } from '@/lib/rate-limit'
-import { asViewer, getSession } from '@/lib/session'
-import { orderStops } from '@/lib/tour-order'
+import { asViewer, getSession } from '@/features/auth/lib/session'
+import { orderStops } from '@/features/tours/lib/tour-order'
 import {
   clipText,
   fitTimeBudget,
@@ -20,10 +27,10 @@ import {
   WALK_MINUTES_PER_STOP,
   type PlanCandidate,
   type PlannedTour,
-} from '@/lib/tour-plan'
-import { languageName, normalizeLocale } from '@/lib/localized'
+} from '@/features/plan-visit/lib/tour-plan'
+import { languageName, normalizeLocale } from '@/features/translation/lib/localized'
 import type { Object as MuseumObject, Tour } from '@/payload-types'
-import { TEXT_MODEL, textModel } from '@/lib/ai-models'
+import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
 import { generateText, Output } from 'ai'
 import { NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'
@@ -241,7 +248,7 @@ async function museumNamedIn(payload: Payload, interests: string, locale: TypedL
     output: Output.object({
       schema: z.object({ museumId: z.enum(['none', ...docs.map((museum) => museum.id)]) }),
     }),
-    system:
+    instructions:
       'Pick the museum the visitor means from the list, or "none" when their words name or clearly describe none of them.',
     prompt: [
       `Visitor: ${interests}`,

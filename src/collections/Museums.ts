@@ -1,4 +1,11 @@
-import { LISTED_TOURS } from '@/lib/visibility'
+/**
+ * Payload collections `museums`, `museumThumbnails` and `museumMaps`. A museum holds
+ * its Pascal map, staff, opening hours and location; hooks keep its objects index,
+ * palette, tours' visitable stops and search rows in step with map saves. Feature:
+ * Museums / Museum map editor; see docs/permissions-and-editing.md and docs/museum-location.md.
+ */
+
+import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   APIError,
   type CollectionAfterChangeHook,
@@ -29,22 +36,31 @@ import { editorial } from '@/fields/editorial'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '@/fields/MuseumFunction'
 import { richTextFromHtml, richTextHtmlInput } from '@/fields/richTextHtml'
 import { SocialLinks } from '@/fields/SocialLinks'
-import { curatorForbiddenChanges } from '@/lib/pascal/map-permissions'
-import { hangsOnWall, upgradeDefaultModelNode, usesDefaultModel } from '@/lib/pascal/object-assets'
-import { HEX } from '@/lib/museum-color'
-import { museumPalette, nearestAllowed, reservedHue, type ReservedHue } from '@/lib/museum-palette'
+import { curatorForbiddenChanges } from '@/features/map-editor/lib/map-permissions'
+import {
+  hangsOnWall,
+  upgradeDefaultModelNode,
+  usesDefaultModel,
+} from '@/features/object-models/lib/object-assets'
+import { HEX } from '@/features/museums/lib/museum-color'
+import {
+  museumPalette,
+  nearestAllowed,
+  reservedHue,
+  type ReservedHue,
+} from '@/features/museums/lib/museum-palette'
 import { relationshipIds } from '@/lib/relationship-ids'
 import {
   resyncSearchDocuments,
   searchSyncAfterChange,
   searchSyncAfterDelete,
-} from '@/lib/search/sync'
+} from '@/features/search/lib/sync'
 // Import attribute: native ESM (Playwright's loader for e2e helpers that
 // import the Payload config) refuses a JSON module without it.
-import navMeshSchema from '@/lib/schemas/navmesh.schema.json' with { type: 'json' }
-import { museumObjectId, museumPlacedObjects } from '@/lib/tour-navigation'
+import navMeshSchema from '@/features/tour-navigation/lib/navmesh.schema.json' with { type: 'json' }
+import { museumObjectId, museumPlacedObjects } from '@/features/tour-navigation/lib/tour-navigation'
 import { validateBuildJson } from '@pascal-app/core'
-import { refreshVisitableStops } from '@/lib/visitable-stops'
+import { refreshVisitableStops } from '@/features/tour-navigation/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
 import { phoneNumberField } from 'payload-phone-number-plugin'
 import { imageUpload } from '../fields/imageUpload'
@@ -185,6 +201,15 @@ const guardCuratorMapEdits: CollectionBeforeChangeHook<Museum> = async ({
   return data
 }
 
+/** A map validation issue as text: a message, or a schema issue with its node and path. */
+function describeMapIssue(
+  issue: string | { nodeId: string; path: string; message: string } | undefined,
+) {
+  if (!issue) return ''
+  if (typeof issue === 'string') return issue
+  return `${issue.nodeId} ${issue.path}: ${issue.message}`
+}
+
 /**
  * A map the navigation can't read is refused on save (N66): one door with,
  * say, `swingAngle: "abc"` made `validateBuildJson` reject the whole scene,
@@ -202,12 +227,7 @@ const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, original
   const result = validateBuildJson(data.map)
   if (result.parsed) return data
   const issue = result.errors[0]?.message ?? result.schemaIssues[0]
-  const detail =
-    typeof issue === 'string'
-      ? issue
-      : issue
-        ? `${issue.nodeId} ${issue.path}: ${issue.message}`
-        : ''
+  const detail = describeMapIssue(issue)
   const sentence = detail ? `: ${detail.replace(/\.$/, '')}` : ''
   throw new APIError(`The map is not valid${sentence}.`, 400, null, true)
 }
@@ -338,7 +358,7 @@ async function refreshMuseumDependents({
 /**
  * A museum's map decides which tour stops are visitable (a stop whose object
  * is off the map is unavailable), so when the placed objects change its tours
- * recompute their stored `visitableStops` (src/lib/visitable-stops.ts). Only
+ * recompute their stored `visitableStops` (src/features/tour-navigation/lib/visitable-stops.ts). Only
  * when the placement actually changed (a rename or an opening-hours save
  * costs nothing), and before `refreshSearchAfterChange` so the search rows it
  * rebuilds already know which tours became (un)listed. Derived data: a
@@ -633,7 +653,7 @@ export const Museums: CollectionConfig = {
       where: LISTED_TOURS,
       // Payload populates a join's docs at most 1 level deep by default, so
       // the tours' covers stayed bare ids in the museum page's tour deck. The
-      // page narrows the tours to `TOUR_CARD_POPULATE` (src/lib/tour-summary.ts).
+      // page narrows the tours to `TOUR_CARD_POPULATE` (src/features/tours/lib/tour-summary.ts).
       maxDepth: 2,
     },
     {

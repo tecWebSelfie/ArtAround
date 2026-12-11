@@ -10,7 +10,7 @@ import { must } from '@/lib/must'
  * The content page's related rows ("Written by", "In these tours", "More
  * about this object") show each item's own picture: the author's profile
  * picture, the tour's thumbnail, the other content's first image. The loader
- * (`src/lib/content-details.ts`) must hand `ContentDetails` those pictures
+ * (`src/features/contents/lib/content-details.ts`) must hand `ContentDetails` those pictures
  * populated, with a URL, read as an anonymous visitor. A tour without its own
  * thumbnail borrows its first stop's picture, as the tour page's cover does;
  * the rows fall back to initials or an icon only when there is no picture.
@@ -18,7 +18,7 @@ import { must } from '@/lib/must'
 
 vi.mock('server-only', () => ({}))
 // A page read outside a request: an anonymous visitor, not in museum mode.
-vi.mock('@/lib/session', async () => {
+vi.mock('@/features/auth/lib/session', async () => {
   const { getPayload: load } = await import('payload')
   const { default: payloadConfig } = await import('@/payload.config')
   return {
@@ -26,10 +26,10 @@ vi.mock('@/lib/session', async () => {
     asViewer: async () => ({ user: null, overrideAccess: false as const }),
   }
 })
-vi.mock('@/lib/museum-mode', () => ({ lockedMuseumId: async () => null }))
+vi.mock('@/features/museums/lib/museum-mode', () => ({ lockedMuseumId: async () => null }))
 
-const { loadContentDetails } = await import('@/lib/content-details')
-const { getLocalizedPageDocument } = await import('@/lib/localized-page')
+const { loadContentDetails } = await import('@/features/contents/lib/content-details')
+const { getLocalizedPageDocument } = await import('@/features/translation/lib/localized-page')
 
 const suffix = Math.random().toString(36).slice(2, 8)
 

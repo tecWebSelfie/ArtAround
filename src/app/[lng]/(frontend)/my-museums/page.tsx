@@ -1,22 +1,22 @@
-import { BackButton } from '@/components/navigation/BackButton'
+import { BackButton } from '@/features/shell/components/BackButton'
 import {
   MUSEUM_FUNCTION_CURATOR,
   MUSEUM_FUNCTION_RANK,
   type MuseumRole,
 } from '@/fields/MuseumFunction'
-import { readMyMuseums } from '@/lib/my-museums'
+import { readMyMuseums } from '@/features/museums/lib/my-museums'
 import { NEUTRAL_INITIALS_COLORS } from '@/theme'
 import { getT } from '@/i18n.server'
 import { hasRank } from '@/access/museumRoles'
-import { filterPopulated } from '@/lib/isPopulated'
-import { MUSEUM_ROLE_ICON } from '@/lib/museum-role-meta'
+import { filterPopulated } from '@/lib/is-populated'
+import { MUSEUM_ROLE_ICON } from '@/features/permissions/lib/museum-role-meta'
 import { pictureSrc } from '@/lib/picture'
-import { requireUser } from '@/lib/session'
+import { requireUser } from '@/features/auth/lib/session'
 import type { MuseumThumbnail } from '@/payload-types'
-import { museumAccent } from '@/lib/museum-color'
-import { LinkButton } from '@/components/editing/LinkButton'
+import { museumAccent } from '@/features/museums/lib/museum-color'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { LinkAnchor } from '@/components/mantine/LinkAnchor'
-import { lockedMuseumId } from '@/lib/museum-mode'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import {
   Avatar,
   Badge,
@@ -41,8 +41,8 @@ import {
   Users,
 } from 'lucide-react'
 import type { Metadata, Route } from 'next'
-import { ProgressLink } from '@/components/navigation/ProgressLink'
-import { MuseumSearch } from './MuseumSearch'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
+import { MuseumSearch } from '@/features/museums/components/MuseumSearch'
 
 /**
  * "Your museums": the museums where the signed-in visitor holds a role, each

@@ -15,7 +15,7 @@ ls:
   .mjs: kebab-case
   .css: kebab-case | regex:^(globals|layout)$
   src:
-    .dir: kebab-case | regex:^@.*$
+    .dir: kebab-case | regex:^(@|__mocks__).*$
     app:
       .dir: kebab-case | regex:^(@|\[|\(|__).*
     hooks:

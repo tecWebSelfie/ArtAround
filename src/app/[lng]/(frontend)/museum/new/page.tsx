@@ -1,7 +1,7 @@
 import type { Route } from 'next'
-import { BackButton } from '@/components/navigation/BackButton'
-import { MuseumCreateForm } from '@/components/editing/forms/MuseumCreateForm'
-import { requireUser } from '@/lib/session'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { MuseumCreateForm } from '@/features/museums/components/MuseumCreateForm'
+import { requireUser } from '@/features/auth/lib/session'
 import { Container } from '@mantine/core'
 import { notFound } from 'next/navigation'
 

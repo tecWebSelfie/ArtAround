@@ -1,5 +1,5 @@
-import { LoginForm } from '@/components/auth/LoginForm'
-import { getSession } from '@/lib/session'
+import { LoginForm } from '@/features/auth/components/LoginForm'
+import { getSession } from '@/features/auth/lib/session'
 import type { Route } from 'next'
 import { redirect } from 'next/navigation'
 import { Suspense } from 'react'

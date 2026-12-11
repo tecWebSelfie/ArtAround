@@ -1,8 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PayloadRequest, WorkflowHandler } from 'payload'
-import { artworkById, commonsImageUrl, findArtwork, workPreview } from '@/lib/wikidata-artwork'
-import { lookUpWikidataWork } from '@/components/pascal/actions'
-import { withWikidataReference } from '@/lib/model-reference'
+import {
+  artworkById,
+  commonsImageUrl,
+  findArtwork,
+  workPreview,
+} from '@/features/subjects/lib/wikidata-artwork'
+import { lookUpWikidataWork } from '@/features/object-models/actions'
+import { withWikidataReference } from '@/features/object-models/lib/model-reference'
 import { generateObjectModelWorkflow } from '@/jobs/generateObjectModelWorkflow'
 
 const mint = vi.hoisted(() => ({
@@ -12,13 +17,13 @@ const mint = vi.hoisted(() => ({
   getUsage: vi.fn(),
   estimatePricing: vi.fn(),
 }))
-vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
-vi.mock('@/lib/pascal/mint/client', () => mint)
+vi.mock('@/features/object-models/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/client', () => mint)
 // The object's photo file, as Payload serves it.
 const photo = vi.hoisted(() => ({ objectThumbnailFile: vi.fn() }))
-vi.mock('@/lib/object-thumbnail', () => photo)
+vi.mock('@/features/objects/lib/object-thumbnail', () => photo)
 const session = vi.hoisted(() => ({ getSession: vi.fn() }))
-vi.mock('@/lib/session', () => session)
+vi.mock('@/features/auth/lib/session', () => session)
 
 // A recorded slice of Wikidata: the painting, a film and an actress that
 // share its name, and two paintings with the same generic title.

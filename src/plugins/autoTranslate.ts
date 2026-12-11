@@ -1,5 +1,11 @@
+/**
+ * AI translation: wrapper over the pinned `@focus-reactive/payload-plugin-translator`
+ * that mounts the `/:id/localized` read endpoint on the registered collections.
+ * Only collections listed in `payload.config.ts` are translated. See docs/ai-translation.md.
+ */
+
 import type { CollectionConfig, CollectionSlug, Config, Endpoint, PayloadHandler } from 'payload'
-import { TEXT_MODEL } from '@/lib/ai-models'
+import { TEXT_MODEL } from '@/features/ai/lib/ai-models'
 import OpenAI from 'openai'
 import {
   collectionLevel,
@@ -10,7 +16,7 @@ import {
   translatorPlugin,
 } from '@focus-reactive/payload-plugin-translator'
 import { localizedReadEndpoint } from '@/endpoints/localized'
-import { languageName, type LocalizedSlug } from '@/lib/localized'
+import { languageName, type LocalizedSlug } from '@/features/translation/lib/localized'
 
 /**
  * Demo wrapper around `@focus-reactive/payload-plugin-translator` (exact pin
@@ -81,7 +87,7 @@ export function autoTranslatePlugin({
             baseURL: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
             apiKey: process.env.GROQ_API_KEY || '',
           }),
-          // The same model as the AI routes (src/lib/ai-models.ts).
+          // The same model as the AI routes (src/features/ai/lib/ai-models.ts).
           model: TEXT_MODEL,
           sampling: { temperature: 0 },
           // json_schema has per-model property ceilings; json_object is safer
@@ -109,7 +115,7 @@ export function autoTranslatePlugin({
       // 50 documents at once every minute, exhausted it and made "Shorter" and
       // the voice assistant fail). The text a visitor is reading does not wait
       // for this schedule: `requestTranslations(..., { urgent: true })` runs
-      // its job at once (src/lib/localized.ts).
+      // its job at once (src/features/translation/lib/localized.ts).
       // `TRANSLATION_JOBS_PER_RUN` raises the pace where the provider's quota
       // allows it (a paid tier, or a bulk "translate all" from the admin
       // panel, which at one per run takes about 50 minutes for 300 documents).

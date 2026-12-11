@@ -4,7 +4,7 @@ import { BASE, call, Sandbox } from './helpers'
 /**
  * Nightly QA 2026-11-24, flow search/stale rows (area E).
  *
- * `searchSyncAfterChange` (src/lib/search/sync.ts) runs in each save's
+ * `searchSyncAfterChange` (src/features/search/lib/sync.ts) runs in each save's
  * `afterChange` and upserts or deletes the row with no ordering between
  * saves. When an author's client sends several visibility PATCHes at once
  * (a double click, two tabs, a retry), the hooks finish in any order and the

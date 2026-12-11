@@ -1,6 +1,30 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "tags": [
-    "-lintignore"
-  ]
+  "tags": ["-lintignore"],
+  "entry": ["scripts/*.{ts,mjs}", "src/scripts/*.ts", "src/seed.ts", "i18next.config.ts"],
+  "ignore": [
+    "my-agent/**",
+    ".agents/**",
+    ".claude/**",
+    "src/components/agents-ui/**",
+    "src/hooks/agents-ui/**",
+    "src/mocks/**",
+    "src/features/tour-navigation/lib/navmesh.ts"
+  ],
+  "ignoreDependencies": [
+    "@dnd-kit/dom",
+    "@livekit/components-styles",
+    "three-mesh-bvh",
+    "@types/howler",
+    "@hey-api/client-next",
+    "@payloadcms/plugin-redirects",
+    "leaflet",
+    "@geoman-io/leaflet-geoman-free",
+    "mantine-map"
+  ],
+  "ignoreBinaries": ["lk", "dockerd"],
+  "ignoreIssues": {
+    "src/components/ui/**": ["exports", "types"],
+    "src/features/object-models/mint/client/**": ["exports", "types", "duplicates"]
+  }
 }

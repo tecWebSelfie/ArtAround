@@ -1,3 +1,9 @@
+/**
+ * Storybook/test fixtures: builds a realistic Pascal museum map (rooms, doors, works,
+ * services, entrances). Used by `museum.mock.ts`, and so by the base seed, and by
+ * the navigation/door int specs.
+ */
+
 import {
   BlockNode,
   BuildingNode,
@@ -14,8 +20,8 @@ import {
   type AnyNodeId,
   type ParsedBuildJson,
 } from '@pascal-app/core'
-import { ExitEntranceNode as MuseumExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
-import { ServiceNode, type ServiceType } from '@/lib/pascal/museum-plugin/ServiceNode'
+import { ExitEntranceNode as MuseumExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
+import { ServiceNode, type ServiceType } from '@/features/map-editor/museum-plugin/service-node'
 
 type Point = [number, number]
 
@@ -102,7 +108,7 @@ export function createRealisticMuseumMap(
   /**
    * A passage: a leafless `opening`, or a door stored `open` or `closed`.
    * The stored state is what the app shows and routes by (a closed door is
-   * an obstacle: src/lib/pascal/doors.ts), so the doors visitors walk
+   * an obstacle: src/features/tour-navigation/lib/doors.ts), so the doors visitors walk
    * through are stored open, with their leaves swung back (`swingAngle`
    * 90°, what Pascal's editor sets when it opens a hinged door).
    */

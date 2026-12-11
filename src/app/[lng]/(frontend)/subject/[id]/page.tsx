@@ -1,21 +1,21 @@
 import { getT } from '@/i18n.server'
 import { commonsFilePage, commonsPictureSrc } from '@/lib/commons'
-import { filterPopulated, isPopulated } from '@/lib/isPopulated'
-import { normalizeLocale } from '@/lib/localized'
+import { filterPopulated, isPopulated } from '@/lib/is-populated'
+import { normalizeLocale } from '@/features/translation/lib/localized'
 import { PICTURE_SELECT, pictureSrc } from '@/lib/picture'
-import { scopedSearchHref } from '@/lib/search-url'
-import { asViewer, getSession } from '@/lib/session'
+import { scopedSearchHref } from '@/features/search/lib/search-url'
+import { asViewer, getSession } from '@/features/auth/lib/session'
 import type { Content, ContentImage } from '@/payload-types'
 import type { Metadata, Route } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { SubjectLayout, type SubjectView } from './SubjectLayout'
+import { SubjectLayout, type SubjectView } from '@/features/subjects/components/SubjectLayout'
 
 /**
  * The subject with its contents' titles, read once per request (React
  * `cache`) for the page and its metadata. As the visitor: a private content
  * about the subject stays hidden from everyone but its author and group
- * guests (`src/lib/visibility.ts`). Null when there is no such subject.
+ * guests (`src/features/permissions/lib/visibility.ts`). Null when there is no such subject.
  */
 const readSubject = cache(async (id: string, lng: string) => {
   const [{ payload }, viewer] = await Promise.all([getSession(), asViewer()])

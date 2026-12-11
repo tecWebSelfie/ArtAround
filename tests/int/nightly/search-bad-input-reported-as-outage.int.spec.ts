@@ -6,7 +6,7 @@ import { BASE } from './helpers'
  *
  * Typesense rejects some visitor input with a 400 (`q` longer than 4000
  * characters, a `page` that is not an unsigned integer such as `1.5` or
- * `1e20`). `searchItems` (src/lib/search/query.ts) lets it through and every
+ * `1e20`). `searchItems` (src/features/search/lib/query.ts) lets it through and every
  * caller treats ANY Typesense error as an outage: `/api/navigator-search`
  * answers 500 "Search is unavailable.", and `/search/{tours,contents,objects}`
  * and the marketplace render the "Search is not reachable right now" alert

@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { asViewer } from '@/lib/session'
-import { tourMuseumId } from '@/lib/tour-navigation'
-import { getNavigationTour } from '../../data'
-import { TranslationPending } from '@/components/TranslationPending'
-import { normalizeLocale, requestTourTranslations } from '@/lib/localized'
+import { asViewer } from '@/features/auth/lib/session'
+import { tourMuseumId } from '@/features/tour-navigation/lib/tour-navigation'
+import { getNavigationTour } from '@/features/tour-navigation/lib/data'
+import { TranslationPending } from '@/features/translation/components/TranslationPending'
+import { normalizeLocale, requestTourTranslations } from '@/features/translation/lib/localized'
 import config from '@/payload.config'
 import { getPayload } from 'payload'
-import { getTourStartAccess } from '@/lib/tour-start-access'
+import { getTourStartAccess } from '@/features/tour-navigation/lib/tour-start-access'
 
 /**
  * The tab names the tour, in the visitor's language as the start page shows

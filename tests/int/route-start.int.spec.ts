@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { must } from '@/lib/must'
-import { routeStart } from '@/lib/route-start'
+import { routeStart } from '@/features/tour-navigation/lib/route-start'
 
 /**
- * Regression specs for the map's route start (src/lib/route-start.ts). The
+ * Regression specs for the map's route start (src/features/tour-navigation/lib/route-start.ts). The
  * map used to draw "You" at an entrance it had only guessed, even in a free
  * visit with no destination, while the directions strip asked "Where are
  * you?": the scene asserted a position the visitor never gave.

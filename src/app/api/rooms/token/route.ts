@@ -1,7 +1,17 @@
-import { GroupName, HOST_IDENTITY, ROOM_CODE_PATTERN } from '@/lib/group'
-import { findGroupRoom, groupToken, isHostKey } from '@/lib/group-room'
+/**
+ * `POST /api/rooms/token`: LiveKit token for a group room (host via `X-Host-Key`,
+ * guest via a hashed `X-Guest-Id`) and sets the group cookie. Feature: Group
+ * tours (docs/group-tours.md), used by `GroupConnection` as a `TokenSource`.
+ */
+
+import { GroupName, HOST_IDENTITY, ROOM_CODE_PATTERN } from '@/features/group-tours/lib/group'
+import { findGroupRoom, groupToken, isHostKey } from '@/features/group-tours/lib/group-room'
 import { allowRequest } from '@/lib/rate-limit'
-import { GROUP_TOUR_COOKIE, GROUP_TOUR_TOKEN_HOURS, signGroupTourToken } from '@/lib/visibility'
+import {
+  GROUP_TOUR_COOKIE,
+  GROUP_TOUR_TOKEN_HOURS,
+  signGroupTourToken,
+} from '@/features/permissions/lib/visibility'
 import { NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
@@ -19,7 +29,7 @@ import { z } from 'zod'
  * another device that reads it cannot ask for a token with it and take the
  * guest's place (N3).
  *
- * Joining also sets the group cookie (`src/lib/visibility.ts`): a signed,
+ * Joining also sets the group cookie (`src/features/permissions/lib/visibility.ts`): a signed,
  * short-lived token naming the room's tour, so the guests — who have no
  * account — can read a private class visit and its private contents.
  */

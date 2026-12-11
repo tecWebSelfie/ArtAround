@@ -1,12 +1,15 @@
-import { TranslationNotice } from '@/components/TranslationNotice'
-import { ContentExpansion } from '@/components/expansion/ContentExpansion'
-import { ContentVersion } from '@/components/expansion/ContentVersion'
-import { ContentDetailsModalContent } from '@/components/mantine/ContentDetailsModal'
-import { ContentUnlock } from '@/components/payments/ContentUnlock'
-import { contentObjectId, museumNavigationPath } from '@/lib/tour-navigation'
-import { getNavigationDocument } from '../../../data'
-import { NavigationObjectActions } from '../../../NavigationObjectActions'
-import { NavigationModal } from '../../../NavigationModal'
+import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
+import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
+import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
+import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
+import { ContentUnlock } from '@/features/checkout/components/ContentUnlock'
+import {
+  contentObjectId,
+  museumNavigationPath,
+} from '@/features/tour-navigation/lib/tour-navigation'
+import { getNavigationDocument } from '@/features/tour-navigation/lib/data'
+import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
+import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
 
 /**
  * A content over the free map (also the target of the detail pages' "Find it

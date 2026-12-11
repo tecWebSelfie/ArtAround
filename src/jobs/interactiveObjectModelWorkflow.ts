@@ -1,16 +1,26 @@
-import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { INTERACTIVE_MODEL_QUEUE } from '@/lib/model-generation'
-import { whileCreditsLast } from '@/lib/mint/out-of-credits'
+/**
+ * Object 3D models: the workflows behind the curator's reviewable flow
+ * (`interactiveObjectModel` preview/revise, `finalizeObjectModel`) and the Mint-free
+ * `flatArtworkModel` for paintings. Server-only; registered in `payload.config.ts`.
+ * See docs/interactive-object-models.md.
+ */
+
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
+import { INTERACTIVE_MODEL_QUEUE } from '@/features/object-models/lib/model-generation'
+import { whileCreditsLast } from '@/features/object-models/mint/out-of-credits'
 import {
   approveOperation,
   getOperation,
   resumeOperation,
   reviseOperation,
-} from '@/lib/pascal/mint/client'
-import { zGenerateModelBody, zReviseOperationBody } from '@/lib/pascal/mint/client/zod.gen'
-import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
-import { withWikidataReference } from '@/lib/model-reference'
-import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
+} from '@/features/object-models/mint/client'
+import {
+  zGenerateModelBody,
+  zReviseOperationBody,
+} from '@/features/object-models/mint/client/zod.gen'
+import { payloadMintJSONField } from '@/features/object-models/lib/payload-mint-json-field'
+import { withWikidataReference } from '@/features/object-models/lib/model-reference'
+import { flatArtworkOf, saveFlatArtworkModel } from '@/features/object-models/lib/flat-artwork'
 import type { Field, WorkflowConfig } from 'payload'
 
 const identityFields: Field[] = [
@@ -156,7 +166,7 @@ export const finalizeObjectModelWorkflow: WorkflowConfig<'finalizeObjectModel'> 
 
 /**
  * A flat work's model (a painting, a fresco…), built from its Wikidata
- * picture instead of by Mint (`src/lib/flat-artwork.ts`): the start command
+ * picture instead of by Mint (`src/features/object-models/lib/flat-artwork.ts`): the start command
  * queues it for an object whose work is flat. Nothing to review, so it
  * ends with the saved model, like `finalizeObjectModel` (`isFinalModelJob`).
  */

@@ -1,7 +1,17 @@
+/**
+ * Next proxy (middleware): 404 for URLs with broken percent escapes, i18n language
+ * redirects, and museum mode for printed QR codes (`?museum=<id>` becomes the
+ * `aa-museum` cookie and is dropped). API routes only get the escape check.
+ */
+
 import { createProxy } from 'next-i18next/proxy'
 import { NextResponse, type NextRequest } from 'next/server'
 import i18nConfig from '../i18n.config'
-import { MUSEUM_COOKIE_OPTIONS, MUSEUM_MODE_COOKIE, OBJECT_ID } from './lib/museum-cookie'
+import {
+  MUSEUM_COOKIE_OPTIONS,
+  MUSEUM_MODE_COOKIE,
+  OBJECT_ID,
+} from './features/museums/lib/museum-cookie'
 
 // Language detection & routing (next-i18next `createProxy`, see
 // https://github.com/i18next/next-i18next): bare URLs (/navigator,
@@ -11,7 +21,7 @@ import { MUSEUM_COOKIE_OPTIONS, MUSEUM_MODE_COOKIE, OBJECT_ID } from './lib/muse
 const i18nProxy = createProxy(i18nConfig)
 
 /**
- * The pages a printed code opens (`printedCodeUrl`, `src/lib/qr-museum.ts`):
+ * The pages a printed code opens (`printedCodeUrl`, `src/features/qr/lib/qr-museum.ts`):
  * a tour, a work, a content or a museum's page, language-free or already
  * localized. Other
  * pages carry their own `?museum=` (the tour editor's `/tour/new?museum=`,

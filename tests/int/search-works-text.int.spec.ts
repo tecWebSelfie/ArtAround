@@ -3,7 +3,7 @@ import { ItemNode, LevelNode } from '@pascal-app/core'
 import { createMuseumMap } from '@/mocks/museum.mock'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
-import { buildSearchDocument } from '@/lib/search/documents'
+import { buildSearchDocument } from '@/features/search/lib/documents'
 import { requireMongoDB } from '../helpers/mongodb'
 
 /**

@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
-import { TourNavigationShell } from './TourNavigationShell'
-import { getMuseumNavigationTours, getNavigationCatalog, getNavigationMuseum } from './data'
+import { TourNavigationShell } from '@/features/tour-navigation/components/TourNavigationShell'
+import {
+  getMuseumNavigationTours,
+  getNavigationCatalog,
+  getNavigationMuseum,
+} from '@/features/tour-navigation/lib/data'
 
 /**
  * The museum's navigation: ONE persistent map shell for free navigation

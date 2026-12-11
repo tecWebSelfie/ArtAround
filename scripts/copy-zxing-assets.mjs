@@ -3,7 +3,7 @@
 // BarcodeDetector, so @yudiel/react-qr-scanner falls back to barcode-detector's
 // ZXing ponyfill, which otherwise fetches this file from a public CDN the first
 // time a visitor scans: slow or unreachable on museum Wi-Fi, and in e2e runs.
-// `QrScanner` (src/components/Scanner.tsx) points the ponyfill here. Runs on
+// `QrScanner` (src/features/qr/components/Scanner.tsx) points the ponyfill here. Runs on
 // `postinstall`; the output is generated, so public/zxing is gitignored.
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'

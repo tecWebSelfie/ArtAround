@@ -1,3 +1,10 @@
+/**
+ * Base seed (`payload run src/seed.ts`, the `seed` bin of `payload.config.ts`): RBAC roles,
+ * demo museums, catalog, tours, accounts and purchases, idempotent by natural keys.
+ * Bundled into `standalone-seed.mjs` by `scripts/build-standalone-scripts.mjs` and run by the
+ * deploy boot (docs/standalone-deploy.md), so it must not need `tsx` or a shell.
+ */
+
 import {
   MUSEUM_FUNCTION_CURATOR,
   MUSEUM_FUNCTION_DIRECTOR,
@@ -8,7 +15,7 @@ import { getPayload } from 'payload'
 import { mockMuseumFull } from './mocks/museum.mock'
 import { PROJECT_ACCOUNTS } from './seed-accounts'
 import { must } from '@/lib/must'
-import { placeableObjectAsset } from '@/lib/pascal/object-assets'
+import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { seedCatalog } from '../scripts/seed-catalog'
 import { seedMuseumCategories } from '../scripts/seed-categories'
 import { unsetStaleJoinValues } from '../scripts/seed-legacy-data'

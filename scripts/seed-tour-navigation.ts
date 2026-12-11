@@ -9,7 +9,7 @@ import { generateSoloNavMesh } from 'navcat/blocks'
 import { getPositionsAndIndices } from 'navcat/three'
 import { Mesh, PlaneGeometry } from 'three'
 import { createMuseumMap } from '../src/mocks/museum.mock'
-import { museumNavMeshOptions } from '../src/lib/pascal/navmesh-options'
+import { museumNavMeshOptions } from '../src/features/tour-navigation/lib/navmesh-options'
 
 loadEnv({ path: ['.env.local', '.env'] })
 

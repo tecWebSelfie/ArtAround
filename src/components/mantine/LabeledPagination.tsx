@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Shared UI: accessible Mantine Pagination, used only by the search pages
+ * (`features/search/components/SearchShell.tsx`, docs/search.md).
+ */
+
 import { Pagination, type PaginationProps } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 

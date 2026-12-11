@@ -20,7 +20,7 @@
 # (.github/workflows/visual.yml): nightly and on demand, never per PR.
 #
 # AI: pull requests run on the AI SDK's mock models (AI_MOCK=true,
-# src/lib/ai-models.ts), so they need no keys and get the same answers every
+# src/features/ai/lib/ai-models.ts), so they need no keys and get the same answers every
 # time. "Run workflow" with "real AI" checked calls Groq and Fish Audio for
 # real; that needs the repository secrets GROQ_API_KEY and FISH_API_KEY
 # (Settings → Secrets and variables → Actions).

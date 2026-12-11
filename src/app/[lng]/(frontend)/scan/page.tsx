@@ -3,8 +3,8 @@ import { Suspense } from 'react'
 
 import { getT } from '@/i18n.server'
 
-import { QrScanPage } from './QrScanPage'
-import classes from './scan.module.css'
+import { QrScanPage } from '@/features/qr/components/QrScanPage'
+import classes from '@/features/qr/components/scan.module.css'
 
 /**
  * The navigator home's "Scan a tour QR code": the same scanner as inside a

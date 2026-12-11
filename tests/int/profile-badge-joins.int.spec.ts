@@ -10,19 +10,19 @@ import type { Field, JoinField } from 'payload'
  */
 const { Users } = await import('@/collections/Users')
 
+/** The fields nested inside a field: a tab's fields, or a row's, group's or array's own. */
+function childFields(field: Field): Field[] {
+  if (field.type === 'tabs') return field.tabs.flatMap((tab) => tab.fields)
+  return 'fields' in field && Array.isArray(field.fields) ? field.fields : []
+}
+
 /** The named field, searched through tabs, rows and collapsibles. */
 function findField(fields: Field[], name: string): Field | undefined {
+  const own = fields.find((field) => 'name' in field && field.name === name)
+  if (own) return own
   for (const field of fields) {
-    if ('name' in field && field.name === name) return field
-    if (field.type === 'tabs') {
-      for (const tab of field.tabs) {
-        const found = findField(tab.fields, name)
-        if (found) return found
-      }
-    } else if ('fields' in field && Array.isArray(field.fields)) {
-      const found = findField(field.fields, name)
-      if (found) return found
-    }
+    const found = findField(childFields(field), name)
+    if (found) return found
   }
   return undefined
 }

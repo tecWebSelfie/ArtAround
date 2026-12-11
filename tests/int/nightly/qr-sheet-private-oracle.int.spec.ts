@@ -5,7 +5,7 @@ import { BASE, call, Sandbox } from './helpers'
  * Nightly QA 2026-11-27, flow 4 (QR sheet).
  *
  * `/api/qr-sheet` (src/app/api/qr-sheet/route.ts) resolves the museums of the
- * item with `itemMuseums` (src/lib/qr-museum.ts), which reads the tour or the
+ * item with `itemMuseums` (src/features/qr/lib/qr-museum.ts), which reads the tour or the
  * content with the Local API and NO `overrideAccess: false`/user. For
  * `format=svg|png` nothing else reads the document, so a director of any
  * museum that shows the item (anybody can create a museum and place any

@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest'
-import { optionKey } from '@/lib/quiz-core'
+import { optionKey } from '@/features/quiz/lib/quiz-core'
 import { BASE, call, Sandbox, type Account } from './helpers'
 
 /**
  * Nightly QA 2026-11-18, flow C1 (area C: tour quiz).
  *
- * `getTourQuizForResult` (src/lib/quiz.server.ts) reads the tour with the
+ * `getTourQuizForResult` (src/features/quiz/lib/quiz.server.ts) reads the tour with the
  * Local API and no `overrideAccess: false`/user, and neither the quiz page nor
  * the Server Functions of `tour/[id]/quiz/actions.ts` check that the visitor
  * may read the tour ("quiz links are public"). So a PRIVATE tour, which

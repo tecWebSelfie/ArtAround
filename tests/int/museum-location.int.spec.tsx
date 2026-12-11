@@ -10,7 +10,7 @@ import {
   isMuseumPoint,
   museumLocationFromPlace,
   museumPointFromFields,
-} from '@/lib/museum-location'
+} from '@/features/museums/lib/museum-location'
 import { MUSEUM_PHOTON_RESPONSE, MUSEUM_FULL_ADDRESS } from '@/mocks/museum-location.mock'
 
 // Exercise the installed, patched hook against MSW rather than recreating its data/state logic.

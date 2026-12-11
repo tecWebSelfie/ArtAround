@@ -1,6 +1,13 @@
+/**
+ * Hardening plugin: installs on every collection the guards against hostile REST input
+ * (object-only bodies, field value types, server-owned fields), so a new collection
+ * can't forget them. Registered last in `payload.config.ts`.
+ */
+
 import { APIError, type CollectionBeforeOperationHook, type Config } from 'payload'
 
 import { isSuperAdmin } from '@/access/museumRoles'
+import { operationOf } from '@/hooks/operationOf'
 import { serverOwnedFields } from '@/hooks/serverOwnedFields'
 import { wrongTypedField } from '@/lib/field-value-types'
 
@@ -18,8 +25,9 @@ const WRITES = new Set(['create', 'update', 'updateByID'])
  * RBAC plugin's field hooks, which read and assign properties on it and threw
  * a bare 500, anonymous sign-up included (N20). It is a client error.
  */
-const objectBodyOnly: CollectionBeforeOperationHook = ({ args, operation }) => {
-  if (!WRITES.has(operation)) return args
+const objectBodyOnly: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args } = hookArgs
+  if (!WRITES.has(operationOf(hookArgs))) return args
   const data = (args as { data?: unknown }).data
   if (data !== undefined && (data === null || typeof data !== 'object' || Array.isArray(data))) {
     throw new APIError('The request body must be an object.', 400)
@@ -33,8 +41,9 @@ const objectBodyOnly: CollectionBeforeOperationHook = ({ args, operation }) => {
  * 500 (N13, N80): it is a 400 naming the field. REST and GraphQL writes only;
  * the app's own Local API writes are trusted.
  */
-const typedValuesOnly: CollectionBeforeOperationHook = ({ args, collection, operation, req }) => {
-  if (!WRITES.has(operation) || req.payloadAPI === 'local') return args
+const typedValuesOnly: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args, collection, req } = hookArgs
+  if (!WRITES.has(operationOf(hookArgs)) || req.payloadAPI === 'local') return args
   const field = wrongTypedField(collection.fields, (args as { data?: unknown }).data)
   if (field) throw new APIError(`The value of ${field} has the wrong type.`, 400, null, true)
   return args
@@ -47,8 +56,9 @@ const typedValuesOnly: CollectionBeforeOperationHook = ({ args, collection, oper
  * anyone could repeat it. Only super admins may ask for it over REST/GraphQL;
  * the app's own Local API reads (e.g. tour-stop-cleanup) are unaffected.
  */
-const localeAllForSuperAdmins: CollectionBeforeOperationHook = ({ args, operation, req }) => {
-  if (operation !== 'read' || req.payloadAPI === 'local') return args
+const localeAllForSuperAdmins: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args, req } = hookArgs
+  if (operationOf(hookArgs) !== 'read' || req.payloadAPI === 'local') return args
   const requested = (req.query as { locale?: unknown } | undefined)?.locale
   if (requested === 'all' && !isSuperAdmin(req)) {
     throw new APIError('locale=all is not available.', 400)

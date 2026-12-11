@@ -1,4 +1,11 @@
-import { LISTED_TOURS } from '@/lib/visibility'
+/**
+ * Payload collections `users` (the auth collection), `user-museum-memberships` (a
+ * user's one role per museum) and `usersPropics`. Holds sign-up hardening and session
+ * invalidation on password change. Features: Auth, Profile, Permissions
+ * (docs/permissions-and-editing.md).
+ */
+
+import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   anyone,
   asId,
@@ -16,8 +23,8 @@ import {
   type MuseumRole,
 } from '@/fields/MuseumFunction'
 import { User as UserType } from '@/payload-types'
-import { anonymiseAttemptsOfDeletedUser } from '@/lib/quiz-ownership'
-import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
+import { anonymiseAttemptsOfDeletedUser } from '@/features/quiz/lib/quiz-ownership'
+import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/lib/sync'
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import { allowSignIn } from '@/lib/rate-limit'
 import type {
@@ -36,10 +43,10 @@ import type {
 } from 'payload'
 import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } from 'payload'
 
+import { operationOf } from '@/hooks/operationOf'
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
 
-export const USERS_COLLECTION_SLUG = 'users'
-export const TOURS_COLLECTION_SLUG = 'tours'
+const USERS_COLLECTION_SLUG = 'users'
 
 interface WithNameFields extends TypeWithID {
   firstName: string
@@ -131,8 +138,9 @@ const protectPrivilegedFields: CollectionBeforeChangeHook = ({ data, req, origin
 }
 
 /** Sign-in attempts per client IP (`allowSignIn`), 429 past the budget. */
-const limitSignIns: CollectionBeforeOperationHook = ({ args, operation, req }) => {
-  if (operation === 'login' && !allowSignIn(req)) {
+const limitSignIns: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args, req } = hookArgs
+  if (operationOf(hookArgs) === 'login' && !allowSignIn(req)) {
     throw new APIError('Too many sign-in attempts. Try again in a minute.', 429, null, true)
   }
   return args
@@ -279,7 +287,7 @@ export const Users: CollectionConfig = {
       // Two levels, as `authoredTours`: the profile's content carousel needs
       // each content's own pictures populated (a join's default is 1, bare
       // ids). The works it talks about are filled in by the page
-      // (`withContentObjects`, src/lib/stop-objects.ts).
+      // (`withContentObjects`, src/features/tour-navigation/lib/stop-objects.ts).
       maxDepth: 2,
     },
     {
@@ -293,7 +301,7 @@ export const Users: CollectionConfig = {
       where: LISTED_TOURS,
       // Two levels, as `museums.tours`: the profile's tour deck needs each
       // tour's cover populated (a join's default is 1, bare ids). The page
-      // narrows the tours to `TOUR_CARD_POPULATE` (src/lib/tour-summary.ts).
+      // narrows the tours to `TOUR_CARD_POPULATE` (src/features/tours/lib/tour-summary.ts).
       maxDepth: 2,
     },
     {

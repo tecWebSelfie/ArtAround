@@ -23,7 +23,7 @@ const state = vi.hoisted(() => ({
   systemPrompts: [] as string[],
 }))
 
-vi.mock('@/lib/ai-models', () => ({
+vi.mock('@/features/ai/lib/ai-models', () => ({
   transcriptionModel: async () =>
     new MockTranscriptionModelV4({
       doGenerate: async () => ({

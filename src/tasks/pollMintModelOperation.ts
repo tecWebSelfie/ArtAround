@@ -1,8 +1,13 @@
-import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { outOfCredits } from '@/lib/mint/out-of-credits'
-import { getOperation } from '@/lib/pascal/mint/client'
-import { zModelGenerationOperation } from '@/lib/pascal/mint/client/zod.gen'
-import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
+/**
+ * Object 3D models, step 3 of `generateObjectModel`: bounded polling of a Mint
+ * operation inside one job. Registered in `payload.config.ts`.
+ */
+
+import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
+import { outOfCredits } from '@/features/object-models/mint/out-of-credits'
+import { getOperation } from '@/features/object-models/mint/client'
+import { zModelGenerationOperation } from '@/features/object-models/mint/client/zod.gen'
+import { payloadMintJSONField } from '@/features/object-models/lib/payload-mint-json-field'
 import type { TaskConfig } from 'payload'
 
 /** Async waiting occupies one job, without creating a job per polling tick. */

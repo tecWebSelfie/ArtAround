@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import sharp from 'sharp'
-import { buildFlatArtworkModel } from '@/lib/flat-artwork-model'
-import { flatArtworkOf } from '@/lib/flat-artwork'
-import { recordedWikidataFetch } from '@/lib/wikidata'
-import { workPreview } from '@/lib/wikidata-artwork'
-import { objectAsset, upgradeDefaultModelNode } from '@/lib/pascal/object-assets'
+import { buildFlatArtworkModel } from '@/features/object-models/lib/flat-artwork-model'
+import { flatArtworkOf } from '@/features/object-models/lib/flat-artwork'
+import { recordedWikidataFetch } from '@/features/subjects/lib/wikidata'
+import { workPreview } from '@/features/subjects/lib/wikidata-artwork'
+import { objectAsset, upgradeDefaultModelNode } from '@/features/object-models/lib/object-assets'
 import { createObject } from '@/mocks/object.mock'
 
 /**
  * Flat works (a painting, a fresco…) get a model built from their own
- * picture (`src/lib/flat-artwork*.ts`), hung on a wall by Pascal
+ * picture (`src/features/object-models/lib/flat-artwork*.ts`), hung on a wall by Pascal
  * (`objectAsset`). The workflows using it: automaticModelGenerationFlow and
  * objectModelEndpoints.
  */
@@ -260,7 +260,7 @@ describe('flat work on the map', () => {
 // cold import took over Vitest's 5 s on CI.
 describe('model jobs the requester may read', { timeout: 60_000 }, () => {
   it('include every model workflow, the flat work’s too', async () => {
-    const { MODEL_WORKFLOWS } = await import('@/lib/model-generation')
+    const { MODEL_WORKFLOWS } = await import('@/features/object-models/lib/model-generation')
     const jobs = (await (await import('@/payload.config')).default).collections.find(
       (collection) => collection.slug === 'payload-jobs',
     )!

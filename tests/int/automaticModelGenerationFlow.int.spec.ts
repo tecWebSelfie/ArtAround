@@ -6,9 +6,9 @@ import { requireMongoDB } from '../helpers/mongodb'
 import sharp from 'sharp'
 import { ItemNode, LevelNode } from '@pascal-app/core'
 import { createMuseumMap } from '@/mocks/museum.mock'
-import { objectAsset } from '@/lib/pascal/object-assets'
-import { mintPrompt } from '@/lib/model-generation'
-import { buildFlatArtworkModel } from '@/lib/flat-artwork-model'
+import { objectAsset } from '@/features/object-models/lib/object-assets'
+import { mintPrompt } from '@/features/object-models/lib/model-generation'
+import { buildFlatArtworkModel } from '@/features/object-models/lib/flat-artwork-model'
 
 const CM = 'http://www.wikidata.org/entity/Q174728'
 
@@ -26,8 +26,8 @@ const mint = vi.hoisted(() => ({
   uploadReferenceImage: vi.fn(),
   getOperation: vi.fn(),
 }))
-vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
-vi.mock('@/lib/pascal/mint/client', async (original) => ({
+vi.mock('@/features/object-models/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/client', async (original) => ({
   ...(await original<object>()),
   ...mint,
 }))

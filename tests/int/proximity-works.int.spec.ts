@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nearbyWorks } from '@/lib/proximity-works'
+import { nearbyWorks } from '@/features/tour-navigation/lib/proximity-works'
 
 // The visitor sees only nearby, facing works; an existing suggestion survives
 // small GPS/heading fluctuations, but never follows them across the museum.

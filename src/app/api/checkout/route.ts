@@ -1,10 +1,17 @@
+/**
+ * `POST /api/checkout`: starts a Stripe Checkout session for a content or a
+ * tour's locked contents. Feature: Checkout, called by
+ * `features/checkout/hooks/use-checkout.ts`. Price and unlocks are computed
+ * server-side (`checkout-quote.ts`), never taken from the body.
+ */
+
 import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload, NotFound } from 'payload'
 
-import { quoteCheckout } from '@/lib/checkout-quote'
-import { isPurchasable } from '@/lib/entitlements'
-import { getStripe } from '@/lib/stripe'
+import { quoteCheckout } from '@/features/checkout/lib/checkout-quote'
+import { isPurchasable } from '@/features/checkout/lib/entitlements'
+import { getStripe } from '@/features/checkout/lib/stripe'
 import type { User } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'

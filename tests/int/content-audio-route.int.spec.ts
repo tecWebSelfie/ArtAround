@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { audioTextHash, contentAudioText, contentAudioWhere } from '@/lib/content-audio'
+import {
+  audioTextHash,
+  contentAudioText,
+  contentAudioWhere,
+} from '@/features/contents/lib/content-audio'
 import { mockBody } from '@/mocks/content.mock'
 
 /** The actual audio route checks the base entitlement before resolving a saved personal version. */
@@ -12,7 +16,7 @@ const api = vi.hoisted(() => ({
   queue: vi.fn(),
   delete: vi.fn(),
 }))
-vi.mock('@/lib/session', () => ({
+vi.mock('@/features/auth/lib/session', () => ({
   asViewer: async () => ({ user: null, overrideAccess: false }),
   getSession: async () => ({
     payload: {

@@ -4,10 +4,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { useState } from 'react'
-import { GroupProvider, useGroup, useJoinGroup } from '@/components/group/GroupProvider'
+import {
+  GroupProvider,
+  useGroup,
+  useJoinGroup,
+} from '@/features/group-tours/components/GroupProvider'
 
 // The LiveKit transport is a boundary; membership, end and HTTP handling remain real.
-vi.mock('@/components/group/GroupConnection', () => ({ default: () => null }))
+vi.mock('@/features/group-tours/components/GroupConnection', () => ({ default: () => null }))
 const server = setupServer()
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
 afterAll(() => server.close())

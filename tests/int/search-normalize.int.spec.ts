@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeSearchInput } from '@/lib/search/query'
+import { normalizeSearchInput } from '@/features/search/lib/query'
 
 describe('normalizeSearchInput', () => {
   it('never cuts a surrogate pair in half', () => {

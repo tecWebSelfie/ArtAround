@@ -1,3 +1,8 @@
+/**
+ * Storybook play helper: asserts a detail page's back row is followed by
+ * `BACK_ROW_GAP` (src/theme.ts) of space. Used by the museum and tour page stories.
+ */
+
 import { BACK_ROW_GAP } from '@/theme'
 import { expect, within } from 'storybook/test'
 

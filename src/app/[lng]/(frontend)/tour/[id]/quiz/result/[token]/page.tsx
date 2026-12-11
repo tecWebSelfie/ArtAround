@@ -5,16 +5,16 @@ import {
   SCORE_BANDS,
   betterThanPercent,
   scoreBand,
-} from '@/lib/quiz-core'
+} from '@/features/quiz/lib/quiz-core'
 import {
   countLowerAttempts,
   getAttemptQuestions,
   getQuizStats,
   getTourQuizForResult,
-} from '@/lib/quiz.server'
+} from '@/features/quiz/lib/quiz.server'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
-import { QuizResult, type QuizReviewItem } from './QuizResult'
+import { QuizResult, type QuizReviewItem } from '@/features/quiz/components/QuizResult'
 
 /**
  * Result of one attempt, addressed by its unguessable token so it can be

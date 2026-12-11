@@ -6,7 +6,7 @@ import { requireTourFixture } from '../../helpers/tour-fixture'
  * Nightly QA 2026-11-26, group tours (b): a guest follows the host's `path`
  * attribute WITHOUT checking it belongs to the group's tour.
  *
- * `GroupSync` (src/components/group/GroupConnection.tsx) calls
+ * `GroupSync` (src/features/group-tours/components/GroupConnection.tsx) calls
  * `router.replace(followHref(host.path, ...))` for any `path` the participant
  * `host` publishes. The host side only publishes locations that pass
  * `isTourLocation`, but the guest side never re-checks, and anyone can open a

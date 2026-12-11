@@ -4,7 +4,7 @@ import { MantineProvider } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/mocks/i18n'
-import { ShareButton } from '@/components/ShareButton'
+import { ShareButton } from '@/features/qr/components/ShareButton'
 
 /**
  * The page's share action (`ShareButton`, formerly the QR-only dialog): the

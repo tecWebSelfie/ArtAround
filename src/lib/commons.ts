@@ -1,3 +1,9 @@
+/**
+ * Subjects and Wikidata: URL of a Wikimedia Commons file named by a subject's image
+ * (never copied into our uploads, to save deploy disk). Server-only (`node:crypto`).
+ * See docs/subjects-and-wikidata.md.
+ */
+
 import { createHash } from 'node:crypto'
 
 /**
