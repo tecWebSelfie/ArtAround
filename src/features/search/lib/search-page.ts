@@ -2,6 +2,7 @@
  * Search: page size, URL param reading and `searchEntityPage` (one Typesense
  * query, then hydrated documents) shared by the `/search/{contents,objects}` pages (tours use `hydrate.ts` directly).
  */
+import { parsePageParam } from '@/lib/page-param'
 import type { Payload, TypedLocale } from 'payload'
 import { docsInHitOrder } from './hydrate'
 import { searchItems } from './query'
@@ -17,7 +18,7 @@ const firstValue = (value: string | string[] | undefined) =>
 export function readSearchPageParams(searchParams: Record<string, string | string[] | undefined>) {
   return {
     query: (firstValue(searchParams.q) ?? '').trim(),
-    page: Math.max(1, Number(firstValue(searchParams.page)) || 1),
+    page: parsePageParam(searchParams.page),
   }
 }
 
