@@ -15,6 +15,23 @@ const lngPattern = i18nConfig.supportedLngs.join('|')
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Clickjacking: nothing stopped another site from framing ours (a purchase,
+  // an account page) under a decoy. Only our own pages may frame it (Payload's
+  // admin previews it), with the legacy header for old browsers. nosniff keeps
+  // uploaded media from being sniffed into another type.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ]
+  },
   typedRoutes: true,
   // Set by `next upgrade --agent=security` (16.4.2 → 16.4.6): `next dev` and
   // `next build` nudge coding agents when this Next.js has a security
