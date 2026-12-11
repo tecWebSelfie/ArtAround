@@ -47,6 +47,7 @@ import {
 import { generateMapNavMeshes, placeWorkItems } from './map-kit'
 import { createBorgheseMap } from './museum-maps/borghese'
 import { createGalileoMap } from './museum-maps/galileo'
+import { createMannMap } from './museum-maps/mann'
 import { createNovecentoMap } from './museum-maps/novecento'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { seedAssetPath, seedPhoto, seedPhotoOnce } from './seed-media'
@@ -341,6 +342,7 @@ export async function seedCatalog(
       > = {
         borghese: createBorgheseMap,
         galileo: createGalileoMap,
+        mann: createMannMap,
         novecento: createNovecentoMap,
       }
       const build = builders[museum.key]
