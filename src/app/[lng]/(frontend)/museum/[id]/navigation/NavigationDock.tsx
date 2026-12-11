@@ -63,7 +63,9 @@ export function NavigationDock({
       </div>
       {!asking && (
         <>
-          <div className="flex shrink-0 from-md:order-first">{voice}</div>
+          {/* No card, so it opts back into the pointer itself: from md the
+              footer lets clicks through to the map (`.footer`). */}
+          <div className="pointer-events-auto flex shrink-0 from-md:order-first">{voice}</div>
           {find && <div className={`flex shrink-0 ${classes.card} ${classes.group}`}>{find}</div>}
         </>
       )}
