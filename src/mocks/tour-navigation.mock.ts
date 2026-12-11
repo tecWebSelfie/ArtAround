@@ -50,7 +50,12 @@ export function createTwoFloorMuseum(modelURL: string) {
     id: 'exitEntrance_route_north',
     name: 'North entrance',
     direction: 'entrance',
-    position: [6, 0, 7],
+    // Farther from the tour's first stop (`route-end`, at [10, 2]) than the
+    // ground entrance, in plan too: the tour's start entrance is picked by
+    // plan distance, floors ignored (`tourStartEntrance`), so nearer it would
+    // become the guess and the pins would move upstairs until the 3D route
+    // resolved, which under software WebGL may never happen.
+    position: [1, 0, 7],
     placed: true,
   })
   upper.children = [slab.id, ...([north.id] as unknown as typeof upper.children)]
