@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { TourNavigationShell } from './TourNavigationShell'
 import { getMuseumNavigationTours, getNavigationCatalog, getNavigationMuseum } from './data'
 
@@ -17,6 +18,15 @@ import { getMuseumNavigationTours, getNavigationCatalog, getNavigationMuseum } f
  * page sent as 200, a soft 404 (N53). The route is dynamic (it reads the
  * session), so the shell's `useSearchParams` needs no boundary either.
  */
+/** The tab names the museum (its tours' branch names the tour instead). Same cached read as the layout. */
+export async function generateMetadata({
+  params,
+}: LayoutProps<'/[lng]/museum/[id]/navigation'>): Promise<Metadata> {
+  const { lng, id } = await params
+  const museum = await getNavigationMuseum(id, lng)
+  return { title: museum.name }
+}
+
 export default async function MuseumNavigationLayout({
   params,
   children,

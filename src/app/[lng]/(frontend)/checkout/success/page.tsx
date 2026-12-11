@@ -1,4 +1,4 @@
-import type { Route } from 'next'
+import type { Metadata, Route } from 'next'
 
 import type { Payload } from 'payload'
 
@@ -12,6 +12,12 @@ import { CheckoutOutcome } from '../CheckoutOutcome'
 import { checkoutReturn } from '../return-path'
 
 export const dynamic = 'force-dynamic'
+
+// Named for the usual outcome; the page itself also covers an unconfirmed one.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('checkout')
+  return { title: t('Payment received') }
+}
 
 /**
  * Landing page after a successful Stripe Checkout redirect.

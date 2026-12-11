@@ -1,4 +1,7 @@
+import type { Metadata } from 'next'
 import { Suspense } from 'react'
+
+import { getT } from '@/i18n.server'
 
 import { QrScanPage } from './QrScanPage'
 import classes from './scan.module.css'
@@ -16,6 +19,12 @@ import classes from './scan.module.css'
  * webcam view is bounded and centred instead of stretched edge to edge; on
  * phones they are plain blocks and the scanner stays full-screen.
  */
+// The tab's title; the page stays prerendered (no request data).
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('tour-navigation')
+  return { title: t('Scan a QR code') }
+}
+
 export default function Scan() {
   return (
     <main className={classes.stage}>

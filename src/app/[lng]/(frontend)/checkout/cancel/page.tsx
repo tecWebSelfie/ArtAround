@@ -1,6 +1,12 @@
+import type { Metadata } from 'next'
 import { getT } from '@/i18n.server'
 import { CheckoutOutcome } from '../CheckoutOutcome'
 import { checkoutReturn } from '../return-path'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('checkout')
+  return { title: t('Checkout cancelled') }
+}
 
 /** Landing page when the buyer backs out of Stripe Checkout. Nothing was charged. */
 export default async function CheckoutCancel(props: {

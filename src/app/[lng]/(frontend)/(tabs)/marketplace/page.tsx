@@ -14,7 +14,7 @@ import config from '@/payload.config'
 import { Button, Container, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { SearchX } from 'lucide-react'
 import { getPayload, type TypedLocale } from 'payload'
-import type { Route } from 'next'
+import type { Metadata, Route } from 'next'
 import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
 import {
   MarketplaceResultsHeader,
@@ -89,6 +89,12 @@ function buildMarketplaceActiveFilters({
     })
   }
   return filters
+}
+
+// The tab's title (WCAG 2.4.2): without it every tab read "Artaround".
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('marketplace')
+  return { title: t('Marketplace') }
 }
 
 export default async function Marketplace(props: {
