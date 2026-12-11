@@ -116,6 +116,15 @@ export async function resolveLocalized<TSlug extends LocalizedSlug>(
   },
 ): Promise<LocalizedState<TSlug>> {
   const viewer = { user, overrideAccess }
+  // English is the source language: there is nothing to translate it into,
+  // so it is always a HIT. Without this it read as a MISS (no receipt) and
+  // the endpoint queued an en → en translation on every English read.
+  if (locale === 'en') {
+    const doc = (await payload
+      .findByID({ collection, id, locale: 'en', depth: 0, ...viewer })
+      .catch(() => null)) as LocalizedDoc<TSlug> | null
+    return doc ? { kind: 'hit', locale, doc } : { kind: 'not-found' }
+  }
   const receipts = await payload.find({
     collection: PROVENANCE_COLLECTION,
     where: {
