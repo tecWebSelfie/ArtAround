@@ -1,4 +1,4 @@
-import { test } from '@playwright/test'
+import { test, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -55,7 +55,29 @@ export function requireTourFixture(): TourFixture {
 }
 
 /**
- * The scanner's button: the map's shutter, or, while "Where are you?" is
- * opened (no confirmed position yet), the prompt's own, which replaces it.
+ * The scanner's button: the dock's "I'm by a work" (on a device that can
+ * scan: `showQrToCamera` plays one), or, while "Where are you?" is opened
+ * (no confirmed position yet), the prompt's own, which replaces it.
  */
-export const SCAN_BUTTON = /^(Scan a QR code|Scan the QR code by a work)$/
+export const SCAN_BUTTON = /^(I'm by a work|Scan the QR code by a work)$/
+
+/**
+ * The control that opens the tour's next stop, chosen by the page's URL, not
+ * by what happens to be rendered yet: with a position (`at`) the dock's
+ * "Open stop N" (the way forward waits for one), else the current stop in
+ * the tour's timeline, which opens the same content. A group guest has
+ * neither (the timeline is read-only text), so it matches nothing.
+ */
+export function nextStopControl(page: Page) {
+  return new URL(page.url()).searchParams.has('at')
+    ? page.getByRole('button', { name: /^Open stop \d+$/ })
+    : page.getByRole('list', { name: 'Tour progress' }).locator('[aria-current="step"] button')
+}
+
+/**
+ * Opens the tour's next stop (`nextStopControl`). Pass a short `timeout`
+ * inside a retry loop, so a click lost before hydration fails fast.
+ */
+export async function openNextStop(page: Page, options: { timeout?: number } = {}) {
+  await nextStopControl(page).click(options)
+}

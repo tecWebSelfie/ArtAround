@@ -2,11 +2,12 @@ import { mockMuseumFull } from '@/mocks/museum.mock'
 import { positionPromptKey, positionPromptStore } from './use-tour-navigation'
 import { mockContentsList } from '@/mocks/content.mock'
 import { mockTourFull } from '@/mocks/tour.mock'
-import { createRouteMuseum, routeCatalog } from '@/mocks/tour-navigation.mock'
+import { createRouteMuseum, createTwoFloorMuseum, routeCatalog } from '@/mocks/tour-navigation.mock'
 import { visitableTour } from '@/lib/tour-navigation'
 import { AppShell } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
 import { expect, userEvent, within } from 'storybook/test'
 import { Notifications } from '@mantine/notifications'
 import { TourNavigationPage } from './TourNavigation'
@@ -72,10 +73,51 @@ export const Default: Story = {
     // a quiz, which only marks the finish and can't be selected.
     await expect(canvas.getByText('Start')).toBeVisible()
     await expect(canvas.getByText('Entrance')).toBeVisible()
-    const end = canvas.getByText('End').closest('button')
-    // Out of the tab order, no click affordance: there is nothing to open.
-    await expect(end).toHaveAttribute('tabindex', '-1')
-    await expect(end).not.toHaveAttribute('data-allow-click')
+    // Plain text, not a button: there is nothing to open.
+    const end = canvas.getByText('End')
+    await expect(end).toBeVisible()
+    await expect(end.closest('button')).toBeNull()
+  },
+}
+
+/**
+ * The landing on a museum with an entrance upstairs: the ground floor's
+ * entrance is a pin on the map, the north entrance on the first floor waits
+ * at the map's edge with its floor, and either one sets the start.
+ */
+export const EntranceOnAnotherFloor: Story = {
+  args: { ...Default.args, museum: createTwoFloorMuseum(ROUTE_MODEL_URL) },
+  play: async ({ canvas }) => {
+    // The chip needs only the loaded scene graph (floors are its levels),
+    // not the built meshes the pins wait for.
+    const north = await canvas.findByRole(
+      'button',
+      { name: 'North entrance · Floor 1' },
+      { timeout: 30_000 },
+    )
+    await expect(north).toBeVisible()
+    // Picking it sets the start, as a pin does.
+    await userEvent.click(north)
+    await expect(getRouter().replace).toHaveBeenCalledWith(
+      expect.stringContaining('at=exitEntrance_route_north'),
+      expect.anything(),
+    )
+  },
+}
+
+/**
+ * "Where are you starting from?" folded ("Hide"): the dock is whole again,
+ * so the visitor can still search, scan or ask the guide. Regression: it
+ * stayed the question alone, with no voice and no search.
+ */
+export const QuestionFolded: Story = {
+  beforeEach: () => {
+    positionPromptStore.save(positionPromptKey(mockMuseumFull.id), false)
+    return () => positionPromptStore.save(positionPromptKey(mockMuseumFull.id), null)
+  },
+  args: { ...Default.args, museum: { ...mockMuseumFull, map: null } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('button', { name: /^Search$/ })).toBeVisible()
   },
 }
 
@@ -222,16 +264,16 @@ export const AssistantOff: Story = {
     nextjs: {
       navigation: {
         ...RouteBetweenObjects.parameters?.nextjs?.navigation,
-        // No destination chosen: the map's centre pill is the next stop
-        // (with one, it is "I'm here", see NavigationControls).
+        // A position and no destination chosen: the dock's way forward is
+        // the next stop (with one, it is "I'm here", see NavigationDock).
         query: { at: 'route-start' },
       },
     },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Turn on the voice assistant' })).toBeVisible()
-    // "Open next stop" moved from the navbar to the map overlay.
-    await expect(canvas.getByRole('button', { name: 'Open next stop' })).toBeVisible()
+    // The dock's way forward, once the visitor has a position.
+    await expect(canvas.getByRole('button', { name: /^Open stop \d+$/ })).toBeVisible()
   },
 }
 
@@ -259,9 +301,9 @@ export const Completed: Story = {
 }
 
 /**
- * A tour with a quiz ends on "Quiz" instead of "End", and that step opens it:
- * it stays selectable (the End/Quiz bookend is one step whose
- * `allowStepSelect` follows the quiz).
+ * A tour with a quiz ends on "Quiz" instead of "End", and that stop opens it:
+ * it stays a button (the End/Quiz bookend is one timeline stop, selectable
+ * only with a quiz).
  */
 export const CompletedWithQuiz: Story = {
   args: {
@@ -275,8 +317,8 @@ export const CompletedWithQuiz: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.queryByText('End')).toBeNull()
     const quiz = canvas.getByText('Quiz').closest('button')
-    await expect(quiz).toHaveAttribute('data-allow-click')
-    await expect(quiz).not.toHaveAttribute('tabindex', '-1')
+    await expect(quiz).not.toBeNull()
+    await expect(quiz).toBeEnabled()
   },
 }
 
@@ -321,23 +363,19 @@ export const FreeNavigation: Story = {
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText('Free visit')).toBeVisible()
     await expect(canvas.queryByLabelText('Tour progress')).toBeNull()
-    // Directions ask for a start before an end: with no position yet, the bar
-    // opens "Where are you?" (DirectionsBar's "no-position" state); this
-    // mock map has no entrance marker, so it offers the QR code and search.
+    // Directions ask for a start before an end: with no position yet, the
+    // dock is only "Where are you?" (DirectionsBar's "no-position" state, the
+    // Start-First Rule); this mock map has no entrance marker (no pins), and
+    // this browser can't scan, so it offers search.
     const prompt = canvas.getByRole('region', { name: 'Where are you starting from?' })
     await expect(prompt).toBeVisible()
-    await expect(
-      within(prompt).getByRole('button', { name: 'Scan the QR code by a work' }),
-    ).toBeVisible()
-    // Regression: the map's controls offered scan, search and "Where to?" a
-    // second time beside the opened prompt. They step aside while it asks…
-    await expect(canvas.queryByRole('button', { name: 'Scan a QR code' })).toBeNull()
-    await expect(canvas.queryByRole('button', { name: 'Where to?' })).toBeNull()
-    // …and come back once it is folded.
-    await userEvent.click(within(prompt).getByRole('button', { name: 'Hide' }))
-    await expect(canvas.getByRole('button', { name: 'Scan a QR code' })).toBeVisible()
-    // No destination yet: the centre pill opens search (NavigationControls).
-    await userEvent.click(canvas.getByRole('button', { name: 'Where to?' }))
+    // Nothing competes with the question: no voice, no find group.
+    await expect(canvas.queryByRole('button', { name: 'Search' })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: 'Turn on the voice assistant' })).toBeNull()
+    // The prompt's search lists the museum's startable tours first.
+    await userEvent.click(
+      within(prompt).getByRole('button', { name: 'Pick the work in front of you' }),
+    )
     const body = within(canvasElement.ownerDocument.body)
     await expect(body.findByRole('button', { name: mockTourFull.title })).resolves.toBeVisible()
     await expect(body.queryByRole('button', { name: 'Paid tour' })).toBeNull()

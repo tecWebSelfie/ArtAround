@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T01:36:12Z",
+  "generatedAt": "2026-12-10T20:48:56Z",
   "title": "Design System: ArtAround",
   "extensions": {
     "colorMeta": {
@@ -1003,7 +1003,7 @@
       },
       {
         "name": "The One-Filled Rule",
-        "body": "The map has at most one filled control, the way forward (the lead pill once the visitor has a position, the guessed entrance in \"Where are you starting from?\" before that); every other control is white, light or subtle.",
+        "body": "The screen has at most one filled control, the way forward: \"Open stop N\" (or \"I'm here\") once the visitor has a position, the guessed entrance's pin (\"Start from …\") before that; every other control is white, light or subtle, and the voice circle fills only while it listens or speaks.",
         "section": "components"
       },
       {
@@ -1050,6 +1050,21 @@
         "name": "The Follow-the-System Rule",
         "body": "The app is light or dark as the visitor's system says (`defaultColorScheme=\"auto\"` in `AppMantineProvider` and `MantineColorSchemeScript`, set before the first paint). Tailwind's `dark:` follows the same `data-mantine-color-scheme` attribute (the `.dark` class stays for the Pascal editor). Text colored with a fixed dark shade (`c=\"green.8\"`, `museum.8`, primary .8) is written `light-dark(<color>.8, <color>.4)` so it keeps AA on the dark page; filled buttons with `autoContrast` need nothing. `light-dark()` works in Mantine props (inline styles) and in Tailwind classes alike: Lightning CSS lowers the Tailwind ones to `--lightningcss-light/dark` variables, which `globals.css` sets from Mantine's attribute. In dark the theme lifts `dimmed` and the placeholder to dark.2/dark.1 mixes (about 4.8:1 and 4.6:1 on a card). The 3D map scene keeps its own light stage.",
         "section": "colors"
+      },
+      {
+        "name": "The One-Inset Rule",
+        "body": "Inside a dock group every control keeps the same distance from the group's edge on all sides; a group's height comes from that inset and its 44px controls, never from a fixed number.",
+        "section": "components"
+      },
+      {
+        "name": "The Start-First Rule",
+        "body": "Before the visitor has a position the screen asks one thing, where they start: the map dims around pins at its entrances, the dock holds only the question, the services wait, and the way forward appears with the first position.",
+        "section": "components"
+      },
+      {
+        "name": "The Halo-Not-Box Rule",
+        "body": "Anything written over the map is text with a halo, never a filled pill. The one exception is a control the visitor must press on the map itself (the entrance pins), shown only while it is the question.",
+        "section": "components"
       }
     ],
     "dos": [

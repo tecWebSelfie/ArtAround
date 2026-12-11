@@ -20,6 +20,8 @@ type Props = {
   onCommand: (id: string) => void
   /** Where the voice strip (what it hears and answers) is portalled; none, no strip. */
   stripSlot?: HTMLElement | null
+  /** The button's diameter (the dock's group height); 56px by default. */
+  size?: number | string
 }
 
 /**
@@ -28,7 +30,7 @@ type Props = {
  * hears and answers (`VoiceStrip`). While the visitor has not opted in, a
  * tap turns the assistant on; the voice model only loads after that.
  */
-export function NavigationAssistant({ enabled, onEnable, stripSlot, ...props }: Props) {
+export function NavigationAssistant({ enabled, onEnable, stripSlot, size, ...props }: Props) {
   const { t } = useTranslation('tour-navigation')
   if (!enabled) {
     return (
@@ -37,10 +39,11 @@ export function NavigationAssistant({ enabled, onEnable, stripSlot, ...props }: 
         label={t('Turn on the voice assistant')}
         status={t('Voice assistant off')}
         onPress={onEnable}
+        size={size}
       />
     )
   }
-  return <ActiveAssistant {...props} stripSlot={stripSlot} />
+  return <ActiveAssistant {...props} stripSlot={stripSlot} size={size} />
 }
 
 function ActiveAssistant({
@@ -50,6 +53,7 @@ function ActiveAssistant({
   speech,
   onCommand,
   stripSlot,
+  size,
 }: Omit<Props, 'enabled' | 'onEnable'>) {
   const { t } = useTranslation('tour-navigation')
   // The last exchange, shown in the strip until closed or replaced.
@@ -95,7 +99,13 @@ function ActiveAssistant({
   const busy = ['listening', 'thinking', 'speaking'].includes(assistant.state)
   return (
     <>
-      <AssistantButton state={assistant.state} label={label} status={status} onPress={press} />
+      <AssistantButton
+        state={assistant.state}
+        label={label}
+        status={status}
+        onPress={press}
+        size={size}
+      />
       {stripSlot &&
         (busy || turn) &&
         createPortal(
