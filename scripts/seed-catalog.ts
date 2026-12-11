@@ -46,6 +46,7 @@ import {
 } from './catalog-data'
 import { generateMapNavMeshes, placeWorkItems } from './map-kit'
 import { createBorgheseMap } from './museum-maps/borghese'
+import { createGalileoMap } from './museum-maps/galileo'
 import { createNovecentoMap } from './museum-maps/novecento'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { seedAssetPath, seedPhoto, seedPhotoOnce } from './seed-media'
@@ -337,7 +338,11 @@ export async function seedCatalog(
           levels: Record<string, LevelNode>
           spots: Record<string, { level: string; position: [number, number] }>
         }
-      > = { borghese: createBorgheseMap, novecento: createNovecentoMap }
+      > = {
+        borghese: createBorgheseMap,
+        galileo: createGalileoMap,
+        novecento: createNovecentoMap,
+      }
       const build = builders[museum.key]
       if (build) {
         const { map, levels, spots } = build()
