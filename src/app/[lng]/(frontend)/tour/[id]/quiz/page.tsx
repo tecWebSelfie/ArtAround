@@ -1,7 +1,7 @@
-import { getTourQuiz, quizQuestionViews } from '@/lib/quiz.server'
-import { tourStepIndex } from '@/lib/tour-navigation'
+import { getTourQuiz, quizQuestionViews } from '@/features/quiz/lib/quiz.server'
+import { tourStepIndex } from '@/features/tour-navigation/lib/tour-navigation'
 import { notFound } from 'next/navigation'
-import { QuizPageContent } from './GroupQuizBoard'
+import { QuizPageContent } from '../../../../../../features/quiz/components/GroupQuizBoard'
 
 /**
  * Quiz entry (`/[lng]/tour/[id]/quiz?from=N`), outside the map layout. Only the

@@ -1,15 +1,18 @@
 import type { Route } from 'next'
-import { BackButton } from '@/components/navigation/BackButton'
-import { minStopsFor } from '@/lib/tour-stops'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { minStopsFor } from '@/features/tour-navigation/lib/tour-stops'
 import { asId } from '@/access/museumRoles'
-import { TourForm } from '@/components/editing/forms/TourForm'
-import { coverImage } from '@/lib/cover-image'
-import { asViewer, can, getSession, requireUser } from '@/lib/session'
+import { TourForm } from '@/features/tours/components/TourForm'
+import { coverImage } from '@/features/contents/lib/cover-image'
+import { asViewer, can, getSession, requireUser } from '@/features/auth/lib/session'
 import { Container } from '@mantine/core'
 import { notFound, redirect } from 'next/navigation'
-import { directionsByStop } from '@/lib/tour-logistics'
-import { tourCopyPath, tourEditPath } from '@/lib/tour-routes'
-import { getTourEditorData, getTourQuizDrafts } from '../../tour-editing'
+import { directionsByStop } from '@/features/tour-navigation/lib/tour-logistics'
+import { tourCopyPath, tourEditPath } from '@/features/tour-navigation/lib/tour-routes'
+import {
+  getTourEditorData,
+  getTourQuizDrafts,
+} from '../../../../../../features/tours/lib/tour-editing'
 
 /** Edit an own tour (author only); others customize a copy via `/tour/new?from=`. */
 export default async function EditTourPage({ params }: PageProps<'/[lng]/tour/[id]/edit'>) {

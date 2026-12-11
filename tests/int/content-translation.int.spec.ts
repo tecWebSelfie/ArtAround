@@ -1,7 +1,7 @@
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resolveLocalized } from '@/lib/localized'
+import { resolveLocalized } from '@/features/translation/lib/localized'
 import type { Content } from '@/payload-types'
 import { requireMongoDB } from '../helpers/mongodb'
 

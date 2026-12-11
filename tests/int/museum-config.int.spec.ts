@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { parseMuseumConfig } from '@/lib/museum-config'
+import { parseMuseumConfig } from '@/features/museums/lib/museum-config'
 
-// Museum config files are Payload import/export plugin exports (src/lib/museum-config.ts).
+// Museum config files are Payload import/export plugin exports (src/features/museums/lib/museum-config.ts).
 describe('parseMuseumConfig', () => {
   it('reads the first museum of a JSON export', () => {
     const json = JSON.stringify([{ id: '6ad52a1a0ab7c42772812c43', name: 'Galleria Borghese' }])

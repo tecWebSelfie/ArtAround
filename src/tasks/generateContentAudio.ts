@@ -6,7 +6,7 @@ import {
   contentAudioWhere,
   mp3DurationSeconds,
   splitForSpeech,
-} from '@/lib/content-audio'
+} from '@/features/contents/lib/content-audio'
 import { speechModel } from '@/lib/ai-models'
 import { generateSpeech } from 'ai'
 import type { PayloadRequest, TaskConfig } from 'payload'
@@ -16,7 +16,7 @@ const SOURCE_LOCALE = 'en'
 
 /**
  * Generates (or refreshes) the read-aloud MP3 of one content/version in one locale
- * and stores it in `contentAudio` (`src/lib/content-audio.ts`).
+ * and stores it in `contentAudio` (`src/features/contents/lib/content-audio.ts`).
  *
  * Queued by the `contents` hook when the source text changes, and by
  * `/api/content-audio/[id]` the first time someone asks to listen in another

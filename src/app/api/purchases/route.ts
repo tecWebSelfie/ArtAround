@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
-import { hasPurchased, isPurchasable, loadEntitlements } from '@/lib/entitlements'
+import { hasPurchased, isPurchasable, loadEntitlements } from '@/features/checkout/lib/entitlements'
 
 export const dynamic = 'force-dynamic'
 

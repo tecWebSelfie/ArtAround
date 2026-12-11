@@ -1,9 +1,9 @@
-import { WIKIDATA_ID } from '@/lib/wikidata'
+import { WIKIDATA_ID } from '@/features/subjects/lib/wikidata'
 import { APIError, type CollectionBeforeValidateHook, type TextField } from 'payload'
 
 /**
  * The universal identifier of a work or subject: its Wikidata item
- * (`src/lib/wikidata.ts`). Shared by `objects` and `subjects`.
+ * (`src/features/subjects/lib/wikidata.ts`). Shared by `objects` and `subjects`.
  */
 export const wikidataIdField = (description: string): TextField => ({
   name: 'wikidataId',

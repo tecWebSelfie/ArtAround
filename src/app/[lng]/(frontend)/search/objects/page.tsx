@@ -1,22 +1,26 @@
 import type { Metadata } from 'next'
 import config from '@/payload.config'
-import { ObjectsSearchResults } from '@/components/mantine/ObjectsSearchResults'
-import { EntitySearch } from '@/components/mantine/EntitySearch'
-import { SearchHeading } from '@/components/mantine/SearchHeading'
-import { SearchShell } from '@/components/mantine/SearchShell'
-import { SearchUnavailableAlert } from '@/components/mantine/SearchUnavailableAlert'
+import { ObjectsSearchResults } from '@/features/search/components/ObjectsSearchResults'
+import { EntitySearch } from '@/features/search/components/EntitySearch'
+import { SearchHeading } from '@/features/search/components/SearchHeading'
+import { SearchShell } from '@/features/search/components/SearchShell'
+import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
-import { activeFiltersToWhere, parseFilterSearchParams } from '@/lib/searchFilters'
+import { activeFiltersToWhere, parseFilterSearchParams } from '@/features/search/lib/search-filters'
 import { Container, Group, Stack, Text, Title } from '@mantine/core'
 import type { FilterDefinition } from 'mantine-composite-filters'
 import { getPayload, type TypedLocale } from 'payload'
-import { museumSearchMuseumId } from '@/lib/museum-mode'
-import { LinkButton } from '@/components/editing/LinkButton'
-import { createObjectHref, museumPickerParams, parseMuseumPicker } from '@/lib/museum-picker'
-import { can } from '@/lib/session'
-import { docsInHitOrder } from '@/lib/search/hydrate'
-import { searchItems } from '@/lib/search/query'
-import { resolveSearchScopes, scopeParams } from '@/lib/search-scope'
+import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
+import { LinkButton } from '@/features/editing/components/LinkButton'
+import {
+  createObjectHref,
+  museumPickerParams,
+  parseMuseumPicker,
+} from '@/features/museums/lib/museum-picker'
+import { can } from '@/features/auth/lib/session'
+import { docsInHitOrder } from '@/features/search/lib/hydrate'
+import { searchItems } from '@/features/search/lib/query'
+import { resolveSearchScopes, scopeParams } from '@/features/search/lib/search-scope'
 import type { Object as ArtObject } from '@/payload-types'
 import { ArrowLeft, Sparkles } from 'lucide-react'
 import type { Route } from 'next'
@@ -31,7 +35,7 @@ const PAGE_SIZE = 12
  *   catalog"): the whole catalog, objects already on the map marked "On
  *   show", the others placed on the map in one click. It stays on Payload
  *   because it is a permission-scoped candidate list, not a site search. See
- *   `src/lib/museum-picker.ts`.
+ *   `src/features/museums/lib/museum-picker.ts`.
  */
 /** The tab names the search. */
 export async function generateMetadata(): Promise<Metadata> {

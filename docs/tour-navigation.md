@@ -13,8 +13,8 @@ and cached build artifacts are not reliable handoff state.
   `LogisticNotes` shows them in the tour header for the stop ahead, beside the
   map's computed route, unless the visitor chose another destination; the
   voice assistant gets them as context. The tour page shows them too
-  (`src/lib/tour-logistics.ts`).
-- Two positions, kept apart (`src/lib/live-route.ts`). The **pinned** one is
+  (`src/features/tour-navigation/lib/tour-logistics.ts`).
+- Two positions, kept apart (`src/features/tour-navigation/lib/live-route.ts`). The **pinned** one is
   `at`: only explicit acts set it, never GPS
   alone: "I'm here" on a QR or a nearby work, "Set as my position", an
   entrance chosen in "Where are you?", arriving,
@@ -40,7 +40,7 @@ and cached build artifacts are not reliable handoff state.
   tab and museum (`usePositionPrompt`). While it is opened the map's controls
   leave out scan, search and "Where to?" (`NavigationControls`' `asking`).
   Group guests never see it: the host's position is theirs. The start rule
-  itself is `routeStart` (`src/lib/route-start.ts`).
+  itself is `routeStart` (`src/features/tour-navigation/lib/route-start.ts`).
 - **Tour entrance.** A tour starts from one of the museum's placed entrances:
   the one its author chose in the tour editor (`tours.startEntrance`, an
   entrance marker's node id), else the one nearest the first stop. In the
@@ -52,12 +52,12 @@ and cached build artifacts are not reliable handoff state.
   `isPlacedEntrance`; an unchanged one is not checked again, so a removed
   marker never blocks an edit), and the editor offers only placed ones and
   reads a removed one as automatic. Navigation resolves the entrance with
-  `tourStartEntrance` (`src/lib/tour-entrance.ts`). It is named under the
+  `tourStartEntrance` (`src/features/tour-navigation/lib/tour-entrance.ts`). It is named under the
   progress bar's **"Start"** step, which leads the bar for the whole visit;
   the bar ends with **"Quiz"** (selectable) or, without a quiz, **"End"** (not
   selectable).
 - **The camera frames the journey** (`FrameJourney` in `MuseumMap.tsx`,
-  geometry in `src/lib/pascal/journey-view.ts`): whenever the route changes
+  geometry in `src/features/tour-navigation/lib/journey-view.ts`): whenever the route changes
   (entering the museum or a tour, a new position, a new destination, advancing
   a stop) the start, the route and the destination are framed together in
   the band of the canvas left free by the header and the controls' bottom
@@ -85,10 +85,10 @@ and cached build artifacts are not reliable handoff state.
   gains nothing from knowing it exists). A stop that can no longer be visited
   (its content is gone, is about no object, or its object is no longer placed
   on the map; `unavailableStops`) stays in the tour for its author, whose editor
-  flags it, but `visitableTour` (`src/lib/tour-navigation.ts`) drops it once,
+  flags it, but `visitableTour` (`src/features/tour-navigation/lib/tour-navigation.ts`) drops it once,
   where the navigation data is built: `getNavigationTour` (one tour, as the
   visitor reads it) and `getMuseumNavigationTours` (the shell's tours and the
-  Spotlight's summaries) in `src/lib/navigation-tour.server.ts`, and the quiz's
+  Spotlight's summaries) in `src/features/tour-navigation/lib/navigation-tour.server.ts`, and the quiz's
   `getTourQuiz` (`stopCount`, `contentIds`). Every consumer therefore indexes
   the same filtered list: the URL cursor (`stepId` is an index into the visitable
   stops), "Stop N of M", the progress bar, the stepper, the start page's stop
@@ -120,7 +120,7 @@ and cached build artifacts are not reliable handoff state.
   The tour page (stop list, count, reading time, price, locked list), the tour
   cards and navigator rails, the marketplace price, the home search and a work's
   "Tours that stop here" all read the tour through `withVisitableStops`
-  (`src/lib/tour-summary.ts`), so a count never disagrees with "Stop N of M". A
+  (`src/features/tours/lib/tour-summary.ts`), so a count never disagrees with "Stop N of M". A
   tour with no visitable stop is listed nowhere (museum page, profile, rails,
   search, marketplace, Spotlight). Its direct link still opens the tour page,
   which says "This tour has no stops to visit right now" and has no "Start
@@ -135,7 +135,7 @@ and cached build artifacts are not reliable handoff state.
   which also replaces the prefix of older `/it/…` codes). Contextual tour modals
   must remain reloadable and shareable. Do not add a separate QR identifier system.
 - Printed codes: museum staff (curator or director, `staffMuseumId` in
-  `src/lib/qr-museum.ts`) get downloads in `ShareButton` (SVG, PNG) and a
+  `src/features/qr/lib/qr-museum.ts`) get downloads in `ShareButton` (SVG, PNG) and a
   printable PDF (`/api/qr-sheet`: one A5 page for a tour, object, content or
   the museum page itself, or every object of a museum as A4 labels,
   `kind=museum-objects`; react-pdf, Noto Sans for all 24 languages, error correction Q).
@@ -158,7 +158,7 @@ it walks the tab's history back to the page the visit was opened from,
 skipping the map's own entries, else opens the tour's start page (the museum's
 page in a free visit).
 `BackButton` skips map entries the same way, so X and Back never loop
-(`src/components/navigation/use-up-navigation.ts`).
+(`src/features/shell/hooks/use-up-navigation.ts`).
 
 The overlay uses the measured header and footer heights rather than a fixed
 vertical offset. The footer grows with wrapped directions; the assistant uses
@@ -211,7 +211,7 @@ layout redirects locked visitors to the tour detail page even for direct or
 deep links. Free-navigation summaries carry the server's entitlement verdict,
 so locked tours are omitted from both Spotlight and voice commands.
 
-`src/lib/tour-navigation.ts` centralizes cursor validation, URL state forwarding,
+`src/features/tour-navigation/lib/tour-navigation.ts` centralizes cursor validation, URL state forwarding,
 next-content routing, and museum object identification. Build tour URLs with
 `tourStartPath(lng, museumId, tourId)` / `tourNavigationPath(lng, museumId, tourId, step)`
 (`tourMuseumId(tour)` reads the id from a populated or unpopulated relationship);
@@ -264,7 +264,7 @@ Read the installed Next guides in `node_modules/next/dist/docs/` for route chang
 Base: `/[lng]/museum/[id]/navigation`. The same persistent shell (no `tourId` in
 the URL) and the same URL keys (`at`, `to`, `mobility`, `service`, `exit`,
 `audience`); there is no cursor, no `/open` and no quiz.
-`src/lib/tour-navigation.ts` exposes `NavigationScope`
+`src/features/tour-navigation/lib/tour-navigation.ts` exposes `NavigationScope`
 (`{ kind: 'tour', tour, step }` / `{ kind: 'free', museumId }`) with
 `navigationBasePath()` and `navigationContentPath()`; modal close, object
 actions, scanner and commands derive "here" from it through
@@ -282,17 +282,17 @@ commands; its voice-command list is built from the same filtered commands.
 
 - Entry points: "Explore the map" on the museum page, "Find it on the map" on
   a content page (opens `…/content/ID?to=OBJECT`), both from
-  `src/lib/navigation-entry.ts` and offered only when the museum has a saved map.
+  `src/features/tour-navigation/lib/navigation-entry.ts` and offered only when the museum has a saved map.
 - The museum detail page lives in the `museum/[id]/(details)` route group so its
   `@object` slot does not wrap the navigation tree (see the interceptor note above).
 - Group tours stay tour-only: the host publishes only locations of the group's
-  tour (`isTourLocation` in `src/lib/group.ts`, accepting the museum shape and
+  tour (`isTourLocation` in `src/features/group-tours/lib/group.ts`, accepting the museum shape and
   the old `/tour/ID/…` one).
 
 ## Code map and reuse boundaries
 
 A hard-deleted content also leaves every tour that listed it (stop, directions,
-quiz questions, derived stops: `src/lib/tour-stop-cleanup.ts`, see
+quiz questions, derived stops: `src/features/tour-navigation/lib/tour-stop-cleanup.ts`, see
 [permissions-and-editing](permissions-and-editing.md) → Visitable stops); a tour
 left with no stop is kept, empty and unlisted. Map or detach changes never do
 this: they stay derived and reversible.
@@ -318,13 +318,13 @@ live under `tour/[tourId]/`.
 
 Other shared files:
 
-- `src/components/pascal/MapViewer.tsx`: scene loading and readiness, fit bounds,
+- `src/features/map/components/MapViewer.tsx`: scene loading and readiness, fit bounds,
   custom selection-manager option, and orbit enablement. Once the scene is
-  ready, `keepCameraAboveFloor` (`src/lib/pascal/orbit-limits.ts`) caps the
+  ready, `keepCameraAboveFloor` (`src/features/map/lib/orbit-limits.ts`) caps the
   tilt just short of the horizon and holds the orbit centre inside the
   museum's bounds, so neither an orbit nor a pan takes the camera under the
   floor (`tests/int/orbit-limits.int.spec.ts`). Pascal's plugins are
-  loaded once per page by `loadMuseumViewerPlugins()` (`src/lib/pascal/plugins.ts`),
+  loaded once per page by `loadMuseumViewerPlugins()` (`src/features/map-editor/lib/plugins.ts`),
   shared with the map editor's `loadMuseumEditorPlugins()`: outside its dev mode
   Pascal throws on a plugin loaded twice, which blanked the map in production
   builds whenever the viewer got a new `map` object. The viewer loads the
@@ -336,14 +336,14 @@ Other shared files:
   for the same reason. `TourNavigationShell` also keeps the `museum` object
   stable while the document is unchanged (`useStableMuseum`: same id, `updatedAt` and name), because the server re-renders the
   layout on every Server Function call and on many navigations.
-- `src/components/pascal/Avatar.tsx`: `AvatarMale.glb` (about 1.7 m, scale 1),
+- `src/features/tour-navigation/components/Avatar.tsx`: `AvatarMale.glb` (about 1.7 m, scale 1),
   cloned with `SkeletonUtils.clone` so it owns its bones; it turns to face the
   camera (`maath` `easing.dampAngle`), playing the in-place Walk clip slowed down
   while turning and Idle once facing the viewer. `dispose={null}` protects cached
   resources.
-- `src/lib/pascal/navigation.ts`: updated world bounds -> nearest navmesh polygon;
+- `src/features/tour-navigation/lib/navigation.ts`: updated world bounds -> nearest navmesh polygon;
   only complete Navcat paths are displayed, never partial paths as successful routes.
-- `src/lib/pascal/navmesh-options.ts`: walking and wheelchair generation profiles.
+- `src/features/tour-navigation/lib/navmesh-options.ts`: walking and wheelchair generation profiles.
   Saving the editor map extracts Pascal navigation geometry once and generates
   `Museums.navMesh` (walking) and `Museums.navMeshWheelchair`. Runtime reads the
   selected saved mesh and does not regenerate it. Older museum records need a map
@@ -353,7 +353,7 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
-- `src/lib/pascal/doors.ts`: **the stored door is the truth.** A director
+- `src/features/tour-navigation/lib/doors.ts`: **the stored door is the truth.** A director
   closes a door in the map editor to say visitors can't go through it, so
   the 3D map, the 2D plan and the routes all follow the stored state.
   Pascal stores it per door type: a swing door (hinged, double, French) in
@@ -369,7 +369,7 @@ Other shared files:
   in `useInteractive.doors` and never writes the node), so nothing here reads
   them: what the slider stores, saved with the map, is what visitors get.
   - Navmesh: generated at every map save from the mounted scene's meshes
-    (`src/lib/pascal/nav-geometry.ts`, public Pascal registries only, with the
+    (`src/features/tour-navigation/lib/nav-geometry.ts`, public Pascal registries only, with the
     rules of Pascal's walkthrough collider: structure and furnish nodes, no
     ceilings, elevators, hidden nodes or helper meshes, and not the site
     ground). A door contributes no meshes of its own: a closed door becomes one
@@ -389,9 +389,9 @@ Other shared files:
   - A destination no route reaches (closed doors on every way there) shows
     "No route available" in the directions strip, also while the route is
     only previewed from an entrance (`directionsStatus`), never a line.
-- `src/components/Scanner.tsx`, `src/lib/app-url.ts`: real scanner and same-origin
+- `src/features/qr/components/Scanner.tsx`, `src/lib/app-url.ts`: real scanner and same-origin
   canonical URL parsing. The scanner locks after the first valid decode.
-- `src/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
+- `src/features/translation/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
   Canonical object/content pages and contextual modals share the details components.
 - `src/app/i18n/locales/{en,it}/tour-navigation.json`: feature strings.
 
@@ -471,13 +471,13 @@ next stop", "Nearest food") beside works, contents and services. Actions are
 built from the navigation state in the browser and are never indexed in
 Typesense; this is the museum navigation's own search only.
 
-| Piece              | Files                                                                          | How it works                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Directions         | `src/lib/museum-rooms.ts`, `src/lib/tour-directions.ts`, `DirectionsBar.tsx`   | Route sampled every 0.5 m → room of each sample (Pascal `ZoneNode`) → a step per room change, naming the nearest `DoorNode` (≤ 2 m) and the turn from the angle between legs → arrival side. No AI; i18n templates; the first step has no turn because heading is unknown. `use-route-guidance.ts` rebuilds the steps whenever the map hands a new route (new destination or start, step-free navmesh) and restarts from the GPS step, else the first; `useTourCursor` memoizes the destination on `to`/`service`/`exit` only, so a modal or reading option keeps the route and the shown step.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| GPS progress       | `src/lib/gps.ts`, `gps-source.ts`, `use-route-guidance.ts`, `GpsSimulator.tsx` | Anchor = pinned start + the GPS fix taken there. Estimate = anchor + offset (equirectangular metres; map drawn north-up, north = −z), snapped onto the navmesh = the live position, where the avatar walks (at walking pace between fixes, `WalkingAvatar`). The route is followed as a navcat `pathCorridor` ("Pacman" wayfinding): each live position moves the corridor, the line is string-pulled from the avatar, and a new route is searched only when a wall separates the live position from the corridor; directions keep their steps meanwhile (step by distance walked along the followed route). The simulator's stick walks continuously at up to 1.4 m/s and slides along walls (`moveAlongSurface`); a tapped arrow key nudges 1 m. It pushes in screen directions, turned into plan ones by the camera's azimuth (`screenToPlan` in `src/lib/pascal/journey-view.ts`), so up always walks away from the viewer on the turned map. The view on screen registers how it is turned (`src/lib/pascal/map-azimuth.ts`): the 3D camera's azimuth, or the 2D plan's turn (Pascal's right-button drag) read from its scene group's screen matrix (`planAzimuth`); the stick reads it only when it moves. Fixes worse than 50 m are ignored. The estimate never writes `at`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Nearby suggestions | `src/lib/nearby-suggestions.ts`, `use-nearby-suggestions.tsx`                  | On entering a room, off-tour contents of that room's objects, once per visit, as one Mantine notification (top-center) with Open / Go there; also listed as "Nearby" pills. Paid locked contents show `LockedPriceBadge`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Voice assistant    | `src/components/assistant/*`, `src/app/api/assistant`, `src/app/api/speech`    | Tap the microphone button → one `MicVAD` from `@ricky0123/vad-web` (Silero VAD in the browser; its JS loads on demand, prefetched in idle time once the assistant is on: `src/lib/vad-module.ts`), created on the first tap and reused, closes the mic at the end of speech → `/api/assistant`: Groq Whisper transcript + one `generateText` with `Output.object({ reply, commandId })` restricted to the offered command ids → the browser runs the command; `/api/speech` (Fish Audio) speaks the reply. Plain JSON, no streaming. Before the model, the controlled vocabulary (`src/lib/voice-vocabulary.ts`, Italian and English fixed phrases: avanti/indietro, cos'è questo, dimmi di più/meno, non ho capito, troppo semplice, chi è l'autore, qual è lo stile, ci sono ostacoli, uscita, bagno, bar, negozio) runs its command directly. Every phrase has an on-screen pill: `previous-stop`, `what-is-this`, `author`/`style` (the work's Wikidata subjects, open `/subject/[id]`), `version:harder` ("More in depth"); these exist only while a modal shows a work, the one sign that the visitor is looking at it (`what-is-this` on a content or stop, which it opens the work of; `author`/`style` on the object modal too). Every command follows the navigation state (`navigation-commands.ts`): none that would reopen what is open or change nothing (the active service or nearest exit, the reading option already shown, an exhausted "Tell me more" angle). The voice assistant gets the same list; a fixed phrase whose command is missing now reaches the model with the vocabulary's `unavailable` reason, so it explains why instead of guessing. "Obstacles" turns on the step-free route, and the museum's declared accessibility is in the assistant's context. |
-| Settings           | `GuidanceSettings.tsx`                                                         | Opt-in switches (assistant, spoken directions, suggestions) and GPS mode, in localStorage.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Piece              | Files                                                                                                                  | How it works                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Directions         | `src/features/museums/lib/museum-rooms.ts`, `src/features/tour-navigation/lib/tour-directions.ts`, `DirectionsBar.tsx` | Route sampled every 0.5 m → room of each sample (Pascal `ZoneNode`) → a step per room change, naming the nearest `DoorNode` (≤ 2 m) and the turn from the angle between legs → arrival side. No AI; i18n templates; the first step has no turn because heading is unknown. `use-route-guidance.ts` rebuilds the steps whenever the map hands a new route (new destination or start, step-free navmesh) and restarts from the GPS step, else the first; `useTourCursor` memoizes the destination on `to`/`service`/`exit` only, so a modal or reading option keeps the route and the shown step.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| GPS progress       | `src/features/tour-navigation/lib/gps.ts`, `gps-source.ts`, `use-route-guidance.ts`, `GpsSimulator.tsx`                | Anchor = pinned start + the GPS fix taken there. Estimate = anchor + offset (equirectangular metres; map drawn north-up, north = −z), snapped onto the navmesh = the live position, where the avatar walks (at walking pace between fixes, `WalkingAvatar`). The route is followed as a navcat `pathCorridor` ("Pacman" wayfinding): each live position moves the corridor, the line is string-pulled from the avatar, and a new route is searched only when a wall separates the live position from the corridor; directions keep their steps meanwhile (step by distance walked along the followed route). The simulator's stick walks continuously at up to 1.4 m/s and slides along walls (`moveAlongSurface`); a tapped arrow key nudges 1 m. It pushes in screen directions, turned into plan ones by the camera's azimuth (`screenToPlan` in `src/features/tour-navigation/lib/journey-view.ts`), so up always walks away from the viewer on the turned map. The view on screen registers how it is turned (`src/features/map/lib/map-azimuth.ts`): the 3D camera's azimuth, or the 2D plan's turn (Pascal's right-button drag) read from its scene group's screen matrix (`planAzimuth`); the stick reads it only when it moves. Fixes worse than 50 m are ignored. The estimate never writes `at`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Nearby suggestions | `src/features/tour-navigation/lib/nearby-suggestions.ts`, `use-nearby-suggestions.tsx`                                 | On entering a room, off-tour contents of that room's objects, once per visit, as one Mantine notification (top-center) with Open / Go there; also listed as "Nearby" pills. Paid locked contents show `LockedPriceBadge`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Voice assistant    | `src/components/assistant/*`, `src/app/api/assistant`, `src/app/api/speech`                                            | Tap the microphone button → one `MicVAD` from `@ricky0123/vad-web` (Silero VAD in the browser; its JS loads on demand, prefetched in idle time once the assistant is on: `src/features/assistant/lib/vad-module.ts`), created on the first tap and reused, closes the mic at the end of speech → `/api/assistant`: Groq Whisper transcript + one `generateText` with `Output.object({ reply, commandId })` restricted to the offered command ids → the browser runs the command; `/api/speech` (Fish Audio) speaks the reply. Plain JSON, no streaming. Before the model, the controlled vocabulary (`src/features/assistant/lib/voice-vocabulary.ts`, Italian and English fixed phrases: avanti/indietro, cos'è questo, dimmi di più/meno, non ho capito, troppo semplice, chi è l'autore, qual è lo stile, ci sono ostacoli, uscita, bagno, bar, negozio) runs its command directly. Every phrase has an on-screen pill: `previous-stop`, `what-is-this`, `author`/`style` (the work's Wikidata subjects, open `/subject/[id]`), `version:harder` ("More in depth"); these exist only while a modal shows a work, the one sign that the visitor is looking at it (`what-is-this` on a content or stop, which it opens the work of; `author`/`style` on the object modal too). Every command follows the navigation state (`navigation-commands.ts`): none that would reopen what is open or change nothing (the active service or nearest exit, the reading option already shown, an exhausted "Tell me more" angle). The voice assistant gets the same list; a fixed phrase whose command is missing now reaches the model with the vocabulary's `unavailable` reason, so it explains why instead of guessing. "Obstacles" turns on the step-free route, and the museum's declared accessibility is in the assistant's context. |
+| Settings           | `GuidanceSettings.tsx`                                                                                                 | Opt-in switches (assistant, spoken directions, suggestions) and GPS mode, in localStorage.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 The catalog (`data.ts`) is read **as the viewer** so each content summary carries
 `price` and a server-computed `locked`; the body never reaches the client.
@@ -542,13 +542,13 @@ ones only in their metadata (`generation` groups).
   `MAX_EXPANSION_STEPS`): the model gets the earlier steps as text the
   visitor has already read and adds only new information; each step is its
   own `contentVariants` document (`step`, lookup keys in
-  `src/lib/expansion-variants.ts`). Asking the voice assistant again for the
+  `src/features/content-expansion/lib/expansion-variants.ts`). Asking the voice assistant again for the
   open angle goes one step further. A work with a `wikidataId` has its
   Wikidata statements read directly, without a name search.
 - **Listen** (`ContentAudioButton`, beside the length in every content view):
   the base text read aloud in the page's language. `contentAudio` keeps one
   MP3 per content and locale with a `textHash` of the text it reads
-  (`src/lib/content-audio.ts`). The `contents` hook `queueContentAudio`
+  (`src/features/contents/lib/content-audio.ts`). The `contents` hook `queueContentAudio`
   regenerates the English one when the title or text changes; other
   languages are generated on first listen, once the translation exists
   (`/api/content-audio/[id]`, statuses `ready`, `pending`, `translating`,
@@ -658,7 +658,7 @@ record. Preserve the historical evidence without treating old failures as open t
   heavy checks). Run project typecheck and browser/Next compilation sequentially.
   Cold Next routes have taken multiple minutes; do not attribute every timeout to
   a scanner defect, or keep retrying the same expensive checks without diagnosis.
-- The scanner has its own page, `/[lng]/scan` (`src/app/[lng]/(frontend)/scan/QrScanPage.tsx`):
+- The scanner has its own page, `/[lng]/scan` (`src/features/qr/components/QrScanPage.tsx`):
   the camera over the map, with the map's controls and directions, was
   confusing. The map's Scan button opens it with `?from=` set to the map URL
   (`navigationScanPath`); a scanned object/content opens as that map's modal
@@ -680,7 +680,7 @@ record. Preserve the historical evidence without treating old failures as open t
 ## Local GLTF decoder (2026-11-07)
 
 The editor regression exposed an uncaught request failure for Drei's default
-Google-hosted Draco decoder. `src/lib/gltf-decoder.ts` now sets the documented
+Google-hosted Draco decoder. `src/features/object-models/lib/gltf-decoder.ts` now sets the documented
 `useGLTF.setDecoderPath` before viewer/editor/model/Avatar preload. Postinstall
 copies the matching JS/WASM trio already shipped by the installed Three package
 into ignored `public/draco`; no decoder dependency or network exception is added.

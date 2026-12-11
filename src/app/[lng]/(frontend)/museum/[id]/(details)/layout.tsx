@@ -1,11 +1,11 @@
-import { readableOr404 } from '@/lib/readable-or-404'
+import { readableOr404 } from '@/features/permissions/lib/readable-or-404'
 
 export default async function MuseumIdLayout({
   children,
   object,
   params,
 }: LayoutProps<'/[lng]/museum/[id]'>) {
-  // 404 before the page's loading state streams (src/lib/readable-or-404.ts).
+  // 404 before the page's loading state streams (src/features/permissions/lib/readable-or-404.ts).
   await readableOr404('museums', (await params).id)
   return (
     <>

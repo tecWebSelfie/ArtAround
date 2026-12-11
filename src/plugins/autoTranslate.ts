@@ -10,7 +10,7 @@ import {
   translatorPlugin,
 } from '@focus-reactive/payload-plugin-translator'
 import { localizedReadEndpoint } from '@/endpoints/localized'
-import { languageName, type LocalizedSlug } from '@/lib/localized'
+import { languageName, type LocalizedSlug } from '@/features/translation/lib/localized'
 
 /**
  * Demo wrapper around `@focus-reactive/payload-plugin-translator` (exact pin
@@ -109,7 +109,7 @@ export function autoTranslatePlugin({
       // 50 documents at once every minute, exhausted it and made "Shorter" and
       // the voice assistant fail). The text a visitor is reading does not wait
       // for this schedule: `requestTranslations(..., { urgent: true })` runs
-      // its job at once (src/lib/localized.ts).
+      // its job at once (src/features/translation/lib/localized.ts).
       // `TRANSLATION_JOBS_PER_RUN` raises the pace where the provider's quota
       // allows it (a paid tier, or a bulk "translate all" from the admin
       // panel, which at one per run takes about 50 minutes for 300 documents).

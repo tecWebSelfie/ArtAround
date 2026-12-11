@@ -1,6 +1,6 @@
-import { mintServerClient } from '@/lib/mint'
-import { downloadMintArtifact } from '@/lib/mint/download'
-import { getModel } from '@/lib/pascal/mint/client'
+import { mintServerClient } from '@/features/object-models/lib/mint'
+import { downloadMintArtifact } from '@/features/object-models/lib/mint/download'
+import { getModel } from '@/features/object-models/mint/client'
 import { TaskConfig } from 'payload'
 
 /**

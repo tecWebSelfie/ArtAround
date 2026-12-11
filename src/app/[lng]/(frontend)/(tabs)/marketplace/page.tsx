@@ -1,15 +1,15 @@
-import { MarketplaceCard } from '@/components/mantine/MarketplaceCard'
-import { SearchUnavailableAlert } from '@/components/mantine/SearchUnavailableAlert'
+import { MarketplaceCard } from '@/features/marketplace/components/MarketplaceCard'
+import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import {
   MarketplacePagination,
   MarketplaceSearch,
   type MarketplaceKind,
   type MarketplaceLabels,
   type MarketplacePrice,
-} from '@/components/mantine/MarketplaceControls'
+} from '@/features/marketplace/components/MarketplaceControls'
 import { getT } from '@/i18n.server'
-import { getMarketplaceResults, MARKETPLACE_PAGE_SIZE } from '@/lib/marketplace'
-import { museumSearchMuseumId } from '@/lib/museum-mode'
+import { getMarketplaceResults, MARKETPLACE_PAGE_SIZE } from '@/features/navigator/lib/marketplace'
+import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import config from '@/payload.config'
 import { Button, Container, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { SearchX } from 'lucide-react'
@@ -18,7 +18,7 @@ import type { Route } from 'next'
 import {
   MarketplaceResultsHeader,
   type MarketplaceActiveFilter,
-} from '@/components/mantine/MarketplaceResultsHeader'
+} from '@/features/marketplace/components/MarketplaceResultsHeader'
 import type { ReactNode } from 'react'
 
 type SearchParams = Record<string, string | string[] | undefined>

@@ -1,12 +1,12 @@
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
-import { removeContentsFromTours } from '@/lib/tour-stop-cleanup'
-import { LISTED_TOURS } from '@/lib/visibility'
+import { removeContentsFromTours } from '@/features/tour-navigation/lib/tour-stop-cleanup'
+import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import { requireMongoDB } from '../helpers/mongodb'
 
 /**
- * A deleted content leaves every tour that lists it (src/lib/tour-stop-cleanup.ts):
+ * A deleted content leaves every tour that lists it (src/features/tour-navigation/lib/tour-stop-cleanup.ts):
  * stops, directions, quiz questions, derived visitable stops and counts, in the
  * delete's transaction. Real MongoDB through the Local API.
  */

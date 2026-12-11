@@ -3,7 +3,7 @@ import type { CollectionConfig } from 'payload'
 
 /**
  * Read-aloud MP3 of a content's base text or saved version, one per locale
- * (`src/lib/content-audio.ts`). Written only by the `generateContentAudio`
+ * (`src/features/contents/lib/content-audio.ts`). Written only by the `generateContentAudio`
  * task with Local API privileges; visitors never read this collection or its
  * files directly: `/api/content-audio/[id]` streams the file to whoever can
  * read the content's body, so a paid content's audio stays as locked as its

@@ -1,12 +1,12 @@
-import { normalizeRoomCode, ROOM_CODE_PATTERN } from '@/lib/group'
-import { findGroupRoom } from '@/lib/group-room'
-import { normalizeLocale } from '@/lib/localized'
-import { tourMuseumId } from '@/lib/tour-navigation'
-import { getSession } from '@/lib/session'
-import { hasNoStopsToVisit } from '@/lib/tour-stops'
-import { getTourStartAccessById } from '@/lib/tour-start-access'
-import { plannedChildrenAges } from '@/lib/reading-profile'
-import { GroupRoomPage } from './GroupRoomPage'
+import { normalizeRoomCode, ROOM_CODE_PATTERN } from '@/features/group-tours/lib/group'
+import { findGroupRoom } from '@/features/group-tours/lib/group-room'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { tourMuseumId } from '@/features/tour-navigation/lib/tour-navigation'
+import { getSession } from '@/features/auth/lib/session'
+import { hasNoStopsToVisit } from '@/features/tour-navigation/lib/tour-stops'
+import { getTourStartAccessById } from '@/features/tour-navigation/lib/tour-start-access'
+import { plannedChildrenAges } from '@/features/plan-visit/lib/reading-profile'
+import { GroupRoomPage } from '../../../../../features/group-tours/components/GroupRoomPage'
 
 /**
  * A group's page (`/[lng]/room/{code}`): the link and QR code the host shares.

@@ -1,4 +1,4 @@
-import { LinkButton } from '@/components/editing/LinkButton'
+import { LinkButton } from '@/features/editing/components/LinkButton'
 import { TOUR_GRADIENT } from '@/theme'
 import { EmptyState, EmptyStateActions, Stack, ThemeIcon, Title } from '@mantine/core'
 import { Amphora, Plus, Route as RouteIcon } from 'lucide-react'

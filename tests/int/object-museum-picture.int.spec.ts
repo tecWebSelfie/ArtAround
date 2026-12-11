@@ -14,7 +14,7 @@ import { must } from '@/lib/must'
 
 vi.mock('server-only', () => ({}))
 // A page read outside a request: an anonymous visitor, not in museum mode.
-vi.mock('@/lib/session', async () => {
+vi.mock('@/features/auth/lib/session', async () => {
   const { getPayload: load } = await import('payload')
   const { default: payloadConfig } = await import('@/payload.config')
   return {
@@ -23,7 +23,7 @@ vi.mock('@/lib/session', async () => {
   }
 })
 
-const { loadObjectRelated } = await import('@/lib/object-related')
+const { loadObjectRelated } = await import('@/features/objects/lib/object-related')
 
 const suffix = Math.random().toString(36).slice(2, 8)
 

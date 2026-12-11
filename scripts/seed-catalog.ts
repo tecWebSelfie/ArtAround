@@ -31,9 +31,12 @@ import {
 import { JSDOM } from 'jsdom'
 import { createLocalReq, type Payload, type Where } from 'payload'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '../src/fields/MuseumFunction'
-import { placeableObjectAsset, withoutObjectNodes } from '../src/lib/pascal/object-assets'
-import { placedObjectIds } from '../src/lib/tour-navigation'
-import { refreshVisitableStops } from '../src/lib/visitable-stops'
+import {
+  placeableObjectAsset,
+  withoutObjectNodes,
+} from '../src/features/object-models/lib/object-assets'
+import { placedObjectIds } from '../src/features/tour-navigation/lib/tour-navigation'
+import { refreshVisitableStops } from '../src/features/tour-navigation/lib/visitable-stops'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import {

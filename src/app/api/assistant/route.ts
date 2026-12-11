@@ -1,5 +1,5 @@
 import { allowRequest } from '@/lib/rate-limit'
-import { matchControlledCommand } from '@/lib/voice-vocabulary'
+import { matchControlledCommand } from '@/features/assistant/lib/voice-vocabulary'
 import { parseJson } from '@/lib/parse-json'
 import { textModel, transcriptionModel } from '@/lib/ai-models'
 import { generateText, Output, transcribe } from 'ai'
@@ -18,7 +18,7 @@ import { z } from 'zod'
  * navigation search). The model only *chooses* one of their ids; the browser
  * runs it, so there are no tool round-trips between servers.
  *
- * The controlled vocabulary comes first (`src/lib/voice-vocabulary.ts`): a
+ * The controlled vocabulary comes first (`src/features/assistant/lib/voice-vocabulary.ts`): a
  * transcript that is one of its fixed phrases ("avanti", "chi è l'autore?")
  * runs its command without asking the model.
  */

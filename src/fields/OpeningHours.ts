@@ -1,6 +1,6 @@
 import type { ArrayField, GroupField, TextField } from 'payload'
 import { editorial } from '@/fields/editorial'
-import { TIME_OF_DAY } from '@/lib/opening-hours'
+import { TIME_OF_DAY } from '@/features/museums/lib/opening-hours'
 
 export const OpeningHours: GroupField = {
   name: 'openingHours',

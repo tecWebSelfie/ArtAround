@@ -1,9 +1,14 @@
-import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { outOfCredits, whileCreditsLast } from '@/lib/mint/out-of-credits'
-import { MINT_GENERATION_PRESET, mintPrompt } from '@/lib/model-generation'
-import { estimatePricing, generateModel, getOperation, getUsage } from '@/lib/pascal/mint/client'
-import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
-import { payloadMintJSONField } from '@/lib/payload-mint-json-field'
+import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
+import { outOfCredits, whileCreditsLast } from '@/features/object-models/lib/mint/out-of-credits'
+import { MINT_GENERATION_PRESET, mintPrompt } from '@/features/object-models/lib/model-generation'
+import {
+  estimatePricing,
+  generateModel,
+  getOperation,
+  getUsage,
+} from '@/features/object-models/mint/client'
+import { zGenerateModelBody } from '@/features/object-models/mint/client/zod.gen'
+import { payloadMintJSONField } from '@/features/object-models/lib/payload-mint-json-field'
 import { createHash } from 'crypto'
 import { TaskConfig } from 'payload'
 

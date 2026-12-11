@@ -12,7 +12,7 @@ import type { CollectionBeforeValidateHook } from 'payload'
  *
  * Payload accepts both timestamps from the request body, and the search index
  * copies `createdAt` into `source_created_at`, the last key of the browsing
- * order (src/lib/search/query.ts): an author sending `createdAt: "2099-..."`
+ * order (src/features/search/lib/query.ts): an author sending `createdAt: "2099-..."`
  * would pin their card at the top of every empty-query listing (or bury it).
  * Dropping the keys lets Payload stamp "now" on create and leave the stored
  * value alone on update.

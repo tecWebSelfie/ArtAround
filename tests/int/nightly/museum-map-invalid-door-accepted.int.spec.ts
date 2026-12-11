@@ -5,7 +5,7 @@ import { call, Sandbox } from './helpers'
  * Nightly QA 2026-12-03 (area B1: doors as the source of truth).
  *
  * `Museums.map` is a bare `json` field: whatever the director sends is stored.
- * Doors are now read from the stored node (`src/lib/pascal/doors.ts`) and the
+ * Doors are now read from the stored node (`src/features/tour-navigation/lib/doors.ts`) and the
  * visitor pages parse the whole map with Pascal's `validateBuildJson`
  * (`useMuseumMapData`); ONE schema-invalid door (swingAngle "abc" or -5,
  * operationState 7 or "x", unknown doorType/openingKind) makes the parse fail,

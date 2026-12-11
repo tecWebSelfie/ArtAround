@@ -1,10 +1,14 @@
-import { TranslationNotice } from '@/components/TranslationNotice'
-import { subjectsOfWork } from '@/lib/subjects'
-import { ContentExpansion } from '@/components/expansion/ContentExpansion'
-import { ObjectDetailsContent } from '@/components/mantine/ObjectDetailsModal'
-import { getNavigationDocument, getNavigationTour, requireTourStep } from '../../../../../../data'
-import { NavigationObjectActions } from '../../../../../../NavigationObjectActions'
-import { NavigationModal } from '../../../../../../NavigationModal'
+import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
+import { subjectsOfWork } from '@/features/subjects/lib/subjects'
+import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
+import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetailsModal'
+import {
+  getNavigationDocument,
+  getNavigationTour,
+  requireTourStep,
+} from '../../../../../../../../../../../../features/tour-navigation/lib/data'
+import { NavigationObjectActions } from '../../../../../../../../../../../../features/tour-navigation/components/NavigationObjectActions'
+import { NavigationModal } from '../../../../../../../../../../../../features/tour-navigation/components/NavigationModal'
 
 /** Direct/reloaded tour URLs render object details without losing the map shell. */
 export default async function Page({

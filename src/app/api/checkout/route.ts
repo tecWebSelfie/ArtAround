@@ -2,9 +2,9 @@ import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload, NotFound } from 'payload'
 
-import { quoteCheckout } from '@/lib/checkout-quote'
-import { isPurchasable } from '@/lib/entitlements'
-import { getStripe } from '@/lib/stripe'
+import { quoteCheckout } from '@/features/checkout/lib/checkout-quote'
+import { isPurchasable } from '@/features/checkout/lib/entitlements'
+import { getStripe } from '@/features/checkout/lib/stripe'
 import type { User } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'

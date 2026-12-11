@@ -17,7 +17,7 @@ const createSession = vi.fn(async (_params: unknown) => ({
   id: 'cs_test_1',
   url: 'https://stripe.test/pay',
 }))
-vi.mock('@/lib/stripe', () => ({
+vi.mock('@/features/checkout/lib/stripe', () => ({
   getStripe: () => ({ checkout: { sessions: { create: createSession } } }),
 }))
 
@@ -27,7 +27,7 @@ vi.mock('payload', async (importOriginal) => ({
   getPayload: async () => fakePayload,
 }))
 
-const { quoteCheckout } = await import('@/lib/checkout-quote')
+const { quoteCheckout } = await import('@/features/checkout/lib/checkout-quote')
 const { POST } = await import('@/app/api/checkout/route')
 
 const BUYER_EMAIL = 'buyer@example.test'

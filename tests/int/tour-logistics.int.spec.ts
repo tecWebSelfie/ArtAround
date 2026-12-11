@@ -4,7 +4,7 @@ import {
   keptDirections,
   logisticNotes,
   stopDirections,
-} from '@/lib/tour-logistics'
+} from '@/features/tour-navigation/lib/tour-logistics'
 import type { Tour } from '@/payload-types'
 
 /**

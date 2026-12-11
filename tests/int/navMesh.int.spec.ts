@@ -1,12 +1,15 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import { collectNavGeometry } from '@/lib/pascal/nav-geometry'
+import { collectNavGeometry } from '@/features/tour-navigation/lib/nav-geometry'
 import { must } from '@/lib/must'
 import {
   generateMuseumNavMeshesFromSceneRegistry,
   generateNavMeshFromSceneRegistry,
-} from '@/lib/pascal/utils'
-import { museumNavigationPath, objectNavigationPoint } from '@/lib/pascal/navigation'
+} from '@/features/map/lib/utils'
+import {
+  museumNavigationPath,
+  objectNavigationPoint,
+} from '@/features/tour-navigation/lib/navigation'
 import { navScene, nodeOf } from './nav-scene'
 
 const floorMesh = (size = 10) => new Mesh(new PlaneGeometry(size, size).rotateX(-Math.PI / 2))

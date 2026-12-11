@@ -4,13 +4,13 @@ import type { Payload } from 'payload'
 // Paid-body field access is the entitlement signal these navigation entry points rely on.
 vi.mock('server-only', () => ({}))
 const permissions = vi.hoisted(() => ({ can: vi.fn() }))
-vi.mock('@/lib/session', () => ({
+vi.mock('@/features/auth/lib/session', () => ({
   asViewer: async () => ({ user: { id: 'visitor' }, overrideAccess: false }),
   can: (...args: unknown[]) => permissions.can(...args),
 }))
 
 const { getStartableTourIds, getTourStartAccess, getTourStartAccessById } =
-  await import('@/lib/tour-start-access')
+  await import('@/features/tour-navigation/lib/tour-start-access')
 const payload = { find: vi.fn(), findByID: vi.fn() } as unknown as Payload
 
 beforeEach(() => {

@@ -17,7 +17,7 @@ import {
   visitableTour,
   withNavigationPosition,
   withNavigationValue,
-} from '@/lib/tour-navigation'
+} from '@/features/tour-navigation/lib/tour-navigation'
 import type { Tour } from '@/payload-types'
 import { ItemNode } from '@pascal-app/core'
 

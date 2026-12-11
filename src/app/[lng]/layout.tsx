@@ -1,5 +1,5 @@
 // app/[lng]/layout.tsx
-import { MantineColorSchemeScript } from '@/components/mantine/MantineColorSchemeScript'
+import { MantineColorSchemeScript } from '@/features/shell/components/MantineColorSchemeScript'
 import { fallbackLng, generateI18nStaticParams, getResources, getT } from '@/i18n.server'
 import { mantineHtmlProps } from '@mantine/core'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
@@ -7,7 +7,7 @@ import type { Viewport } from 'next'
 import { notFound } from 'next/navigation'
 import { I18nProvider } from 'next-i18next/client'
 import i18nConfig from '../../../i18n.config'
-import { isSupportedLanguage } from '@/lib/request-language'
+import { isSupportedLanguage } from '@/features/translation/lib/request-language'
 import Providers from '../providers'
 
 /**

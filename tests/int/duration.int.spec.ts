@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { estimateSeconds, formatDuration, toMinutes, wordsForSeconds } from '@/lib/duration'
-import { expansionPrompt } from '@/lib/expansion-prompt'
+import { expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
 
 /**
  * Item lengths in seconds (requirement 3 of `docs/plan/requisiti-18-33.md`):

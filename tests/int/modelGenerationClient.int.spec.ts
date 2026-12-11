@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import {
   modelGenerationMutationOptions,
   modelGenerationOptions,
-} from '@/lib/model-generation-client'
+} from '@/features/object-models/lib/model-generation-client'
 
 const api = vi.hoisted(() => ({ request: vi.fn(), findByID: vi.fn(), find: vi.fn() }))
 vi.mock('@/payload-sdk', () => ({ payloadSdk: api }))

@@ -1,9 +1,9 @@
 import config from '@/payload.config'
 import { getPayload } from 'payload'
 import type { NextRequest } from 'next/server'
-import { asViewer } from '@/lib/session'
-import { tourMuseumId, tourStartPath } from '@/lib/tour-navigation'
-import { isSupportedLanguage } from '@/lib/request-language'
+import { asViewer } from '@/features/auth/lib/session'
+import { tourMuseumId, tourStartPath } from '@/features/tour-navigation/lib/tour-navigation'
+import { isSupportedLanguage } from '@/features/translation/lib/request-language'
 
 /**
  * Permanent redirect of the pre-phase-2 tour navigation URLs

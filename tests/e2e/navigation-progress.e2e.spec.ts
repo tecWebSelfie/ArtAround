@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 const origin = 'http://localhost:3000'
 
 /**
- * The global navigation bar (NavigationProgressBar + src/lib/navigation-progress.ts):
+ * The global navigation bar (NavigationProgressBar + src/features/tour-navigation/lib/navigation-progress.ts):
  * a page change that waits on the server lights the bar at the top edge, and
  * it goes away once the new URL commits; a link opened in a new tab never
  * lights it. Navigation requests are slowed with `page.route`, and prefetches

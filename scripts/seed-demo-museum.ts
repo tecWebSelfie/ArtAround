@@ -38,10 +38,13 @@ import { generateSoloNavMesh } from 'navcat/blocks'
 import { getPositionsAndIndices } from 'navcat/three'
 import { BoxGeometry, Mesh, PlaneGeometry, type BufferGeometry } from 'three'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
-import { museumNavMeshOptions, wheelchairNavMeshOptions } from '../src/lib/pascal/navmesh-options'
-import { isDoorOpen } from '../src/lib/pascal/doors'
-import { museumNavigationPath } from '../src/lib/pascal/navigation'
-import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
+import {
+  museumNavMeshOptions,
+  wheelchairNavMeshOptions,
+} from '../src/features/tour-navigation/lib/navmesh-options'
+import { isDoorOpen } from '../src/features/tour-navigation/lib/doors'
+import { museumNavigationPath } from '../src/features/tour-navigation/lib/navigation'
+import { placeableObjectAsset } from '../src/features/object-models/lib/object-assets'
 import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { offlineWikidataFetch } from './offline-wikidata'
@@ -70,7 +73,7 @@ export function navigationMeshes(map: ParsedBuildJson): Mesh[] {
     const [dx, dz] = [end[0] - start[0], end[1] - start[1]]
     const length = Math.hypot(dx, dz)
     // Only open doorways are walkable: a closed door is an obstacle, as in
-    // the navmesh the editor saves (src/lib/pascal/doors.ts).
+    // the navmesh the editor saves (src/features/tour-navigation/lib/doors.ts).
     const gaps = doors
       .filter((door) => door.wallId === wall.data.id && isDoorOpen(door))
       .map((door) => [door.position[0] - door.width / 2, door.position[0] + door.width / 2])
@@ -538,7 +541,7 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
         body: convertHTMLToLexical({ editorConfig, JSDOM, html: tour.bodyHTML }),
         contents: tour.stops.map((title) => contentIdByTitle.get(title)!),
         // Logistic directions: the visit's practical information, and how to
-        // reach each stop (`src/lib/tour-logistics.ts`).
+        // reach each stop (`src/features/tour-navigation/lib/tour-logistics.ts`).
         logistics: tour.logistics,
         directions: Object.entries(tour.directions).map(([title, text]) => ({
           content: contentIdByTitle.get(title)!,

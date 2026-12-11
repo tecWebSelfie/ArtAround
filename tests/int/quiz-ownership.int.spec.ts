@@ -15,7 +15,7 @@ const {
   detachDeletedQuestionFromTours,
   quizQuestionFilterOptions,
   validateQuizQuestions,
-} = await import('@/lib/quiz-ownership')
+} = await import('@/features/quiz/lib/quiz-ownership')
 const { Tour } = await import('@/collections/Tours')
 const { QuizAttempts } = await import('@/collections/QuizAttempts')
 

@@ -1,4 +1,4 @@
-import { LISTED_TOURS } from '@/lib/visibility'
+import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   anyone,
   asId,
@@ -16,8 +16,8 @@ import {
   type MuseumRole,
 } from '@/fields/MuseumFunction'
 import { User as UserType } from '@/payload-types'
-import { anonymiseAttemptsOfDeletedUser } from '@/lib/quiz-ownership'
-import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
+import { anonymiseAttemptsOfDeletedUser } from '@/features/quiz/lib/quiz-ownership'
+import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/lib/sync'
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import { allowSignIn } from '@/lib/rate-limit'
 import type {
@@ -279,7 +279,7 @@ export const Users: CollectionConfig = {
       // Two levels, as `authoredTours`: the profile's content carousel needs
       // each content's own pictures populated (a join's default is 1, bare
       // ids). The works it talks about are filled in by the page
-      // (`withContentObjects`, src/lib/stop-objects.ts).
+      // (`withContentObjects`, src/features/tour-navigation/lib/stop-objects.ts).
       maxDepth: 2,
     },
     {
@@ -293,7 +293,7 @@ export const Users: CollectionConfig = {
       where: LISTED_TOURS,
       // Two levels, as `museums.tours`: the profile's tour deck needs each
       // tour's cover populated (a join's default is 1, bare ids). The page
-      // narrows the tours to `TOUR_CARD_POPULATE` (src/lib/tour-summary.ts).
+      // narrows the tours to `TOUR_CARD_POPULATE` (src/features/tours/lib/tour-summary.ts).
       maxDepth: 2,
     },
     {

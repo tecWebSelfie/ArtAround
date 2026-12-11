@@ -1,12 +1,12 @@
 import type { Endpoint } from 'payload'
-import { mintServerClient } from '@/lib/mint/mint-server-client'
-import { getModel, getOperation } from '@/lib/pascal/mint/client'
-import { uploadMintReferenceImage } from '@/lib/mint/reference-image'
+import { mintServerClient } from '@/features/object-models/lib/mint/mint-server-client'
+import { getModel, getOperation } from '@/features/object-models/mint/client'
+import { uploadMintReferenceImage } from '@/features/object-models/lib/mint/reference-image'
 import {
   zGetModelPath,
   zGetOperationPath,
   zUploadReferenceImageBody,
-} from '@/lib/pascal/mint/client/zod.gen'
+} from '@/features/object-models/mint/client/zod.gen'
 
 /**
  * A Mint id as the proxy forwards it: no control characters (a `%00` reached

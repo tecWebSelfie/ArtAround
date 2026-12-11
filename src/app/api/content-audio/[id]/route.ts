@@ -3,14 +3,14 @@ import {
   AUDIO_QUEUE,
   contentAudioText,
   contentAudioWhere,
-} from '@/lib/content-audio'
+} from '@/features/contents/lib/content-audio'
 import { speechAvailable } from '@/lib/ai-models'
 import { parseJson } from '@/lib/parse-json'
-import { VersionRequest } from '@/lib/expansion-request'
-import { variantWhere } from '@/lib/expansion-variants'
-import { normalizeLocale } from '@/lib/localized'
+import { VersionRequest } from '@/features/content-expansion/lib/expansion-request'
+import { variantWhere } from '@/features/content-expansion/lib/expansion-variants'
+import { normalizeLocale } from '@/features/translation/lib/localized'
 import { allowRequest } from '@/lib/rate-limit'
-import { asViewer, getSession } from '@/lib/session'
+import { asViewer, getSession } from '@/features/auth/lib/session'
 import { open, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { NextResponse } from 'next/server'
@@ -18,7 +18,7 @@ import type { Payload, TypedLocale } from 'payload'
 import type { z } from 'zod'
 
 /**
- * Read-aloud audio of a content (`src/lib/content-audio.ts`):
+ * Read-aloud audio of a content (`src/features/contents/lib/content-audio.ts`):
  *
  *   GET /api/content-audio/ID?locale=it          → the MP3 (Range supported)
  *   GET /api/content-audio/ID?locale=it&check=1  → { status } without the file

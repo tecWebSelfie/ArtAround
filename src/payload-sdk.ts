@@ -1,4 +1,4 @@
-import type { LocalizedDoc, LocalizedSlug } from '@/lib/localized'
+import type { LocalizedDoc, LocalizedSlug } from '@/features/translation/lib/localized'
 import type { Config } from '@/payload-types'
 import { PayloadSDK } from '@payloadcms/sdk'
 

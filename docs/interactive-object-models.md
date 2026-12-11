@@ -14,7 +14,7 @@ who manage the object (see Regeneration).
 ## Automatic generation
 
 Whoever adds a work does nothing: its model appears in the app some minutes
-later. `queueAutomaticModelGeneration` (`src/lib/automatic-model-generation.ts`,
+later. `queueAutomaticModelGeneration` (`src/features/object-models/lib/automatic-model-generation.ts`,
 the `objects` afterChange hook) queues `generateObjectModel` (default queue,
 every five minutes, Mint's `auto` mode, no review, no notification) once: when
 the object is created, or edited while it still has no model. An object with a
@@ -38,7 +38,7 @@ The workflow then:
 ## What Mint is told
 
 - **The preamble.** Mint has no system prompt, only the prompt, so every
-  generation leads with `MINT_PROMPT_PREAMBLE` (`src/lib/model-generation.ts`,
+  generation leads with `MINT_PROMPT_PREAMBLE` (`src/features/object-models/lib/model-generation.ts`,
   added in `startMintModelGeneration`, where every start goes through): "a
   real object from a museum collection, modelled as the physical object
   itself… as it looks today… no display case, label or background". Neutral
@@ -50,7 +50,7 @@ The workflow then:
   2026-12): the same model as without it, nothing added around it; with a
   reference image, the picture decides. A text-only comparison was not run.
 - **The object's photo** (`objectPhotoReference`,
-  `src/lib/model-reference.ts`): the generations nobody steers (the
+  `src/features/object-models/lib/model-reference.ts`): the generations nobody steers (the
   automatic flow, a non-owner's from the editor) send the object's
   thumbnail, as its curator uploaded it, as `imageUrl`, before the Wikidata
   picture: it shows this very piece, the Wikidata one may be another
@@ -61,7 +61,7 @@ The workflow then:
 
 ## Wikidata reference
 
-`withWikidataReference` (`src/lib/model-reference.ts`, both workflows) appends
+`withWikidataReference` (`src/features/object-models/lib/model-reference.ts`, both workflows) appends
 the item's English label and description to Mint's prompt and, unless the
 generation already has reference images, uploads its Commons picture (P18,
 `Special:FilePath?width=1024`, fetched with our Wikimedia user agent) to Mint
@@ -71,7 +71,7 @@ was; Commons failing, or Mint refusing the picture (a classical nude is a
 
 - The item is the object's own `wikidataId`. The creation modal's "Link a
   known work" field (`WikidataMatchField`, actions in
-  `src/components/pascal/actions.ts`) looks the typed title up as it is
+  `src/features/object-models/actions.ts`) looks the typed title up as it is
   typed. The one exact work (the `findArtwork` rule below) is preselected,
   so leaving the field alone gives the same model as the automatic flow; an
   ambiguous title preselects nothing. A card shows the chosen item's
@@ -81,7 +81,7 @@ was; Commons failing, or Mint refusing the picture (a classical nude is a
   its author and movement. A Wikidata outage is said as such, not as "no
   match".
 - The automatic flow searches an object without one itself (`findArtwork`,
-  `src/lib/wikidata-artwork.ts`): an item counts only if its label or alias
+  `src/features/subjects/lib/wikidata-artwork.ts`): an item counts only if its label or alias
   (English or Italian) is exactly the object's name, its `instance of` is a
   work-of-art class, and it is the only such item. "Mona Lisa" or "Il Quarto
   Stato" match; "Madonna and Child", "Vaso" or "David" match none. Several
@@ -100,8 +100,8 @@ was; Commons failing, or Mint refusing the picture (a classical nude is a
 Mint reads a painting's picture as a scene and models the figures in it
 (The Night Watch came out as two standing men), so a flat work is never
 sent to Mint: its model is built from its own Wikidata picture
-(`src/lib/flat-artwork-model.ts`, `src/lib/flat-artwork.ts`). Flat means
-an `instance of` in `FLAT_CLASSES` (`src/lib/wikidata-artwork.ts`) and none
+(`src/features/object-models/lib/flat-artwork-model.ts`, `src/features/object-models/lib/flat-artwork.ts`). Flat means
+an `instance of` in `FLAT_CLASSES` (`src/features/subjects/lib/wikidata-artwork.ts`) and none
 of the solid classes: paintings, drawings, prints and altarpieces are
 `framed` (the picture on a canvas in a gilded frame), frescoes, tapestries
 and mosaics `bare` (the picture on a thin slab).
@@ -201,7 +201,7 @@ hand-uploaded model is never offered for regeneration.
 Mint running out of credits, however it says so (a 402 `billing-required`
 problem, an operation paused in `billing_required`, our own start check),
 fails the job with the one error `MINT_OUT_OF_CREDITS`
-(`src/lib/mint/out-of-credits.ts`), which the modal and the notifier show as
+(`src/features/object-models/lib/mint/out-of-credits.ts`), which the modal and the notifier show as
 a translated "Mint has run out of credits…" (`modelErrorMessage`). A final
 model paused for credits is resumed (`:resume`) by "Retry saving model" once
 credits are added.
@@ -214,7 +214,7 @@ The first job completes at preview; no job waits on a human decision.
 
 Every object is placeable, even without a Mint model (generation failed, still
 pending, or never started). `placeableObjectAsset()` in
-`src/lib/pascal/object-assets.ts` returns the object's Mint asset when it has
+`src/features/object-models/lib/object-assets.ts` returns the object's Mint asset when it has
 one and otherwise the bundled default: a matte exhibition info standee
 (`public/models/default-standee.glb`, ~10 KB, 0.35 × 1.09 × 0.26 m, origin at
 the floor centre, +Y up, reading side facing +Z). Its catalog thumbnail is the
@@ -237,7 +237,7 @@ changes, update `DEFAULT_MODEL_DIMENSIONS` in `object-assets.ts`.
 
 ## Existing APIs and contracts
 
-- `src/lib/model-generation-client.ts` exposes TanStack query/mutation options.
+- `src/features/object-models/lib/model-generation-client.ts` exposes TanStack query/mutation options.
   The UI uses `useQuery` and `useMutation` rather than a separate status store.
 - Generated Hey API Zods validate Mint generation, revision, uploads, and returned
   operations on both sides. `payloadMintJSONField()` derives Payload JSON Schema
@@ -254,7 +254,7 @@ changes, update `DEFAULT_MODEL_DIMENSIONS` in `object-assets.ts`.
   credentials for reference uploads and fresh operation/model reads.
 - Reference uploads (the curator's images through the bridge, the object's
   photo and the Wikidata picture in the workflows) go through `uploadMintReferenceImage`
-  (`src/lib/mint/reference-image.ts`): Mint answers an upload with an
+  (`src/features/object-models/lib/mint/reference-image.ts`): Mint answers an upload with an
   operation whose resource is the image, not with the image the generated
   types promise, so the URL is read from the image once the operation has
   succeeded. Reading `thumbnailUrl` off the answer silently dropped every

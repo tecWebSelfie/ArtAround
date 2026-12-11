@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Field, JoinField } from 'payload'
-import { TOUR_CARD_POPULATE } from '@/lib/tour-summary'
+import { TOUR_CARD_POPULATE } from '@/features/tours/lib/tour-summary'
 
 /**
  * Regression: the museum page's and the profile's tour deck (`ToursCarousel`)

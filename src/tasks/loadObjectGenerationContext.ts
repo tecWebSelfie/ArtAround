@@ -1,4 +1,4 @@
-import { objectGenerationPrompt } from '@/lib/model-generation'
+import { objectGenerationPrompt } from '@/features/object-models/lib/model-generation'
 import { Object } from '@/payload-types'
 import { TaskConfig } from 'payload'
 

@@ -21,17 +21,17 @@ import {
   isLicense,
   LICENSE_NAME,
   LICENSES,
-} from '@/lib/content-rights'
-import { readContents, VISIBILITY_OPTIONS } from '@/lib/visibility'
+} from '@/features/contents/lib/content-rights'
+import { readContents, VISIBILITY_OPTIONS } from '@/features/permissions/lib/visibility'
 import { richTextFromHtml, richTextHtmlInput } from '@/fields/richTextHtml'
-import { detachDeletedContentFromQuestions } from '@/lib/quiz-ownership'
-import { removeContentsFromTours } from '@/lib/tour-stop-cleanup'
-import { refreshVisitableStopsOfContents } from '@/lib/visitable-stops'
+import { detachDeletedContentFromQuestions } from '@/features/quiz/lib/quiz-ownership'
+import { removeContentsFromTours } from '@/features/tour-navigation/lib/tour-stop-cleanup'
+import { refreshVisitableStopsOfContents } from '@/features/tour-navigation/lib/visitable-stops'
 import {
   resyncToursIncluding,
   searchSyncAfterChange,
   searchSyncAfterDelete,
-} from '@/lib/search/sync'
+} from '@/features/search/lib/sync'
 import { Content } from '@/payload-types'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import {
@@ -52,8 +52,8 @@ import {
 } from 'payload'
 import { text } from 'payload/shared'
 import { relationshipIds } from '@/lib/relationship-ids'
-import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/lib/content-audio'
-import { docExists } from '@/lib/doc-exists'
+import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
+import { docExists } from '@/features/permissions/lib/doc-exists'
 import { estimateSeconds } from '@/lib/duration'
 import { imageUpload } from '../fields/imageUpload'
 
@@ -300,7 +300,7 @@ const guardPaidContent: CollectionBeforeChangeHook<Content> = async ({
 }
 
 /**
- * Rights of the content (`src/lib/content-rights.ts`):
+ * Rights of the content (`src/features/contents/lib/content-rights.ts`):
  * - the licence follows the price: a paid content is always "all rights
  *   reserved";
  * - only curators and directors of a museum may make it the rights holder;
@@ -445,8 +445,8 @@ const refreshTourPrices: CollectionAfterChangeHook<Content> = async ({ doc, prev
  * Whether a tour's stop is visitable depends on its content being readable
  * (public, or its tour author's own): a content that turns private, or changes
  * author, recomputes the stored visitable stops of the tours that include it
- * (src/lib/visitable-stops.ts). Deletion removes the content from its tours
- * instead (`afterDelete`, src/lib/tour-stop-cleanup.ts).
+ * (src/features/tour-navigation/lib/visitable-stops.ts). Deletion removes the content from its tours
+ * instead (`afterDelete`, src/features/tour-navigation/lib/tour-stop-cleanup.ts).
  */
 const refreshTourVisitableStops: CollectionAfterChangeHook<Content> = async ({
   doc,
@@ -466,7 +466,7 @@ const refreshTourVisitableStops: CollectionAfterChangeHook<Content> = async ({
 }
 
 /**
- * Read-aloud audio of the base text (`src/lib/content-audio.ts`): when the
+ * Read-aloud audio of the base text (`src/features/contents/lib/content-audio.ts`): when the
  * English source (the language contents are written in) is created or its
  * title or text changes, a `generateContentAudio` job refreshes its MP3.
  * Other languages are generated on demand by `/api/content-audio/[id]`, when
@@ -506,7 +506,7 @@ const queueContentAudio: CollectionAfterChangeHook<Content> = async ({
 }
 
 /**
- * Private contents (`src/lib/visibility.ts`) can't be sold, and a content
+ * Private contents (`src/features/permissions/lib/visibility.ts`) can't be sold, and a content
  * someone bought, put in their own tour, or that a public tour shows can't be
  * made private afterwards: it would disappear from under them.
  */
@@ -674,8 +674,8 @@ export const Contents: CollectionConfig = {
     },
     {
       // Price in euro cents; empty or 0 means free. The single price source:
-      // Stripe checkout charges it (`src/lib/checkout-quote.ts`), and display
-      // currency/format is a frontend concern (`src/lib/price.ts`).
+      // Stripe checkout charges it (`src/features/checkout/lib/checkout-quote.ts`), and display
+      // currency/format is a frontend concern (`src/features/checkout/lib/price.ts`).
       name: 'price',
       type: 'number',
       min: 0,

@@ -16,7 +16,7 @@ vi.mock('ai', async (importOriginal) => ({
 }))
 
 const { audioTextHash, contentAudioText, mp3DurationSeconds, silentMp3, splitForSpeech } =
-  await import('@/lib/content-audio')
+  await import('@/features/contents/lib/content-audio')
 const { generateContentAudio } = await import('@/tasks/generateContentAudio')
 const { Contents } = await import('@/collections/Contents')
 const { mockBody } = await import('@/mocks/content.mock')

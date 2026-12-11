@@ -1,31 +1,31 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { PayloadRequest } from 'payload'
 import { objectModelGenerationEndpoints } from '@/endpoints/objectModelGeneration'
-import { canUpdateDoc } from '@/lib/doc-access'
+import { canUpdateDoc } from '@/features/permissions/lib/doc-access'
 
 // Only the object's owner (whoever may update it, `canUpdateDoc`) steers a
 // generation. Tests run as the owner unless they say otherwise; the rule
 // itself is covered by `objectsAccess.int.spec.ts`.
-vi.mock('@/lib/doc-access', () => ({ canUpdateDoc: vi.fn(async () => true) }))
+vi.mock('@/features/permissions/lib/doc-access', () => ({ canUpdateDoc: vi.fn(async () => true) }))
 const asNonOwner = () => vi.mocked(canUpdateDoc).mockResolvedValueOnce(false)
 // Which works are flat is Wikidata's (flatArtwork spec); here only the outcome.
 const flat = vi.hoisted(() => ({ flatArtworkOf: vi.fn(async () => null as object | null) }))
-vi.mock('@/lib/flat-artwork', () => flat)
+vi.mock('@/features/object-models/lib/flat-artwork', () => flat)
 // Mint's SDK, and the object's photo file as Payload serves it.
 const mint = vi.hoisted(() => ({
   uploadReferenceImage: vi.fn(),
   getReferenceImage: vi.fn(),
   getOperation: vi.fn(),
 }))
-vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
-vi.mock('@/lib/pascal/mint/client', () => mint)
+vi.mock('@/features/object-models/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/client', () => mint)
 const photo = vi.hoisted(() => ({
   objectThumbnailFile: vi.fn(async () => ({
     thumbnail: { id: 'photo', filename: 'vase.jpg', mimeType: 'image/jpeg' },
     bytes: Buffer.from([1, 2, 3]),
   })),
 }))
-vi.mock('@/lib/object-thumbnail', () => photo)
+vi.mock('@/features/objects/lib/object-thumbnail', () => photo)
 
 const requestId = '1537177e-c7a4-4c6a-bb24-0102284b5e48'
 function request(body: unknown) {

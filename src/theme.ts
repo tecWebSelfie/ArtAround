@@ -10,7 +10,7 @@ import {
 
 /**
  * The default primary: Mantine's blue run through `museumPalette`
- * (src/lib/museum-palette.ts) and frozen here, so the theme doesn't ship
+ * (src/features/museums/lib/museum-palette.ts) and frozen here, so the theme doesn't ship
  * Leonardo to the browser. Mantine's own blue.6 carries a white label at
  * 3.6:1; this scale keeps the hue but puts shade 6 at 4.6:1 (WCAG AA), the
  * same guarantee every museum palette gives. `museum-palette.int.spec.ts`

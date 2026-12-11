@@ -1,4 +1,4 @@
-import { LISTED_TOURS } from '@/lib/visibility'
+import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   APIError,
   type CollectionAfterChangeHook,
@@ -29,22 +29,31 @@ import { editorial } from '@/fields/editorial'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '@/fields/MuseumFunction'
 import { richTextFromHtml, richTextHtmlInput } from '@/fields/richTextHtml'
 import { SocialLinks } from '@/fields/SocialLinks'
-import { curatorForbiddenChanges } from '@/lib/pascal/map-permissions'
-import { hangsOnWall, upgradeDefaultModelNode, usesDefaultModel } from '@/lib/pascal/object-assets'
-import { HEX } from '@/lib/museum-color'
-import { museumPalette, nearestAllowed, reservedHue, type ReservedHue } from '@/lib/museum-palette'
+import { curatorForbiddenChanges } from '@/features/map-editor/lib/map-permissions'
+import {
+  hangsOnWall,
+  upgradeDefaultModelNode,
+  usesDefaultModel,
+} from '@/features/object-models/lib/object-assets'
+import { HEX } from '@/features/museums/lib/museum-color'
+import {
+  museumPalette,
+  nearestAllowed,
+  reservedHue,
+  type ReservedHue,
+} from '@/features/museums/lib/museum-palette'
 import { relationshipIds } from '@/lib/relationship-ids'
 import {
   resyncSearchDocuments,
   searchSyncAfterChange,
   searchSyncAfterDelete,
-} from '@/lib/search/sync'
+} from '@/features/search/lib/sync'
 // Import attribute: native ESM (Playwright's loader for e2e helpers that
 // import the Payload config) refuses a JSON module without it.
-import navMeshSchema from '@/lib/schemas/navmesh.schema.json' with { type: 'json' }
-import { museumObjectId, museumPlacedObjects } from '@/lib/tour-navigation'
+import navMeshSchema from '@/features/tour-navigation/lib/navmesh.schema.json' with { type: 'json' }
+import { museumObjectId, museumPlacedObjects } from '@/features/tour-navigation/lib/tour-navigation'
 import { validateBuildJson } from '@pascal-app/core'
-import { refreshVisitableStops } from '@/lib/visitable-stops'
+import { refreshVisitableStops } from '@/features/tour-navigation/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
 import { phoneNumberField } from 'payload-phone-number-plugin'
 import { imageUpload } from '../fields/imageUpload'
@@ -338,7 +347,7 @@ async function refreshMuseumDependents({
 /**
  * A museum's map decides which tour stops are visitable (a stop whose object
  * is off the map is unavailable), so when the placed objects change its tours
- * recompute their stored `visitableStops` (src/lib/visitable-stops.ts). Only
+ * recompute their stored `visitableStops` (src/features/tour-navigation/lib/visitable-stops.ts). Only
  * when the placement actually changed (a rename or an opening-hours save
  * costs nothing), and before `refreshSearchAfterChange` so the search rows it
  * rebuilds already know which tours became (un)listed. Derived data: a
@@ -633,7 +642,7 @@ export const Museums: CollectionConfig = {
       where: LISTED_TOURS,
       // Payload populates a join's docs at most 1 level deep by default, so
       // the tours' covers stayed bare ids in the museum page's tour deck. The
-      // page narrows the tours to `TOUR_CARD_POPULATE` (src/lib/tour-summary.ts).
+      // page narrows the tours to `TOUR_CARD_POPULATE` (src/features/tours/lib/tour-summary.ts).
       maxDepth: 2,
     },
     {

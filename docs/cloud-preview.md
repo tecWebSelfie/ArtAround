@@ -31,7 +31,7 @@ camera (QR scanner) and GPS work on the phone.
   cloud session it is enough to ask "fammi provare l'app".
 - Code: the browser uses the public URL (`NEXT_PUBLIC_PAYLOAD_URL`); the server
   calls its own routes on `PAYLOAD_INTERNAL_URL` (`SELF_ORIGIN`,
-  `src/lib/localized.ts`), because the Tailscale name only answers from the
+  `src/features/translation/lib/localized.ts`), because the Tailscale name only answers from the
   tailnet. `next.config.ts` lets the dev server accept `**.ts.net` origins.
   On a PC and in a deploy `PAYLOAD_INTERNAL_URL` is unset and nothing changes.
 
@@ -76,5 +76,5 @@ to open yourself.
 - Everything lives as long as the container: a new session repeats the setup
   (about a minute, plus the first page compile).
 - Object scenes built while the public URL is the Tailscale one may store
-  absolute asset URLs with that host (`src/lib/pascal/object-assets.ts`), as
+  absolute asset URLs with that host (`src/features/object-models/lib/object-assets.ts`), as
   with LAN phone testing. Reseed if that database is reused elsewhere.

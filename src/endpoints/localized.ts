@@ -5,7 +5,7 @@ import {
   normalizeLocale,
   resolveLocalized,
   type LocalizedSlug,
-} from '@/lib/localized'
+} from '@/features/translation/lib/localized'
 
 // Demo rate limit for anonymous on-demand enqueue (per server instance).
 // 30 enqueues/min per IP; HIT reads are never limited.
@@ -26,7 +26,7 @@ function allowEnqueue(ip: string): boolean {
 /**
  * Collection custom endpoint `GET /api/{collection}/:id/localized?locale=xx`.
  *
- * Thin HTTP shell over `resolveLocalized()` (`src/lib/localized.ts`, the same
+ * Thin HTTP shell over `resolveLocalized()` (`src/features/translation/lib/localized.ts`, the same
  * helper server components and scripts use via Local API): receipt book
  * decides MISS/HIT, the pinned staleness route decides freshness (fail-open).
  * This layer only adds validation, the per-IP enqueue throttle and HTTP status

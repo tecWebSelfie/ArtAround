@@ -5,7 +5,7 @@ import {
   localizedTexts,
   SUBJECT_PROPERTIES,
   type SubjectKind,
-} from '@/lib/wikidata'
+} from '@/features/subjects/lib/wikidata'
 import i18nConfig from '@/../i18n.config'
 import type { PayloadRequest, TaskConfig } from 'payload'
 

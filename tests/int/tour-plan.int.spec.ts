@@ -5,7 +5,7 @@ import {
   planPrompt,
   planRequestKey,
   type PlanCandidate,
-} from '@/lib/tour-plan'
+} from '@/features/plan-visit/lib/tour-plan'
 
 /**
  * Tours built from the visitor's constraints (course brief, Navigator 18-33):
@@ -16,7 +16,7 @@ import {
  *   language and details fit for their age";
  * - "I am writing a thesis on Parmigianino and know he had ties with Bedoli".
  *
- * The seam is `src/lib/tour-plan.ts`, the rules `/api/plan-tour` applies
+ * The seam is `src/features/plan-visit/lib/tour-plan.ts`, the rules `/api/plan-tour` applies
  * around the model: the form's answers it accepts, what it tells the model,
  * and the time budget our own code enforces on the model's choice. The model
  * itself only picks content IDs; its answers are not under test here.

@@ -2,10 +2,10 @@
 import { must } from '@/lib/must'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useRouteGuidance } from '@/app/[lng]/(frontend)/museum/[id]/navigation/use-route-guidance'
-import { useGpsFix } from '@/app/[lng]/(frontend)/museum/[id]/navigation/gps-source'
-import { moveFix } from '@/lib/gps'
-import { snapToNavMesh } from '@/lib/live-route'
+import { useRouteGuidance } from '@/features/tour-navigation/hooks/use-route-guidance'
+import { useGpsFix } from '@/features/tour-navigation/lib/gps-source'
+import { moveFix } from '@/features/tour-navigation/lib/gps'
+import { snapToNavMesh } from '@/features/tour-navigation/lib/live-route'
 import { createRouteMuseum } from '@/mocks/tour-navigation.mock'
 
 // Real positioning hooks: only the operating system's GPS boundary is stubbed.

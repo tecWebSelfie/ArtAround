@@ -1,6 +1,6 @@
 import { getT } from '@/i18n.server'
-import { CheckoutOutcome } from '../CheckoutOutcome'
-import { checkoutReturn } from '../return-path'
+import { CheckoutOutcome } from '../../../../../features/checkout/components/CheckoutOutcome'
+import { checkoutReturn } from '../../../../../features/checkout/lib/return-path'
 
 /** Landing page when the buyer backs out of Stripe Checkout. Nothing was charged. */
 export default async function CheckoutCancel(props: {

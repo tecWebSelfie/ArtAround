@@ -5,7 +5,7 @@ import { BASE, call, Sandbox } from './helpers'
  * Nightly QA 2026-11-27, flow 1 (search scopes).
  *
  * A user's search row carries `museum_id`: the museums of their tours and
- * contents (`buildSearchDocument`, case 'users', src/lib/search/documents.ts),
+ * contents (`buildSearchDocument`, case 'users', src/features/search/lib/documents.ts),
  * read with `overrideAccess: true` and with NO visibility filter, so a PRIVATE
  * content (or a private/personal tour) counts. The marketplace in museum mode
  * (cookie `aa-museum`, `/marketplace?kind=users`) filters users on that field,

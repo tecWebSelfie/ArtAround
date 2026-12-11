@@ -1,20 +1,20 @@
-import { BackButton } from '@/components/navigation/BackButton'
-import { subjectsOfWork } from '@/lib/subjects'
-import { EditableSection } from '@/components/editing/EditableSection'
-import { ObjectMetadataForm } from '@/components/editing/forms/ObjectMetadataForm'
-import { LinkButton } from '@/components/editing/LinkButton'
-import { ObjectDetailsContent } from '@/components/mantine/ObjectDetailsModal'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { subjectsOfWork } from '@/features/subjects/lib/subjects'
+import { EditableSection } from '@/features/editing/components/EditableSection'
+import { ObjectMetadataForm } from '@/features/objects/components/ObjectMetadataForm'
+import { LinkButton } from '@/features/editing/components/LinkButton'
+import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetailsModal'
 import { getT } from '@/i18n.server'
-import { isPopulated } from '@/lib/isPopulated'
+import { isPopulated } from '@/lib/is-populated'
 import { pictureSrc } from '@/lib/picture'
-import { getLocalizedPageDocument } from '@/lib/localized-page'
-import { TranslationNotice } from '@/components/TranslationNotice'
-import { museumAffordances } from '@/lib/qr-museum'
-import { MuseumModeOffer } from '@/components/MuseumModeOffer'
-import { can, getSession } from '@/lib/session'
-import { loadObjectRelated } from '@/lib/object-related'
-import { ShareButton } from '@/components/ShareButton'
-import { ObjectModelActions } from '@/components/pascal/ObjectModelActions'
+import { getLocalizedPageDocument } from '@/features/translation/lib/localized-page'
+import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
+import { museumAffordances } from '@/features/qr/lib/qr-museum'
+import { MuseumModeOffer } from '@/features/museums/components/MuseumModeOffer'
+import { can, getSession } from '@/features/auth/lib/session'
+import { loadObjectRelated } from '@/features/objects/lib/object-related'
+import { ShareButton } from '@/features/qr/components/ShareButton'
+import { ObjectModelActions } from '@/features/object-models/components/ObjectModelActions'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { BACK_ROW_GAP } from '@/theme'
 import { Box, Container, Grid, GridCol, Group, Stack } from '@mantine/core'
@@ -70,7 +70,7 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
     // museum's own app is offered.
     museumAffordances('object', id),
     // What to do next with this work: the contents about it, the tours that
-    // stop at it and its museum, read as the visitor (src/lib/object-related.ts).
+    // stop at it and its museum, read as the visitor (src/features/objects/lib/object-related.ts).
     objectRead.then((doc) => loadObjectRelated(doc, lng)),
   ])
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;

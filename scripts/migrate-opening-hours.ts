@@ -29,7 +29,7 @@ const dryRun = process.argv.includes('--dry-run')
 const timeZone = process.argv.find((arg) => arg.startsWith('--time-zone='))?.split('=')[1] ?? 'UTC'
 
 const { default: config } = await import('../src/payload.config')
-const { TIME_OF_DAY, WEEKDAYS } = await import('../src/lib/opening-hours')
+const { TIME_OF_DAY, WEEKDAYS } = await import('../src/features/museums/lib/opening-hours')
 const payload = await getPayload({ config })
 
 // Throws on an unknown zone name, before anything is written.

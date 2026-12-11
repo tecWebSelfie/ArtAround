@@ -7,7 +7,7 @@ import { call, Sandbox } from './helpers'
 /**
  * Nightly QA 2026-11-14, flow A1 (area A: roles / tenant / IDOR).
  *
- * The group cookie (`aa-group-tour`, src/lib/visibility.ts) unlocks every
+ * The group cookie (`aa-group-tour`, src/features/permissions/lib/visibility.ts) unlocks every
  * content of the room's tour. A tour only refuses private stops when the tour
  * is public (`guardTourContents`, src/collections/Tours.ts): nothing checks
  * that a private stop belongs to the tour's author. So user X can put V's

@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test'
 import { requireLiveKit } from '../helpers/livekit'
 import { requireTourFixture } from '../helpers/tour-fixture'
-import { MUSEUM_MODE_COOKIE } from '@/lib/museum-cookie'
+import { MUSEUM_MODE_COOKIE } from '@/features/museums/lib/museum-cookie'
 import { prepareSoftwareWebGL } from '../helpers/software-webgl'
 import { must } from '@/lib/must'
 

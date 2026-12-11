@@ -46,7 +46,7 @@ requirement; `docs/plan/requisiti-18-33.md`, point 5).
   id.
 - A work's item also steers its 3D model (description and picture as Mint
   references): [Interactive object models](interactive-object-models.md#wikidata-reference).
-- `src/lib/wikidata.ts` is the client (`wbsearchentities`, `wbgetentities`),
+- `src/features/subjects/lib/wikidata.ts` is the client (`wbsearchentities`, `wbgetentities`),
   with retries on rate limits (429/503, `Retry-After`).
 - The demo seed (`pnpm seed:demo`, and the deploy's boot for a missing
   Pinacoteca) runs the same import right away, offline: `offlineWikidataFetch`
@@ -61,7 +61,7 @@ requirement; `docs/plan/requisiti-18-33.md`, point 5).
 - Object details show the author as a link and the movement as a badge, both to
   `/[lng]/subject/[id]` (description, contents about it, works linked to it,
   link to Wikidata). Pages load the subjects (`subjectsOfWork`,
-  `src/lib/subjects.ts`) and pass them to `ObjectDetailsContent`, which stays
+  `src/features/subjects/lib/subjects.ts`) and pass them to `ObjectDetailsContent`, which stays
   free of database reads so its stories render.
 
 - Contents about a subject instead of a work: `/content/new` lets authors

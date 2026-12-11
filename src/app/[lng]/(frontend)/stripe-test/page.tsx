@@ -3,12 +3,12 @@ import { Alert, Badge, Card, Group, Stack, Text, Title } from '@mantine/core'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 
-import { BuyButton } from '@/components/payments/BuyButton'
-import { quoteCheckout } from '@/lib/checkout-quote'
-import { formatPrice } from '@/lib/price'
-import { withVisitableStops } from '@/lib/tour-summary'
+import { BuyButton } from '@/features/checkout/components/BuyButton'
+import { quoteCheckout } from '@/features/checkout/lib/checkout-quote'
+import { formatPrice } from '@/features/checkout/lib/price'
+import { withVisitableStops } from '@/features/tours/lib/tour-summary'
 import type { User } from '@/payload-types'
-import { isStripeTestMode } from '@/lib/stripe'
+import { isStripeTestMode } from '@/features/checkout/lib/stripe'
 
 export const dynamic = 'force-dynamic'
 

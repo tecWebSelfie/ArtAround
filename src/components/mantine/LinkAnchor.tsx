@@ -2,7 +2,7 @@
 
 import { Anchor, Badge, type AnchorProps, type BadgeProps } from '@mantine/core'
 import type { Route } from 'next'
-import { ProgressLink } from '@/components/navigation/ProgressLink'
+import { ProgressLink } from '@/features/shell/components/ProgressLink'
 import type { ReactNode } from 'react'
 
 /**

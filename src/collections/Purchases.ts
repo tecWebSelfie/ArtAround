@@ -4,7 +4,7 @@ import type { User } from '@/payload-types'
 
 export const PURCHASES_COLLECTION_SLUG = 'purchases'
 
-/** Collections that can be bought. Keep in sync with `@/lib/entitlements`. */
+/** Collections that can be bought. Keep in sync with `@/features/checkout/lib/entitlements`. */
 export const PURCHASABLE_COLLECTIONS = ['contents', 'tours'] as const
 
 const isSuperAdminUser = (req: PayloadRequest): boolean =>
@@ -82,7 +82,7 @@ export const Purchases: CollectionConfig = {
     {
       // What this purchase lets the buyer read (`canReadPaidBody`): the content
       // itself, or the tour's contents that were locked when it was bought
-      // (`src/lib/checkout-quote.ts`). A snapshot, so paid contents added to the
+      // (`src/features/checkout/lib/checkout-quote.ts`). A snapshot, so paid contents added to the
       // tour later are not unlocked for free.
       name: 'unlockedContents',
       type: 'relationship',

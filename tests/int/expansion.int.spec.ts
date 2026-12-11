@@ -8,9 +8,9 @@ import {
   linksLine,
   splitExpansionBody,
   speakableText,
-} from '@/lib/expansion'
+} from '@/features/content-expansion/lib/expansion'
 
-// "Tell me more" text rules (src/lib/expansion.ts), shared by /api/expand and
+// "Tell me more" text rules (src/features/content-expansion/lib/expansion.ts), shared by /api/expand and
 // the modal renderer.
 const text =
   'The **Long Neck** is a [Madonna](/object/abc123) and a [fake](/object/zzz).\n\nSecond paragraph.\n\nStill wri'
@@ -46,8 +46,9 @@ describe('expansion text', () => {
 // "Tell me more" goes on (requirement 6 of docs/plan/requisiti-18-33.md):
 // each step is saved on its own and written knowing the earlier ones.
 describe('progressive "Tell me more"', async () => {
-  const { expansionPrompt } = await import('@/lib/expansion-prompt')
-  const { previousStepsWhere, variantWhere } = await import('@/lib/expansion-variants')
+  const { expansionPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
+  const { previousStepsWhere, variantWhere } =
+    await import('@/features/content-expansion/lib/expansion-variants')
 
   it('looks up each step on its own, older additions counting as the first', () => {
     const first = variantWhere('contents', 'c1', { kind: 'more', angle: 'story' })

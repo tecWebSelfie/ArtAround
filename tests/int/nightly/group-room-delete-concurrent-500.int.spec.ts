@@ -6,7 +6,7 @@ import { call } from './helpers'
  * documented idempotent for an ended room (it answers 204 when the room is
  * already gone), but the check and the delete are two LiveKit calls
  * (`findGroupRoom`, then `endGroupRoom` -> `RoomServiceClient.deleteRoom`,
- * src/app/api/rooms/[code]/route.ts + src/lib/group-room.ts). When the host's
+ * src/app/api/rooms/[code]/route.ts + src/features/group-tours/lib/group-room.ts). When the host's
  * device sends the request twice at once (a double tap on "End the group
  * tour", the end button in two tabs, a retry racing a slow first answer), all
  * the requests that passed `findGroupRoom` before the first delete finished

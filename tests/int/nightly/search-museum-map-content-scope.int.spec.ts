@@ -5,7 +5,7 @@ import { BASE, call, Sandbox } from './helpers'
  * Nightly QA 2026-11-24, flow search/stale rows (area E).
  *
  * A content's search row carries `museum_id`: the museums that exhibit the
- * object it describes (`museumsForContent`, src/lib/search/documents.ts), and
+ * object it describes (`museumsForContent`, src/features/search/lib/documents.ts), and
  * museum mode filters on it. When a museum's map changes, `refreshMuseumDependents`
  * (src/collections/Museums.ts) re-syncs the museum's TOURS and OBJECTS but not
  * the CONTENTS of the objects that were placed or removed. After the object is

@@ -1,5 +1,5 @@
 import { superAdminOnly } from '@/access/museumRoles'
-import { MAX_CHILD_AGE } from '@/lib/reading-profile'
+import { MAX_CHILD_AGE } from '@/features/plan-visit/lib/reading-profile'
 import { DifficultyField } from '@/fields/DifficultyField'
 import type { CollectionConfig } from 'payload'
 

@@ -1,13 +1,13 @@
-import { LanguageSwitcher } from '@/components/mantine/LanguageSwitcher'
-import { MuseumSwitch } from '@/components/mantine/MuseumSwitch'
+import { LanguageSwitcher } from '@/features/shell/components/LanguageSwitcher'
+import { MuseumSwitch } from '@/features/museums/components/MuseumSwitch'
 import i18nConfig from '@/../i18n.config'
-import { getSiteChrome } from '@/lib/site-chrome'
+import { getSiteChrome } from '@/features/shell/lib/site-chrome'
 import { APP_NAME } from '@/lib/app-name'
 import { BRAND_GRADIENT } from '@/theme'
 import { AppShellFooter, Group, Stack, Text } from '@mantine/core'
 import type { Route } from 'next'
-import { ProgressLink } from '@/components/navigation/ProgressLink'
-import { NavBar } from './NavBar'
+import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { NavBar } from '../../../../features/shell/components/NavBar'
 
 /**
  * Tab pages (navigator, marketplace). On phones and tablets they carry their

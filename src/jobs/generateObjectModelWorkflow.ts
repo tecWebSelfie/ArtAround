@@ -1,6 +1,10 @@
-import { automaticGenerationCredits } from '@/lib/automatic-model-generation'
-import { flatArtworkOf, saveFlatArtworkModel } from '@/lib/flat-artwork'
-import { type Generation, objectPhotoReference, withWikidataReference } from '@/lib/model-reference'
+import { automaticGenerationCredits } from '@/features/object-models/lib/automatic-model-generation'
+import { flatArtworkOf, saveFlatArtworkModel } from '@/features/object-models/lib/flat-artwork'
+import {
+  type Generation,
+  objectPhotoReference,
+  withWikidataReference,
+} from '@/features/object-models/lib/model-reference'
 import type { PayloadRequest, WorkflowConfig } from 'payload'
 
 /**
@@ -57,9 +61,9 @@ async function workLookup(req: PayloadRequest, objectId: string) {
  *     objectsModels (userGenerated: false) + objectsThumbnails → link object
  *
  * Cueing rules live in `queueAutomaticModelGeneration`
- * (src/lib/automatic-model-generation.ts): once, for an object without a
+ * (src/features/object-models/lib/automatic-model-generation.ts): once, for an object without a
  * model. A flat work (a painting…) is built from its picture without Mint
- * (`src/lib/flat-artwork.ts`). Otherwise nobody reviews this run, so it
+ * (`src/features/object-models/lib/flat-artwork.ts`). Otherwise nobody reviews this run, so it
  * stands down when Mint's credits don't cover a whole model, and it looks
  * the work up on Wikidata (`withWikidataReference`).
  *
@@ -93,7 +97,7 @@ export const generateObjectModelWorkflow: WorkflowConfig<'generateObjectModel'> 
     }
 
     // A flat work (a painting, a fresco…) is built from its own picture, at
-    // no cost, never by Mint (`src/lib/flat-artwork.ts`). A Wikidata error
+    // no cost, never by Mint (`src/features/object-models/lib/flat-artwork.ts`). A Wikidata error
     // fails the job rather than sending a painting to Mint.
     const flat = await inlineTask('flat-artwork', {
       retries: 2,

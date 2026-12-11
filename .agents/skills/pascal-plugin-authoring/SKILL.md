@@ -78,10 +78,10 @@ export const beaconDefinition: NodeDefinition<typeof BeaconNode> = {
 - Museum maps are stored as Pascal JSON in `Museums.map`
   (`src/collections/Museums.ts:121`) and validated on read with
   `validateBuildJson()` (`TourNavigation.tsx:43`).
-- `src/components/pascal/MapViewer.tsx` is the only renderer: loads the
+- `src/features/map/components/MapViewer.tsx` is the only renderer: loads the
   render-only `renderPlugin` (`@pascal-app/nodes/render`, no editor code)
   through `loadMuseumViewerPlugins()`; the map editor loads the full
-  `builtinPlugin` through `loadMuseumEditorPlugins()` (`src/lib/pascal/plugins.ts`:
+  `builtinPlugin` through `loadMuseumEditorPlugins()` (`src/features/map-editor/lib/plugins.ts`:
   never both in one page). It parses each node with `AnyNode.parse()`, calls
   `setScene(nodes, rootNodeIds, { collections, materials, installedPlugins,
 hasExplicitPluginInstallState })`, then mounts `<Viewer>`.

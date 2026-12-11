@@ -1,4 +1,4 @@
-import { BackToNavigator } from '@/components/navigation/BackToNavigator'
+import { BackToNavigator } from '@/features/shell/components/BackToNavigator'
 import { Container, Stack } from '@mantine/core'
 
 /**

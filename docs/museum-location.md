@@ -52,12 +52,12 @@ reversed pair can still pass range validation.
 
 | Responsibility                                         | Source                                                          |
 | ------------------------------------------------------ | --------------------------------------------------------------- |
-| Native Mantine combobox over the Map Place Photon hook | `src/components/location/MuseumAddressAutocomplete.tsx`         |
-| Point validation and selected-place normalization      | `src/lib/museum-location.ts`                                    |
-| Atomic metadata draft, manual fallback and save        | `src/components/editing/forms/MuseumMetadataForm.tsx`           |
-| Shared lazy client map / missing-point state           | `src/components/location/MuseumLocationMap.tsx`                 |
-| Standalone `MapPlaceMap`, worker setup and recovery    | `src/components/location/MuseumLocationMapCanvas.tsx`           |
-| Public Info address row                                | `src/app/[lng]/(frontend)/museum/[id]/(details)/MuseumPage.tsx` |
+| Native Mantine combobox over the Map Place Photon hook | `src/features/museums/components/MuseumAddressAutocomplete.tsx` |
+| Point validation and selected-place normalization      | `src/features/museums/lib/museum-location.ts`                   |
+| Atomic metadata draft, manual fallback and save        | `src/features/museums/components/MuseumMetadataForm.tsx`        |
+| Shared lazy client map / missing-point state           | `src/features/museums/components/MuseumLocationMap.tsx`         |
+| Standalone `MapPlaceMap`, worker setup and recovery    | `src/features/museums/components/MuseumLocationMapCanvas.tsx`   |
+| Public Info address row                                | `src/features/museums/components/MuseumPage.tsx`                |
 | Public coordinate visibility and director access       | `src/collections/Museums.ts`                                    |
 
 The integration uses `@asammad48/react-map-place@0.1.0` with a pnpm patch.

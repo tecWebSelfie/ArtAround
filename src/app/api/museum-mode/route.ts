@@ -1,5 +1,5 @@
 import config from '@/payload.config'
-import { MUSEUM_COOKIE_OPTIONS, MUSEUM_MODE_COOKIE } from '@/lib/museum-cookie'
+import { MUSEUM_COOKIE_OPTIONS, MUSEUM_MODE_COOKIE } from '@/features/museums/lib/museum-cookie'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import { z } from 'zod'

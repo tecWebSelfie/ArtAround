@@ -1,6 +1,6 @@
 import { simulateReadableStream } from 'ai'
 import { MockLanguageModelV4, MockSpeechModelV4, MockTranscriptionModelV4 } from 'ai/test'
-import { silentMp3 } from './content-audio'
+import { silentMp3 } from '../features/contents/lib/content-audio'
 
 /**
  * Fake AI models for `AI_MOCK=true` (src/lib/ai-models.ts), built on the AI

@@ -2,7 +2,7 @@ import {
   museumNavigationPath,
   navigationScanPath,
   withNavigationPosition,
-} from '@/lib/tour-navigation'
+} from '@/features/tour-navigation/lib/tour-navigation'
 import { redirect } from 'next/navigation'
 
 /**

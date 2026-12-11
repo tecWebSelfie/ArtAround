@@ -1,5 +1,11 @@
-import { MINT_OUT_OF_CREDITS, type ObjectModelJob } from '@/lib/model-generation'
-import type { ModelAssets, ModelGenerationOperation } from '@/lib/pascal/mint/client/types.gen'
+import {
+  MINT_OUT_OF_CREDITS,
+  type ObjectModelJob,
+} from '@/features/object-models/lib/model-generation'
+import type {
+  ModelAssets,
+  ModelGenerationOperation,
+} from '@/features/object-models/mint/client/types.gen'
 import { http, HttpResponse } from 'msw'
 import { createObject } from './object.mock'
 

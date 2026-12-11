@@ -1,13 +1,21 @@
-import { TranslationNotice } from '@/components/TranslationNotice'
-import { ContentExpansion } from '@/components/expansion/ContentExpansion'
-import { ContentVersion } from '@/components/expansion/ContentVersion'
-import { ContentDetailsModalContent } from '@/components/mantine/ContentDetailsModal'
-import { ContentUnlock } from '@/components/payments/ContentUnlock'
-import { contentObjectId, tourContentPath, withNavigationPosition } from '@/lib/tour-navigation'
+import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
+import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
+import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
+import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
+import { ContentUnlock } from '@/features/checkout/components/ContentUnlock'
+import {
+  contentObjectId,
+  tourContentPath,
+  withNavigationPosition,
+} from '@/features/tour-navigation/lib/tour-navigation'
 import { redirect } from 'next/navigation'
-import { getNavigationDocument, getNavigationTour, requireTourStep } from '../../../../../../data'
-import { NavigationObjectActions } from '../../../../../../NavigationObjectActions'
-import { NavigationModal } from '../../../../../../NavigationModal'
+import {
+  getNavigationDocument,
+  getNavigationTour,
+  requireTourStep,
+} from '../../../../../../../../../../../../features/tour-navigation/lib/data'
+import { NavigationObjectActions } from '../../../../../../../../../../../../features/tour-navigation/components/NavigationObjectActions'
+import { NavigationModal } from '../../../../../../../../../../../../features/tour-navigation/components/NavigationModal'
 
 /** Direct/reloaded tour URLs render content in the parallel modal slot. */
 export default async function Page({

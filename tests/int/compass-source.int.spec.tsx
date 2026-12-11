@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  compassHeading,
-  useCompass,
-} from '@/app/[lng]/(frontend)/museum/[id]/navigation/compass-source'
+import { compassHeading, useCompass } from '@/features/tour-navigation/lib/compass-source'
 
 // Browser sensors/permissions are the boundary; the hook and lifecycle are real.
 afterEach(() => {

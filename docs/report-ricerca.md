@@ -31,15 +31,15 @@ esiste più: c'è un solo prezzo.
 - **Contenuto:** `contents.price`, in centesimi di euro (vuoto o 0 = gratis).
 - **Tour:** non ha un prezzo salvato. Il suo prezzo di listino è la **somma dei
   prezzi dei suoi contenuti**. Chi ne possiede già alcuni paga meno: lo calcola
-  il checkout (`src/lib/checkout-quote.ts`), non l'indice.
-- **Valuta:** sempre EUR (`PRICE_CURRENCY` in `src/lib/price.ts`).
+  il checkout (`src/features/checkout/lib/checkout-quote.ts`), non l'indice.
+- **Valuta:** sempre EUR (`PRICE_CURRENCY` in `src/features/checkout/lib/price.ts`).
 
 Dove:
 
 - `buildSearchDoc()` (`src/lib/search-index.ts`): `priceCents` del contenuto =
   `content.price`; quello del tour = `tourListPrice()`, che somma i prezzi dei
   contenuti con una query.
-- `src/lib/marketplace.ts`: le card leggono gli stessi valori (`mapTour`,
+- `src/features/navigator/lib/marketplace.ts`: le card leggono gli stessi valori (`mapTour`,
   `mapContent`), quindi i filtri "Gratis/A pagamento" e il prezzo mostrato
   coincidono.
 

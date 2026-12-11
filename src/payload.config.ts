@@ -40,7 +40,7 @@ import { sv } from '@payloadcms/translations/languages/sv'
 import IsoCodes from 'iso-639-1'
 import { mintEndpoints } from './endpoints/mint'
 import { generateObjectModelWorkflow } from './jobs/generateObjectModelWorkflow'
-import { MODEL_WORKFLOWS } from './lib/model-generation'
+import { MODEL_WORKFLOWS } from './features/object-models/lib/model-generation'
 import {
   finalizeObjectModelWorkflow,
   flatArtworkModelWorkflow,
@@ -55,10 +55,10 @@ import { pollMintModelOperation } from './tasks/pollMintModelOperation'
 import { startMintModelGeneration } from './tasks/startMintModelGeneration'
 import { generateContentAudioTask } from './tasks/generateContentAudio'
 import { ContentAudio } from './collections/ContentAudio'
-import { AUDIO_QUEUE } from './lib/content-audio'
+import { AUDIO_QUEUE } from './features/contents/lib/content-audio'
 import { Subjects } from './collections/Subjects'
 import { importWikidataSubjectsTask } from './tasks/importWikidataSubjects'
-import { WIKIDATA_QUEUE } from './lib/wikidata'
+import { WIKIDATA_QUEUE } from './features/subjects/lib/wikidata'
 
 import { ContentImages, Contents } from './collections/Contents'
 import { ContentVariants } from './collections/ContentVariants'
@@ -142,7 +142,7 @@ const config = buildConfig({
     MuseumThumbnails,
     MuseumMaps,
     Objects,
-    // Authors, movements and events of the works (src/lib/wikidata.ts).
+    // Authors, movements and events of the works (src/features/subjects/lib/wikidata.ts).
     Subjects,
     ObjectsModels,
     ObjectsThumbnails,
@@ -150,13 +150,13 @@ const config = buildConfig({
     ContentImages,
     // Generated or hand-written additions and versions of contents (/api/expand).
     ContentVariants,
-    // Read-aloud MP3 of each content's text, per locale (src/lib/content-audio.ts).
+    // Read-aloud MP3 of each content's text, per locale (src/features/contents/lib/content-audio.ts).
     ContentAudio,
     Tour,
     ToursThumbnails,
     QuizQuestions,
     QuizAttempts,
-    // Stripe receipts: who may read which paid content (src/lib/entitlements.ts).
+    // Stripe receipts: who may read which paid content (src/features/checkout/lib/entitlements.ts).
     Purchases,
   ],
   editor: lexicalEditor(),
@@ -191,7 +191,7 @@ const config = buildConfig({
     // Stripe — sandbox only. The secret key must be a test key (`sk_test_…`).
     // Purchase/entitlement rows live in the `purchases` collection, written by
     // the `checkout.session.completed` webhook below (and reconciled on the
-    // success page). See `src/lib/purchases.ts` and `src/lib/entitlements.ts`.
+    // success page). See `src/features/checkout/lib/purchases.ts` and `src/features/checkout/lib/entitlements.ts`.
     stripePlugin({
       stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
       // Purely cosmetic: makes the admin "View in Stripe" links point at
@@ -366,7 +366,7 @@ const config = buildConfig({
       },
     ],
     tasks: [
-      generateContentAudioTask, // reads a content aloud (src/lib/content-audio.ts)
+      generateContentAudioTask, // reads a content aloud (src/features/contents/lib/content-audio.ts)
       importWikidataSubjectsTask, // links a work to its author, movement, events
       loadObjectGenerationContext, //this prepares the prompt and checks for model generation
       startMintModelGeneration, //this starts the model generation on Mint and returns the operation ID

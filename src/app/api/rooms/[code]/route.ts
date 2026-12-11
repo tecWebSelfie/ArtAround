@@ -1,5 +1,5 @@
-import { ROOM_CODE_PATTERN } from '@/lib/group'
-import { endGroupRoom, findGroupRoom, isHostKey } from '@/lib/group-room'
+import { ROOM_CODE_PATTERN } from '@/features/group-tours/lib/group'
+import { endGroupRoom, findGroupRoom, isHostKey } from '@/features/group-tours/lib/group-room'
 import { allowRequest } from '@/lib/rate-limit'
 import { NextResponse } from 'next/server'
 

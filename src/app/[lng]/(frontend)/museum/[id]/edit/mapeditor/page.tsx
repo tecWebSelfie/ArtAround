@@ -1,8 +1,8 @@
-import { can, getSession } from '@/lib/session'
+import { can, getSession } from '@/features/auth/lib/session'
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
 import type { Route } from 'next'
 import { redirect } from 'next/navigation'
-import { MapEditor } from './MapEditor'
+import { MapEditor } from '../../../../../../../features/map-editor/components/MapEditor'
 
 /**
  * Staff-only page reading the visitor's session (`headers()`) on every

@@ -1,11 +1,11 @@
-import { entitlementKey, getEntitlements } from '@/lib/entitlements'
+import { entitlementKey, getEntitlements } from '@/features/checkout/lib/entitlements'
 import type { PayloadRequest } from 'payload'
 
 /**
  * Purchase seam used by access control: everything that needs to know "has
  * this user bought content X?" goes through these two functions.
  *
- * Backed by the Stripe `purchases` collection (`src/lib/entitlements.ts`): a
+ * Backed by the Stripe `purchases` collection (`src/features/checkout/lib/entitlements.ts`): a
  * content is owned when it was bought directly or unlocked by a tour purchase
  * (`purchases.unlockedContents`). Lookups are memoized on `req.context`, so a
  * page that reads many paid bodies queries purchases once.
