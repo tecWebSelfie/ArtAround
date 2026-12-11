@@ -39,7 +39,6 @@ async function png(name: string) {
 
 describe('the object page museum picture', () => {
   let payload: Payload
-  let objectId: string
   let related: Awaited<ReturnType<typeof loadObjectRelated>>
   const created: { collection: string; id: string }[] = []
 
@@ -72,7 +71,6 @@ describe('the object page museum picture', () => {
     })
     const thumbnail = await create('museumThumbnails', { alt: 'Museum' }, await png('museum'))
     const object = await create('objects', { name: `Related work ${suffix}` })
-    objectId = object.id
     // `museums.objects` is derived from the museum's map: write the index the
     // way a map save would, without building one.
     await must(payload.db.collections.museums).updateOne(

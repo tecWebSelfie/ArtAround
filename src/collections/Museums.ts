@@ -194,6 +194,15 @@ const guardCuratorMapEdits: CollectionBeforeChangeHook<Museum> = async ({
   return data
 }
 
+/** A map validation issue as text: a message, or a schema issue with its node and path. */
+function describeMapIssue(
+  issue: string | { nodeId: string; path: string; message: string } | undefined,
+) {
+  if (!issue) return ''
+  if (typeof issue === 'string') return issue
+  return `${issue.nodeId} ${issue.path}: ${issue.message}`
+}
+
 /**
  * A map the navigation can't read is refused on save (N66): one door with,
  * say, `swingAngle: "abc"` made `validateBuildJson` reject the whole scene,
@@ -211,12 +220,7 @@ const validateChangedMap: CollectionBeforeChangeHook<Museum> = ({ data, original
   const result = validateBuildJson(data.map)
   if (result.parsed) return data
   const issue = result.errors[0]?.message ?? result.schemaIssues[0]
-  const detail =
-    typeof issue === 'string'
-      ? issue
-      : issue
-        ? `${issue.nodeId} ${issue.path}: ${issue.message}`
-        : ''
+  const detail = describeMapIssue(issue)
   const sentence = detail ? `: ${detail.replace(/\.$/, '')}` : ''
   throw new APIError(`The map is not valid${sentence}.`, 400, null, true)
 }

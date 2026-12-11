@@ -21,9 +21,10 @@ import type { CollectionBeforeValidateHook } from 'payload'
  * left untouched, so seeds can still backdate documents on purpose.
  */
 export const serverOwnedFields: CollectionBeforeValidateHook = ({ data, req }) => {
-  if (!data || !req.user || isSuperAdmin(req)) return data
-  delete data.createdAt
-  delete data.updatedAt
-  delete data.createdBy
+  if (data && req.user && !isSuperAdmin(req)) {
+    delete data.createdAt
+    delete data.updatedAt
+    delete data.createdBy
+  }
   return data
 }
