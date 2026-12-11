@@ -683,11 +683,13 @@ export const MuseumThumbnails: CollectionConfig = {
     delete: superAdminOnly,
   },
   fields: [
+    // No default: on a localized field Payload returns the default for every
+    // language without a translation yet, so the Italian museum page named its
+    // cover "Museum thumbnail image". Every upload sends its own alt.
     editorial({
       name: 'alt',
       type: 'text',
       required: true,
-      defaultValue: 'Museum thumbnail image',
     }),
   ],
 }
