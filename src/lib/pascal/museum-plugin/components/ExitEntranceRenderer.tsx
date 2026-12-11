@@ -44,7 +44,9 @@ export default function ExitEntranceRenderer({ node }: { node: z.infer<typeof Ex
         style={{ pointerEvents: 'none' }}
         zIndexRange={[20, 0]}
       >
+        {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
         <span
+          role="img"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex }}

@@ -31,6 +31,8 @@ test("the museum map's marker badges are in Italian", async ({ page, request }) 
   expect(museumId, 'the Pinacoteca (pnpm seed)').toBeTruthy()
   await page.goto(`${origin}/it/museum/${museumId}/navigation`, { timeout: 120_000 })
   await expect(page.locator('span[title="Bagni"]').first()).toBeAttached({ timeout: 90_000 })
+  // An image to assistive technology, which a bare span with a name is not.
+  await expect(page.getByRole('img', { name: 'Bagni' }).first()).toBeAttached()
   await expect(page.locator('span[title="Uscita"]').first()).toBeAttached()
   await expect(page.locator('span[title="Toilets"], span[title="Exit"]')).toHaveCount(0)
 })

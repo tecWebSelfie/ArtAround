@@ -52,7 +52,9 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
         style={{ pointerEvents: 'none' }}
         zIndexRange={[20, 0]}
       >
+        {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
         <span
+          role="img"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex, opacity: effectiveNode.placed ? 1 : 0.55 }}
