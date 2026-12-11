@@ -303,6 +303,7 @@
         "src/payload.config.ts",
         "src/seed*.ts",
         "scripts/demo-museum-data.ts",
+        "scripts/catalog-data.ts",
         "src/mocks/**",
         "src/migrations/**",
         "**/*.stories.{ts,tsx}",
