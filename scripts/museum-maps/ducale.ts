@@ -99,10 +99,10 @@ export function createDucaleMap() {
     [13, 0],
   ])
 
-  // The Scala d'Oro, two offset flights, and one lift serving every floor.
+  // The Scala d'Oro, two offset flights: the catalog declares this museum
+  // without an elevator, so wheelchairs cannot reach the upper floors.
   kit.stair({ from: ground, to: first, name: 'Scala d’Oro primo tratto', position: [2, 0, 1] })
   kit.stair({ from: first, to: second, name: 'Scala d’Oro secondo tratto', position: [28, 0, 1] })
-  kit.lift({ from: ground, to: second, name: 'Ascensore', position: [15, 0, 10] })
 
   kit.service(ground, 'Caffetteria', 'food', [15, 0, 19])
   kit.service(ground, 'Bookshop', 'shop', [25, 0, 19])

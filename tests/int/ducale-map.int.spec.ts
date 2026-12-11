@@ -40,10 +40,10 @@ describe('the Palazzo Ducale map', { timeout: 300_000 }, () => {
     return Boolean(result.flags & FindPathResultFlags.COMPLETE_PATH)
   }
 
-  it('joins the three floors by two flights and one lift', () => {
+  it('joins the three floors by two flights and no lift', () => {
     expect(meshes.connections).toEqual({
-      pedestrian: { lifts: 2, stairs: 2 },
-      wheelchair: { lifts: 2, stairs: 0 },
+      pedestrian: { lifts: 0, stairs: 2 },
+      wheelchair: { lifts: 0, stairs: 0 },
     })
   })
 
@@ -55,9 +55,10 @@ describe('the Palazzo Ducale map', { timeout: 300_000 }, () => {
     }
   })
 
-  it('takes wheelchairs to every work by lift', () => {
+  it('keeps the upper floors out of a wheelchair route', () => {
+    // The catalog declares this museum without an elevator.
     for (const spot of Object.values(spots)) {
-      expect(reachable(meshes.wheelchair, main, at(spot.level, spot.position))).toBe(true)
+      expect(reachable(meshes.wheelchair, main, at(spot.level, spot.position))).toBe(false)
     }
   })
 
