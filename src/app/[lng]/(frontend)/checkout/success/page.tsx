@@ -1,4 +1,4 @@
-import type { Route } from 'next'
+import type { Metadata, Route } from 'next'
 
 import type { Payload } from 'payload'
 
@@ -9,9 +9,15 @@ import { reconcileCheckoutSession } from '@/features/checkout/lib/purchases'
 import { getSession } from '@/features/auth/lib/session'
 import { getStripe } from '@/features/checkout/lib/stripe'
 import { CheckoutOutcome } from '@/features/checkout/components/CheckoutOutcome'
-import { checkoutReturn } from '@/features/checkout/lib/return-path'
+import { checkoutReturn, checkoutSessionId } from '@/features/checkout/lib/return-path'
 
 export const dynamic = 'force-dynamic'
+
+// Named for the usual outcome; the page itself also covers an unconfirmed one.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('checkout')
+  return { title: t('Payment received') }
+}
 
 /**
  * Landing page after a successful Stripe Checkout redirect.
@@ -35,7 +41,7 @@ export default async function CheckoutSuccess(props: {
 }) {
   const { lng } = await props.params
   const search = await props.searchParams
-  const sessionId = typeof search.session_id === 'string' ? search.session_id : undefined
+  const sessionId = checkoutSessionId(search.session_id)
   const back = checkoutReturn(lng, search)
   // The request's cached session (only signed-in users, not MCP API keys),
   // read together with the translations.

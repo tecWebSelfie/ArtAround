@@ -35,7 +35,7 @@ export function SubjectPicture({
   radius = 'lg',
   priority = false,
 }: {
-  /** `commonsFileUrl(subject.image)`, or null when the subject has none. */
+  /** `commonsPictureSrc(subject.image)`, or null when the subject has none. */
   src: string | null
   alt: string
   kind: Subject['kind']

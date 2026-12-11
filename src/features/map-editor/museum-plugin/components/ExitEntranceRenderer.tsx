@@ -6,6 +6,7 @@ import { useMemo, useRef } from 'react'
 import type * as THREE from 'three'
 import type { z } from 'zod'
 import { EXIT_ENTRANCE_META } from '../markers'
+import { useMarkerLabels } from '../marker-labels'
 import type { ExitEntranceNode } from '../exit-entrance-node'
 import { TintedModel } from './MarkerModel'
 
@@ -30,7 +31,9 @@ export default function ExitEntranceRenderer({ node }: { node: z.infer<typeof Ex
     [node, override],
   )
   const position = live?.position ?? effectiveNode.position
-  const { Icon, hex, label } = EXIT_ENTRANCE_META[effectiveNode.direction]
+  const { Icon, hex } = EXIT_ENTRANCE_META[effectiveNode.direction]
+  // Translated name and tooltip (the meta's `label` is the English fallback).
+  const label = useMarkerLabels().direction[effectiveNode.direction]
 
   return (
     <group ref={ref} position={position} visible={node.visible !== false}>
@@ -41,7 +44,9 @@ export default function ExitEntranceRenderer({ node }: { node: z.infer<typeof Ex
         style={{ pointerEvents: 'none' }}
         zIndexRange={[20, 0]}
       >
+        {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
         <span
+          role="img"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex }}

@@ -48,6 +48,8 @@ export const Default: Story = {
   // As a museum page passes it: the whole list, narrowed to that museum.
   args: { seeAllHref: '/en/search/tours?at=museum-1' as Route },
   play: async ({ canvas, userEvent }) => {
+    // The deck's listbox is named like its section, not "Depth select".
+    await expect(canvas.getByRole('listbox', { name: 'Tours' })).toBeTruthy()
     await expect(canvas.getByRole('heading', { level: 2, name: 'Tours' })).toBeVisible()
     await expect(canvas.getByRole('link', { name: /see all/i })).toHaveAttribute(
       'href',
@@ -75,8 +77,19 @@ export const SingleTour: Story = {
   },
 }
 
+/**
+ * No tours: the heading and a short note, with neither an empty deck nor a
+ * "See all" to an empty search (a museum page left a blank stage there).
+ */
 export const Empty: Story = {
   args: {
     tours: toursPreset('Empty'),
+    seeAllHref: '/en/search/tours' as Route,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { name: 'Tours' })).toBeVisible()
+    await expect(canvas.getByText('No tours yet')).toBeVisible()
+    await expect(canvas.queryByRole('link', { name: /see all/i })).toBeNull()
+    await expect(canvas.queryByRole('listbox')).toBeNull()
   },
 }

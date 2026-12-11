@@ -227,16 +227,18 @@ async function buildTourDocument({
   // (`withVisitableStops`): otherwise the price and duration filters
   // disagree with the tour once a paid stop stops being visitable.
   const stopIds = relationshipIds(withVisitableStops(tour).contents)
-  const [stops, subjectIds] = await Promise.all([
+  const [stops, subjectIds, works] = await Promise.all([
     tourStops({ payload, contentIds: stopIds, req }),
     subjectIdsOfContents({ payload, contentIds: stopIds, req }),
+    worksText({ payload, contentIds: stopIds, req }),
   ])
   const stopSeconds = stops.reduce((sum, stop) => sum + (stop.durationSeconds ?? 0), 0)
   const seconds = tour.durationMinutes ? tour.durationMinutes * 60 : stopSeconds
   return {
     ...base,
     title: tour.title,
-    excerpt: joinParts(museum?.name, museum?.city),
+    // The museum, then the works its stops show (`worksText`).
+    excerpt: joinParts(museum?.name, museum?.city, works),
     // Descriptions only for public documents: a tour is never a paid body.
     description: tour.description || undefined,
     city: museum?.city || undefined,
@@ -309,6 +311,40 @@ async function buildUserDocument({
   }
 }
 
+/**
+ * The works (objects) behind some contents, as search text: each work's name,
+ * then the distinct artists. Tour and content rows carry it in their excerpt
+ * (searched, never shown), so "Caravaggio" or "Boy with a Basket of Fruit"
+ * finds the tours and contents that show the work (docs/search.md → "Works"
+ * in tour and content rows). Catalog metadata only, never paid text. The
+ * relation is authored on the object (`objects.contents`): an object save
+ * resyncs these rows (`refreshWorkSearchRows` in `Objects.ts`).
+ * Lost once in the move to Typesense, when tours matched by title only.
+ */
+async function worksText({
+  payload,
+  contentIds,
+  req,
+}: {
+  payload: Payload
+  contentIds: string[]
+  req?: PayloadRequest
+}) {
+  if (contentIds.length === 0) return ''
+  const { docs } = await payload.find({
+    collection: 'objects',
+    where: { contents: { in: contentIds } },
+    select: { name: true, artist: true },
+    depth: 0,
+    pagination: false,
+    overrideAccess: true,
+    locale: 'en',
+    req,
+  })
+  const artists = [...new Set(docs.map((work) => work.artist?.trim()).filter(Boolean))]
+  return joinParts(...docs.map((work) => work.name), ...artists)
+}
+
 export async function buildSearchDocument({
   payload,
   collection,
@@ -341,15 +377,17 @@ export async function buildSearchDocument({
       return buildTourDocument({ payload, req, base, tour: doc as unknown as Tour })
     case 'contents': {
       const content = doc as unknown as Content
-      const [museums, subjectIds] = await Promise.all([
+      const [museums, subjectIds, works] = await Promise.all([
         museumsForContent({ payload, contentIds: [id], req }),
         subjectIdsOfContents({ payload, contentIds: [id], req }),
+        worksText({ payload, contentIds: [id], req }),
       ])
       return {
         ...base,
         title: content.title,
-        // Never the rich-text body: a paid text must not be matchable.
-        excerpt: '',
+        // Never the rich-text body: a paid text must not be matchable. The
+        // work it is about is (`worksText`).
+        excerpt: works,
         city: museums[0]?.city || undefined,
         museum_id: museums.map((entry) => entry.id),
         museum_name: museums[0]?.name,

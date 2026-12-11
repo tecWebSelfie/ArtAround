@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Nyomtatáshoz: a letöltött kód ebben a múzeumban nyitja meg az appot.",
   "Full screen": "Teljes képernyő",
   "Go to photo {{current}}": "Ugrás a(z) {{current}}. fotóra",
+  "Go to the navigator": "Ugrás a navigátorhoz",
   "Hide thumbnails": "Bélyegképek elrejtése",
   "Import a config file": "Konfigurációs fájl importálása",
   "Language: {{name}}": "Nyelv: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Térkép betöltése…",
   "Loading page": "Oldal betöltése",
   "Museum": "Múzeum",
+  "Museum navigation for everybody, everywhere.": "Múzeumi navigáció mindenkinek, mindenhol.",
   "Museum: {{name}}": "Múzeum: {{name}}",
   "navbar": {
     "Account": "Fiók",
@@ -81,6 +83,7 @@
   "Open photos": "Fotók megnyitása",
   "or": "vagy",
   "Page {{page}}": "{{page}}. oldal",
+  "Page not found": "Az oldal nem található",
   "Photo": "Fotó",
   "Photo {{current}} of {{total}}": "{{current}}/{{total}}. fotó",
   "Photos": "Fotók",
@@ -103,11 +106,13 @@
   "Share link": "Link megosztása",
   "Show thumbnails": "Bélyegképek megjelenítése",
   "Skip to main content": "Ugrás a fő tartalomhoz",
+  "Slide {{current}} of {{total}}": "{{current}}. dia / {{total}}",
   "The 3D view is not available on this device.": "A 3D nézet ezen az eszközön nem érhető el.",
   "The link could not be shared. Copy it from the address bar.": "Nem sikerült megosztani a linket. Másold ki a címsorból.",
   "The map could not load. Reload the page to try again.": "A térképet nem sikerült betölteni. Töltsd újra az oldalt, és próbáld újra.",
   "This file is not a museum export.": "Ez a fájl nem múzeumexport.",
   "This museum was not found here.": "Ez a múzeum nem található itt.",
+  "This page does not exist, or it was moved or removed.": "Ez az oldal nem létezik, vagy áthelyezték, illetve eltávolították.",
   "Translating into your language…": "Fordítás a nyelvedre…",
   "Use the museum's app": "A múzeum appjának használata"
 }

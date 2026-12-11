@@ -8,7 +8,8 @@ import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'
 import { stopImage } from '@/features/tours/lib/tour-summary'
 import type { Content } from '@/payload-types'
-import { Carousel, CarouselProps } from '@mantine/carousel'
+import type { CarouselProps } from '@mantine/carousel'
+import { Carousel } from '@/components/mantine/LocalizedCarousel'
 import { Group, Stack, Text, Title } from '@mantine/core'
 import { Clock } from 'lucide-react'
 
@@ -57,6 +58,8 @@ export const ContentsCarousel = async ({
         {seeAllHref && <SeeAllLink href={seeAllHref} />}
       </Group>
       <Carousel
+        // The carousel's region, named like its section (Mantine leaves it unnamed).
+        aria-label={t('Contents')}
         {...props}
         emblaOptions={{
           align: 'start',

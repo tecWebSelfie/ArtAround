@@ -1,7 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
 import { expect, userEvent, waitFor } from 'storybook/test'
-import { MarketplaceSearch, type MarketplaceLabels } from './MarketplaceControls'
+import {
+  MarketplacePagination,
+  MarketplaceSearch,
+  type MarketplaceLabels,
+} from './MarketplaceControls'
 
 const labels: MarketplaceLabels = {
   searchPlaceholder: 'Search tours, contents, objects and people',
@@ -55,5 +59,29 @@ export const SearchSubmits: Story = {
     await userEvent.type(canvas.getByRole('textbox', { name: labels.searchPlaceholder }), 'Rome')
     await userEvent.click(canvas.getByRole('button', { name: 'Search' }))
     await waitFor(() => expect(getRouter().push).toHaveBeenCalledWith('/en/marketplace?q=Rome'))
+  },
+}
+
+/**
+ * The result pages: every control is named (the arrows were unnamed buttons
+ * to screen readers on the deployed marketplace) and moving keeps the search.
+ */
+export const Pages: Story = {
+  render: () => (
+    <MarketplacePagination
+      basePath="/en/marketplace"
+      query="bronze"
+      kind="all"
+      price="all"
+      page={1}
+      totalPages={4}
+    />
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('navigation', { name: 'Result pages' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    await userEvent.click(canvas.getByRole('button', { name: 'Next page' }))
+    await waitFor(() => expect(getRouter().push).toHaveBeenCalled())
+    await expect(String(getRouter().push.mock.lastCall?.[0])).toContain('page=2')
   },
 }

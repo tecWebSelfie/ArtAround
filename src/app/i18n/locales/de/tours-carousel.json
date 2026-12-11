@@ -2,6 +2,7 @@
   "{{count}} stops_one": "{{count}} Station",
   "{{count}} stops_other": "{{count}} Stationen",
   "{{current}} of {{total}}": "{{current}} von {{total}}",
+  "No tours yet": "Noch keine Touren",
   "Open the tour {{title}}": "Tour {{title}} öffnen",
   "Show next tour": "Nächste Tour anzeigen",
   "Show previous tour": "Vorherige Tour anzeigen",

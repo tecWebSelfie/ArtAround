@@ -347,12 +347,13 @@ export function MarketplaceCard({
             ) : (
               <Text
                 fw={700}
-                // green.8 reads on the white card but is 3.9:1 on the dark
-                // one: green.4 there.
+                // Mantine's green.8 is only 3.4:1 on the white card and green.9
+                // 4.4:1 (axe: color-contrast), so the light card takes green.9
+                // darkened by 15% (about 5.7:1); green.4 on the dark one.
                 c={
                   isPaid
                     ? undefined
-                    : 'light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4))'
+                    : 'light-dark(color-mix(in srgb, var(--mantine-color-green-9) 85%, black), var(--mantine-color-green-4))'
                 }
               >
                 {priceLabel}

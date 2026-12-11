@@ -89,6 +89,22 @@ export function fitTimeBudget<T extends { minutes: number }>(stops: T[], minutes
   return kept
 }
 
+/**
+ * The model's title or description cut to `max` characters at a word
+ * boundary, with an ellipsis. The prompt asks for the limit, but the model
+ * overshoots it, and a plain `slice` left "…and classic wo" on the deployed
+ * site's plans.
+ */
+export function clipText(text: string, max: number) {
+  const trimmed = text.trim()
+  if (trimmed.length <= max) return trimmed
+  const cut = trimmed.slice(0, max - 1)
+  const space = cut.lastIndexOf(' ')
+  // A single overlong word is cut where it must be.
+  const head = space > max / 2 ? cut.slice(0, space) : cut
+  return `${head.replace(/[\s,;:.\-–—]+$/, '')}…`
+}
+
 export function planPrompt(request: PlanRequest, language: string, candidates: PlanCandidate[]) {
   const group = [
     request.adults ? `${request.adults} adult(s)` : '',

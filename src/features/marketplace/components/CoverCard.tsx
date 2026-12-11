@@ -44,7 +44,9 @@ export function CoverCard({
   children?: ReactNode
 }) {
   return (
-    <CarouselSlide>
+    // Named by its card: Mantine labels every slide "Carousel slide", in
+    // English on every page.
+    <CarouselSlide aria-label={title}>
       <ProgressLink
         href={href}
         className="group block rounded-xl outline-offset-2 focus-visible:outline-2 focus-visible:outline-[light-dark(var(--mantine-primary-color-filled),var(--mantine-primary-color-4))]"

@@ -5,6 +5,7 @@
   "{{count}} stops_many": "{{count}} waqfa",
   "{{count}} stops_other": "{{count}} waqfa",
   "{{current}} of {{total}}": "{{current}} minn {{total}}",
+  "No tours yet": "Għad m'hemmx tours",
   "Open the tour {{title}}": "Iftaħ it-tour {{title}}",
   "Show next tour": "Uri t-tour li jmiss",
   "Show previous tour": "Uri t-tour ta' qabel",

@@ -17,7 +17,8 @@ import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import config from '@/payload.config'
 import { Container, SimpleGrid, Stack, Title } from '@mantine/core'
 import { getPayload, type TypedLocale } from 'payload'
-import type { Route } from 'next'
+import type { Metadata, Route } from 'next'
+import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
 import {
   MarketplaceResultsHeader,
   type MarketplaceActiveFilter,
@@ -93,6 +94,12 @@ function buildMarketplaceActiveFilters({
   return filters
 }
 
+// The tab's title (WCAG 2.4.2): without it every tab read "Artaround".
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('marketplace')
+  return { title: t('Marketplace') }
+}
+
 export default async function Marketplace(props: {
   params: Promise<{ lng: string }>
   searchParams: Promise<SearchParams>
@@ -114,7 +121,8 @@ export default async function Marketplace(props: {
   // so `?kind=users&price=free` behaves the same as the Users tab in the UI.
   const price =
     kind === 'users' || kind === 'objects' ? 'all' : parsePrice(firstValue(searchParams.price))
-  const page = Math.max(1, Number(firstValue(searchParams.page)) || 1)
+  // Whole pages only (`src/lib/page-param.ts`).
+  const page = parsePageParam(searchParams.page)
 
   const basePath = `/${lng}/marketplace`
 
@@ -144,6 +152,8 @@ export default async function Marketplace(props: {
   const total = results?.total ?? 0
 
   const totalPages = Math.max(1, Math.ceil(total / MARKETPLACE_PAGE_SIZE))
+  // A page past the last one goes to the last page (`src/lib/page-param.ts`).
+  if (!searchFailed) redirectPastLastPage({ basePath, searchParams, page, totalPages })
   const hasFilters = Boolean(query) || kind !== 'all' || price !== 'all'
   const labels = {
     searchPlaceholder: t('Search tours, contents, objects and people'),

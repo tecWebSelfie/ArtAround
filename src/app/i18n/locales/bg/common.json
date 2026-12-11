@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "За печат: изтегленият код отваря приложението в този музей.",
   "Full screen": "Цял екран",
   "Go to photo {{current}}": "Към снимка {{current}}",
+  "Go to the navigator": "Към навигатора",
   "Hide thumbnails": "Скриване на миниатюри",
   "Import a config file": "Импортирай конфигурационен файл",
   "Language: {{name}}": "Език: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Картата се зарежда…",
   "Loading page": "Зареждане на страницата",
   "Museum": "Музей",
+  "Museum navigation for everybody, everywhere.": "Навигация в музеите за всички, навсякъде.",
   "Museum: {{name}}": "Музей: {{name}}",
   "navbar": {
     "Account": "Акаунт",
@@ -81,6 +83,7 @@
   "Open photos": "Отваряне на снимките",
   "or": "или",
   "Page {{page}}": "Страница {{page}}",
+  "Page not found": "Страницата не е намерена",
   "Photo": "Снимка",
   "Photo {{current}} of {{total}}": "Снимка {{current}} от {{total}}",
   "Photos": "Снимки",
@@ -103,11 +106,13 @@
   "Share link": "Сподели връзка",
   "Show thumbnails": "Показване на миниатюри",
   "Skip to main content": "Към основното съдържание",
+  "Slide {{current}} of {{total}}": "Слайд {{current}} от {{total}}",
   "The 3D view is not available on this device.": "3D изгледът не е наличен на това устройство.",
   "The link could not be shared. Copy it from the address bar.": "Връзката не можа да бъде споделена. Копирай я от адресната лента.",
   "The map could not load. Reload the page to try again.": "Картата не можа да се зареди. Презаредете страницата, за да опитате отново.",
   "This file is not a museum export.": "Този файл не е експорт на музей.",
   "This museum was not found here.": "Този музей не е намерен тук.",
+  "This page does not exist, or it was moved or removed.": "Тази страница не съществува или е преместена или премахната.",
   "Translating into your language…": "Превеждаме на твоя език…",
   "Use the museum's app": "Използвай приложението на музея"
 }

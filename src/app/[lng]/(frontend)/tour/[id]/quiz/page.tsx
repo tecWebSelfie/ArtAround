@@ -1,7 +1,19 @@
 import { getTourQuiz, quizQuestionViews } from '@/features/quiz/lib/quiz.server'
 import { tourStepIndex } from '@/features/tour-navigation/lib/tour-navigation'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { getT } from '@/i18n.server'
 import { QuizPageContent } from '@/features/quiz/components/GroupQuizBoard'
+
+/** "Quiz · <tour>": the same cached read as the page. */
+export async function generateMetadata({
+  params,
+}: PageProps<'/[lng]/tour/[id]/quiz'>): Promise<Metadata> {
+  const { lng, id } = await params
+  const quiz = await getTourQuiz(id, lng)
+  const { t } = await getT('tour-page')
+  return quiz ? { title: `${t('Quiz')} · ${quiz.tour.title}` } : {}
+}
 
 /**
  * Quiz entry (`/[lng]/tour/[id]/quiz?from=N`), outside the map layout. Only the

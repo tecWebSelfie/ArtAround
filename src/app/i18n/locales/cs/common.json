@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "K tisku: stažený kód otevře aplikaci v tomto muzeu.",
   "Full screen": "Celá obrazovka",
   "Go to photo {{current}}": "Přejít na fotografii {{current}}",
+  "Go to the navigator": "Přejít do navigátoru",
   "Hide thumbnails": "Skrýt náhledy",
   "Import a config file": "Importovat konfigurační soubor",
   "Language: {{name}}": "Jazyk: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Načítání mapy…",
   "Loading page": "Načítání stránky",
   "Museum": "Muzeum",
+  "Museum navigation for everybody, everywhere.": "Navigace v muzeích pro všechny a všude.",
   "Museum: {{name}}": "Muzeum: {{name}}",
   "navbar": {
     "Account": "Účet",
@@ -81,6 +83,7 @@
   "Open photos": "Otevřít fotografie",
   "or": "nebo",
   "Page {{page}}": "Stránka {{page}}",
+  "Page not found": "Stránka nenalezena",
   "Photo": "Fotografie",
   "Photo {{current}} of {{total}}": "Fotografie {{current}} z {{total}}",
   "Photos": "Fotografie",
@@ -103,11 +106,13 @@
   "Share link": "Sdílet odkaz",
   "Show thumbnails": "Zobrazit náhledy",
   "Skip to main content": "Přejít na hlavní obsah",
+  "Slide {{current}} of {{total}}": "Snímek {{current}} z {{total}}",
   "The 3D view is not available on this device.": "3D zobrazení není na tomto zařízení k dispozici.",
   "The link could not be shared. Copy it from the address bar.": "Odkaz se nepodařilo sdílet. Zkopíruj ho z adresního řádku.",
   "The map could not load. Reload the page to try again.": "Mapu se nepodařilo načíst. Zkuste to znovu obnovením stránky.",
   "This file is not a museum export.": "Tento soubor není export muzea.",
   "This museum was not found here.": "Toto muzeum tu nebylo nalezeno.",
+  "This page does not exist, or it was moved or removed.": "Tato stránka neexistuje, nebo byla přesunuta či odstraněna.",
   "Translating into your language…": "Překládáme do tvého jazyka…",
   "Use the museum's app": "Použít aplikaci muzea"
 }

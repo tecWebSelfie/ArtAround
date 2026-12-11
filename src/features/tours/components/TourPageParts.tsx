@@ -41,6 +41,7 @@ import {
   MapPin,
   Signpost,
   Star,
+  UserRound,
 } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
@@ -111,8 +112,15 @@ export function TourHeading({
                 {museum.name}
               </Anchor>
             )}
-            {museum && author && <span aria-hidden>·</span>}
-            {author && <Text size="sm">{t('By {{name}}', { name: author })}</Text>}
+            {/* Each part leads with its icon, as on the marketplace cards: a
+                "·" between them dangled at the end of the line whenever the
+                author wrapped below the museum (phones). */}
+            {author && (
+              <Text size="sm" className="inline-flex items-center gap-1">
+                <UserRound size={14} aria-hidden />
+                {t('By {{name}}', { name: author })}
+              </Text>
+            )}
           </Group>
         )}
       </Stack>

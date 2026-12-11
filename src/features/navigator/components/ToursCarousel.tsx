@@ -11,7 +11,7 @@ import { summarizeTour } from '@/features/tours/lib/tour-summary'
 import { formatUnit } from '@/lib/duration'
 import type { Tour } from '@/payload-types'
 import { DepthSelect } from '@gfazioli/mantine-depth-select'
-import { ActionIcon, AspectRatio, Group, Image, Stack, Title } from '@mantine/core'
+import { ActionIcon, AspectRatio, Group, Image, Stack, Text, Title } from '@mantine/core'
 import { ArrowRight, ChevronLeft, ChevronRight, Clock, ImageOff, MapPin } from 'lucide-react'
 import { SeeAllLink } from '@/components/mantine/SeeAllLink'
 import type { Route } from 'next'
@@ -64,6 +64,22 @@ export const ToursCarousel = ({
     if (found !== -1) setIndex(found)
   }
 
+  // No tours (a museum nobody has written one for yet): say so under the
+  // heading instead of an empty deck's blank 16:10 stage and a "See all" to an
+  // empty search.
+  if (tours.length === 0) {
+    return (
+      <Stack component="section" gap="xs">
+        <Title order={2} size="h5">
+          {t('Tours')}
+        </Title>
+        <Text size="sm" c="dimmed">
+          {t('No tours yet')}
+        </Text>
+      </Stack>
+    )
+  }
+
   return (
     <Stack component="section" gap="md">
       <Group justify="space-between" align="center" gap="xs" wrap="nowrap">
@@ -80,6 +96,9 @@ export const ToursCarousel = ({
             value={current?.id}
             onChange={select}
             withControls={false}
+            // The deck's listbox, named like its section (the library's
+            // default, "Depth select", is English on every page).
+            ariaLabel={t('Tours')}
             visibleCards={3}
             transitionDuration={500}
             scaleStep={0.06}

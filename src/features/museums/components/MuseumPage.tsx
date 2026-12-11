@@ -196,6 +196,16 @@ export default async function MuseumPage({
 
 async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) {
   const { museum, accessibleLabel } = props
+  // `SERVICE_META.label` is the English fallback: the badges' tooltips and
+  // names read "Toilets" and "Info point" on every Italian page. The same
+  // translated names as the navigation's services (literal keys, extractable).
+  const { t } = await getT('tour-navigation')
+  const serviceLabel: Record<(typeof SERVICE_TYPES)[number], string> = {
+    bathrooms: t('Toilets'),
+    food: t('Food'),
+    infoPoint: t('Info point'),
+    shop: t('Shop'),
+  }
   // Services live in the saved map scene graph (Pascal `museum:service` nodes),
   // not in a Payload field, so the page derives its badges from the map JSON.
   const { services } = collectMuseumMarkers(mapNodes(museum.map))
@@ -207,7 +217,8 @@ async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) 
       <TooltipGroup>
         <AvatarGroup>
           {available.map((type) => {
-            const { Icon, color, label } = SERVICE_META[type]
+            const { Icon, color } = SERVICE_META[type]
+            const label = serviceLabel[type]
             return (
               <Tooltip key={type} label={label} withArrow>
                 <Avatar color={color} radius="xl" role="img" aria-label={label}>

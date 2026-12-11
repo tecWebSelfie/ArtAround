@@ -2,6 +2,7 @@
   "{{count}} stops_one": "{{count}} спирка",
   "{{count}} stops_other": "{{count}} спирки",
   "{{current}} of {{total}}": "{{current}} от {{total}}",
+  "No tours yet": "Все още няма обиколки",
   "Open the tour {{title}}": "Отвори обиколката {{title}}",
   "Show next tour": "Покажи следващата обиколка",
   "Show previous tour": "Покажи предишната обиколка",

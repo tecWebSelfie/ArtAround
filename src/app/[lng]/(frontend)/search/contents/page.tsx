@@ -6,6 +6,7 @@ import { SearchShell } from '@/features/search/components/SearchShell'
 import { TourPickerHeading } from '@/features/search/components/TourPickerHeading'
 import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
+import { redirectPastLastPage } from '@/lib/page-param'
 import { parseFilterSearchParams } from '@/features/search/lib/search-filters'
 import config from '@/payload.config'
 import { Container, Stack } from '@mantine/core'
@@ -89,6 +90,9 @@ export default async function SearchContentsPage(props: {
   const total = picked?.total ?? found?.total ?? 0
   const totalPages = picked?.totalPages ?? found?.totalPages ?? 1
   const searchFailed = found?.searchFailed ?? false
+
+  // A page past the last one goes to the last page, every other parameter kept.
+  if (!searchFailed) redirectPastLastPage({ basePath, searchParams, page, totalPages })
 
   return (
     // Desktop (≥ md): the page sits in the shared `lg` container (≤ 1140px,

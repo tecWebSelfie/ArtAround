@@ -7,6 +7,7 @@ import { SearchShell } from '@/features/search/components/SearchShell'
 import { MuseumPickerHeading } from '@/features/search/components/MuseumPickerHeading'
 import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
+import { redirectPastLastPage } from '@/lib/page-param'
 import { activeFiltersToWhere, parseFilterSearchParams } from '@/features/search/lib/search-filters'
 import { Container, Stack } from '@mantine/core'
 import { getPayload, type TypedLocale } from 'payload'
@@ -106,6 +107,9 @@ export default async function SearchObjectsPage(props: {
   const total = picked?.totalDocs ?? found?.total ?? 0
   const totalPages = picked?.totalPages ?? found?.totalPages ?? 1
   const searchFailed = found?.searchFailed ?? false
+
+  // A page past the last one goes to the last page, every other parameter kept.
+  if (!searchFailed) redirectPastLastPage({ basePath, searchParams, page, totalPages })
 
   return (
     // Desktop (≥ md): the page sits in the shared `lg` container (≤ 1140px,

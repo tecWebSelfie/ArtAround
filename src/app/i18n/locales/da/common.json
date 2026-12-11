@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Til print: den downloadede kode åbner appen i dette museum.",
   "Full screen": "Fuld skærm",
   "Go to photo {{current}}": "Gå til foto {{current}}",
+  "Go to the navigator": "Gå til navigatoren",
   "Hide thumbnails": "Skjul miniaturer",
   "Import a config file": "Importér en konfigurationsfil",
   "Language: {{name}}": "Sprog: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Indlæser kortet…",
   "Loading page": "Indlæser siden",
   "Museum": "Museum",
+  "Museum navigation for everybody, everywhere.": "Museumsnavigation for alle, overalt.",
   "Museum: {{name}}": "Museum: {{name}}",
   "navbar": {
     "Account": "Konto",
@@ -81,6 +83,7 @@
   "Open photos": "Åbn fotos",
   "or": "eller",
   "Page {{page}}": "Side {{page}}",
+  "Page not found": "Siden blev ikke fundet",
   "Photo": "Foto",
   "Photo {{current}} of {{total}}": "Foto {{current}} af {{total}}",
   "Photos": "Fotos",
@@ -103,11 +106,13 @@
   "Share link": "Del link",
   "Show thumbnails": "Vis miniaturer",
   "Skip to main content": "Gå til hovedindholdet",
+  "Slide {{current}} of {{total}}": "Dias {{current}} af {{total}}",
   "The 3D view is not available on this device.": "3D-visningen er ikke tilgængelig på denne enhed.",
   "The link could not be shared. Copy it from the address bar.": "Linket kunne ikke deles. Kopiér det fra adresselinjen.",
   "The map could not load. Reload the page to try again.": "Kortet kunne ikke indlæses. Genindlæs siden for at prøve igen.",
   "This file is not a museum export.": "Denne fil er ikke en museumseksport.",
   "This museum was not found here.": "Museet blev ikke fundet her.",
+  "This page does not exist, or it was moved or removed.": "Denne side findes ikke, eller den er flyttet eller fjernet.",
   "Translating into your language…": "Oversætter til dit sprog…",
   "Use the museum's app": "Brug museets app"
 }

@@ -8,7 +8,8 @@ import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { pictureFocus } from '@/lib/picture'
 import { Museum, type Object as PayloadObject } from '@/payload-types'
-import { Carousel, CarouselProps } from '@mantine/carousel'
+import type { CarouselProps } from '@mantine/carousel'
+import { Carousel } from '@/components/mantine/LocalizedCarousel'
 import { Group, Stack, Text, Title } from '@mantine/core'
 
 import { CoverCard } from '@/features/marketplace/components/CoverCard'
@@ -52,6 +53,8 @@ export const ObjectsCarousel = async ({
         {seeAllHref && <SeeAllLink href={seeAllHref} />}
       </Group>
       <Carousel
+        // The carousel's region, named like its section (Mantine leaves it unnamed).
+        aria-label={t('Objects')}
         {...props}
         emblaOptions={{
           align: 'start',

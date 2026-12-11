@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Tulostettavaksi: ladattu koodi avaa sovelluksen tässä museossa.",
   "Full screen": "Koko näyttö",
   "Go to photo {{current}}": "Siirry kuvaan {{current}}",
+  "Go to the navigator": "Siirry navigaattoriin",
   "Hide thumbnails": "Piilota pikkukuvat",
   "Import a config file": "Tuo määritystiedosto",
   "Language: {{name}}": "Kieli: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Ladataan karttaa…",
   "Loading page": "Ladataan sivua",
   "Museum": "Museo",
+  "Museum navigation for everybody, everywhere.": "Museonavigointia kaikille, kaikkialla.",
   "Museum: {{name}}": "Museo: {{name}}",
   "navbar": {
     "Account": "Tili",
@@ -81,6 +83,7 @@
   "Open photos": "Avaa kuvat",
   "or": "tai",
   "Page {{page}}": "Sivu {{page}}",
+  "Page not found": "Sivua ei löytynyt",
   "Photo": "Kuva",
   "Photo {{current}} of {{total}}": "Kuva {{current}}/{{total}}",
   "Photos": "Kuvat",
@@ -103,11 +106,13 @@
   "Share link": "Jaa linkki",
   "Show thumbnails": "Näytä pikkukuvat",
   "Skip to main content": "Siirry pääsisältöön",
+  "Slide {{current}} of {{total}}": "Dia {{current}}/{{total}}",
   "The 3D view is not available on this device.": "3D-näkymä ei ole käytettävissä tällä laitteella.",
   "The link could not be shared. Copy it from the address bar.": "Linkkiä ei voitu jakaa. Kopioi se osoiteriviltä.",
   "The map could not load. Reload the page to try again.": "Karttaa ei voitu ladata. Yritä uudelleen lataamalla sivu uudelleen.",
   "This file is not a museum export.": "Tämä tiedosto ei ole museon vientitiedosto.",
   "This museum was not found here.": "Museota ei löytynyt täältä.",
+  "This page does not exist, or it was moved or removed.": "Tätä sivua ei ole, tai se on siirretty tai poistettu.",
   "Translating into your language…": "Käännetään kielellesi…",
   "Use the museum's app": "Käytä museon sovellusta"
 }

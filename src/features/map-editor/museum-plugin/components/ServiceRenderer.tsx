@@ -12,6 +12,7 @@ import { useMemo, useRef } from 'react'
 import type * as THREE from 'three'
 import type { z } from 'zod'
 import { SERVICE_META } from '../markers'
+import { useMarkerLabels } from '../marker-labels'
 import type { ServiceNode } from '../service-node'
 
 const RING_INNER = 0.28
@@ -37,7 +38,9 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
     [node, override],
   )
   const position = live?.position ?? effectiveNode.position
-  const { Icon, hex, label } = SERVICE_META[effectiveNode.service]
+  const { Icon, hex } = SERVICE_META[effectiveNode.service]
+  // Translated name and tooltip (the meta's `label` is the English fallback).
+  const label = useMarkerLabels().service[effectiveNode.service]
 
   return (
     <group ref={ref} position={position} visible={node.visible !== false}>
@@ -55,7 +58,9 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
         style={{ pointerEvents: 'none' }}
         zIndexRange={[20, 0]}
       >
+        {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
         <span
+          role="img"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex, opacity: effectiveNode.placed ? 1 : 0.55 }}
