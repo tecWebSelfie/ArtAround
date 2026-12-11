@@ -26,6 +26,7 @@ test('pages without their own heading still name their tab', async ({ page, requ
     ['/it/marketplace', /^Marketplace · Artaround$/],
     ['/en/scan', /^Scan a QR code · Artaround$/],
     ['/en/checkout/cancel', /^Checkout cancelled · Artaround$/],
+    ['/en/room/ZZZZZZ', /^This group has ended · Artaround$/],
     [`/en/museum/${tour!.museum}/navigation`, new RegExp(`^${museum.name} · Artaround$`)],
     [`/en/museum/${tour!.museum}/navigation/tour/${tour!.id}`, new RegExp(`^${TOUR} · Artaround$`)],
   ]

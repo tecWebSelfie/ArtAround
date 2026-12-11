@@ -7,6 +7,27 @@ import { hasNoStopsToVisit } from '@/lib/tour-stops'
 import { getTourStartAccessById } from '@/lib/tour-start-access'
 import { plannedChildrenAges } from '@/lib/reading-profile'
 import { GroupRoomPage } from './GroupRoomPage'
+import { getT } from '@/i18n.server'
+import type { Metadata } from 'next'
+import { cache } from 'react'
+
+/** The room behind a code, read once per request (metadata and page share it). */
+const readRoom = cache((code: string) =>
+  ROOM_CODE_PATTERN.test(code) ? findGroupRoom(code).catch(() => null) : null,
+)
+
+// The tab names the group (its name, else its code), or says it has ended:
+// it read just "Artaround" before, like every page without its own title.
+export async function generateMetadata({
+  params,
+}: PageProps<'/[lng]/room/[code]'>): Promise<Metadata> {
+  const code = normalizeRoomCode((await params).code)
+  const room = readRoom(code)
+  const { t } = await getT('group')
+  const found = await room
+  if (!found) return { title: t('This group has ended') }
+  return { title: found.groupName || `${t('Group code')} ${code}` }
+}
 
 /**
  * A group's page (`/[lng]/room/{code}`): the link and QR code the host shares.
@@ -19,10 +40,7 @@ export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]
   // `params` arrive decoded already: decoding again would throw on a literal `%`.
   const code = normalizeRoomCode(raw)
   // The room (LiveKit) and the session (Payload) don't depend on each other.
-  const [room, { payload }] = await Promise.all([
-    ROOM_CODE_PATTERN.test(code) ? findGroupRoom(code).catch(() => null) : null,
-    getSession(),
-  ])
+  const [room, { payload }] = await Promise.all([readRoom(code), getSession()])
   const readTour = room
     ? await payload
         .findByID({
