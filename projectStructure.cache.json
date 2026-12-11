@@ -1,6 +1,0 @@
-[
-  {
-    "filename": "/home/user/ArtAround/src/features/object-models/mint/client/core/types.gen.ts",
-    "errorMessage": "🔥 Folder 'mint' is invalid. 🔥\n\nAllowed names  = components, hooks, lib, __mocks__\nError location = ./src/features/object-models/mint\n\n"
-  }
-]

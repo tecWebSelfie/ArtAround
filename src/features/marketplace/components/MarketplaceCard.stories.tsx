@@ -1,10 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect } from 'storybook/test'
 
-import {
-  MarketplaceCard,
-  type MarketplaceCardLabels,
-} from '@/features/marketplace/components/MarketplaceCard'
+import { MarketplaceCard, type MarketplaceCardLabels } from './MarketplaceCard'
 
 const labels: MarketplaceCardLabels = {
   free: 'Free',
