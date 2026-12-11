@@ -12,6 +12,7 @@ import { allowRequest } from '@/lib/rate-limit'
 import { asViewer, getSession } from '@/lib/session'
 import { orderStops } from '@/lib/tour-order'
 import {
+  clipText,
   fitTimeBudget,
   PlanRequest,
   planPrompt,
@@ -202,8 +203,9 @@ export async function POST(request: Request) {
       const tour = await payload.create({
         collection: 'tours',
         data: {
-          title: output.title.slice(0, 60) || museum.name,
-          description: output.description.slice(0, 70),
+          // Whole words: the model overshoots the limits the prompt gives.
+          title: clipText(output.title, 60) || museum.name,
+          description: clipText(output.description, 70),
           contents: order,
           museum: museumKey,
           ...(user ? { author: user.id } : {}),
