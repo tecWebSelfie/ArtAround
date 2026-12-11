@@ -27,6 +27,9 @@ export const TWO_FLOOR = {
   upperSpot: [8, 3.85, 2],
   /** The lift's landings (in front of its doors), ground and first floor. */
   liftLanding: [13, 4.49] as const,
+  /** Half a metre before the default flight's first step and past its last. */
+  stairFoot: [1.5, 0.7] as const,
+  stairHead: [1.5, 8.9] as const,
 }
 
 export function createTwoFloorMuseumMap({ risers = 24 }: { risers?: number } = {}) {

@@ -1,5 +1,4 @@
 import {
-  computeSegmentTransforms,
   DoorNode,
   resolveElevatorServiceLevelIds,
   rotateXZ,
@@ -8,7 +7,6 @@ import {
   type BuildingNode,
   type ElevatorNode,
   type StairNode,
-  type StairSegmentNode,
 } from '@pascal-app/core'
 import { BoxGeometry, BufferGeometry, Mesh, Shape, ShapeGeometry, Vector2 } from 'three'
 import { isDoorOpen } from './doors'
@@ -27,12 +25,13 @@ import { levelElevations, levelOf } from './levels'
  *   `StairOpeningSystem`/`ElevatorOpeningSystem` cut them on the client;
  * - walls: boxes, open only where a door stands open (a closed door is an
  *   obstacle, as in the editor's navmesh, `doors.ts`);
- * - straight stairs: one solid box per step, each riser `height / stepCount`
- *   of its flight, so navcat climbs them as real steps (risers above the
- *   pedestrian climb leave the floors unjoined, as they should);
+ * - stairs: no walkable flight, only an obstacle over their footprint on the
+ *   floor they stand on (nobody walks under them);
  * - blocks: their bounding box.
  *
- * Lifts add no geometry: `addLiftConnections` joins their floors afterwards.
+ * Stairs and lifts join the floors afterwards, as off-mesh connections
+ * (`addFloorConnections`, `floor-connections.ts`), so each floor here is an
+ * island of the stacked mesh.
  * Items are left out (a work is a small obstacle the visitor walks up to).
  */
 
@@ -78,32 +77,11 @@ function shaftOutline(lift: ElevatorNode): [number, number][] {
   })
 }
 
-/** One box per step (and per landing) of a straight stair, in its level's frame. */
-function stairSteps(stair: StairNode, nodes: Nodes, baseY: number) {
-  const segments = stair.children
-    .map((id) => nodes[id] as StairSegmentNode | undefined)
-    .filter((segment): segment is StairSegmentNode => segment?.type === 'stair-segment')
-  const transforms = computeSegmentTransforms(segments)
-  return segments.flatMap((segment, index) => {
-    const transform = transforms[index]
-    if (!transform || segment.visible === false) return []
-    const below = transform.position[1]
-    // A landing is one step as long as itself, flush with the flight's top.
-    const steps = segment.segmentType === 'landing' ? 1 : Math.max(1, segment.stepCount)
-    const riser = segment.segmentType === 'landing' ? 0 : segment.height / steps
-    const going = segment.length / steps
-    return Array.from({ length: steps }, (_, step) => {
-      // Filled to the floor, as Pascal draws a `fillToFloor` stair.
-      const top = below + (segment.segmentType === 'landing' ? 0.0001 : (step + 1) * riser)
-      return new BoxGeometry(segment.width, top, going)
-        .translate(0, top / 2, (step + 0.5) * going)
-        .rotateY(transform.rotation)
-        .translate(transform.position[0], 0, transform.position[2])
-        .rotateY(stair.rotation)
-        .translate(stair.position[0], baseY, stair.position[2])
-    })
-  })
-}
+/**
+ * How tall a stair's obstacle stands: enough to stop a walker, low enough
+ * that its top is an island no stair end or floor reaches.
+ */
+const STAIR_OBSTACLE_HEIGHT = 1.2
 
 /** Wall boxes, open where a door stands open. */
 function wallBoxes(nodes: Nodes, levelId: string, baseY: number, storey: number) {
@@ -179,8 +157,15 @@ export function mapNavigationMeshes(nodes: Nodes): Mesh[] {
     local.push(...wallBoxes(nodes, levelId, baseY, height))
     for (const stair of stairs) {
       if (levelOf(nodes, stair.id) !== levelId) continue
-      if ((stair.stairType ?? 'straight') !== 'straight') continue
-      local.push(...stairSteps(stair, nodes, baseY + DEFAULT_SLAB_ELEVATION))
+      const box = stairFootprintAABB(stair, nodes as Record<string, AnyNode>)
+      if (!box) continue
+      local.push(
+        new BoxGeometry(box.maxX - box.minX, STAIR_OBSTACLE_HEIGHT, box.maxZ - box.minZ).translate(
+          (box.minX + box.maxX) / 2,
+          baseY + STAIR_OBSTACLE_HEIGHT / 2,
+          (box.minZ + box.maxZ) / 2,
+        ),
+      )
     }
     for (const block of nodesOfType<AnyNode>(nodes, 'block')) {
       if (block.type !== 'block' || levelOf(nodes, block.id) !== levelId) continue
