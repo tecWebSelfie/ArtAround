@@ -46,6 +46,7 @@ import {
 } from './catalog-data'
 import { generateMapNavMeshes, placeWorkItems } from './map-kit'
 import { createBorgheseMap } from './museum-maps/borghese'
+import { createNovecentoMap } from './museum-maps/novecento'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { seedAssetPath, seedPhoto, seedPhotoOnce } from './seed-media'
 
@@ -329,8 +330,17 @@ export async function seedCatalog(
     const freshMap = () => {
       // Built museums get their own plan; the others keep the shared fixture
       // until their builder lands (`reports/Guida Fase 2 builder mappe.md`).
-      if (museum.key === 'borghese') {
-        const { map, levels, spots } = createBorgheseMap()
+      const builders: Record<
+        string,
+        () => {
+          map: ParsedBuildJson
+          levels: Record<string, LevelNode>
+          spots: Record<string, { level: string; position: [number, number] }>
+        }
+      > = { borghese: createBorgheseMap, novecento: createNovecentoMap }
+      const build = builders[museum.key]
+      if (build) {
+        const { map, levels, spots } = build()
         return placeWorkItems(map, levels, spots, works, `seed-${museum.key}`)
       }
       return placeObjects(createRealisticMuseumMap(`seed-${museum.key}`), works)
