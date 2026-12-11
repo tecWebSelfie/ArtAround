@@ -103,9 +103,10 @@ Ogni passo è finito quando il criterio scritto sotto è vero.
    quando_ `status` non elenca chiavi di `tour-navigation` mancanti.
 4. **PR della Fase 1** verso `db-populate`: chiedere prima al maintainer.
 5. **Fasi 2 e 3 e seed protetto** (mappe verosimili, Pinacoteca di test, seed protetto in
-   produzione): seguire il piano nel vecchio checkpoint. In più: misurare il
-   picco di memoria al boot del seed su una mappa realistica, perché lo
-   standalone ha poca memoria.
+   produzione): seguire il piano nel vecchio checkpoint. Per i builder delle
+   mappe e le navmesh del seed (con la misura della memoria al boot) i passi
+   sono in `reports/Guida Fase 2 builder mappe.md`: leggila prima di scrivere
+   una mappa.
 
 Ancora aperti sulla PR #57: i punti 5–8 della review, la passata mobile e
 l'inquadratura iniziale della camera.
