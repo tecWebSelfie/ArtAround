@@ -12,7 +12,7 @@ import { ContentVariants } from '@/collections/ContentVariants'
  * `map-editor` is staff tooling for the objects' 3D models (Mint), not for
  * contents, and is the one namespace allowed to say "generated".
  */
-const LOCALES = path.resolve(__dirname, '@/app/i18n/locales/en')
+const LOCALES = path.resolve(__dirname, '../../src/app/i18n/locales/en')
 const STAFF_ONLY = new Set(['map-editor.json'])
 const AI_WORDING =
   /\b(AI|A\.I\.|artificial intelligence|generated|LLM|language model|Groq|machine[- ]translat)/i
