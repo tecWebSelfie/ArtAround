@@ -194,7 +194,7 @@ export function createPinacotecaMap() {
     [40, 10],
     [
       { at: 5, name: 'Passaggio sala 1' },
-      { at: 15, name: 'Passaggio sala 2' },
+      { at: 15, name: 'Passaggio sala 2', state: 'open' },
       { at: 25, name: 'Passaggio sala 3' },
       { at: 35, name: 'Passaggio sala 4' },
     ],
@@ -214,7 +214,13 @@ export function createPinacotecaMap() {
     [40, 16],
     [{ at: 6, name: 'Passaggio sala 6' }],
   )
-  partition(first, 'Parete sala 1 e 2', [10, 0], [10, 10], [{ at: 5, name: 'Sala 1 e 2' }])
+  partition(
+    first,
+    'Parete sala 1 e 2',
+    [10, 0],
+    [10, 10],
+    [{ at: 5, name: 'Sala 1 e 2', state: 'open' }],
+  )
   partition(
     first,
     'Parete sala 2 e 3',

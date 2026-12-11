@@ -63,6 +63,9 @@ Guercino.</p>`,
 
 type Difficulty = 'easy' | 'medium' | 'hard'
 
+/** The Pinacoteca's floors (`scripts/museum-maps/pinacoteca.ts` level keys). */
+export type DemoLevel = 'ground' | 'first' | 'basement'
+
 /** Username of the content's author, one of the two author accounts. */
 export type DemoAuthor = 'autore1' | 'autore2'
 
@@ -98,6 +101,8 @@ export type DemoObject = {
    */
   image: string
   categories: string[]
+  /** The floor it hangs on and its plan point there (level-local metres). */
+  level: DemoLevel
   position: [number, number]
   /** Ordered; the first one is the object's main text. */
   contents: DemoContent[]
@@ -128,7 +133,8 @@ export const OBJECTS: DemoObject[] = [
     rights: RIGHTS,
     image: 'Giotto. Polyptych. 1330-35. 91x340cm. Pinacoteca, Bologna..jpg',
     categories: GOTHIC,
-    position: [2.5, 11.3],
+    level: 'first',
+    position: [5, 5],
     contents: [
       {
         title: 'Giotto signs his name',
@@ -193,7 +199,8 @@ collaborators carried well beyond Florence.</p>`,
     rights: RIGHTS,
     image: 'Vitale da bologna, san giorgio libera la principessa, 1330-35 ca., 01.jpg',
     categories: GOTHIC,
-    position: [5.5, 11.3],
+    level: 'first',
+    position: [5, 8],
     contents: [
       {
         title: 'A knight in motion',
@@ -234,7 +241,8 @@ in the air, from its head to the very tip?</p>
     rights: RIGHTS,
     image: 'Francesco del Cossa 025.jpg',
     categories: GOTHIC,
-    position: [8.5, 11.3],
+    level: 'first',
+    position: [15, 5],
     contents: [
       {
         title: 'A painting for the merchants',
@@ -282,7 +290,8 @@ that echo Mantegna.</p>`,
     rights: RIGHTS,
     image: 'Francesco Francia - Adoration of the Child - WGA08169.jpg',
     categories: GOTHIC,
-    position: [3, 18.7],
+    level: 'first',
+    position: [25, 5],
     contents: [
       {
         title: 'The goldsmith who became a painter',
@@ -314,7 +323,8 @@ style close to Perugino's, which you will meet in the next room.</p>`,
     rights: RIGHTS,
     image: 'Pietro Perugino cat59.jpg',
     categories: GOTHIC,
-    position: [8, 18.7],
+    level: 'first',
+    position: [25, 8],
     contents: [
       {
         title: 'Heaven above, saints below',
@@ -365,7 +375,8 @@ kept its clarity and dropped its repetition.</p>`,
     image:
       'Bologna Pinacoteca Nazionale - Rafaël Santi (1483-1520) - Heilige Cecilia in extase met Paulus, Johannes (evangelist), Augustinus en Maria Magdalena - 26-04-2012 9-13-18.jpg',
     categories: GOTHIC,
-    position: [9.8, 22.8],
+    level: 'first',
+    position: [35, 5],
     contents: [
       {
         title: 'Music of heaven, music of earth',
@@ -428,7 +439,8 @@ falls silent.</p>`,
     image:
       'Parmigianino - Madonna and Child with Saints Margaret, Jerome, Petronius and Michael.jpg',
     categories: GOTHIC,
-    position: [12.6, 22.6],
+    level: 'first',
+    position: [35, 8],
     contents: [
       {
         title: 'Elegance stretched to the limit',
@@ -460,7 +472,8 @@ is what the picture is about.</p>`,
     rights: RIGHTS,
     image: 'Titian - Christ and the Good Thief - WGA22832.jpg',
     categories: GOTHIC,
-    position: [15, 19.6],
+    level: 'first',
+    position: [33, 2],
     contents: [
       {
         title: 'Painting with the fingers',
@@ -492,7 +505,8 @@ that small movement.</p>`,
     rights: RIGHTS,
     image: 'Carracci Ludovico Madonna Bargellini.jpg',
     categories: MODERN,
-    position: [15, 11.6],
+    level: 'first',
+    position: [6, 20],
     contents: [
       {
         title: 'Back to nature',
@@ -524,7 +538,8 @@ rather than remote.</p>`,
     rights: RIGHTS,
     image: 'Agostino carracci ultima comunione san girolamo pinacoteca nazionale bologna.png',
     categories: MODERN,
-    position: [12.6, 14.4],
+    level: 'first',
+    position: [6, 17.5],
     contents: [
       {
         title: 'An old man’s last morning',
@@ -557,7 +572,8 @@ composition of the two works is strikingly close.</p>`,
     rights: RIGHTS,
     image: 'Annibale Carracci Pala di san Giorgio.jpg',
     categories: MODERN,
-    position: [20.8, 11],
+    level: 'first',
+    position: [6, 22],
     contents: [
       {
         title: 'Before Rome',
@@ -590,7 +606,8 @@ blends Venetian colour with the clear design of Raphael.</p>`,
     rights: RIGHTS,
     image: 'Guido Reni - Massacre of the Innocents - Pinacoteca Nazionale Bologna.jpg',
     categories: MODERN,
-    position: [28.8, 10.8],
+    level: 'first',
+    position: [34, 20],
     contents: [
       {
         title: 'Horror in perfect order',
@@ -635,7 +652,8 @@ doing?</p>`,
     rights: RIGHTS,
     image: 'Guido Reni 061.jpg',
     categories: MODERN,
-    position: [28.8, 13.4],
+    level: 'first',
+    position: [34, 17.5],
     contents: [
       {
         title: 'A city asks for help',
@@ -666,7 +684,8 @@ which is why it is so light and so fragile.</p>`,
     rights: RIGHTS,
     image: "Guido Reni - Portrait of the Artist's Mother - WGA19291.jpg",
     categories: MODERN,
-    position: [28.8, 18],
+    level: 'first',
+    position: [30.5, 22],
     contents: [
       {
         title: 'A rare private picture',
@@ -696,7 +715,8 @@ shows a quieter, more personal side of the painter.</p>`,
     rights: RIGHTS,
     image: "Domenico Zampieri detto il Domenichino, Martirio di Sant'Agnese (1621-1625) 01.jpg",
     categories: MODERN,
-    position: [28.8, 21],
+    level: 'first',
+    position: [37.5, 22],
     contents: [
       {
         title: 'Two stories on one canvas',
@@ -728,7 +748,8 @@ reaction to the same event.</p>`,
     rights: RIGHTS,
     image: "Vestizione di san Guglielmo d'Aquitania.jpg",
     categories: MODERN,
-    position: [21, 22.8],
+    level: 'first',
+    position: [30.5, 17.5],
     contents: [
       {
         title: 'From armour to habit',
@@ -820,14 +841,14 @@ banner painted during the plague of 1630 and the portrait of his mother.</p>`,
  * works (consecutive stops on the same object), and each carries its logistic
  * directions (`logistics`, per-stop `directions`: `src/lib/tour-logistics.ts`).
  */
-const LOGISTICS = `The entrance is at Via delle Belle Arti 56. Tickets are sold at the desk in the foyer (full €10, reduced €2 for 18–25, free under 18), where the cloakroom takes bags and umbrellas for free. The accessible toilets are next to the foyer, and every room is step-free.`
+const LOGISTICS = `The main entrance is at Via delle Belle Arti 56, up four steps; wheelchair visitors use the step-free entrance at Via Belle Arti 48, on the west side. Tickets are sold at the desk in the entrance hall (full €10, reduced €2 for 18–25, free under 18), where the cloakroom takes bags and umbrellas for free. The accessible toilets are in the basement, reached by the lift beside the stair. The first-floor galleries are step-free.`
 // Directions shared by several tours: the same walk, worded once.
 const SAME_WORK = 'Stay in front of the same painting: this stop looks at it again.'
-const FOYER_TO_ROOM_6 =
-  'From the foyer, cross the gallery and take the doorway on the bookshop side into room 6: the gold polyptych hangs on the first wall.'
-const ROOM_7_END = 'At the far end of room 7.'
-const ROOM_7_TO_10 = 'Take the door from room 7 into room 10, the temporary exhibitions room.'
-const TO_COURT = 'Step into the central court, room 11.'
+const FOYER_TO_ROOM_1 =
+  'From the entrance hall, go up to the first floor (the stair in the west wing or the lift in the corridor) and enter room 1: the gold polyptych hangs on the first wall.'
+const ROOM_3_END = 'At the far end of room 3.'
+const ROOM_3_TO_4 = 'Take the door from room 3 into room 4.'
+const TO_ROOM_5 = 'Go on into room 5, the Carracci room.'
 
 export const TOURS = [
   {
@@ -857,18 +878,19 @@ seventeenth. This is also the tour for class visits, with a final quiz.</p>`,
       'Guercino before and after Reni',
     ],
     directions: {
-      'Giotto signs his name': FOYER_TO_ROOM_6,
+      'Giotto signs his name': FOYER_TO_ROOM_1,
       'How a polyptych was made': SAME_WORK,
-      'A knight in motion': 'Next along the same wall of room 6.',
-      'Heaven above, saints below':
-        'Go through the passage at the back of room 6 into room 7: Perugino is a few steps ahead.',
-      'Music of heaven, music of earth': ROOM_7_END,
-      'Elegance stretched to the limit': ROOM_7_TO_10,
-      'Back to nature': TO_COURT,
-      'Before Rome': 'Go on to room 8, Italian painting.',
-      'Horror in perfect order': 'In the same room, on the far wall.',
-      'Two stories on one canvas': 'Continue into room 9, modern art.',
-      'From armour to habit': 'In the same room 9, on the court side.',
+      'A knight in motion': 'Next along the same wall of room 1.',
+      'A painting for the merchants': 'Through the doorway into room 2.',
+      'Heaven above, saints below': 'Into room 3: Perugino is a few steps ahead.',
+      'Music of heaven, music of earth': ROOM_3_END,
+      'Elegance stretched to the limit': ROOM_3_TO_4,
+      'Painting with the fingers': 'Across the same room, on the other wall.',
+      'Back to nature': TO_ROOM_5,
+      'Before Rome': 'In the same room, by the window.',
+      'Horror in perfect order': 'Continue into room 6.',
+      'Two stories on one canvas': 'In the same room, on the far wall.',
+      'From armour to habit': 'In the same room, by the door.',
       'Guercino before and after Reni': SAME_WORK,
     },
     quiz: [
@@ -919,16 +941,17 @@ in-depth text.</p>`,
       'Horror in perfect order',
     ],
     directions: {
-      'A signature and a workshop': FOYER_TO_ROOM_6,
-      'From Schifanoia to Bologna': 'Further along the same wall of room 6.',
-      'The goldsmith who became a painter':
-        'Go through the passage at the back of room 6 into room 7.',
-      'Music of heaven, music of earth': ROOM_7_END,
-      'Five saints, five ways of listening': SAME_WORK,
-      'Elegance stretched to the limit': ROOM_7_TO_10,
-      'Back to nature': TO_COURT,
-      'Horror in perfect order':
-        'Cross the court into room 8, Italian painting: Reni’s Massacre is on the far wall.',
+      'A signature and a workshop': FOYER_TO_ROOM_1,
+      'From Schifanoia to Bologna': 'Further along, through the doorway into room 2.',
+      'The goldsmith who became a painter': 'Into room 3.',
+      'A formula that sold': 'On the other wall of room 3.',
+      'Music of heaven, music of earth': SAME_WORK,
+      'Five saints, five ways of listening': 'Take the door into room 4.',
+      'Elegance stretched to the limit': 'In the same room, on the next wall.',
+      'Painting with the fingers': 'Across the room.',
+      'Back to nature': 'Go on into room 5.',
+      'An old man’s last morning': 'In the same room, by the door.',
+      'Horror in perfect order': 'Cross into room 6: Reni’s Massacre is on the far wall.',
     },
     quiz: [],
   },
@@ -957,12 +980,17 @@ Domenichino and Guercino.</p>`,
     ],
     directions: {
       'Elegance stretched to the limit':
-        'From the foyer, cross the gallery and the central court (room 11) to room 10 behind it.',
-      'Back to nature': 'Come back into the central court, room 11.',
-      'Before Rome': 'Go on to room 8, Italian painting.',
-      'A rare private picture': 'Continue into room 9, modern art.',
+        'From the entrance hall, go up to the first floor (stair or lift) and into room 4.',
+      'Back to nature': 'Into room 5.',
+      'An old man’s last morning': 'In the same room.',
+      'Before Rome': 'In the same room, by the window.',
+      'Horror in perfect order': 'Enter room 6.',
+      'A city asks for help': 'In the same room.',
+      'A rare private picture': 'In the same room, by the door.',
+      'Two stories on one canvas': 'In the same room.',
+      'From armour to habit': 'In the same room.',
       'Guercino before and after Reni': SAME_WORK,
-      'Painting with the fingers': 'Return to room 10 for the last stop.',
+      'Painting with the fingers': 'Come back to room 4 for the last stop.',
     },
     quiz: [],
   },
@@ -986,11 +1014,13 @@ children: find the dragon's tail, count the mothers, spot the armour.</p>`,
     ],
     directions: {
       'A knight in motion':
-        'From the foyer, cross the gallery and take the doorway on the bookshop side into room 6. Look for the white horse!',
+        'From the entrance hall, go up to the first floor and into room 1. Look for the white horse!',
       'Find the dragon’s tail': 'Stay here: the dragon is in the same painting!',
-      'Heaven above, saints below': 'Go through the passage at the back into room 7.',
-      'Count the mothers': 'Walk across the museum to room 8, on the other side of the court.',
-      'A rare private picture': 'Next door, in room 9.',
+      'Heaven above, saints below': 'Go through rooms 2 and 3.',
+      'A saint who hears the angels': 'Into room 4, next door.',
+      'Count the mothers': 'Walk across the museum to room 6.',
+      'A rare private picture': 'In the same room.',
+      'Spot the armour': 'In the same room, by the door.',
     },
     quiz: [],
   },

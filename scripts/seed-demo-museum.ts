@@ -1,10 +1,10 @@
 /**
  * Seeds the project's demo museum, the real Pinacoteca Nazionale di Bologna
- * the course specification asks for: the 11-room map from
- * `createRealisticMuseumMap` with 16 placed works, their contents (one paid,
- * some for children) written by the `autore1`/`autore2` accounts, four tours
- * with their logistic directions (three of at least ten works, one with a
- * quiz, and a family tour) and both navmeshes. Data lives in
+ * the course specification asks for: a three-floor map of its own
+ * (`scripts/museum-maps/pinacoteca.ts`) with 16 placed works, their contents
+ * (one paid, some for children) written by the `autore1`/`autore2` accounts,
+ * four tours with their logistic directions (three of at least ten works, one
+ * with a quiz, and a family tour) and both navmeshes. Data lives in
  * `demo-museum-data.ts`; the required accounts in `src/seed-accounts.ts`.
  *
  *   pnpm seed:demo
@@ -26,9 +26,8 @@ import { JSDOM } from 'jsdom'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createLocalReq, getPayload, type Payload } from 'payload'
-import { ItemNode, LevelNode } from '@pascal-app/core'
+import { ItemNode } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
-import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
 import { museumNavigationPath } from '../src/lib/pascal/navigation'
 import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
 import { generateMapNavMeshes } from './map-kit'
@@ -36,16 +35,15 @@ import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { MUSEUM, OBJECTS, SUBJECT_CONTENTS, TOURS, type DemoAuthor } from './demo-museum-data'
+import { demoMuseumMap } from './demo-museum-map'
 import { seedAssetPath, seedPhotoOnce, type PhotoCollection } from './seed-media'
 
 export const MAP_KEY = 'demo_pinacoteca'
-/** Main entrance marker of the realistic map, where every route starts. */
-export const ENTRANCE: Vec3 = [15, 0, 1]
 
-/** Route length in metres from the entrance through every stop, or the leg that fails. */
-export function routeLength(mesh: NavMesh, stops: Vec3[]) {
+/** Route length in metres from `start` through every stop, or the leg that fails. */
+export function routeLength(mesh: NavMesh, stops: Vec3[], start: Vec3) {
   let total = 0
-  const points = [ENTRANCE, ...stops]
+  const points = [start, ...stops]
   for (let index = 1; index < points.length; index++) {
     // Two items on the same work: the visitor doesn't move.
     if (points[index - 1]!.every((value, axis) => value === points[index]![axis])) continue
@@ -377,11 +375,11 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     })
   }
 
-  // Place every object; `museums.objects` is derived from these items on save.
-  const map = createRealisticMuseumMap(MAP_KEY)
-  const level = LevelNode.parse(
-    Object.values(map.nodes).find((n) => LevelNode.safeParse(n).success),
-  )
+  // Place every object on its floor; `museums.objects` is derived from these
+  // items on save. The map is the Pinacoteca builder's
+  // (`scripts/museum-maps/pinacoteca.ts`), and each work's stored point is
+  // level-local, as Pascal stores it.
+  const { map, levels, at, entrance, accessibleEntrance } = demoMuseumMap()
   for (const object of OBJECTS) {
     const id = objectIdByKey.get(object.key)!
     // Demo objects have no Mint model: the default info standee stands in.
@@ -394,6 +392,7 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
       const url = new URL(asset[field] as string)
       if (url.protocol === 'http:') asset[field] = `http://localhost:3000${url.pathname}`
     }
+    const level = levels[object.level]
     const item = ItemNode.parse({
       id: `item_${MAP_KEY}_${object.key.replace(/-/g, '_')}`,
       parentId: level.id,
@@ -401,9 +400,8 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
       asset,
     })
     ;(map.nodes as Record<string, unknown>)[item.id] = item
-    level.children = [...level.children, item.id]
+    level.children = [...level.children, item.id] as typeof level.children
   }
-  ;(map.nodes as Record<string, unknown>)[level.id] = level
 
   // Both navmeshes from the saved map, with a measurement for the boot's
   // memory budget (`reports/Guida Fase 2 builder mappe.md`, step 2).
@@ -433,13 +431,14 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     accessibility: {
       isAccessible: true,
       stepFreeEntrance: true,
-      elevator: false,
+      elevator: true,
       accessibleBathrooms: true,
       tactilePaths: false,
       audioGuides: true,
       signLanguage: false,
       serviceAnimals: true,
-      notes: 'The ground floor is step-free; wheelchairs are available at the ticket office.',
+      notes:
+        'The main entrance has four steps; the step-free entrance is at Via Belle Arti 48, on the west side. The galleries are on the first floor, reached by stair or lift; the accessible toilets are in the basement, by lift. Wheelchairs are available at the ticket office.',
     },
     location: {
       address: MUSEUM.address,
@@ -462,10 +461,11 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     const stops = tour.stops.map((title) => {
       const object = objectByContentTitle.get(title)
       if (!object) throw new Error(`Tour "${tour.title}": no content titled "${title}"`)
-      return [object.position[0], 0, object.position[1]] as Vec3
+      return at(object.level, object.position)
     })
-    const walking = routeLength(navMesh, stops)
-    const wheelchair = routeLength(navMeshWheelchair, stops)
+    const walking = routeLength(navMesh, stops, entrance)
+    // Wheelchairs come in from the step-free entrance and change floor by lift.
+    const wheelchair = routeLength(navMeshWheelchair, stops, accessibleEntrance)
     if (walking.failedLeg)
       throw new Error(`"${tour.title}": no walking route to stop ${walking.failedLeg}`)
     if (tour.wheelchairAccessible && wheelchair.failedLeg) {

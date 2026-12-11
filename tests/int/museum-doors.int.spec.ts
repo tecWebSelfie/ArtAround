@@ -9,13 +9,13 @@
  * door shaped the saved navmesh without being saved on the door itself.
  */
 import { DoorNode, useInteractive, type AnyNode } from '@pascal-app/core'
-import type { NavMesh, Vec3 } from 'navcat'
+import type { NavMesh } from 'navcat'
 import { BoxGeometry, Group, Mesh, PlaneGeometry } from 'three'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { ENTRANCE, MAP_KEY, routeLength } from '../../scripts/seed-demo-museum'
+import { routeLength } from '../../scripts/seed-demo-museum'
 import { generateMapNavMeshes } from '../../scripts/map-kit'
 import { OBJECTS, TOURS } from '../../scripts/demo-museum-data'
-import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
+import { demoMuseumMap } from '../../scripts/demo-museum-map'
 import { isDoorOpen } from '@/lib/pascal/doors'
 import { museumNavigationPath } from '@/lib/pascal/navigation'
 import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
@@ -107,7 +107,8 @@ describe('saved navmeshes and doors', { timeout: 60_000 }, () => {
 })
 
 describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
-  type Map = ReturnType<typeof createRealisticMuseumMap>
+  const demo = demoMuseumMap()
+  type Map = ReturnType<typeof demoMuseumMap>['map']
   const doorNamed = (map: Map, name: string) =>
     Object.values(map.nodes as Record<string, AnyNode>).find(
       (node): node is DoorNode => node.type === 'door' && node.name === name,
@@ -118,20 +119,20 @@ describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
   }
   const position = (title: string) => {
     const object = OBJECTS.find((o) => o.contents.some((content) => content.title === title))!
-    return [object.position[0], 0, object.position[1]] as Vec3
+    return demo.at(object.level, object.position)
   }
   let seeded: { walking: NavMesh; wheelchair: NavMesh }
   beforeAll(() => {
-    seeded = navMeshes(createRealisticMuseumMap(MAP_KEY))
+    seeded = navMeshes(demo.map)
   }, 300_000)
 
   it('stores open the doors visitors walk through', () => {
-    const map = createRealisticMuseumMap(MAP_KEY)
+    const map = demoMuseumMap().map
     const names = [
       'Ingresso principale',
-      'Ingresso corte',
-      'Ingresso mostra temporanea',
-      'Accesso servizi',
+      'Ingresso accessibile',
+      'Passaggio atrio',
+      'Passaggio sala 2',
     ]
     expect(names.filter((name) => !isDoorOpen(doorNamed(map, name)))).toEqual([])
     // The emergency exits stay shut.
@@ -141,23 +142,25 @@ describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
   it('routes every demo tour', () => {
     const unroutable = TOURS.flatMap((tour) => {
       const stops = tour.stops.map(position)
-      const walking = routeLength(seeded.walking, stops).failedLeg
+      const walking = routeLength(seeded.walking, stops, demo.entrance).failedLeg
+      // Wheelchairs enter step-free and change floor by lift.
       const wheelchair = tour.wheelchairAccessible
-        ? routeLength(seeded.wheelchair, stops).failedLeg
+        ? routeLength(seeded.wheelchair, stops, demo.accessibleEntrance).failedLeg
         : undefined
       return walking || wheelchair ? [{ tour: tour.title, walking, wheelchair }] : []
     })
     expect(unroutable).toEqual([])
   })
 
-  it('walls off a court whose doors are closed', () => {
-    const map = createRealisticMuseumMap(MAP_KEY)
-    for (const name of ['Ingresso corte', 'Ingresso mostra temporanea'])
+  it('walls off a room whose doors are closed', () => {
+    const map = demoMuseumMap().map
+    for (const name of ['Passaggio sala 2', 'Sala 1 e 2']) {
       doorNamed(map, name).swingAngle = 0
+    }
     const { walking } = navMeshes(map)
-    // A work in the "Corte delle sculture" (x 11–19, z 9–17).
-    expect(museumNavigationPath(walking, ENTRANCE, [15, 0, 11.6])).toBeNull()
-    expect(museumNavigationPath(seeded.walking, ENTRANCE, [15, 0, 11.6])).not.toBeNull()
+    const sala2 = demo.at('first', [15, 5])
+    expect(museumNavigationPath(walking, demo.entrance, sala2)).toBeNull()
+    expect(museumNavigationPath(seeded.walking, demo.entrance, sala2)).not.toBeNull()
   })
 })
 

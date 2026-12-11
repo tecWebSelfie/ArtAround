@@ -14,16 +14,22 @@ boot di produzione ha poca memoria. Stato al 2026-12-11, branch `multifloor`.
   `process.memoryUsage().rss` prima e dopo la generazione: è un'approssimazione
   del picco, non il picco esatto (il GC può non aver ancora restituito nulla).
 
-## Pinacoteca (mappa a un piano, 30 × 24 m)
+## Pinacoteca (mappa a tre piani, 40 × 24 m)
 
-| Voce                                 | Valore                          |
-| ------------------------------------ | ------------------------------- |
-| Due mesh (a piedi + sedia a rotelle) | **6,9 s**                       |
-| RSS prima → dopo                     | **+392 MiB**                    |
-| Link di cambio piano                 | 0 ascensori, 0 scale (un piano) |
+| Voce                                 | Valore                           |
+| ------------------------------------ | -------------------------------- |
+| Due mesh (a piedi + sedia a rotelle) | **18,8 s**                       |
+| RSS prima → dopo                     | **+1598 MiB**                    |
+| Link di cambio piano                 | 2 ascensore (3 fermate), 1 scala |
 
-Le quattro visite della demo restano instradabili sulle mesh nuove (103 m,
-88 m, 96 m, 76 m), ed è `seed:demo` stesso a verificarlo.
+Le quattro visite della demo restano instradabili sulle mesh nuove (171 m,
+157 m, 155 m, 91 m a piedi), ed è `seed:demo` stesso a verificarle, anche in
+sedia a rotelle dall'ingresso accessibile.
+
+Prima della mappa a tre piani la vecchia fixture a un piano costava 6,9 s e
++392 MiB: il costo cresce coi piani e con l'area calpestabile. 1,6 GiB di
+picco per una mappa è il dato che pesa sul boot di produzione: da leggere
+quando si decide quante mappe il seed può permettersi di generare.
 
 ## Catalogo
 
