@@ -91,6 +91,8 @@ export const Minimal: Story = {
     await expect(license.getAttribute('href')).toBe(
       'https://creativecommons.org/licenses/by-sa/4.0/',
     )
+    // Told apart from the dimmed credit text by more than its color.
+    await expect(getComputedStyle(license).textDecorationLine).toBe('underline')
     await expect(canvas.findByText('About the object')).resolves.toBeTruthy()
     await expect(canvas.queryByText('In these tours')).toBeNull()
   },

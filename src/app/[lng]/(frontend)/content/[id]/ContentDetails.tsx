@@ -269,6 +269,9 @@ export async function ContentDetails({
                   target="_blank"
                   rel="license noopener"
                   inherit
+                  // Underlined: in the dimmed credit line its color alone
+                  // (1.2:1 against the text) didn't tell it apart (WCAG 1.4.1).
+                  underline="always"
                 >
                   {LICENSE_NAME[credit.license]}
                 </Anchor>
