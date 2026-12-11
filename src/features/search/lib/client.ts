@@ -39,7 +39,7 @@ export function isSemanticSearchEnabled() {
 }
 
 /** Thrown by every read when the cluster is missing or unreachable. */
-export class SearchUnavailableError extends Error {
+class SearchUnavailableError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options)
     this.name = 'SearchUnavailableError'

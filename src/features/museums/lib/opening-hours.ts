@@ -44,14 +44,14 @@ export function openingHoursRows(hours: Museum['openingHours'], lng: string) {
 }
 
 /** Whether the museum entered any range at all (else nothing about hours is shown). */
-export function hasOpeningHours(
+function hasOpeningHours(
   hours: Museum['openingHours'],
 ): hours is NonNullable<Museum['openingHours']> {
   return Boolean(hours && WEEKDAYS.some((day) => hours[day]?.length))
 }
 
 /** The week's day names in the visitor's language, Monday first (as `WEEKDAYS`). */
-export function weekdayNames(lng: string) {
+function weekdayNames(lng: string) {
   const dayName = new Intl.DateTimeFormat(lng, { weekday: 'long', timeZone: 'UTC' })
   // 1 January 2024 was a Monday.
   return WEEKDAYS.map((_, index) => dayName.format(new Date(Date.UTC(2024, 0, 1 + index))))

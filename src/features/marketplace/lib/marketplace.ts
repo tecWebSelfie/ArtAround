@@ -130,7 +130,7 @@ function mapObject(object: ArtObject): MarketplaceItem {
  * a catalog of what to visit and read. Price filters apply only to tours and
  * contents, the sellable documents.
  */
-export function marketplaceKindsFor(
+function marketplaceKindsFor(
   kind: MarketplaceKind,
   price: MarketplacePrice,
   hasQuery: boolean,

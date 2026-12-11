@@ -280,7 +280,7 @@ export const artworkPromptLine = (work: ArtworkReference) =>
  * while the thumbnail itself (its path hashed from the file name, at one
  * of the standard widths) is served from cache.
  */
-export function commonsThumbnailUrl(file: string, width: 120 | 250 | 330 | 500 = 250) {
+function commonsThumbnailUrl(file: string, width: 120 | 250 | 330 | 500 = 250) {
   const name = file.replaceAll(' ', '_')
   const hash = createHash('md5').update(name).digest('hex')
   const path = encodeURIComponent(name)

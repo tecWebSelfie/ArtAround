@@ -105,7 +105,7 @@ async function groupCookie(req: PayloadRequest): Promise<string | null> {
 const verifyOnce = cache(verifyGroupTourToken)
 
 /** The tour of the request's group cookie, verified once per request. */
-export function groupTourOf(req: PayloadRequest): Promise<string | null> {
+function groupTourOf(req: PayloadRequest): Promise<string | null> {
   if (req.context[IGNORE_GROUP_COOKIE]) return Promise.resolve(null)
   const cached = req.context[COOKIE_CACHE] as Promise<string | null> | undefined
   if (cached) return cached
@@ -205,4 +205,4 @@ export const LISTED_TOURS: Where = {
 }
 // The same rule as a predicate, defined with the stop minimum it also
 // drives (`src/features/tour-navigation/lib/tour-stops.ts`, client-safe, unlike this module).
-export { isEmptyTour, isPersonalTour } from '@/features/tour-navigation/lib/tour-stops'
+export { isPersonalTour } from '@/features/tour-navigation/lib/tour-stops'

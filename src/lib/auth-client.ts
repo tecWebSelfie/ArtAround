@@ -59,7 +59,7 @@ async function readErrorMessage(res: Response, fallback: string): Promise<string
 }
 
 /** Errors from the auth client carry the server message for the UI to render. */
-export class AuthError extends Error {
+class AuthError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'AuthError'

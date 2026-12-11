@@ -58,7 +58,7 @@ const AUTHOR_HOLDER = 'author'
 
 // The labels live in a variable, out of the extractor's sight:
 // t('Easy') t('Medium') t('Hard')
-export const difficultyOptions = (t: (key: string) => string) =>
+const difficultyOptions = (t: (key: string) => string) =>
   (Object.keys(DIFFICULTY_LABEL_KEY) as Difficulty[]).map((value) => ({
     value,
     label: t(DIFFICULTY_LABEL_KEY[value]),

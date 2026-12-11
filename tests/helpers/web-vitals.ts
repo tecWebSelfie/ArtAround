@@ -17,9 +17,9 @@ import type { MetricType } from 'web-vitals'
  * blames, so a failing budget names the culprit; `expectGoodVitals` checks
  * the budgets below.
  */
-export type VitalName = MetricType['name']
+type VitalName = MetricType['name']
 
-export type Vital = {
+type Vital = {
   value: number
   rating: MetricType['rating']
   /** CSS selector of the element responsible (LCP element, largest shift, interaction). */
@@ -66,12 +66,12 @@ export async function collectWebVitals(page: Page) {
   await page.addInitScript(`${library}\n;(${observe.toString()})(webVitals)`)
 }
 
-export async function readWebVitals(page: Page): Promise<Vitals> {
+async function readWebVitals(page: Page): Promise<Vitals> {
   return page.evaluate(() => ({ ...(window as unknown as { __webVitals: Vitals }).__webVitals }))
 }
 
 /** One line per metric, for the terminal and the report: `LCP 812 ms good (main h1)`. */
-export function formatWebVitals(vitals: Vitals) {
+function formatWebVitals(vitals: Vitals) {
   return Object.entries(vitals)
     .map(([name, vital]) => {
       const value = name === 'CLS' ? vital.value.toFixed(3) : `${Math.round(vital.value)} ms`

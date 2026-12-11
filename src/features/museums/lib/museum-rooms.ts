@@ -11,7 +11,7 @@ import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
  * coordinates (the same assumption the navmesh is baked with).
  */
 export type Room = { id: string; name: string; polygon: PolygonPoint2D[] }
-export type Door = { id: string; name: string; point: PolygonPoint2D }
+type Door = { id: string; name: string; point: PolygonPoint2D }
 export type PlacedObject = { objectId: string; point: PolygonPoint2D }
 export type MuseumRooms = { rooms: Room[]; doors: Door[]; objects: PlacedObject[] }
 

@@ -19,8 +19,8 @@ import type { PolygonPoint2D } from '@pascal-app/core'
  * - Exactly one candidate is `sure`; several are `choose` (at most
  *   `MAX_CANDIDATES`, the ones the chooser shows); none is `none`.
  */
-export const REACH_METRES = 3
-export const HALF_FIELD_DEGREES = 30
+const REACH_METRES = 3
+const HALF_FIELD_DEGREES = 30
 export const MAX_CANDIDATES = 4
 
 export type PlacedWork = { id: string; point: PolygonPoint2D }

@@ -33,7 +33,7 @@ type TourNavigationData = {
 const TourNavigationDataContext = createContext<TourNavigationData | null>(null)
 
 /** Shared tour/catalog data and map-derived IDs; each consumer reads URL state from Next. */
-export const useTourNavigationData = () => useContext(TourNavigationDataContext)
+const useTourNavigationData = () => useContext(TourNavigationDataContext)
 
 /**
  * The same `museum` object for as long as the document is the same. The

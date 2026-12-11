@@ -64,7 +64,7 @@ export type NavGeometry = {
 }
 
 /** The scene Pascal has mounted right now. */
-export function mountedNavScene(): NavScene {
+function mountedNavScene(): NavScene {
   return {
     nodes: useScene.getState().nodes,
     objects: sceneRegistry.nodes,

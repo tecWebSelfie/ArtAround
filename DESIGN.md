@@ -719,7 +719,7 @@ The one way a document's pictures and 3D model are shown at the top of its detai
 
 These are observed prototype choices, not blanket motion requirements. Prefer `prefers-reduced-motion`-safe behavior and Mantine `motion-*` variants where available; refine them for clarity and performance before treating them as polished patterns.
 
-Two files in `src/components/ui` (`shine-border.tsx`, `orbiting-circles.tsx`) exist but are imported nowhere. They are unadopted candidates, not part of the system; adopt or delete them deliberately rather than treating their presence as endorsement.
+The unused `shine-border` and `orbiting-circles` primitives were deleted (knip found them imported nowhere); add them back from the registry if a design needs them.
 
 **The Museum Address Rule.** Use one Mantine address autocomplete with the provider's full postal label. Derive structured city from the selection; expose City only in the manual-location disclosure. Reuse MuseumLocationMap for public information and the editor draft, with a bounded one-pin map, readable address and recovery link. Save address and geographic point together. This extension adds no global tokens; existing Mantine fields and shared FormActions remain the design-system primitives.
 
@@ -764,7 +764,7 @@ Two files in `src/components/ui` (`shine-border.tsx`, `orbiting-circles.tsx`) ex
 - **Don't** give group guests a disabled step or destination control; hide it (see The Follow-the-Host Rule).
 - **Don't** label generated text or tours as AI, add sparkles, chat bubbles or a typing effect, or open a free prompt box (see The Same-Voice Rule).
 - **Don't** present planned product capabilities or unverified accessibility compliance as implemented design evidence.
-- **Don't** treat the unused `shine-border`/`orbiting-circles` primitives, or the hardcoded search copy, as settled design.
+- **Don't** treat the hardcoded search copy as settled design.
 - **Don't** show disabled edit or delete controls to viewers who lack permission; omit them (see The Edit-In-Place Rule).
 - **Don't** wrap quiz review items or result sections in cards; use spacing, compact headings and dividers.
 - **Don't** add axes, grids or tooltips to small visitor-facing charts unless the reader needs to look up exact values.

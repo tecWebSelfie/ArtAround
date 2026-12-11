@@ -15,8 +15,6 @@ export type SearchCollection = (typeof SEARCH_COLLECTIONS)[number]
 
 export type SearchDocKind = 'tour' | 'content' | 'object' | 'museum' | 'user'
 
-export const SEARCH_KINDS: SearchDocKind[] = ['tour', 'content', 'object', 'museum', 'user']
-
 export const SEARCH_KIND_BY_COLLECTION: Record<SearchCollection, SearchDocKind> = {
   tours: 'tour',
   contents: 'content',

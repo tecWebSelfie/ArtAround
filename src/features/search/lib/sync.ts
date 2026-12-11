@@ -38,11 +38,7 @@ function documentId(collection: SearchCollection, id: string) {
   return `${SEARCH_KIND_BY_COLLECTION[collection]}_${id}`
 }
 
-export async function removeSearchDocument(
-  payload: Payload,
-  collection: SearchCollection,
-  id: string,
-) {
+async function removeSearchDocument(payload: Payload, collection: SearchCollection, id: string) {
   if (skipWithoutConfig(payload)) return
   try {
     // The collection is created on first use, so a delete against a fresh
@@ -167,7 +163,7 @@ function enqueue(key: string, req: PayloadRequest | undefined, task: () => Promi
  * hook can't await its own commit); without one it completes before the save
  * returns, so a search right after the save already sees it.
  */
-export async function syncSearchDocument({
+async function syncSearchDocument({
   payload,
   collection,
   id,

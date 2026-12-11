@@ -39,8 +39,7 @@ import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } fro
 import { operationOf } from '@/hooks/operationOf'
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
 
-export const USERS_COLLECTION_SLUG = 'users'
-export const TOURS_COLLECTION_SLUG = 'tours'
+const USERS_COLLECTION_SLUG = 'users'
 
 interface WithNameFields extends TypeWithID {
   firstName: string

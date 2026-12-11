@@ -8,7 +8,6 @@
     ".claude/**",
     "src/components/agents-ui/**",
     "src/hooks/agents-ui/**",
-    "src/features/object-models/mint/client/**",
     "src/mocks/**",
     "src/features/tour-navigation/lib/navmesh.ts"
   ],
@@ -23,5 +22,9 @@
     "@geoman-io/leaflet-geoman-free",
     "mantine-map"
   ],
-  "ignoreBinaries": ["lk", "dockerd"]
+  "ignoreBinaries": ["lk", "dockerd"],
+  "ignoreIssues": {
+    "src/components/ui/**": ["exports", "types"],
+    "src/features/object-models/mint/client/**": ["exports", "types", "duplicates"]
+  }
 }

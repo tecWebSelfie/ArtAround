@@ -15,9 +15,9 @@ import {
 import type { Object as MuseumObject } from '@/payload-types'
 
 export const objectLibraryKey = ['object-library'] as const
-export const objectModelJobKey = (objectId: string) => ['object-model-job', objectId] as const
+const objectModelJobKey = (objectId: string) => ['object-model-job', objectId] as const
 /** Prefix of `startedModelJobsOptions`: a new generation command refreshes it. */
-export const startedModelJobsKey = ['started-model-jobs'] as const
+const startedModelJobsKey = ['started-model-jobs'] as const
 
 export function objectLibraryOptions(search = '', page = 1) {
   return queryOptions({

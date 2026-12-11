@@ -174,10 +174,6 @@ export const gradeTourQuiz = (quiz: TourQuiz, choices: Record<string, string | u
 export const correctOptionKey = (question: Pick<ServerQuizQuestion, 'id'>) =>
   optionKey(secret(), question.id, CORRECT_ANSWER)
 
-/** Key of any stored answer ('correct' or a wrong row ID), for the result review. */
-export const storedAnswerKey = (questionId: string, answer: string) =>
-  optionKey(secret(), questionId, answer)
-
 /** Cache tag of a tour's statistics, expired by every new attempt. */
 export const quizStatsTag = (tourId: string) => `quiz-stats:${tourId}`
 

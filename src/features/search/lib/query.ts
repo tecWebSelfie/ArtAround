@@ -22,13 +22,13 @@ import {
  * the index already treats as unlisted.
  */
 
-export type SearchPrice = 'all' | 'free' | 'paid'
+type SearchPrice = 'all' | 'free' | 'paid'
 
 /** The navigator and marketplace look at the same three fields. */
-export const DEFAULT_QUERY_BY = ['title', 'excerpt', 'city']
-export const DEFAULT_QUERY_BY_WEIGHTS = '5,2,3'
+const DEFAULT_QUERY_BY = ['title', 'excerpt', 'city']
+const DEFAULT_QUERY_BY_WEIGHTS = '5,2,3'
 
-export const DEFAULT_SORT_BY = '_text_match:desc,priority:desc,source_created_at:desc'
+const DEFAULT_SORT_BY = '_text_match:desc,priority:desc,source_created_at:desc'
 /** Hybrid search tuning (see `searchItems`): the semantic share of the score. */
 const SEMANTIC_ALPHA = 0.3
 /** The farthest a semantic-only hit may be from the query (cosine distance). */
@@ -90,7 +90,7 @@ export function filterEquals(field: string, value: string) {
 }
 
 /** Builds the `filter_by` string from the structured options. */
-export function buildFilterBy({
+function buildFilterBy({
   kinds,
   price = 'all',
   museumId,

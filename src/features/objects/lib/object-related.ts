@@ -11,7 +11,7 @@ import { withVisitableStops } from '@/features/tours/lib/tour-summary'
 import type { Object as ArtObject } from '@/payload-types'
 
 /** The museum a work is in, as its row shows it. */
-export type ObjectMuseum = {
+type ObjectMuseum = {
   id: string
   name: string
   city?: string | null

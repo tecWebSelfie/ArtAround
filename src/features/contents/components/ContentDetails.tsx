@@ -65,14 +65,14 @@ import type { ReactNode } from 'react'
  * Mantine `component={ProgressLink}` props, which can't cross the client boundary.
  */
 
-export type ContentDetailsObject = Pick<
+type ContentDetailsObject = Pick<
   Object,
   'id' | 'name' | 'description' | 'artist' | 'dating' | 'thumbnail'
 >
-export type ContentDetailsMuseum = Pick<Museum, 'id' | 'name' | 'shortDescription'>
-export type ContentDetailsAuthor = Pick<User, 'id' | 'name' | 'avatar' | 'bio'>
+type ContentDetailsMuseum = Pick<Museum, 'id' | 'name' | 'shortDescription'>
+type ContentDetailsAuthor = Pick<User, 'id' | 'name' | 'avatar' | 'bio'>
 export type ContentDetailsTour = LinkRowTour & Pick<Tour, 'museum'>
-export type ContentDetailsRelated = Pick<
+type ContentDetailsRelated = Pick<
   Content,
   'id' | 'title' | 'difficulty' | 'durationSeconds' | 'images'
 >

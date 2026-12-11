@@ -187,7 +187,7 @@ export const UserPage = async ({
 // curator alike, each with its role's icon and its role in the tooltip (a
 // generic role badge when the memberships came back unpopulated). Returns
 // null when neither applies so no empty row is rendered.
-export async function UserBadges({ user }: { user: User }) {
+async function UserBadges({ user }: { user: User }) {
   const { t } = await getT('user-page')
   // Museums where the user holds the verified-creator badge (verified memberships).
   const verifiedMuseums = museumsOf(user.verifiedAt?.docs)

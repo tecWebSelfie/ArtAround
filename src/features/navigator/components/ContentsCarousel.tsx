@@ -12,8 +12,6 @@ import { SeeAllLink } from '@/components/mantine/SeeAllLink'
 import { DIFFICULTY_LABEL_KEY, DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { formatDuration } from '@/lib/duration'
 
-export { DIFFICULTY_LABEL_KEY, DIFFICULTY_META } from '@/components/mantine/DifficultyBadge'
-
 /**
  * A creator's contents as a swipeable row of square cards, the sibling of
  * `ObjectsCarousel`: each `CoverCard` is one link to the content page, titled

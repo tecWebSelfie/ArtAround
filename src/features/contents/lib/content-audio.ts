@@ -44,14 +44,14 @@ export function contentAudioWhere(
  * requests, split at paragraph (then sentence) boundaries, and the MP3s are
  * joined: MPEG audio frames are self-contained, so concatenation plays as one.
  */
-export const MAX_CHUNK_CHARS = 1_500
+const MAX_CHUNK_CHARS = 1_500
 
 /** Fingerprint of what an audio file reads; a different one means stale audio. */
 export const audioTextHash = (text: string) =>
   createHash('sha256').update(`${AUDIO_MODEL}\n${AUDIO_VOICE}\n${text.trim()}`).digest('hex')
 
 /** The title, then the body: what a visitor hears when they press "Listen". */
-export const audioText = (title: string, body: string) =>
+const audioText = (title: string, body: string) =>
   [title.trim(), body.trim()].filter(Boolean).join('.\n\n')
 
 /**

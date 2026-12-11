@@ -44,7 +44,6 @@ export {
   tourEditPath,
   tourNavigationPath,
   tourStartPath,
-  VISIT_COPY_PARAM,
 } from './tour-routes'
 
 /** A tour's museum id, whether its `museum` relationship is populated or not. */

@@ -4,7 +4,7 @@ import { detachDeletedQuestionFromTours } from '@/features/quiz/lib/quiz-ownersh
 import { asId, authenticated, isSuperAdmin } from '@/access/museumRoles'
 import type { Access, CollectionConfig, FieldAccess } from 'payload'
 
-export const QUIZ_QUESTIONS_COLLECTION_SLUG = 'quizQuestions'
+const QUIZ_QUESTIONS_COLLECTION_SLUG = 'quizQuestions'
 
 /**
  * Multiple-choice questions shown by a tour's end-of-tour quiz (`Tours.quiz`).

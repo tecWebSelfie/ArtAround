@@ -65,7 +65,7 @@ function useRootHeightVariable(name: string, height: number) {
 }
 
 /** The museum's declared accessibility, in words the assistant can repeat. */
-export function accessibilityContext(museum: Museum) {
+function accessibilityContext(museum: Museum) {
   const access = museum.accessibility
   if (!access) return ''
   const features = [

@@ -14,7 +14,7 @@ const WALK_SPEED = 1.4
 const TICK_MS = 100
 
 /** A tapped arrow key (not held) nudges this far, for precise placing and tests. */
-export const SIMULATOR_NUDGE_METRES = 1
+const SIMULATOR_NUDGE_METRES = 1
 
 /** Base diameter and how far the knob travels from the centre, in px. */
 const BASE = 72

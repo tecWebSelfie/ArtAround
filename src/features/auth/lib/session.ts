@@ -56,7 +56,7 @@ type PermissionSlug = 'museums' | 'objects' | 'contents' | 'tours' | 'users'
  * it to decide which edit affordances to show, so the UI can never drift from
  * the server rules.
  */
-export const getDocPermissions = cache(
+const getDocPermissions = cache(
   async (collection: PermissionSlug, id: string): Promise<SanitizedCollectionPermission | null> => {
     const { payload, user } = await getSession()
     if (!user) return null

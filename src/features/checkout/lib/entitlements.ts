@@ -2,7 +2,6 @@ import type { Payload, PayloadRequest, Where } from 'payload'
 
 import { PURCHASABLE_COLLECTIONS, PURCHASES_COLLECTION_SLUG } from '@/collections/Purchases'
 
-export { PURCHASABLE_COLLECTIONS }
 export type PurchasableCollection = (typeof PURCHASABLE_COLLECTIONS)[number]
 
 /** Request-scoped cache key; avoids N+1 purchase lookups when reading lists. */
@@ -103,15 +102,4 @@ export async function getEntitlements(req: PayloadRequest): Promise<Set<string>>
   const entitlements = await loadEntitlements(req.payload, user.id)
   context[CONTEXT_KEY] = entitlements
   return entitlements
-}
-
-/** Convenience wrapper for use inside field hooks / page loads. */
-export async function isPurchased(
-  req: PayloadRequest,
-  collection: string,
-  id: string | number,
-): Promise<boolean> {
-  if (!isPurchasable(collection)) return false
-  const entitlements = await getEntitlements(req)
-  return entitlements.has(entitlementKey(collection, id))
 }

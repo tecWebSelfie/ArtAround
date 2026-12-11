@@ -19,7 +19,7 @@ import { museumNavigationPath, withNavigationPosition } from './tour-navigation'
  */
 
 /** A museum can be navigated once its map is saved. */
-export function isNavigable(museum: Pick<Museum, 'map'>) {
+function isNavigable(museum: Pick<Museum, 'map'>) {
   return Boolean(museum.map)
 }
 

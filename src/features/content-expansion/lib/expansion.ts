@@ -46,7 +46,7 @@ export type ExpansionLink = {
  * museum the list grows past nginx's default 4–8 KB header buffer, and the
  * proxy answers 502 instead of the text.
  */
-export const LINKS_PREFIX = '\u001eLINKS '
+const LINKS_PREFIX = '\u001eLINKS '
 
 /** The first line of an `/api/expand` body: the links the text may use. */
 export function linksLine(links: ExpansionLink[]) {

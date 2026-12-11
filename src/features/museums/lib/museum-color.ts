@@ -8,7 +8,7 @@
 export const PRIMARY_SHADE = 6
 
 /** Shades in a Mantine color tuple, and so in a stored museum `palette`. */
-export const PALETTE_SIZE = 10
+const PALETTE_SIZE = 10
 
 /** A brand color as the director types it. */
 export const HEX = /^#[0-9a-f]{6}$/i

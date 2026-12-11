@@ -2,7 +2,7 @@ import { getPermissionAccess, getSuperAdminAccess } from '@zealamic/payload-plug
 import { randomBytes } from 'node:crypto'
 import type { Access, CollectionConfig } from 'payload'
 
-export const QUIZ_ATTEMPTS_COLLECTION_SLUG = 'quizAttempts'
+const QUIZ_ATTEMPTS_COLLECTION_SLUG = 'quizAttempts'
 
 /** Unguessable result-link token; ObjectIds are partly predictable (time + counter). */
 export function newQuizAttemptToken() {

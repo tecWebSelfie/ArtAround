@@ -10,7 +10,7 @@
  * Shared by server pages and client components, so no server-only imports.
  */
 
-export const PICK_PARAM = 'pick'
+const PICK_PARAM = 'pick'
 export const ADD_PARAM = 'add'
 /** On the editor URL: restore the unsaved draft (the visitor came back from picking). */
 export const DRAFT_PARAM = 'draft'

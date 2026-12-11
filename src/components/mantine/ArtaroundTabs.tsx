@@ -13,7 +13,7 @@ import {
 } from '@mantine/core'
 import { useMemo, useState } from 'react'
 
-export type ArtAroundTabDef = {
+type ArtAroundTabDef = {
   value: string
   icon?: React.ReactNode
   panel?: React.ReactNode
@@ -30,7 +30,7 @@ export type ArtaroundTabsProps = Omit<
   onChange?: (value: string | null) => void
 }
 
-export function toTabLabel(value: string): string {
+function toTabLabel(value: string): string {
   if (!value) return value
   return value.charAt(0).toUpperCase() + value.slice(1)
 }

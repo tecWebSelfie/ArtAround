@@ -31,7 +31,8 @@ export const SAFETY_TIMEOUT_MS = 12_000
 
 // An isolated store: nothing else in the app (or in a dependency) can move
 // this bar through Mantine's shared default `nprogress`.
-export const [navigationProgressStore, navigationProgressBar] = createNprogress()
+const [navigationProgressStore, navigationProgressBar] = createNprogress()
+export { navigationProgressStore }
 
 const open = new Set<() => void>()
 let showTimer: ReturnType<typeof setTimeout> | undefined

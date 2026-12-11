@@ -6,7 +6,7 @@ import type { Box3 } from 'three'
  * short of the horizon, so it can look across a hall but never up from
  * below the floor.
  */
-export const MAX_MAP_POLAR = Math.PI / 2 - 0.05
+const MAX_MAP_POLAR = Math.PI / 2 - 0.05
 
 /**
  * Keeps the museum map's camera above the museum's floor (`MapViewer`).

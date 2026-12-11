@@ -26,7 +26,7 @@ export type Answers = {
   reader: string
 }
 
-export const DEFAULT_ANSWERS: Answers = {
+const DEFAULT_ANSWERS: Answers = {
   museumId: null,
   minutes: '60',
   returning: 'first',

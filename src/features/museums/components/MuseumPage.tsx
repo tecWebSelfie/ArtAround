@@ -187,7 +187,7 @@ export default async function MuseumPage({
   )
 }
 
-export async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) {
+async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) {
   const { museum, accessibleLabel } = props
   // Services live in the saved map scene graph (Pascal `museum:service` nodes),
   // not in a Payload field, so the page derives its badges from the map JSON.

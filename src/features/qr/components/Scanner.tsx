@@ -8,11 +8,9 @@ import { useRef, useState } from 'react'
 import { parseAppUrl } from '@/lib/app-url'
 import { loadQrScannerModule } from '@/features/qr/lib/qr-scanner-module'
 
-export { parseAppUrl } from '@/lib/app-url'
-
 // Shared loader (src/features/qr/lib/qr-scanner-module.ts): it serves ZXing's WebAssembly
 // from our origin, and the tour page may already have loaded and compiled it.
-export const Scanner = dynamic(() => loadQrScannerModule().then((m) => m.Scanner), { ssr: false })
+const Scanner = dynamic(() => loadQrScannerModule().then((m) => m.Scanner), { ssr: false })
 
 /** Client-only scanner that accepts app URLs and turns them into safe URL objects. */
 export function QrScanner({

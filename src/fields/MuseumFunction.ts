@@ -14,7 +14,7 @@ export const MUSEUM_FUNCTION_DIRECTOR = 'director' as const
 export const MUSEUM_FUNCTION_VERIFIED = 'verified' as const
 export const MUSEUM_FUNCTION_NONE = 'none' as const
 
-export type MuseumFunction =
+type MuseumFunction =
   | typeof MUSEUM_FUNCTION_CURATOR
   | typeof MUSEUM_FUNCTION_DIRECTOR
   | typeof MUSEUM_FUNCTION_VERIFIED

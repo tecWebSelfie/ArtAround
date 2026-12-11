@@ -41,7 +41,7 @@ import { docExists } from '@/features/permissions/lib/doc-exists'
 import { editorial } from '@/fields/editorial'
 import { imageUpload } from '../fields/imageUpload'
 
-export const TOURS_COLLECTION_SLUG = 'tours'
+const TOURS_COLLECTION_SLUG = 'tours'
 
 /**
  * Tours are user-generated like contents: any logged-in user builds one for a

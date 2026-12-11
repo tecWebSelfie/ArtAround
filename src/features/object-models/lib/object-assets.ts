@@ -18,7 +18,7 @@ import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
  */
 
 /** App-relative path of the default model; matched by pathname, so any origin works. */
-export const DEFAULT_MODEL_PATH = '/models/default-standee.glb'
+const DEFAULT_MODEL_PATH = '/models/default-standee.glb'
 const DEFAULT_THUMBNAIL_PATH = '/models/default-standee.svg'
 /**
  * Real-world bounding box of the standee (width, height, depth in metres), as

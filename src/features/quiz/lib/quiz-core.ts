@@ -16,7 +16,7 @@ export const CORRECT_ANSWER = 'correct'
 export const UNANSWERED = 'unanswered'
 
 /** What the browser receives per option: text and a key that reveals nothing. */
-export type QuizOptionView = { key: string; text: string }
+type QuizOptionView = { key: string; text: string }
 
 /** A question as sent to the browser before answering (no answer, no explanation). */
 export type QuizQuestionView = {
@@ -45,7 +45,7 @@ export function optionKey(secret: string, questionId: string, answer: string) {
 }
 
 /** Fisher-Yates with a CSPRNG; `Math.random` order is predictable enough to matter here. */
-export function shuffle<T>(items: readonly T[]): T[] {
+function shuffle<T>(items: readonly T[]): T[] {
   const result = [...items]
   for (let i = result.length - 1; i > 0; i--) {
     const j = randomInt(i + 1)

@@ -65,7 +65,7 @@ export const museumSearchMuseumId = cache(async () => (await museumScope())?.mus
  * contents are read through its objects. Shared by museum mode and the
  * search pages' `?at=` scope (`src/features/search/lib/search-scope.ts`).
  */
-export async function contentIdsOf(payload: Payload, objectIds: string[]) {
+async function contentIdsOf(payload: Payload, objectIds: string[]) {
   const { docs } = await payload.find({
     collection: 'objects',
     where: { id: { in: objectIds } },
