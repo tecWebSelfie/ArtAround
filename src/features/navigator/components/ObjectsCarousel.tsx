@@ -6,8 +6,8 @@ import { Museum, type Object as PayloadObject } from '@/payload-types'
 import { Carousel, CarouselProps } from '@mantine/carousel'
 import { Group, Stack, Text, Title } from '@mantine/core'
 
-import { CoverCard } from '../../marketplace/components/CoverCard'
-import { SeeAllLink } from '../../../components/mantine/SeeAllLink'
+import { CoverCard } from '@/features/marketplace/components/CoverCard'
+import { SeeAllLink } from '@/components/mantine/SeeAllLink'
 
 /**
  * The museum's objects as a swipeable row of square cards. Each card is one

@@ -3,7 +3,7 @@ import { formatPrice, isLocked } from '@/features/checkout/lib/price'
 import { getSession } from '@/features/auth/lib/session'
 import type { Content } from '@/payload-types'
 import type { Route } from 'next'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { LogIn } from 'lucide-react'
 import { UnlockContentButton } from './UnlockContentButton'
 

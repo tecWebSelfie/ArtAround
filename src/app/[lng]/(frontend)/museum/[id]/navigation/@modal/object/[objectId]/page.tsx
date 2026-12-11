@@ -2,9 +2,9 @@ import { TranslationNotice } from '@/features/translation/components/Translation
 import { subjectsOfWork } from '@/features/subjects/lib/subjects'
 import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
 import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetailsModal'
-import { getNavigationDocument } from '../../../../../../../../../features/tour-navigation/lib/data'
-import { NavigationObjectActions } from '../../../../../../../../../features/tour-navigation/components/NavigationObjectActions'
-import { NavigationModal } from '../../../../../../../../../features/tour-navigation/components/NavigationModal'
+import { getNavigationDocument } from '@/features/tour-navigation/lib/data'
+import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
+import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
 
 /** Object details over the free map; reloads keep the map shell. */
 export default async function Page({

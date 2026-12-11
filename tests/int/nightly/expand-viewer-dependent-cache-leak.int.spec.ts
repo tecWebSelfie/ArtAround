@@ -52,8 +52,8 @@ vi.mock('@/features/auth/lib/session', () => ({
 }))
 // A model that answers with the whole prompt it was given: the saved text then
 // shows exactly which material reached the model.
-vi.mock('@/lib/ai-models', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/ai-models')>()),
+vi.mock('@/features/ai/lib/ai-models', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/ai/lib/ai-models')>()),
   textModel: async () =>
     new MockLanguageModelV4({
       provider: 'mock',

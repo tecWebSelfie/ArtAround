@@ -15,10 +15,10 @@ import {
   TextInput,
 } from '@mantine/core'
 import { Search, SlidersHorizontal } from 'lucide-react'
-import { ClearSearchButton } from '../../search/components/ClearSearchButton'
+import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 import type { Route } from 'next'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /** Values accepted by the marketplace URL. Kept in one place so the server
  *  page and the client controls cannot drift apart. */

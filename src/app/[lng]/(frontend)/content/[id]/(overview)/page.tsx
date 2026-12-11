@@ -5,7 +5,7 @@ import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
 import { EditableSection } from '@/features/editing/components/EditableSection'
 import { ContentEditForm } from '@/features/contents/components/ContentEditForm'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { getT } from '@/i18n.server'
@@ -23,10 +23,7 @@ import { AppShellMain, Container, Divider, Grid, GridCol, Stack } from '@mantine
 import { BACK_ROW_GAP } from '@/theme'
 import { Compass } from 'lucide-react'
 import type { Route } from 'next'
-import {
-  ContentDetails,
-  ContentGlance,
-} from '../../../../../../features/contents/components/ContentDetails'
+import { ContentDetails, ContentGlance } from '@/features/contents/components/ContentDetails'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 

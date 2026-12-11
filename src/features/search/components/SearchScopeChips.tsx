@@ -1,4 +1,4 @@
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'
 import type { SearchScope } from '@/features/search/lib/search-scope'
 import type { ScopeParam } from '@/features/search/lib/search-url'

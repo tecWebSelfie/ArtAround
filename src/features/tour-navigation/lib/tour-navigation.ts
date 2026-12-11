@@ -1,7 +1,7 @@
 import type { Content, Museum, Object as MuseumObject, Tour } from '@/payload-types'
 import { ItemNode, validateBuildJson } from '@pascal-app/core'
 import type { Route } from 'next'
-import { readingAge } from '../../plan-visit/lib/reading-profile'
+import { readingAge } from '@/features/plan-visit/lib/reading-profile'
 import { museumNavigationPath, tourNavigationPath } from './tour-routes'
 
 /** URL and Payload/Pascal adapters shared across the tour navigation route tree. */

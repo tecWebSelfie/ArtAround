@@ -39,7 +39,7 @@ import {
 import { useMounted } from '@mantine/hooks'
 import { ConnectionState } from 'livekit-client'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { JoinGroupForm } from '@/features/group-tours/components/JoinGroupForm'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'

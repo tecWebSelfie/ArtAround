@@ -1,5 +1,5 @@
 import type { PolygonPoint2D } from '@pascal-app/core'
-import { roomAt, type Room } from '../../museums/lib/museum-rooms'
+import { roomAt, type Room } from '@/features/museums/lib/museum-rooms'
 
 /**
  * Visiting order for a planned tour, "finish the room you are in, then go to

@@ -1,5 +1,5 @@
-import NavigationStartPage from '../../../../../../../../features/tour-navigation/components/NavigationStartPage'
-import { getNavigationTour } from '../../../../../../../../features/tour-navigation/lib/data'
+import NavigationStartPage from '@/features/tour-navigation/components/NavigationStartPage'
+import { getNavigationTour } from '@/features/tour-navigation/lib/data'
 import { normalizeLocale } from '@/features/translation/lib/localized'
 import { asViewer } from '@/features/auth/lib/session'
 import config from '@/payload.config'

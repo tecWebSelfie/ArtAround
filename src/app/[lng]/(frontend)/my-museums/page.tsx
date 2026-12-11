@@ -14,7 +14,7 @@ import { pictureSrc } from '@/lib/picture'
 import { requireUser } from '@/features/auth/lib/session'
 import type { MuseumThumbnail } from '@/payload-types'
 import { museumAccent } from '@/features/museums/lib/museum-color'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { LinkAnchor } from '@/components/mantine/LinkAnchor'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import {
@@ -41,8 +41,8 @@ import {
   Users,
 } from 'lucide-react'
 import type { Metadata, Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
-import { MuseumSearch } from '../../../../features/museums/components/MuseumSearch'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
+import { MuseumSearch } from '@/features/museums/components/MuseumSearch'
 
 /**
  * "Your museums": the museums where the signed-in visitor holds a role, each

@@ -1,4 +1,4 @@
-import { DifficultyBadge } from '@/features/tours/components/DifficultyBadge'
+import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import { getT } from '@/i18n.server'
 import { formatRating } from '@/features/contents/lib/rating'
@@ -47,7 +47,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { ContentLinkRow, TourLinkRow, type LinkRowTour } from '@/components/mantine/LinkRow'
 import type { ReactNode } from 'react'
 

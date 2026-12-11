@@ -8,7 +8,7 @@ import { Trash2 } from 'lucide-react'
 import type { Route } from 'next'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '../lib/saving'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * Confirmed delete for contents and tours. Shown only when the server says

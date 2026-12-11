@@ -1,6 +1,6 @@
 'use client'
 
-import { DurationBadge } from '@/features/tours/components/DurationBadge'
+import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { Tour } from '@/payload-types'
 import { Scroller, Stepper, StepperStep } from '@mantine/core'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'

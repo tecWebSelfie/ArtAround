@@ -10,11 +10,11 @@ import {
   enqueueTranslation,
   normalizeLocale,
   resolveLocalized,
-} from '../../translation/lib/localized'
+} from '@/features/translation/lib/localized'
 import { tourQuizQuestionIds } from './quiz-ownership'
-import { getNavigationTour } from '../../tour-navigation/lib/navigation-tour.server'
-import { asViewer } from '../../auth/lib/session'
-import { tourMuseumId } from '../../tour-navigation/lib/tour-navigation'
+import { getNavigationTour } from '@/features/tour-navigation/lib/navigation-tour.server'
+import { asViewer } from '@/features/auth/lib/session'
+import { tourMuseumId } from '@/features/tour-navigation/lib/tour-navigation'
 import {
   CORRECT_ANSWER,
   gradeQuiz,

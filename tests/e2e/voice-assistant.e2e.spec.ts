@@ -8,7 +8,7 @@ import { requireTourFixture, tourFixture } from '../helpers/tour-fixture'
  * → /api/assistant (Groq Whisper + one model call) → the browser runs the
  * chosen command. Needs the seed (scripts/seed-tour-navigation.ts) and either
  * GROQ_API_KEY / FISH_API_KEY or AI_MOCK=true, whose transcript is this WAV's
- * request (src/lib/ai-mock.ts).
+ * request (src/features/ai/lib/ai-mock.ts).
  */
 const expect = baseExpect.configure({ timeout: 60_000 })
 // Seeded by scripts/seed-tour-navigation.ts (see tests/helpers/tour-fixture.ts).

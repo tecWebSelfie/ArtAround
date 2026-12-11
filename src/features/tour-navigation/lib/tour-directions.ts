@@ -1,5 +1,5 @@
 import type { PolygonPoint2D } from '@pascal-app/core'
-import { roomAt, type MuseumRooms } from '../../museums/lib/museum-rooms'
+import { roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 
 /**
  * Turns a navmesh route into human directions, without AI:

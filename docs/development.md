@@ -47,9 +47,9 @@ workflows for UI work.
   its own test module or API and use that (e.g. the AI SDK's `ai/test` mock
   models, Playwright's `page.route`, MSW handlers in `src/mocks/`).
   Hand-rolled fakes come last, when the library offers nothing.
-- `AI_MOCK=true` (`src/lib/ai-models.ts`, the only place routes and tasks
+- `AI_MOCK=true` (`src/features/ai/lib/ai-models.ts`, the only place routes and tasks
   get their AI models): the AI SDK's `ai/test` mock models answer instead of
-  Groq and Fish Audio (`src/lib/ai-mock.ts`). Set by CI and by Playwright on
+  Groq and Fish Audio (`src/features/ai/lib/ai-mock.ts`). Set by CI and by Playwright on
   the `pnpm start` server it launches; a `next dev` you start keeps the real
   providers unless you set it. Never in a deployment (the server logs a
   warning when it is on).

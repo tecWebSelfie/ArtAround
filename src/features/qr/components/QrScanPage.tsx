@@ -11,7 +11,7 @@ import {
   parseNavigationPathname,
   withNavigationPosition,
 } from '@/features/tour-navigation/lib/tour-navigation'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * The QR scanner, always on its own page (`/[lng]/scan`): the camera never

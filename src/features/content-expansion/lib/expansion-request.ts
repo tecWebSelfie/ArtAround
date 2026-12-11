@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { AUDIENCES, EXPANSION_ANGLES, MAX_EXPANSION_STEPS } from './expansion'
-import { ChildAge } from '../../plan-visit/lib/reading-profile'
+import { ChildAge } from '@/features/plan-visit/lib/reading-profile'
 
 /**
  * The requests `/api/expand` accepts, and the type of `ExpansionRequest`.

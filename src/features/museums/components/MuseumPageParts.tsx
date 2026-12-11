@@ -1,7 +1,7 @@
 import { EditableSection } from '@/features/editing/components/EditableSection'
 import { MuseumAppearanceForm } from '@/features/museums/components/MuseumAppearanceForm'
 import { MuseumMetadataForm } from '@/features/museums/components/MuseumMetadataForm'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'
 import { lexicalToHTML } from '@/lib/richtext'
 import type { Museum } from '@/payload-types'

@@ -1,4 +1,4 @@
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { Group, Stack, Title } from '@mantine/core'
 import { X } from 'lucide-react'
 import type { Route } from 'next'

@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { createMCPClient } from '@ai-sdk/mcp'
-import { WIKIMEDIA_USER_AGENT } from '../../subjects/lib/wikidata'
+import { WIKIMEDIA_USER_AGENT } from '@/features/subjects/lib/wikidata'
 
 /**
  * External facts for `/api/expand`, from two public, authoritative sources:

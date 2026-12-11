@@ -3,7 +3,7 @@
 import { NAV_ITEMS, useNavState, type NavAccount } from '@/features/shell/lib/nav-shared'
 import { Avatar, Button, Center, Group, Stack, Text } from '@mantine/core'
 import { Compass, LogIn } from 'lucide-react'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useT } from 'next-i18next/client'
 
 function ItemContent({ Icon, label }: { Icon: typeof Compass; label: string }) {

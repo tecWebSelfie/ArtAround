@@ -14,7 +14,7 @@ import { cn } from 'cn'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { Box, Card, CardSection, Grid, GridCol, Image, Stack, Text } from '@mantine/core'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import type { Key, ReactNode } from 'react'
 
 export function SearchResultsGrid<T>({

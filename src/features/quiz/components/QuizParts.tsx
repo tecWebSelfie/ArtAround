@@ -24,7 +24,7 @@ import {
 } from '@mantine/core'
 import { ArrowLeft, ArrowRight, BookOpen, Check, ListChecks, TriangleAlert, X } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useTranslation } from 'react-i18next'
 import { type QuizFeedback } from '../lib/quiz-session'
 

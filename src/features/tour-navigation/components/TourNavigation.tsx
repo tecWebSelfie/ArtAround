@@ -60,7 +60,7 @@ import {
   type NavigationCatalogObject,
 } from '@/features/tour-navigation/lib/tour-navigation'
 import type { NavigationTourSummary } from './TourNavigationShell'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 

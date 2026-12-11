@@ -18,9 +18,9 @@ import {
 } from '@mantine/core'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEditableSection } from '../../editing/components/EditableSection'
-import { FormActions } from '../../editing/components/FormActions'
-import { SOURCE_LOCALE, useSave } from '../../editing/lib/saving'
+import { useEditableSection } from '@/features/editing/components/EditableSection'
+import { FormActions } from '@/features/editing/components/FormActions'
+import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
 
 type PaletteModule = typeof import('@/features/museums/lib/museum-palette')
 

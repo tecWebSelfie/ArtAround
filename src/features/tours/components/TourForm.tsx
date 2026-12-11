@@ -40,28 +40,31 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { minStopsFor } from '@/features/tour-navigation/lib/tour-stops'
 import { useTranslation } from 'react-i18next'
-import { StartEntranceItem, type EntranceChoice } from '../../museums/components/StartEntranceItem'
-import { useSave } from '../../editing/lib/saving'
+import {
+  StartEntranceItem,
+  type EntranceChoice,
+} from '@/features/museums/components/StartEntranceItem'
+import { useSave } from '@/features/editing/lib/saving'
 import {
   CoverImageInput,
   saveCover,
   type CoverChange,
   type CurrentImage,
-} from '../../editing/components/CoverImageInput'
-import { VisibilityInput } from '../../editing/components/VisibilityInput'
+} from '@/features/editing/components/CoverImageInput'
+import { VisibilityInput } from '@/features/editing/components/VisibilityInput'
 import {
   QuizEditor,
   saveQuizQuestions,
   validateQuiz,
   type KeptQuestion,
   type QuizDraft,
-} from '../../quiz/components/QuizEditor'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+} from '@/features/quiz/components/QuizEditor'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /** Content a tour may include (see `getTourEditorData`). */
 export type TourCandidate = {

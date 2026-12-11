@@ -9,10 +9,7 @@ import type { Content, ContentImage } from '@/payload-types'
 import type { Metadata, Route } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import {
-  SubjectLayout,
-  type SubjectView,
-} from '../../../../../features/subjects/components/SubjectLayout'
+import { SubjectLayout, type SubjectView } from '@/features/subjects/components/SubjectLayout'
 
 /**
  * The subject with its contents' titles, read once per request (React

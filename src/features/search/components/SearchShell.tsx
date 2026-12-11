@@ -2,7 +2,7 @@
 
 import type { Route } from 'next'
 import { Group, Stack } from '@mantine/core'
-import { LabeledPagination } from '../../../components/mantine/LabeledPagination'
+import { LabeledPagination } from '@/components/mantine/LabeledPagination'
 import {
   CompositeFiltersInput,
   useCompositeFilters,

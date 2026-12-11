@@ -7,7 +7,7 @@ import { useParams } from 'next/navigation'
 import { useState } from 'react'
 
 import { useAuth } from './AuthProvider'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * Profile-page sign out. Goes through `AuthProvider` (not a server action) so

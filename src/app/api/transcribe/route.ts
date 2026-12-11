@@ -1,5 +1,5 @@
 import { allowRequest } from '@/lib/rate-limit'
-import { transcriptionModel } from '@/lib/ai-models'
+import { transcriptionModel } from '@/features/ai/lib/ai-models'
 import { transcribe } from 'ai'
 import { NextResponse } from 'next/server'
 

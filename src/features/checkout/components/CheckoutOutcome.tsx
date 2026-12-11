@@ -1,5 +1,5 @@
 import { ActionFooter } from '@/components/mantine/ActionFooter'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { AppShellMain, Container, Stack, Text, Title } from '@mantine/core'
 import { ArrowRight } from 'lucide-react'
 import type { Route } from 'next'

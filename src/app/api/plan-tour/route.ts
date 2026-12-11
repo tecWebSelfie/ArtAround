@@ -22,7 +22,7 @@ import {
 } from '@/features/plan-visit/lib/tour-plan'
 import { languageName, normalizeLocale } from '@/features/translation/lib/localized'
 import type { Object as MuseumObject, Tour } from '@/payload-types'
-import { TEXT_MODEL, textModel } from '@/lib/ai-models'
+import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
 import { generateText, Output } from 'ai'
 import { NextResponse } from 'next/server'
 import { createHash } from 'node:crypto'

@@ -30,7 +30,7 @@ import {
   useWikidataMatch,
   useWorkPreview,
   WikidataMatchField,
-} from '../../subjects/components/WikidataMatchField'
+} from '@/features/subjects/components/WikidataMatchField'
 import { CurrentModel, ReadyModel } from './SavedModel'
 import { GenerationStatus, PreviewReview } from './GenerationSteps'
 

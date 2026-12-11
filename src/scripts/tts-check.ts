@@ -29,7 +29,7 @@ import {
   AUDIO_VOICE,
   contentAudioWhere,
 } from '@/features/contents/lib/content-audio'
-import { speechAvailable, speechModel } from '@/lib/ai-models'
+import { speechAvailable, speechModel } from '@/features/ai/lib/ai-models'
 import { generateContentAudio } from '@/tasks/generateContentAudio'
 import { generateSpeech } from 'ai'
 import { access, constants, mkdir, rm, stat, statfs, writeFile } from 'node:fs/promises'

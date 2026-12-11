@@ -7,9 +7,9 @@ import {
   contentObjectId,
   museumNavigationPath,
 } from '@/features/tour-navigation/lib/tour-navigation'
-import { getNavigationDocument } from '../../../../../../../../../features/tour-navigation/lib/data'
-import { NavigationObjectActions } from '../../../../../../../../../features/tour-navigation/components/NavigationObjectActions'
-import { NavigationModal } from '../../../../../../../../../features/tour-navigation/components/NavigationModal'
+import { getNavigationDocument } from '@/features/tour-navigation/lib/data'
+import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
+import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
 
 /**
  * A content over the free map (also the target of the detail pages' "Find it

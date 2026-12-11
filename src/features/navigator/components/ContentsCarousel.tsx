@@ -7,12 +7,12 @@ import { Carousel, CarouselProps } from '@mantine/carousel'
 import { Group, Stack, Text, Title } from '@mantine/core'
 import { Clock } from 'lucide-react'
 
-import { CoverCard } from '../../marketplace/components/CoverCard'
-import { SeeAllLink } from '../../../components/mantine/SeeAllLink'
-import { DIFFICULTY_LABEL_KEY, DifficultyBadge } from '../../tours/components/DifficultyBadge'
+import { CoverCard } from '@/features/marketplace/components/CoverCard'
+import { SeeAllLink } from '@/components/mantine/SeeAllLink'
+import { DIFFICULTY_LABEL_KEY, DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { formatDuration } from '@/lib/duration'
 
-export { DIFFICULTY_LABEL_KEY, DIFFICULTY_META } from '../../tours/components/DifficultyBadge'
+export { DIFFICULTY_LABEL_KEY, DIFFICULTY_META } from '@/components/mantine/DifficultyBadge'
 
 /**
  * A creator's contents as a swipeable row of square cards, the sibling of

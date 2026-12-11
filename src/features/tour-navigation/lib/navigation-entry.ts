@@ -4,7 +4,7 @@ import config from '@/payload.config'
 import type { Museum } from '@/payload-types'
 import type { Route } from 'next'
 import { getPayload } from 'payload'
-import { lockedMuseumId } from '../../museums/lib/museum-mode'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { museumNavigationPath, withNavigationPosition } from './tour-navigation'
 
 /**

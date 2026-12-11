@@ -1,1 +1,1 @@
-export { museumPlugin } from '../../map-editor/museum-plugin'
+export { museumPlugin } from '@/features/map-editor/museum-plugin'

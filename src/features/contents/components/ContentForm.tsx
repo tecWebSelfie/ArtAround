@@ -9,16 +9,16 @@ import type { RequiredDataFromCollectionSlug } from 'payload'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { backToTourHref } from '@/features/tours/lib/tour-picker'
-import { saveCover, type CoverChange } from '../../editing/components/CoverImageInput'
-import { ObjectPicker, SubjectPicker } from '../../editing/components/ObjectPicker'
-import { SOURCE_LOCALE, useSave } from '../../editing/lib/saving'
+import { saveCover, type CoverChange } from '@/features/editing/components/CoverImageInput'
+import { ObjectPicker, SubjectPicker } from '@/features/editing/components/ObjectPicker'
+import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
 import {
   ContentFields,
   contentFieldValidators,
   NEW_CONTENT_RIGHTS,
   type ContentFormValues,
 } from './ContentFields'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * New content editor (`/content/new`). Existing contents are edited inline on

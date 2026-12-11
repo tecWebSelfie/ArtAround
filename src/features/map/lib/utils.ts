@@ -2,10 +2,10 @@ import {
   museumNavMeshOptions,
   wheelchairNavMeshOptions,
   type MuseumNavMeshProfile,
-} from '../../tour-navigation/lib/navmesh-options'
+} from '@/features/tour-navigation/lib/navmesh-options'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
-import { collectNavGeometry, type NavScene } from '../../tour-navigation/lib/nav-geometry'
+import { collectNavGeometry, type NavScene } from '@/features/tour-navigation/lib/nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
 

@@ -1,5 +1,5 @@
 import { pointInPolygon2D, type PolygonPoint2D } from '@pascal-app/core'
-import { museumObjectId } from '../../tour-navigation/lib/tour-navigation'
+import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 
 /**
  * Rooms, doors and object positions read straight from a saved Pascal map

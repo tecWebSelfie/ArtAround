@@ -6,7 +6,7 @@
  * custom endpoints). Holds `MINT_API_KEY`, so it must never be imported from
  * client components — the key would be inlined into the browser bundle.
  */
-import { createClient } from '../../mint/client/client'
+import { createClient } from '@/features/object-models/mint/client/client'
 
 /**
  * Authenticated Mint client for server-only code (route handlers, server

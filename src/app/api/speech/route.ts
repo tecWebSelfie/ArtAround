@@ -1,6 +1,6 @@
 import { AUDIO_MODEL, AUDIO_VOICE } from '@/features/contents/lib/content-audio'
 import { allowRequest } from '@/lib/rate-limit'
-import { speechModel } from '@/lib/ai-models'
+import { speechModel } from '@/features/ai/lib/ai-models'
 import { generateSpeech } from 'ai'
 import { NextResponse } from 'next/server'
 
@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server'
  * MP3 out. Uses the same Fish Audio voice as the LiveKit agent (`my-agent`).
  * The browser plays the audio through an analyser so the assistant button follows it.
  * Voice and model are shared with the contents' read-aloud audio
- * (src/features/contents/lib/content-audio.ts); the model comes from src/lib/ai-models.ts.
+ * (src/features/contents/lib/content-audio.ts); the model comes from src/features/ai/lib/ai-models.ts.
  */
 export const runtime = 'nodejs'
 

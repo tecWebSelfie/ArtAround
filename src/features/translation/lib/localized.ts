@@ -7,7 +7,7 @@ import IsoCodes from 'iso-639-1'
 import { after } from 'next/server.js'
 import type { Payload, TypedLocale, TypedUser } from 'payload'
 import type { Config } from '@/payload-types'
-import { relationshipIds } from '../../../lib/relationship-ids'
+import { relationshipIds } from '@/lib/relationship-ids'
 
 /** Every collection slug in the generated config (incl. `translator-provenance`). */
 export type LocalizedSlug = keyof Config['collections']

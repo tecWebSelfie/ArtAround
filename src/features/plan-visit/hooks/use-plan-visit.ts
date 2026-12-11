@@ -15,7 +15,7 @@ import {
   type Answers,
   type Museum,
 } from '../lib/plan-visit-state'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * The plan page's state and actions: the stored answers and their setters,

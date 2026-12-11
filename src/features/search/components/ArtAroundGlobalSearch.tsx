@@ -4,7 +4,7 @@ import { formatUnit } from '@/lib/duration'
 import { distanceKm, type MuseumPoint } from '@/features/museums/lib/museum-location'
 import type { Difficulty } from '@/payload-types'
 import { Fragment, useState } from 'react'
-import { PLACEHOLDER_SURFACE } from '../../../components/mantine/kind-fallback'
+import { PLACEHOLDER_SURFACE } from '@/components/mantine/kind-fallback'
 import { BorderAnimate } from '@gfazioli/mantine-border-animate'
 import {
   Badge,
@@ -39,10 +39,10 @@ import {
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClearSearchButton } from './ClearSearchButton'
-import { PaidMark } from '../../checkout/components/PaidMark'
-import { DifficultyBadge } from '../../tours/components/DifficultyBadge'
-import { DurationBadge } from '../../tours/components/DurationBadge'
-import { LockedPriceBadge } from '../../checkout/components/LockedPriceBadge'
+import { PaidMark } from '@/features/checkout/components/PaidMark'
+import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
+import { DurationBadge } from '@/components/mantine/DurationBadge'
+import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 
 /**
  * Display-only shape returned by `/api/navigator-search`.

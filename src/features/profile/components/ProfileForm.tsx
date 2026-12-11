@@ -5,9 +5,9 @@ import type { User } from '@/payload-types'
 import { Stack, TextInput, Textarea } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { useTranslation } from 'react-i18next'
-import { useEditableSection } from '../../editing/components/EditableSection'
-import { FormActions } from '../../editing/components/FormActions'
-import { SOURCE_LOCALE, useSave } from '../../editing/lib/saving'
+import { useEditableSection } from '@/features/editing/components/EditableSection'
+import { FormActions } from '@/features/editing/components/FormActions'
+import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
 
 /** Own profile (shown only to the owner; `users.update` is self-only). */
 export function ProfileForm({ user }: { user: Pick<User, 'id' | 'name' | 'bio'> }) {

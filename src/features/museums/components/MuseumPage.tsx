@@ -1,6 +1,6 @@
 import { BackButton } from '@/features/shell/components/BackButton'
 import { ShareButton } from '@/features/qr/components/ShareButton'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { ArtaroundTabs } from '@/components/mantine/ArtaroundTabs'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { ObjectsCarousel } from '@/features/navigator/components/ObjectsCarousel'

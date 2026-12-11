@@ -1,4 +1,4 @@
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { LinkAnchor } from '@/components/mantine/LinkAnchor'
 import { SeeAllLink } from '@/components/mantine/SeeAllLink'
 import { BackButton } from '@/features/shell/components/BackButton'

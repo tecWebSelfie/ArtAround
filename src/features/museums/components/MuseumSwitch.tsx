@@ -23,7 +23,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { setMuseumMode } from '@/features/museums/lib/museum-cookie'
-import { ClearSearchButton } from '../../search/components/ClearSearchButton'
+import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 
 /**
  * "Change museum": switches the whole app between global mode and one

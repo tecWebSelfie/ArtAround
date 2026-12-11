@@ -1,5 +1,5 @@
 import { BackButton } from '@/features/shell/components/BackButton'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'
 import type { SearchScope } from '@/features/search/lib/search-scope'
 import { Group, Stack, Text, Title } from '@mantine/core'

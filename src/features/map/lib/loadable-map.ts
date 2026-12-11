@@ -1,5 +1,8 @@
-import { nestMarkersInLevel, type MapLike } from '../../map-editor/museum-plugin/marker-hierarchy'
-import { rebaseAssetUrls } from '../../object-models/lib/object-assets'
+import {
+  nestMarkersInLevel,
+  type MapLike,
+} from '@/features/map-editor/museum-plugin/marker-hierarchy'
+import { rebaseAssetUrls } from '@/features/object-models/lib/object-assets'
 
 /**
  * A stored museum map repaired for loading in the browser, by the viewer and

@@ -1,4 +1,4 @@
-import { formatDuration, wordsForSeconds } from '../../../lib/duration'
+import { formatDuration, wordsForSeconds } from '@/lib/duration'
 import type { ExpansionLink, ExpansionRequest } from './expansion'
 
 /**

@@ -11,12 +11,12 @@ import {
   saveCover,
   type CoverChange,
   type CurrentImage,
-} from '../../editing/components/CoverImageInput'
-import { useEditableSection } from '../../editing/components/EditableSection'
-import { FormActions } from '../../editing/components/FormActions'
-import { WikidataInput } from '../../subjects/components/WikidataInput'
+} from '@/features/editing/components/CoverImageInput'
+import { useEditableSection } from '@/features/editing/components/EditableSection'
+import { FormActions } from '@/features/editing/components/FormActions'
+import { WikidataInput } from '@/features/subjects/components/WikidataInput'
 import { WIKIDATA_ID } from '@/features/subjects/lib/wikidata'
-import { SOURCE_LOCALE, useSave } from '../../editing/lib/saving'
+import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
 
 /**
  * Object name, photo, description and identifiers, owner only

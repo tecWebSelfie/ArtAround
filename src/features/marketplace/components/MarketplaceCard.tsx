@@ -1,10 +1,10 @@
-import { DifficultyBadge } from '@/features/tours/components/DifficultyBadge'
+import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import type { Difficulty } from '@/payload-types'
 import { Badge, Box, Card, CardSection, Group, Image, Stack, Text, Title } from '@mantine/core'
 import { ArrowUpRight, AtSign, Clock, Landmark, UserRound } from 'lucide-react'
-import { KIND_FALLBACK } from '../../../components/mantine/kind-fallback'
+import { KIND_FALLBACK } from '@/components/mantine/kind-fallback'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { formatDuration } from '@/lib/duration'
 
 type MarketplaceBaseItem = {

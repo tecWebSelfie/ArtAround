@@ -1,14 +1,14 @@
 import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
 import { ContentUnlock } from '@/features/checkout/components/ContentUnlock'
-import { StepModal } from '../../../../../../../../../../../features/tour-navigation/components/StepModal'
+import { StepModal } from '@/features/tour-navigation/components/StepModal'
 import {
   getNavigationDocument,
   getNavigationTour,
   requireTourStep,
-} from '../../../../../../../../../../../features/tour-navigation/lib/data'
+} from '@/features/tour-navigation/lib/data'
 import { tourNavigationPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { notFound } from 'next/navigation'
-import { NavigationModal } from '../../../../../../../../../../../features/tour-navigation/components/NavigationModal'
+import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
 
 /** The `open` route is reserved for the next ordered tour item; completion advances the URL cursor. */
 export default async function OpenStepModal({

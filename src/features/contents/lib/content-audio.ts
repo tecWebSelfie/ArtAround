@@ -108,7 +108,7 @@ function id3Size(bytes: Uint8Array) {
 
 /**
  * `frames` silent MPEG-1 layer III frames at 128 kbps, 44.1 kHz (~26 ms
- * each): a valid MP3 for the AI mock's speech (src/lib/ai-mock.ts) and the
+ * each): a valid MP3 for the AI mock's speech (src/features/ai/lib/ai-mock.ts) and the
  * content-audio spec, timed by mp3DurationSeconds below.
  */
 export function silentMp3(frames: number) {

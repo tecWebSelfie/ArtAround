@@ -1,7 +1,7 @@
 import { getSession } from '@/features/auth/lib/session'
 import { normalizeLocale } from '@/features/translation/lib/localized'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
-import { PlanVisitPage } from '../../../../../features/plan-visit/components/PlanVisitPage'
+import { PlanVisitPage } from '@/features/plan-visit/components/PlanVisitPage'
 import { getT } from '@/i18n.server'
 import type { Metadata } from 'next'
 

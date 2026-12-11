@@ -1,6 +1,6 @@
 'use client'
 
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { ChevronRight } from 'lucide-react'
 import type { Route } from 'next'
 import { useTranslation } from 'react-i18next'

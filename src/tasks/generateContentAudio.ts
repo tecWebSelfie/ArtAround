@@ -7,7 +7,7 @@ import {
   mp3DurationSeconds,
   splitForSpeech,
 } from '@/features/contents/lib/content-audio'
-import { speechModel } from '@/lib/ai-models'
+import { speechModel } from '@/features/ai/lib/ai-models'
 import { generateSpeech } from 'ai'
 import type { PayloadRequest, TaskConfig } from 'payload'
 
@@ -84,7 +84,7 @@ export async function generateContentAudio(
   if (existing?.textHash === textHash) return { status: 'up-to-date' }
 
   // One speech request per chunk, in order; the MP3s are joined (see MAX_CHUNK_CHARS).
-  // Fish Audio, or the mock under AI_MOCK=true (src/lib/ai-models.ts).
+  // Fish Audio, or the mock under AI_MOCK=true (src/features/ai/lib/ai-models.ts).
   const model = await speechModel(AUDIO_MODEL)
   const parts: Uint8Array[] = []
   const chunks = splitForSpeech(text)

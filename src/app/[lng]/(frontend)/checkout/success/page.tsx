@@ -8,8 +8,8 @@ import { hasPurchased } from '@/features/checkout/lib/entitlements'
 import { reconcileCheckoutSession } from '@/features/checkout/lib/purchases'
 import { getSession } from '@/features/auth/lib/session'
 import { getStripe } from '@/features/checkout/lib/stripe'
-import { CheckoutOutcome } from '../../../../../features/checkout/components/CheckoutOutcome'
-import { checkoutReturn } from '../../../../../features/checkout/lib/return-path'
+import { CheckoutOutcome } from '@/features/checkout/components/CheckoutOutcome'
+import { checkoutReturn } from '@/features/checkout/lib/return-path'
 
 export const dynamic = 'force-dynamic'
 

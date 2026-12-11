@@ -14,10 +14,7 @@ import {
 } from '@/features/quiz/lib/quiz.server'
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
-import {
-  QuizResult,
-  type QuizReviewItem,
-} from '../../../../../../../../features/quiz/components/QuizResult'
+import { QuizResult, type QuizReviewItem } from '@/features/quiz/components/QuizResult'
 
 /**
  * Result of one attempt, addressed by its unguessable token so it can be

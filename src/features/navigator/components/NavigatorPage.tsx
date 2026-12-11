@@ -5,14 +5,14 @@ import { Box, Divider, Stack, Text, Title } from '@mantine/core'
 import { ChevronRight, Route as RouteIcon, ScanLine } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
 import { Trans, useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { APP_NAME } from '@/lib/app-name'
 import { BRAND_GRADIENT } from '@/theme'
 import { NavigatorSearch } from './NavigatorSearch'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * Shape shared by both start blocks: icon and chevron on one line, then the

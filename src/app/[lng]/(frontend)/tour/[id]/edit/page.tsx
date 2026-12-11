@@ -9,10 +9,7 @@ import { Container } from '@mantine/core'
 import { notFound, redirect } from 'next/navigation'
 import { directionsByStop } from '@/features/tour-navigation/lib/tour-logistics'
 import { tourCopyPath, tourEditPath } from '@/features/tour-navigation/lib/tour-routes'
-import {
-  getTourEditorData,
-  getTourQuizDrafts,
-} from '../../../../../../features/tours/lib/tour-editing'
+import { getTourEditorData, getTourQuizDrafts } from '@/features/tours/lib/tour-editing'
 
 /** Edit an own tour (author only); others customize a copy via `/tour/new?from=`. */
 export default async function EditTourPage({ params }: PageProps<'/[lng]/tour/[id]/edit'>) {

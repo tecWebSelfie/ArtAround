@@ -21,7 +21,7 @@ import { Anchor, Group, Image, Skeleton, Stack, Text, UnstyledButton } from '@ma
 import { useLocalStorage } from '@mantine/hooks'
 import type { Route } from 'next'
 import Link from 'next/link'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

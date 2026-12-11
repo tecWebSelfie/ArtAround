@@ -9,13 +9,13 @@ import { Clock, MapPin, Pencil, Play } from 'lucide-react'
 import { summarizeTour } from '@/features/tours/lib/tour-summary'
 import { formatUnit } from '@/lib/duration'
 import { KIND_FALLBACK } from '@/components/mantine/kind-fallback'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import {
   tourCopyPath,
   tourMuseumId,
   tourNavigationPath,
 } from '@/features/tour-navigation/lib/tour-navigation'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import classes from './NavigationStartPage.module.css'
 
 /**

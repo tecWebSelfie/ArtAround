@@ -1,6 +1,6 @@
 import { Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import type { Route } from 'next'
 
 /**

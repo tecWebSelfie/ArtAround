@@ -4,7 +4,7 @@ import {
   contentAudioText,
   contentAudioWhere,
 } from '@/features/contents/lib/content-audio'
-import { speechAvailable } from '@/lib/ai-models'
+import { speechAvailable } from '@/features/ai/lib/ai-models'
 import { parseJson } from '@/lib/parse-json'
 import { VersionRequest } from '@/features/content-expansion/lib/expansion-request'
 import { variantWhere } from '@/features/content-expansion/lib/expansion-variants'

@@ -1,4 +1,4 @@
-import { createClient } from '../../mint/client/client'
+import { createClient } from '@/features/object-models/mint/client/client'
 
 /**
  * Unauthenticated Mint client for browser components. Points at our own

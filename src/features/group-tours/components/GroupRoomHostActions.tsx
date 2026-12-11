@@ -1,7 +1,7 @@
 'use client'
 
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
 import { Button, Stack, Text } from '@mantine/core'
 import { Play } from 'lucide-react'

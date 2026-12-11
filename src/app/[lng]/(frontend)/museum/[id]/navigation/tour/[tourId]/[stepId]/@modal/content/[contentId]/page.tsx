@@ -13,9 +13,9 @@ import {
   getNavigationDocument,
   getNavigationTour,
   requireTourStep,
-} from '../../../../../../../../../../../../features/tour-navigation/lib/data'
-import { NavigationObjectActions } from '../../../../../../../../../../../../features/tour-navigation/components/NavigationObjectActions'
-import { NavigationModal } from '../../../../../../../../../../../../features/tour-navigation/components/NavigationModal'
+} from '@/features/tour-navigation/lib/data'
+import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
+import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
 
 /** Direct/reloaded tour URLs render content in the parallel modal slot. */
 export default async function Page({

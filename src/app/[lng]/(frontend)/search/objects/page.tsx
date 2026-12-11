@@ -11,7 +11,7 @@ import { Container, Group, Stack, Text, Title } from '@mantine/core'
 import type { FilterDefinition } from 'mantine-composite-filters'
 import { getPayload, type TypedLocale } from 'payload'
 import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import {
   createObjectHref,
   museumPickerParams,

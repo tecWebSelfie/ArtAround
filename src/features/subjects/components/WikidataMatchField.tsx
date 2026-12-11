@@ -10,7 +10,7 @@ import { useParams } from 'next/navigation'
 import { useState } from 'react'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { lookUpWikidataWork, previewWikidataWork } from '../../object-models/actions'
+import { lookUpWikidataWork, previewWikidataWork } from '@/features/object-models/actions'
 
 /** The option that keeps the object off Wikidata (a Select needs a value). */
 const NONE = 'none'

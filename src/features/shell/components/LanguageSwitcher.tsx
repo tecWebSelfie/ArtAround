@@ -7,8 +7,8 @@ import { useParams, usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import type { Route } from 'next'
 import { useState } from 'react'
-import { ClearSearchButton } from '../../search/components/ClearSearchButton'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /** A language by its own name ("Deutsch", "Ελληνικά"), so anyone finds theirs. */
 function languageName(code: string) {

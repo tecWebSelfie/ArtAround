@@ -20,7 +20,7 @@ import {
 import { notifications } from '@mantine/notifications'
 import { ArrowRight, BookOpen, Check, RotateCcw, Share2, X } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
 import { LfrsRating } from 'payload-lfrs/client'
 import { useState } from 'react'

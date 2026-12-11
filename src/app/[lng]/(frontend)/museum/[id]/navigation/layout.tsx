@@ -1,9 +1,9 @@
-import { TourNavigationShell } from '../../../../../../features/tour-navigation/components/TourNavigationShell'
+import { TourNavigationShell } from '@/features/tour-navigation/components/TourNavigationShell'
 import {
   getMuseumNavigationTours,
   getNavigationCatalog,
   getNavigationMuseum,
-} from '../../../../../../features/tour-navigation/lib/data'
+} from '@/features/tour-navigation/lib/data'
 
 /**
  * The museum's navigation: ONE persistent map shell for free navigation

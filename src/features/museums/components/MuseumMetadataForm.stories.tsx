@@ -11,7 +11,7 @@ import {
   museumBasemapHandler,
 } from '@/mocks/museum-location.mock'
 import { createMuseum } from '@/mocks/museum.mock'
-import { EditableSection } from '../../editing/components/EditableSection'
+import { EditableSection } from '@/features/editing/components/EditableSection'
 import { MuseumMetadataForm } from './MuseumMetadataForm'
 
 const saved = fn()

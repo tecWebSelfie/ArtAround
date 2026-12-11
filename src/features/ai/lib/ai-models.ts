@@ -9,7 +9,7 @@ import type { LanguageModel, SpeechModel, TranscriptionModel } from 'ai'
  * has its own OpenAI-compatible client but shares TEXT_MODEL.
  *
  * `AI_MOCK=true` swaps them for the AI SDK's own mock models (`ai/test`,
- * see src/lib/ai-mock.ts): deterministic answers, no API keys, no cost. The
+ * see src/features/ai/lib/ai-mock.ts): deterministic answers, no API keys, no cost. The
  * CI workflow sets it, and Playwright sets it on the `pnpm start` server it
  * launches (playwright.config.ts); a `next dev` you started yourself keeps
  * the real providers. Never set it in a deployment: the server logs a loud
@@ -20,7 +20,9 @@ import type { LanguageModel, SpeechModel, TranscriptionModel } from 'ai'
  */
 const AI_MOCKED = process.env.AI_MOCK === 'true'
 if (AI_MOCKED) {
-  console.warn('[ai-models] AI_MOCK=true: AI responses are mocked (src/lib/ai-mock.ts).')
+  console.warn(
+    '[ai-models] AI_MOCK=true: AI responses are mocked (src/features/ai/lib/ai-mock.ts).',
+  )
 }
 
 /** The language model behind expansions, tour planning and the assistant. */

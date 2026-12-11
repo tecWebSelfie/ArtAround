@@ -1,7 +1,4 @@
-import {
-  getNavigationTour,
-  requireTourStep,
-} from '../../../../../../../../../features/tour-navigation/lib/data'
+import { getNavigationTour, requireTourStep } from '@/features/tour-navigation/lib/data'
 
 /**
  * Validate the URL cursor against the tour's visitable stops (a stale one

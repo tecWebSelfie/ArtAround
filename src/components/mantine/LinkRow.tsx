@@ -6,9 +6,9 @@ import { Group, Image, Stack, Text, ThemeIcon } from '@mantine/core'
 import { BookOpen, ChevronRight, Route as RouteIcon } from 'lucide-react'
 import type { Route } from 'next'
 import type { ReactNode } from 'react'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
-import { DifficultyBadge } from '../../features/tours/components/DifficultyBadge'
-import { DurationBadge } from '../../features/tours/components/DurationBadge'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
+import { DifficultyBadge } from './DifficultyBadge'
+import { DurationBadge } from './DurationBadge'
 
 /**
  * The related-document rows of the detail pages: one link per tour, content

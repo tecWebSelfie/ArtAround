@@ -2,7 +2,7 @@
 
 import { Button, type ButtonProps } from '@mantine/core'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import type { ReactNode } from 'react'
 
 /**

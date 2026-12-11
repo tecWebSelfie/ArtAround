@@ -14,10 +14,7 @@ import { Alert, Container } from '@mantine/core'
 import { redirect } from 'next/navigation'
 import { extractID } from 'payload/shared'
 import { copiedDirections } from '@/features/tours/lib/tour-copy'
-import {
-  existingVisitCopy,
-  getNewTourEditorData,
-} from '../../../../../features/tours/lib/tour-editing'
+import { existingVisitCopy, getNewTourEditorData } from '@/features/tours/lib/tour-editing'
 
 /**
  * Create a tour (any signed-in user). Entry points:

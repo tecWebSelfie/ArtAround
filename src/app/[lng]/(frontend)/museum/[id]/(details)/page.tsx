@@ -7,7 +7,7 @@ import { museumNavigationEntry } from '@/features/tour-navigation/lib/navigation
 import { asViewer, can, getSession } from '@/features/auth/lib/session'
 import { NotFound } from 'payload'
 import { notFound } from 'next/navigation'
-import MuseumPage from '../../../../../../features/museums/components/MuseumPage'
+import MuseumPage from '@/features/museums/components/MuseumPage'
 import type { Metadata } from 'next'
 import { cache } from 'react'
 

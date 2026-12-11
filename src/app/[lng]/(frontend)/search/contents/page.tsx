@@ -12,8 +12,8 @@ import type { FilterDefinition } from 'mantine-composite-filters'
 import { getPayload, type TypedLocale } from 'payload'
 import type { Where } from 'payload'
 import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
-import { LinkButton } from '@/features/editing/components/LinkButton'
-import { getTourEditorData } from '../../../../../features/tours/lib/tour-editing'
+import { LinkButton } from '@/components/mantine/LinkButton'
+import { getTourEditorData } from '@/features/tours/lib/tour-editing'
 import {
   backToTourHref,
   newStopHref,

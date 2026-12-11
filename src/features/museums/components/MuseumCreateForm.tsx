@@ -10,8 +10,8 @@ import type { Route } from 'next'
 import { useParams } from 'next/navigation'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 import { useTranslation } from 'react-i18next'
-import { SOURCE_LOCALE, useSave } from '../../editing/lib/saving'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 type MuseumValues = {
   name: string

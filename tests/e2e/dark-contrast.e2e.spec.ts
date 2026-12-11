@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test'
-import { MUSEUM_MODE_COOKIE } from '../../src/features/museums/lib/museum-cookie'
+import { MUSEUM_MODE_COOKIE } from '@/features/museums/lib/museum-cookie'
 import { requireTourFixture, tourFixture } from '../helpers/tour-fixture'
 
 /**

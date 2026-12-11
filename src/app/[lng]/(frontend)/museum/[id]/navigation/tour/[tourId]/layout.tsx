@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
 import { tourMuseumId } from '@/features/tour-navigation/lib/tour-navigation'
-import { getNavigationTour } from '../../../../../../../../features/tour-navigation/lib/data'
+import { getNavigationTour } from '@/features/tour-navigation/lib/data'
 import { TranslationPending } from '@/features/translation/components/TranslationPending'
 import { normalizeLocale, requestTourTranslations } from '@/features/translation/lib/localized'
 import config from '@/payload.config'

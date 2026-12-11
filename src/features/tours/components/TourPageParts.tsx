@@ -2,8 +2,8 @@
 
 import { ACCESSIBILITY_COLOR } from '@/theme'
 import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
-import { DifficultyBadge } from '@/features/tours/components/DifficultyBadge'
-import { DurationBadge } from '@/features/tours/components/DurationBadge'
+import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
+import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import { formatRating } from '@/features/contents/lib/rating'
 import { formatUnit } from '@/lib/duration'
@@ -38,7 +38,7 @@ import {
   Star,
 } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'

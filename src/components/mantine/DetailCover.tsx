@@ -14,9 +14,7 @@ import { PictureLightbox } from './PictureLightbox'
 // three.js, R3F and drei load on the first press of "3D", never before (the
 // lazy chunk is only requested when the viewer first renders). The lightbox
 // loads its own code on first open.
-const ModelViewer = lazy(() =>
-  import('../../features/objects/components/ModelViewer').then((m) => ({ default: m.ModelViewer })),
-)
+const ModelViewer = lazy(() => import('./ModelViewer').then((m) => ({ default: m.ModelViewer })))
 
 /**
  * The media card that opens a detail page (object, content, tour, museum):

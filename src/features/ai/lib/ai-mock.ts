@@ -1,9 +1,9 @@
 import { simulateReadableStream } from 'ai'
 import { MockLanguageModelV4, MockSpeechModelV4, MockTranscriptionModelV4 } from 'ai/test'
-import { silentMp3 } from '../features/contents/lib/content-audio'
+import { silentMp3 } from '@/features/contents/lib/content-audio'
 
 /**
- * Fake AI models for `AI_MOCK=true` (src/lib/ai-models.ts), built on the AI
+ * Fake AI models for `AI_MOCK=true` (src/features/ai/lib/ai-models.ts), built on the AI
  * SDK's own test models (`ai/test`): the app's code runs unchanged (prompts,
  * structured output parsing, streaming, saving), only the provider answers
  * are canned. Used by the e2e suite in CI, so it needs no Groq/Fish keys and

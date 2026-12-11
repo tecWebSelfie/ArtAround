@@ -1,6 +1,6 @@
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
-import { DurationBadge } from '@/features/tours/components/DurationBadge'
+import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { Alert, Group, Modal, ModalProps, Stack, Title, Typography } from '@mantine/core'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { Lock } from 'lucide-react'

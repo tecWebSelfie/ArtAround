@@ -3,7 +3,7 @@
 import { Button } from '@mantine/core'
 import { ArrowLeft } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useUpNavigation } from '@/features/shell/hooks/use-up-navigation'
 import { useTranslation } from 'react-i18next'
 import i18nConfig from '@/../i18n.config'

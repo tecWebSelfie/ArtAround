@@ -5,7 +5,7 @@ import { CarouselSlide } from '@mantine/carousel'
 import { AspectRatio, Stack, Title } from '@mantine/core'
 import { cn } from 'cn'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import type { ReactNode } from 'react'
 
 /**

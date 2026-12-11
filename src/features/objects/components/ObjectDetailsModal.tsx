@@ -9,9 +9,9 @@ import { Landmark } from 'lucide-react'
 import type { Route } from 'next'
 import { Fragment, type ReactNode } from 'react'
 // Link wrappers: this server component can't pass `component={Link}` to Mantine.
-import { LinkAnchor, LinkBadge } from '../../../components/mantine/LinkAnchor'
-import { DetailCover } from '../../../components/mantine/DetailCover'
-import { ContentLinkRow, LinkRow, TourLinkRow } from '../../../components/mantine/LinkRow'
+import { LinkAnchor, LinkBadge } from '@/components/mantine/LinkAnchor'
+import { DetailCover } from '@/components/mantine/DetailCover'
+import { ContentLinkRow, LinkRow, TourLinkRow } from '@/components/mantine/LinkRow'
 
 // Server Component: renders the modal body. Wrap it in the `ObjectModal` shell
 // from `./Modal` (client) to get open/close behaviour — never import this file

@@ -13,7 +13,7 @@ import type { Route } from 'next'
 import { useParams } from 'next/navigation'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
  * "Join a group": the name the teacher chose for it ("Fenice rossa") or the

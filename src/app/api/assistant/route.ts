@@ -1,7 +1,7 @@
 import { allowRequest } from '@/lib/rate-limit'
 import { matchControlledCommand } from '@/features/assistant/lib/voice-vocabulary'
 import { parseJson } from '@/lib/parse-json'
-import { textModel, transcriptionModel } from '@/lib/ai-models'
+import { textModel, transcriptionModel } from '@/features/ai/lib/ai-models'
 import { generateText, Output, transcribe } from 'ai'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -12,7 +12,7 @@ import { z } from 'zod'
  *   recorded speech (WAV) → Groq Whisper transcript → one language-model call
  *   that fills { reply, commandId } → JSON back to the browser
  *
- * Both models come from src/lib/ai-models.ts (mocked under AI_MOCK=true).
+ * Both models come from src/features/ai/lib/ai-models.ts (mocked under AI_MOCK=true).
  *
  * The browser sends the commands it can run right now (the same list as the
  * navigation search). The model only *chooses* one of their ids; the browser
@@ -97,11 +97,11 @@ export async function POST(request: Request) {
         ...(controlled
           ? [
               `The visitor asked for "${controlled.command}", which is not available right now.`,
-              // `Choose "none"` is also what the AI_MOCK model looks for (src/lib/ai-mock.ts).
+              // `Choose "none"` is also what the AI_MOCK model looks for (src/features/ai/lib/ai-mock.ts).
               `Choose "none" and explain why in one sentence: a group guest (see the context), or ${controlled.reason}`,
             ]
           : []),
-        // `id: label` lines: the AI_MOCK model matches the request against them (src/lib/ai-mock.ts).
+        // `id: label` lines: the AI_MOCK model matches the request against them (src/features/ai/lib/ai-mock.ts).
         'Available commands (id: label, kind):',
         ...commands.data.map(
           (command) => `${command.id}: ${command.label}, ${command.description}`,

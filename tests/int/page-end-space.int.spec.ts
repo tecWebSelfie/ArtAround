@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
  * Static, like that spec: no runner renders these server pages with data, and
  * the measured gaps live in the session's screenshots.
  */
-const ROOT = path.resolve(__dirname, '../../src/app/[lng]/(frontend)')
+const ROOT = path.resolve(__dirname, '@/app/[lng]/(frontend)')
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
 
 const PAGES = [

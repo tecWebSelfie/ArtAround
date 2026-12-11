@@ -30,7 +30,7 @@ import {
 } from '@mantine/core'
 import { LogIn, Pencil, Play, Replace, ShoppingBag } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'

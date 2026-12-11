@@ -6,10 +6,10 @@ import {
   refreshTranslation,
   resolveLocalized,
 } from './localized'
-import { PICTURE_SELECT } from '../../../lib/picture'
-import { getSession } from '../../auth/lib/session'
+import { PICTURE_SELECT } from '@/lib/picture'
+import { getSession } from '@/features/auth/lib/session'
 import type { Content } from '@/payload-types'
-import { withContentObjects } from '../../tour-navigation/lib/stop-objects'
+import { withContentObjects } from '@/features/tour-navigation/lib/stop-objects'
 
 const PUBLIC_MEDIA = { overrideAccess: true } as const
 

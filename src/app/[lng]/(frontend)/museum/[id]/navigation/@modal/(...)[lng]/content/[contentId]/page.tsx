@@ -3,7 +3,7 @@ import {
   navigationDetailPath,
   withNavigationPosition,
 } from '@/features/tour-navigation/lib/tour-navigation'
-import { navigationModalTarget } from '../../../../../../../../../../features/tour-navigation/lib/intercept'
+import { navigationModalTarget } from '@/features/tour-navigation/lib/intercept'
 
 /**
  * Intercepts a canonical content URL (QR scan, in-map link) anywhere in the

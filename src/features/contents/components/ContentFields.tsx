@@ -1,6 +1,6 @@
 'use client'
 
-import { DIFFICULTY_LABEL_KEY } from '@/features/tours/components/DifficultyBadge'
+import { DIFFICULTY_LABEL_KEY } from '@/components/mantine/DifficultyBadge'
 import {
   DEFAULT_LICENSE,
   effectiveLicense,
@@ -15,9 +15,9 @@ import { useQuery } from '@tanstack/react-query'
 import dynamic from 'next/dynamic'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CoverImageInput } from '../../editing/components/CoverImageInput'
-import { VisibilityInput } from '../../editing/components/VisibilityInput'
-import { PriceInput } from '../../editing/components/PriceInput'
+import { CoverImageInput } from '@/features/editing/components/CoverImageInput'
+import { VisibilityInput } from '@/features/editing/components/VisibilityInput'
+import { PriceInput } from '@/features/editing/components/PriceInput'
 import { loadRightsMuseums } from '../lib/rights-actions'
 
 /**
@@ -73,7 +73,7 @@ export const contentFieldValidators = (t: (key: string) => string) => ({
 // TipTap is heavy: load the editor with the form (an author opening it), not
 // with the pages that merely link to it.
 const RichTextInput = dynamic(
-  () => import('../../editing/components/RichTextInput').then((m) => m.RichTextInput),
+  () => import('@/features/editing/components/RichTextInput').then((m) => m.RichTextInput),
   {
     ssr: false,
     loading: () => <Skeleton h={240} radius="sm" />,

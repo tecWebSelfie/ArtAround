@@ -3,7 +3,7 @@ import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { placeOnMapHref, type MuseumPicker } from '@/features/museums/lib/museum-picker'
 import type { Object as PayloadObject } from '@/payload-types'
-import { LinkButton } from '@/features/editing/components/LinkButton'
+import { LinkButton } from '@/components/mantine/LinkButton'
 import { Badge, Group } from '@mantine/core'
 import { Check, MapPin } from 'lucide-react'
 

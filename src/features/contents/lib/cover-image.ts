@@ -1,11 +1,6 @@
 import type { CurrentImage } from '@/features/editing/components/CoverImageInput'
 import type { Payload } from 'payload'
-import {
-  PICTURE_SELECT,
-  pictureSrc,
-  type Picture,
-  type PictureCollection,
-} from '../../../lib/picture'
+import { PICTURE_SELECT, pictureSrc, type Picture, type PictureCollection } from '@/lib/picture'
 
 /**
  * A document's stored picture as the editing forms preview it

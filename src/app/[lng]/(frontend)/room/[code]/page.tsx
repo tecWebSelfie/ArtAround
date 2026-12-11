@@ -6,7 +6,7 @@ import { getSession } from '@/features/auth/lib/session'
 import { hasNoStopsToVisit } from '@/features/tour-navigation/lib/tour-stops'
 import { getTourStartAccessById } from '@/features/tour-navigation/lib/tour-start-access'
 import { plannedChildrenAges } from '@/features/plan-visit/lib/reading-profile'
-import { GroupRoomPage } from '../../../../../features/group-tours/components/GroupRoomPage'
+import { GroupRoomPage } from '@/features/group-tours/components/GroupRoomPage'
 
 /**
  * A group's page (`/[lng]/room/{code}`): the link and QR code the host shares.

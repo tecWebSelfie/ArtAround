@@ -6,8 +6,8 @@ import { APP_NAME } from '@/lib/app-name'
 import { BRAND_GRADIENT } from '@/theme'
 import { AppShellFooter, Group, Stack, Text } from '@mantine/core'
 import type { Route } from 'next'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
-import { NavBar } from '../../../../features/shell/components/NavBar'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
+import { NavBar } from '@/features/shell/components/NavBar'
 
 /**
  * Tab pages (navigator, marketplace). On phones and tablets they carry their

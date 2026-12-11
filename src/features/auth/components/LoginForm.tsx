@@ -12,7 +12,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useForm } from '@mantine/form'
-import { ProgressLink } from '@/features/shell/components/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import type { Route } from 'next'
 import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
@@ -20,7 +20,7 @@ import { useState } from 'react'
 
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
-import { useProgressRouter } from '@/features/shell/hooks/use-progress-router'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 
 type LoginFormValues = {
   identifier: string

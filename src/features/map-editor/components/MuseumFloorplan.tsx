@@ -1,6 +1,6 @@
 'use client'
 
-import { GHOST_OPACITY } from '../../tour-navigation/components/Avatar'
+import { GHOST_OPACITY } from '@/features/tour-navigation/components/Avatar'
 import { isDoorNode, isDoorOpen } from '@/features/tour-navigation/lib/doors'
 import { planAzimuth } from '@/features/tour-navigation/lib/journey-view'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
