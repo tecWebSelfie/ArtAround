@@ -46,6 +46,7 @@ import {
 } from './catalog-data'
 import { generateMapNavMeshes, placeWorkItems } from './map-kit'
 import { createBorgheseMap } from './museum-maps/borghese'
+import { createDucaleMap } from './museum-maps/ducale'
 import { createGalileoMap } from './museum-maps/galileo'
 import { createMannMap } from './museum-maps/mann'
 import { createNovecentoMap } from './museum-maps/novecento'
@@ -341,6 +342,7 @@ export async function seedCatalog(
         }
       > = {
         borghese: createBorgheseMap,
+        ducale: createDucaleMap,
         galileo: createGalileoMap,
         mann: createMannMap,
         novecento: createNovecentoMap,
