@@ -20,12 +20,7 @@ import { MuseumMap } from './MuseumMap'
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { NavigationControls } from './NavigationControls'
 import { NavigationHeader } from './NavigationHeader'
-import {
-  assistantContext,
-  useMeasuredBars,
-  useGuidance,
-  useVoiceGuidance,
-} from '../hooks/use-tour-navigation'
+import { assistantContext, useGuidance, useVoiceGuidance } from '../hooks/use-tour-navigation'
 import { MuseumFloorplan } from '@/features/map-editor/components/MuseumFloorplan'
 import { DirectionsBar, type DirectionsStatus } from './DirectionsBar'
 import type { NavigationCommand } from '../lib/navigation-commands'
@@ -123,11 +118,8 @@ export const TourNavigationPage = ({
     destinationName,
     complete,
   } = useNavigationPage({ scope, museum, catalog, tours })
-  const { headerRef, footerRef } = useMeasuredBars()
-  const { measuredHeaderRef, controlsRow, topRow, overlays } = useMapOverlays(
-    dockedPanel,
-    headerRef,
-  )
+  const { footerRef, measuredHeaderRef, controlsRow, topRow, overlays } =
+    useMapOverlays(dockedPanel)
 
   // GPS notices about the works around. A guessed entrance is never treated
   // as the visitor's position; group guests keep following the host,

@@ -1,13 +1,15 @@
 import { useMergedRef } from '@mantine/hooks'
-import { useMemo, useRef, type Ref } from 'react'
+import { useMemo, useRef } from 'react'
+import { useMeasuredBars } from './use-tour-navigation'
 
 /**
  * The UI laid over the map, which the camera keeps the journey clear of:
  * the header, the controls row, the overlay's top row and the docked panel.
  * `docked` finds the panel docked on the right, if any (it depends on the
- * layout, so the caller owns it). Refs go on the elements, `overlays` to the map; the header's ref is merged with the one that measures it.
+ * layout, so the caller owns it). Refs go on the elements, `overlays` to the map; the header's ref is merged with the one that measures it, and the footer's measuring ref comes back too.
  */
-export function useMapOverlays(docked: () => Element | null, measuredRef: Ref<HTMLElement>) {
+export function useMapOverlays(docked: () => Element | null) {
+  const { headerRef: measuredRef, footerRef } = useMeasuredBars()
   const header = useRef<HTMLElement>(null)
   const controlsRow = useRef<HTMLDivElement>(null)
   // The overlay's top row (map view, services rail) sits under the header:
@@ -23,5 +25,5 @@ export function useMapOverlays(docked: () => Element | null, measuredRef: Ref<HT
   )
   // The header's ref also measures its height (`useMeasuredBars`).
   const measuredHeaderRef = useMergedRef(measuredRef, header)
-  return { measuredHeaderRef, controlsRow, topRow, overlays }
+  return { footerRef, measuredHeaderRef, controlsRow, topRow, overlays }
 }

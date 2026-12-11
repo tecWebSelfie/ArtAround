@@ -92,6 +92,18 @@ function useGenerationValues({
   })
 }
 
+/** Uploads a flat work's photo as the object's thumbnail; returns its id. */
+async function createThumbnail(file: File, alt: string) {
+  const { id } = await payloadSdk.create({ collection: 'objectsThumbnails', file, data: { alt } })
+  return id
+}
+
+/** The preview job itself, or the one a finalize job was started from. */
+function previewJobIdOf(job: NonNullable<ReturnType<typeof useJobState>['job']>) {
+  if (job.workflowSlug === 'interactiveObjectModel') return String(job.id)
+  return 'previewJobId' in job.input ? String(job.input.previewJobId) : ''
+}
+
 /**
  * The generation's state and actions: the object (created on first submit),
  * the job the endpoint queued, its Mint preview, the form, and the two
@@ -149,15 +161,7 @@ export function useModelGeneration({
     const flat = values.kind !== 'object'
     try {
       const photo = !objectId && flat ? references[0]?.file : undefined
-      const thumbnail = photo
-        ? (
-            await payloadSdk.create({
-              collection: 'objectsThumbnails',
-              file: photo,
-              data: { alt: values.name.trim() },
-            })
-          ).id
-        : undefined
+      const thumbnail = photo ? await createThumbnail(photo, values.name.trim()) : undefined
       const created = objectId
         ? null
         : await create.mutateAsync({
@@ -206,10 +210,7 @@ export function useModelGeneration({
   async function review(action: 'approve' | 'revise') {
     if (!job) return
     try {
-      // The preview job itself, or the one a finalize job was started from.
-      let previewJobId = ''
-      if (job.workflowSlug === 'interactiveObjectModel') previewJobId = String(job.id)
-      else if ('previewJobId' in job.input) previewJobId = String(job.input.previewJobId)
+      const previewJobId = previewJobIdOf(job)
       const next = await command.mutateAsync({
         objectId,
         command:
