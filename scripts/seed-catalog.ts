@@ -25,14 +25,17 @@ import {
   ItemNode,
   LevelNode,
   type ParsedBuildJson,
+  pointInPolygon2D,
+  type PolygonPoint2D,
   validateBuildJson,
-  ZoneNode,
 } from '@pascal-app/core'
 import { JSDOM } from 'jsdom'
 import { createLocalReq, type Payload, type Where } from 'payload'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '../src/fields/MuseumFunction'
 import { placeableObjectAsset, withoutObjectNodes } from '../src/lib/pascal/object-assets'
 import { placedObjectIds } from '../src/lib/tour-navigation'
+import { museumRooms } from '../src/lib/museum-rooms'
+import { collectMuseumMarkers } from '../src/lib/pascal/museum-plugin/markers-in-map'
 import { refreshVisitableStops } from '../src/lib/visitable-stops'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
@@ -116,31 +119,69 @@ async function upsert(
 }
 
 /**
- * Stands catalog works in the scene, one per room of the realistic map, so
- * the museum exhibits them: `museums.objects` is derived from the placed
- * `museum-objects` items when the museum is saved (`syncMuseumObjects`).
- * `firstRoom` skips the rooms the works already placed occupy.
+ * The rooms a work may stand in: every room but the service ones, the rooms
+ * holding a placed service marker (bookshop, café, toilets, the foyer's
+ * information desk). Placing round all rooms stood Bernini's Proserpina in
+ * the Borghese bookshop and Caravaggio's basket in its café, which the visit
+ * planner then read out as their rooms. Entrances don't count: the
+ * Borghese's garden entrance opens into its sculpture room.
  */
-export function placeObjects(
-  map: ParsedBuildJson,
-  objects: { id: string; name: string }[],
-  firstRoom = 0,
-) {
+export function exhibitionRooms(nodes: Record<string, unknown>) {
+  const { rooms } = museumRooms(nodes)
+  const services = collectMuseumMarkers(nodes).services.flatMap((marker) =>
+    marker.placed && marker.position
+      ? [[marker.position[0], marker.position[2]] as PolygonPoint2D]
+      : [],
+  )
+  const exhibition = rooms.filter(
+    (room) => !services.some((point) => pointInPolygon2D(point, room.polygon)),
+  )
+  return exhibition.length ? exhibition : rooms
+}
+
+const centroid = (polygon: PolygonPoint2D[]): PolygonPoint2D => [
+  polygon.reduce((sum, [x]) => sum + x, 0) / polygon.length,
+  polygon.reduce((sum, [, z]) => sum + z, 0) / polygon.length,
+]
+
+/** Spacing of works sharing a room, along its longer side (metres). */
+const WORK_SPACING = 1.5
+
+/**
+ * Stands catalog works in the scene, so the museum exhibits them:
+ * `museums.objects` is derived from the placed `museum-objects` items when
+ * the museum is saved (`syncMuseumObjects`). Each work goes to the exhibition
+ * room with the fewest works so far (`exhibitionRooms`), and works sharing a
+ * room stand side by side along its longer side instead of on one point.
+ */
+export function placeObjects(map: ParsedBuildJson, objects: { id: string; name: string }[]) {
   const nodes = map.nodes as Record<string, unknown>
   const level = Object.values(nodes).find((node) => LevelNode.safeParse(node).success) as
     { id: string; children?: string[] } | undefined
-  const rooms = Object.values(nodes).flatMap((node) => {
-    const zone = ZoneNode.safeParse(node)
-    return zone.success && zone.data.spaceRole === 'room' ? [zone.data] : []
-  })
+  const rooms = exhibitionRooms(nodes)
   if (!level || !rooms.length) return map
-  objects.forEach((object, index) => {
-    const polygon = rooms[(firstRoom + index) % rooms.length]!.polygon
-    const x = polygon.reduce((sum, [px]) => sum + px, 0) / polygon.length
-    const z = polygon.reduce((sum, [, pz]) => sum + pz, 0) / polygon.length
+  const placed = museumRooms(nodes).objects
+  const counts = rooms.map(
+    (room) => placed.filter(({ point }) => pointInPolygon2D(point, room.polygon)).length,
+  )
+  for (const object of objects) {
+    const index = counts.indexOf(Math.min(...counts))
+    const room = rooms[index]!
+    const slot = counts[index]!
+    counts[index] = slot + 1
+    const [cx, cz] = centroid(room.polygon)
+    const xs = room.polygon.map(([x]) => x)
+    const zs = room.polygon.map(([, z]) => z)
+    const alongX = Math.max(...xs) - Math.min(...xs) >= Math.max(...zs) - Math.min(...zs)
+    // 0, +1, -1, +2, -2… spacings from the centre, kept inside the room.
+    const step = slot === 0 ? 0 : Math.ceil(slot / 2) * (slot % 2 ? 1 : -1) * WORK_SPACING
+    const [min, max] = alongX
+      ? [Math.min(...xs), Math.max(...xs)]
+      : [Math.min(...zs), Math.max(...zs)]
+    const along = Math.min(max - 0.5, Math.max(min + 0.5, (alongX ? cx : cz) + step))
     const item = ItemNode.parse({
       parentId: level.id,
-      position: [x, 0, z],
+      position: alongX ? [along, 0, cz] : [cx, 0, along],
       // Catalog works have no Mint model yet: the default standee, as the
       // editor places it, made absolute on the deploy's public URL (Pascal
       // resolves relative paths against its own CDN). The Museums hook swaps
@@ -149,8 +190,29 @@ export function placeObjects(
     })
     nodes[item.id] = item
     level.children = [...(level.children ?? []), item.id]
-  })
+  }
   return map
+}
+
+/**
+ * The catalog works an earlier seed stood in a service room: exactly at its
+ * centre, where that seed put them and nobody editing the map would. Moved
+ * on the next boot (`placeObjects`); a work staff placed anywhere else, even
+ * in the foyer, stays where it is.
+ */
+export function worksSeededInServiceRooms(map: ParsedBuildJson, workIds: Set<string>) {
+  const nodes = map.nodes as Record<string, unknown>
+  const exhibition = new Set(exhibitionRooms(nodes).map((room) => room.id))
+  const service = museumRooms(nodes).rooms.filter((room) => !exhibition.has(room.id))
+  return museumRooms(nodes)
+    .objects.filter(({ objectId, point }) => {
+      if (!workIds.has(objectId)) return false
+      return service.some((room) => {
+        const [cx, cz] = centroid(room.polygon)
+        return Math.abs(point[0] - cx) < 0.01 && Math.abs(point[1] - cz) < 0.01
+      })
+    })
+    .map(({ objectId }) => objectId)
 }
 
 /** Stable stored names of the catalog's photos (see `seed-media.ts`). */
@@ -391,9 +453,15 @@ export async function seedCatalog(
     if (!existingMap) {
       map = freshMap()
     } else {
-      const placed = placedObjectIds(existingMap)
+      // Works an earlier seed stood in a service room move to an exhibition one.
+      const misplaced = new Set(
+        worksSeededInServiceRooms(existingMap, new Set(works.map((work) => work.id))),
+      )
+      let base = existingMap
+      for (const id of misplaced) base = withoutObjectNodes(base, id)
+      const placed = placedObjectIds(base)
       const missing = works.filter((work) => !placed.has(work.id))
-      if (missing.length) map = placeObjects(existingMap, missing, placed.size)
+      if (missing.length) map = placeObjects(base, missing)
     }
     if (rewrite || map) {
       // Through the Local API: its `syncMuseumObjects` hook derives
