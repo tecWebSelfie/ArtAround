@@ -1,3 +1,9 @@
+/**
+ * Display metadata (icon, Mantine color, 3D hex, label) per service and
+ * entrance/exit kind: one lookup shared by the editor, museum page, tour
+ * navigation and the 3D/2D renderers. Client-only because it imports lucide icons.
+ */
+
 import { Info, LogIn, LogOut, ShoppingBag, Toilet, Utensils, type LucideIcon } from 'lucide-react'
 import { EXIT_ENTRANCE_DIRECTIONS, type ExitEntranceDirection } from './exit-entrance-node'
 import { SERVICE_TYPES, type ServiceType } from './service-node'

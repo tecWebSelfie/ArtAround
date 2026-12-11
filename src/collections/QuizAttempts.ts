@@ -1,3 +1,9 @@
+/**
+ * Payload collection `quizAttempts`: one graded tour-quiz run, written only by the
+ * server-side quiz submit and addressed by an unguessable `token`. Feature: Tour quiz
+ * (docs/tour-quiz.md).
+ */
+
 import { getPermissionAccess, getSuperAdminAccess } from '@zealamic/payload-plugin-rbac/utils'
 import { randomBytes } from 'node:crypto'
 import type { Access, CollectionConfig } from 'payload'

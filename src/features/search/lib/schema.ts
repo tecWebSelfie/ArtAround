@@ -1,3 +1,8 @@
+/**
+ * Search: Typesense schema of the single collection (and create/drop helpers).
+ * The `infix` fields and English locale are required by `query.ts`; a change
+ * here needs a reindex. Guide: docs/search.md.
+ */
 import { Errors } from 'typesense'
 import { SEARCH_COLLECTION_NAME, isSemanticSearchEnabled, typesense } from './client'
 

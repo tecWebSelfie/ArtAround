@@ -1,3 +1,8 @@
+/**
+ * Search: Payload-backed (not Typesense) candidate lists for the picker modes of
+ * the search pages (tour editor "Browse contents", map editor "Browse the
+ * catalog"). Used by `/search/contents` and `/search/objects`.
+ */
 import type { Payload, Where } from 'payload'
 import type { ActiveFilter, FilterDefinition } from 'mantine-composite-filters'
 import { getT } from '@/i18n.server'

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Quiz: the visitor quiz of `tour/[id]/quiz` (intro, one question per `?q=`,
+ * answers checked via `actions.ts`, progress in `lib/quiz-session.ts`).
+ * Used directly or through `QuizPageContent` for groups. Guide: docs/tour-quiz.md.
+ */
+
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import type { QuizQuestionView } from '@/features/quiz/lib/quiz-core'
 import {

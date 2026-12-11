@@ -1,3 +1,9 @@
+/**
+ * Uploads: shared upload config for picture collections (card and cover sizes,
+ * raster allow-list) and the `keepResizedNamesFree` hook (N39) that stops a main
+ * file from colliding with a resized copy. Installed by `plugins/uploadsDir.ts`.
+ */
+
 import type { CollectionBeforeOperationHook, UploadConfig } from 'payload'
 
 import { operationOf } from '@/hooks/operationOf'

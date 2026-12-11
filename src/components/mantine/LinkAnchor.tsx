@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shared UI: `Anchor`/`Badge` that render as Next links through `ProgressLink`.
+ * Exists because server components cannot pass `component={...}` functions to
+ * Mantine; sibling of `LinkButton`.
+ */
+
 import { Anchor, Badge, type AnchorProps, type BadgeProps } from '@mantine/core'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/mantine/ProgressLink'

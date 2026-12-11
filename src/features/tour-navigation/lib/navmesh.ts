@@ -1,3 +1,10 @@
+/**
+ * Type-only: the stored navmesh shape, with index signatures instead of `Record`
+ * so `pnpm generate:navmesh-schema` (typescript-json-schema) keeps value types.
+ * The generated `navmesh.schema.json` validates the museum's saved navmeshes;
+ * nothing imports this file at runtime (listed in knip.json).
+ */
+
 import type { NavMesh as SourceNavMesh } from 'navcat'
 
 // typescript-json-schema 0.68 drops Record value types. Index signatures keep

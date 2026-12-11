@@ -1,3 +1,10 @@
+/**
+ * Payload collections `contents` (texts with optional audio, price and rights) and
+ * `contentImages`. The paid `body` is guarded by field access (`canReadPaidBody`,
+ * purchases) and `guardPaidContent`/`guardRights`/`guardVisibility` hooks; changes
+ * sync the search index. Feature: Contents; see docs/permissions-and-editing.md.
+ */
+
 import { ownsContent } from '@/access/entitlements'
 import {
   anyone,

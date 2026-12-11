@@ -1,3 +1,9 @@
+/**
+ * Builds the Mantine theme of the locked museum from its stored palette. Called
+ * by the frontend layout (server) and handed to the client provider as plain
+ * data; see DESIGN.md, The Museum Primary Rule.
+ */
+
 import { isPalette, PRIMARY_SHADE } from '@/features/museums/lib/museum-color'
 import { theme as baseTheme } from '@/theme'
 import { createTheme, type MantineColorsTuple, type MantineThemeOverride } from '@mantine/core'

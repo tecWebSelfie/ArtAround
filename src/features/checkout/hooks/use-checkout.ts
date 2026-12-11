@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Checkout: client hook that calls `POST /api/checkout` and redirects to Stripe.
+ * Used by `BuyButton`, `UnlockContentButton` and the tour page (`TourPage`).
+ */
+
 import { useState } from 'react'
 
 /**

@@ -1,3 +1,9 @@
+/**
+ * The generation modal: ties the job (`useModelGeneration`) to the form, steps
+ * and saved model. Opened from `ObjectCatalogPanel` (map editor) and
+ * `ObjectModelActions` (object page); see docs/interactive-object-models.md.
+ */
+
 import { modelErrorMessage } from '../lib/model-error'
 import type { EditorViewer } from '@/features/map-editor/lib/editor-viewer'
 import type { Object as MuseumObject } from '@/payload-types'

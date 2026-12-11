@@ -1,3 +1,8 @@
+/**
+ * Checkout: shared frame of the Stripe return pages
+ * (`checkout/success/page.tsx`, `checkout/cancel/page.tsx`).
+ */
+
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { AppShellMain, Container, Stack, Text, Title } from '@mantine/core'

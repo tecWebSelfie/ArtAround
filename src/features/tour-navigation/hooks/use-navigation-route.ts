@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * What the map reports about the route and what follows from it (heading to
+ * the next stop, position confirmed, start entrance). Used by
+ * `use-navigation-page`.
+ */
+
 import type { Tour } from '@/payload-types'
 import { useState } from 'react'
 import { useNamedEntrances } from '@/features/museums/hooks/use-named-entrances'

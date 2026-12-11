@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Profile: museum-mode filter ("This museum" / "All") of a user's page, kept in
+ * the URL as `?scope=all`; the server page `user/[id]/page.tsx` reads it.
+ */
+
 import { SegmentedControl } from '@mantine/core'
 import type { Route } from 'next'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'

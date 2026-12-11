@@ -1,3 +1,10 @@
+/**
+ * Server component of the museum page (`museum/[id]/(details)/page.tsx`): hero,
+ * tabs with the museum's tours and objects (contents tab) and its info. The
+ * `MuseumEditing` flags come from `can()` in the route, so permissions are
+ * decided there, not here.
+ */
+
 import { BackButton } from '@/features/shell/components/BackButton'
 import { ShareButton } from '@/features/qr/components/ShareButton'
 import { LinkButton } from '@/components/mantine/LinkButton'

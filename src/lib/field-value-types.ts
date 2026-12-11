@@ -1,3 +1,9 @@
+/**
+ * Permissions / hardening: `wrongTypedField` finds a write-body value whose type its
+ * field can't hold (N13, N80), so bad input gets a 400 instead of a 500. Used by
+ * `plugins/requestGuards.ts`.
+ */
+
 import type { Field } from 'payload'
 
 /**

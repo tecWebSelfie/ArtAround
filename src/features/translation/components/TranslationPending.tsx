@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * AI translation: the quiet "translating" line a server page renders while a text
+ * is still on its English fallback; it refreshes the route until the stored
+ * translation appears, then unmounts. See docs/ai-translation.md. Client component.
+ */
+
 import { Group, Loader, Text } from '@mantine/core'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Auth: where to send the visitor after sign-in (`?next=`, same-site paths only, no
+ * open redirect). Used by `LoginForm` and `SignupForm`.
+ */
+
 import type { Route } from 'next'
 import { useParams, useSearchParams } from 'next/navigation'
 

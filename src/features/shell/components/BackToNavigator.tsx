@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Phone-only "home" link for focused pages outside the `(tabs)` layout
+ * (auth pages, Plan my visit). Rendered by `(auth)/layout.tsx` and the
+ * plan-visit pages (feature: app shell).
+ */
+
 import { Button } from '@mantine/core'
 import { ArrowLeft } from 'lucide-react'
 import type { Route } from 'next'

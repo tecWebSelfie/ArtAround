@@ -1,3 +1,9 @@
+/**
+ * Subjects and Wikidata: the `wikidataId` field and a uniqueness hook (a hook, not an
+ * index, because most documents have no Q-id) shared by `Objects` and `Subjects`.
+ * See docs/subjects-and-wikidata.md.
+ */
+
 import { WIKIDATA_ID } from '@/features/subjects/lib/wikidata'
 import { APIError, type CollectionBeforeValidateHook, type TextField } from 'payload'
 

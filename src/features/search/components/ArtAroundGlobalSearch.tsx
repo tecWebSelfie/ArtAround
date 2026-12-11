@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Search: the combobox behind the navigator's search bar. Display-only: it gets
+ * `AutoCompleteItem`s (from `/api/navigator-search`) and owns the UI states
+ * (loading, error, retry, nearby). Client component used by `features/navigator/components/NavigatorSearch.tsx`.
+ */
+
 import { formatUnit } from '@/lib/duration'
 import { distanceKm, type MuseumPoint } from '@/features/museums/lib/museum-location'
 import type { Difficulty } from '@/payload-types'

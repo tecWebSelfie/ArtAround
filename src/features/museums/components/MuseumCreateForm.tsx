@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Form of the new-museum page (`museum/new/page.tsx`). Posts to Payload; the
+ * creator becomes director server-side, then lands on the museum page.
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import type { Museum } from '@/payload-types'
 import { Button, Group, NumberInput, Stack, Text, TextInput, Title } from '@mantine/core'

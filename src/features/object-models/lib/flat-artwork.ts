@@ -1,3 +1,9 @@
+/**
+ * Object 3D models: decides whether an object is a flat work (`flatArtworkOf`)
+ * and saves its generated model (`saveFlatArtworkModel`). Used by the model
+ * jobs (`src/jobs/*ObjectModelWorkflow.ts`) and `src/endpoints/objectModelGeneration.ts`;
+ * the geometry itself is in `flat-artwork-model.ts`.
+ */
 import {
   buildFlatArtworkModel,
   TEXTURE_SIZE,

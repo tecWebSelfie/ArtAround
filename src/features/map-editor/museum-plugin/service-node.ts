@@ -1,3 +1,9 @@
+/**
+ * Zod schema and node type of service markers saved in `Museums.map` (replaces
+ * the legacy `Museums.services` group), plus the opening-hours shape. Persisted
+ * ids and JSON shape: change them only with a migration.
+ */
+
 import { BaseNode, nodeType, objectId } from '@pascal-app/core'
 import { z } from 'zod'
 

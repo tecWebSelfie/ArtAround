@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Plan visit: the client page of `/tour/plan` (form, preview via `?tour=`),
+ * rendered by `src/app/[lng]/(frontend)/tour/plan/page.tsx`. State and submit
+ * live in `hooks/use-plan-visit.ts`; the server half is `/api/plan-tour`.
+ * Guide: docs/planned-visits.md.
+ */
+
 import { VISIT_MINUTES } from '@/features/plan-visit/lib/tour-plan'
 import { BackToNavigator } from '@/features/shell/components/BackToNavigator'
 import {

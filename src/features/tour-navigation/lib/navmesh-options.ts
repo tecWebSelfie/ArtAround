@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: navcat build options for the two visitor profiles (pedestrian,
+ * wheelchair). Shared by the map editor's save, `features/map/lib/utils.ts`, the
+ * demo-museum seed script and test fixtures, so every navmesh is built the same way.
+ */
+
 import type { SoloNavMeshOptions } from 'navcat/blocks'
 
 /** Metre-based visitor profiles used when the editor saves both route networks. */

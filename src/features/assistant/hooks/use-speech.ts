@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Voice assistant: plays text via `POST /api/speech` and exposes its loudness (a ref,
+ * not state) for the button halo. Used by `use-voice-assistant.ts` and the
+ * tour navigation's spoken directions.
+ */
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**

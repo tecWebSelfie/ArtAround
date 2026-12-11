@@ -1,3 +1,8 @@
+/**
+ * Checkout (server component): "Unlock" or "Sign in to buy" action for a locked paid
+ * content. Rendered by the content page and the navigation content modals.
+ */
+
 import { getT } from '@/i18n.server'
 import { formatPrice, isLocked } from '@/features/checkout/lib/price'
 import { getSession } from '@/features/auth/lib/session'

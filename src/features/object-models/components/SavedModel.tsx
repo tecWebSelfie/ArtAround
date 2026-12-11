@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * The object's current model inside the generation modal: thumbnail, "Position"
+ * and "Regenerate" actions. Rendered by `ObjectModelGeneration`.
+ */
+
 import type { AssetInput } from '@pascal-app/core'
 import { Button, Group, Image, Paper, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'

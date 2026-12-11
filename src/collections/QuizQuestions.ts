@@ -1,3 +1,9 @@
+/**
+ * Payload collection `quizQuestions`: multiple-choice questions of a tour's quiz.
+ * Questions carry their answer, so reads are limited to the writer; quiz pages send a
+ * reduced payload instead. Feature: Tour quiz (docs/tour-quiz.md).
+ */
+
 import { DifficultyField } from '@/fields/DifficultyField'
 import { editorial } from '@/fields/editorial'
 import { detachDeletedQuestionFromTours } from '@/features/quiz/lib/quiz-ownership'

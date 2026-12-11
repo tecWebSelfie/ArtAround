@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Map editor / map viewer: 3D renderer of a service marker (ring + pin + icon
+ * badge). Lazy-loaded by service-definition.ts as the node's `renderer`, so it
+ * only runs inside a Pascal scene.
+ */
+
 import { useLiveNodeOverrides, useLiveTransforms, useRegistry } from '@pascal-app/core'
 import { Html } from '@react-three/drei'
 import { useMemo, useRef } from 'react'

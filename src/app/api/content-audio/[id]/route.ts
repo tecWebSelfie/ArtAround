@@ -1,3 +1,9 @@
+/**
+ * `GET /api/content-audio/:id`: streams (or reports the status of) the read-aloud
+ * MP3 of a content. Feature: Contents, called by `ContentAudioButton`. It is the
+ * only way to reach the `contentAudio` collection, so paid texts stay locked.
+ */
+
 import { audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
 import {
   dropOrphanAudio,

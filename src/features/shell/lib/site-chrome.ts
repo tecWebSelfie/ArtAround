@@ -1,3 +1,8 @@
+/**
+ * Server-only read of what the navigation chrome shows (account entry, museum
+ * switch), shared per request by the frontend layout (`SiteHeader`) and the
+ * `(tabs)` layout (`NavBar`) through `React.cache`. Client half: `nav-shared`.
+ */
 import 'server-only'
 
 import { toNavAccount } from '@/features/shell/lib/nav-account'

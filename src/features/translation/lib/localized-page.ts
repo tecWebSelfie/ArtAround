@@ -1,3 +1,9 @@
+/**
+ * AI translation: the cached localized read of an object or content for the canonical
+ * details pages and the tour/navigation modals, so both show the same translated
+ * document and queue missing translations. Server-side; see docs/ai-translation.md.
+ */
+
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import {

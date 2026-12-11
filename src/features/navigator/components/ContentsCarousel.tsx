@@ -1,3 +1,8 @@
+/**
+ * Server component: swipeable row of a creator's contents (`CoverCard` slides).
+ * Used by `UserPage` (profile); the objects counterpart is `ObjectsCarousel`.
+ */
+
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'

@@ -1,5 +1,13 @@
 'use client'
 
+/**
+ * Museum map editor screen (Museum map editor feature): wraps Pascal's
+ * `Editor` with the museum's plugins, the services and creation toolbars, the
+ * object catalog and the save/navmesh flow. Rendered by
+ * `museum/[id]/edit/mapeditor/page.tsx`; the server enforces who may change
+ * what (`map-permissions.ts`), the props only hide tools.
+ */
+
 import '@/lib/gltf-decoder'
 
 import {

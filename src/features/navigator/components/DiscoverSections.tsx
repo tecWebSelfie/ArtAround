@@ -1,3 +1,9 @@
+/**
+ * Server component of the navigator home's discover rails, streamed in Suspense
+ * by `(tabs)/navigator/page.tsx`. Reads via `lib/discover.ts` and picks the
+ * context rail (museum tours or museums) plus the candidates of `RotatingRail`.
+ */
+
 import { TourRail } from '@/features/navigator/components/DiscoverRail'
 import { getT } from '@/i18n.server'
 import {

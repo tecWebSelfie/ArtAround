@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Voice assistant: the round microphone button and its visual states (off, loading,
+ * listening, thinking, speaking). Rendered by `NavigationAssistant`; the halo
+ * level is fed from `use-speech.ts` and `use-voice-assistant.ts`.
+ */
+
 import { ActionIcon, Box, Tooltip, VisuallyHidden } from '@mantine/core'
 import { Mic, MicOff, Volume2, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'

@@ -1,3 +1,9 @@
+/**
+ * Permissions: `beforeValidate` hook that drops client-sent `createdAt`, `updatedAt` and
+ * `createdBy` (N14), so ownership and the search browsing order stay server-owned.
+ * Installed on every collection by `plugins/requestGuards.ts`; seeds and super admins bypass.
+ */
+
 import { isSuperAdmin } from '@/access/museumRoles'
 import type { CollectionBeforeValidateHook } from 'payload'
 

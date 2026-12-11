@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Objects: edit form for an object's name, photo, description, Wikidata id and
+ * inventory number, shown on the object page to whoever may update it
+ * (`objects.update`). Rendered inside `EditableSection`; save helpers in `features/editing`.
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import type { Object as MuseumObject } from '@/payload-types'
 import { Stack, TextInput, Textarea } from '@mantine/core'

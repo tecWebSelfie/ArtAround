@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Marketplace tab: client search form, kind/price filters and pagination that
+ * write the URL. The `MarketplaceKind`/`MarketplacePrice` types here are the
+ * URL contract shared with the server page and `lib/marketplace.ts`.
+ */
+
 import {
   ActionIcon,
   Button,

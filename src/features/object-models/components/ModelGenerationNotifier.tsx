@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Notifies the user when one of their model generations has a preview, a final
+ * model or an error. Mounted by `MapEditor` and `ObjectModelActions`; see
+ * docs/interactive-object-models.md.
+ */
+
 import { modelErrorMessage } from '../lib/model-error'
 import {
   modelObjectOptions,

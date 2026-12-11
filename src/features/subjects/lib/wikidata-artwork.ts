@@ -1,3 +1,9 @@
+/**
+ * Fetches a work's Wikidata item (label, description, P18 picture) as a
+ * reference for 3D model generation (feature: Interactive object models, see
+ * docs/interactive-object-models.md). Used by `object-models/actions.ts`,
+ * `model-reference.ts` and `flat-artwork.ts`; Node-only (uses `node:crypto`).
+ */
 import { createHash } from 'node:crypto'
 import {
   claimIds,

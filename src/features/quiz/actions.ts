@@ -1,5 +1,11 @@
 'use server'
 
+/**
+ * Quiz: Server Functions (public POST endpoints) to check an answer, submit an
+ * attempt and read group scores. Called by `TourQuiz` and `GroupQuizBoard`;
+ * never trust the client: grading uses `quiz.server.ts`. Guide: docs/tour-quiz.md.
+ */
+
 import config from '@/payload.config'
 import { newQuizAttemptToken } from '@/collections/QuizAttempts'
 import {

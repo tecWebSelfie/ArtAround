@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Derived state of the navigation page (cursor, route, guidance, commands,
+ * strip status), so `TourNavigation` only lays it out. Composes
+ * `use-tour-navigation` and `use-navigation-route`.
+ */
+
 import type { Museum } from '@/payload-types'
 import { useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'

@@ -1,3 +1,9 @@
+/**
+ * Object 3D models: browser-side TanStack Query options (object library, model
+ * generation command/polling, Mint operations, reference-image upload) over the
+ * Payload SDK and the Mint browser client. Used by `use-model-generation.ts` and
+ * the catalog/actions components; the server half is `src/endpoints/objectModelGeneration.ts`.
+ */
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
 import { payloadSdk } from '@/payload-sdk'
 import { mintBrowserClient } from '@/features/object-models/mint/mint-browser-client'

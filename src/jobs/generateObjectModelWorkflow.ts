@@ -1,3 +1,10 @@
+/**
+ * Object 3D models: Payload workflow `generateObjectModel`, the automatic Mint
+ * generation of a model for an object without one (context, start, poll, persist
+ * tasks from `src/tasks/`). Server-only; registered in `payload.config.ts` `jobs.workflows`.
+ * See docs/interactive-object-models.md.
+ */
+
 import { automaticGenerationCredits } from '@/features/object-models/lib/automatic-model-generation'
 import { flatArtworkOf, saveFlatArtworkModel } from '@/features/object-models/lib/flat-artwork'
 import {

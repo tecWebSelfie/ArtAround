@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * State behind the navigation page: map data, tour cursor, measured bars, voice
+ * guidance and the strip/assistant context. Used by `TourNavigation` and the
+ * other navigation hooks (feature: Tour navigation, docs/tour-navigation.md).
+ */
+
 import { useSharedSpeech } from '@/features/assistant/lib/speech-context'
 import { useSpeech } from '@/features/assistant/hooks/use-speech'
 import type { Museum, Tour } from '@/payload-types'

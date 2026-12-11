@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Client rail whose collection is picked in the browser per visit (kept in
+ * session/localStorage) from the candidates `DiscoverSections` builds. Also
+ * exports `RailPlaceholder`, the Suspense fallback of the page.
+ */
+
 import { TourRail } from '@/features/navigator/components/DiscoverRail'
 import type { RotatingCandidate } from '@/features/navigator/lib/discover'
 import { createSessionStore } from '@/lib/session-store'

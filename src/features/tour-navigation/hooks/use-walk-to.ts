@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Makes the avatar walk to each new live position instead of jumping. Used by
+ * `MuseumMap` (feature: Tour navigation).
+ */
+
 import { useFrame } from '@react-three/fiber'
 import type { Vec3 } from 'navcat'
 import { useRef, useState } from 'react'

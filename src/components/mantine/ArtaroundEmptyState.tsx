@@ -1,3 +1,9 @@
+/**
+ * Shared UI: empty tours/contents section of a profile, with an optional action
+ * for the owner. Used by `features/profile/components/UserPage.tsx`. Server-safe,
+ * see the note on Mantine's named exports below.
+ */
+
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { TOUR_GRADIENT } from '@/theme'
 import { EmptyState, EmptyStateActions, Stack, ThemeIcon, Title } from '@mantine/core'

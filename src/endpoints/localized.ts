@@ -1,3 +1,10 @@
+/**
+ * Payload custom endpoint `GET /api/{collection}/:id/localized?locale=xx`: the only
+ * sanctioned way to read translated editorial content over HTTP. Mounted on each
+ * translatable collection by `src/plugins/autoTranslate.ts`. Feature: AI translation
+ * (docs/ai-translation.md); the logic lives in `features/translation/lib/localized.ts`.
+ */
+
 import type { Endpoint } from 'payload'
 import {
   enqueueTranslation,

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Quiz: presentational parts of `TourQuiz` (intro, sticky header, answer
+ * buttons, feedback). Split from `TourQuiz.tsx` only for size; no data logic.
+ */
+
 import type { QuizQuestionView } from '@/features/quiz/lib/quiz-core'
 import {
   ActionIcon,

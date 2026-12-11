@@ -1,3 +1,9 @@
+/**
+ * Storybook/test fixtures: builds a realistic Pascal museum map (rooms, doors, works,
+ * services, entrances). Used by `museum.mock.ts`, and so by the base seed, and by
+ * the navigation/door int specs.
+ */
+
 import {
   BlockNode,
   BuildingNode,

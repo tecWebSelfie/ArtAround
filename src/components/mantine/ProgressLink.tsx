@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Shared UI: `next/link` that lights the global navigation progress bar
+ * (`src/lib/navigation-progress`) while the server answers. Used by `LinkRow`,
+ * `LinkButton`, `LinkAnchor` and most page links; use plain `Link` for URL-state
+ * links that must not light it.
+ */
+
 import Link, { useLinkStatus, type LinkProps } from 'next/link'
 import { useNavigationPending } from '@/lib/navigation-progress'
 

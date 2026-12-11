@@ -1,3 +1,8 @@
+/**
+ * QR: react-pdf documents of the printable QR codes (single A5 page, A4 label
+ * sheet), server only. Built by `src/app/api/qr-sheet/route.ts`. Print rules
+ * (black on white, error correction Q) are deliberate: see DESIGN.md.
+ */
 import 'server-only'
 
 import { must } from '@/lib/must'

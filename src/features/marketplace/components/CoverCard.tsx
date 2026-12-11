@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Marketplace/navigator: the square cover card of the swipeable rows. Used by
+ * `ContentsCarousel`, `ObjectsCarousel` (navigator) and `DiscoverRail`; the
+ * marketplace grid uses `MarketplaceCard` instead.
+ */
+
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { CarouselSlide } from '@mantine/carousel'
 import { AspectRatio, Stack, Title } from '@mantine/core'

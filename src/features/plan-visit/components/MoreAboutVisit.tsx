@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Plan visit: the collapsible "More about your visit" section of the form
+ * (first/returning visit, adults, children and their ages). Rendered by
+ * `PlanVisitPage`. Guide: docs/planned-visits.md.
+ */
+
 import {
   Collapse,
   Group,

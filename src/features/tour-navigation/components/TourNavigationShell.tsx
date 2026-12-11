@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Persistent client shell of museum navigation: holds the tour/museum data
+ * across route changes and renders `TourNavigation`. Mounted by
+ * `museum/[id]/navigation/layout.tsx`; the `@modal` pages read its context
+ * (feature: Tour navigation).
+ */
+
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { validateBuildJson } from '@pascal-app/core'
 import { useParams, useRouter } from 'next/navigation'

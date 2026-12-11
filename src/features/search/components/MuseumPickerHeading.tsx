@@ -1,3 +1,7 @@
+/**
+ * Search: heading of `/search/objects?pick=museum`, the map editor's "Browse the
+ * catalog" mode (see `features/museums/lib/museum-picker.ts`). Server component.
+ */
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'
 import { createObjectHref, type MuseumPicker } from '@/features/museums/lib/museum-picker'

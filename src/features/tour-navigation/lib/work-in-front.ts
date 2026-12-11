@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: which work the visitor faces, from plan position and compass
+ * heading (`sure` / `choose` / `none`). Pure, no browser APIs; used by
+ * `proximity-works.ts` and `compass-source.ts`.
+ */
+
 import type { PolygonPoint2D } from '@pascal-app/core'
 
 /**

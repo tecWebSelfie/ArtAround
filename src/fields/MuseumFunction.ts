@@ -1,3 +1,10 @@
+/**
+ * Permissions: per-museum role constants and ranks (curator, director, verified),
+ * the `MuseumRole` type and the `museumFunctionField` added to the RBAC `roles`
+ * collection in `payload.config.ts`. Memberships are the source of truth for access;
+ * see docs/permissions-and-editing.md.
+ */
+
 import type { SelectField } from 'payload'
 
 /**

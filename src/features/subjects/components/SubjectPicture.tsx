@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Picture of a subject with the kind's icon as fallback (feature: Subjects,
+ * docs/subjects-and-wikidata.md). Used by `SubjectLayout`.
+ */
+
 import type { Subject } from '@/payload-types'
 import { Center, Paper, type MantineRadius } from '@mantine/core'
 import { CalendarDays, Palette, UserRound, type LucideIcon } from 'lucide-react'

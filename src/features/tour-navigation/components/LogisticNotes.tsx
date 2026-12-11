@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Preview of the tour author's logistic notes for the stop ahead, shown in the
+ * navigation header. Rendered by `NavigationHeader` (feature: Tour navigation).
+ */
+
 import { Modal, Stack, Text, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { Signpost } from 'lucide-react'

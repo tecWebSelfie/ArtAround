@@ -1,3 +1,9 @@
+/**
+ * Objects: fetches an object's thumbnail document and original bytes through
+ * Payload's file route (server only). Used by the 3D-model code in
+ * `features/object-models` (`model-reference.ts`, `flat-artwork.ts`) and
+ * `src/endpoints/objectModelGeneration.ts`.
+ */
 import { SELF_ORIGIN } from '@/features/translation/lib/localized'
 import type { PayloadRequest } from 'payload'
 

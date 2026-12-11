@@ -1,3 +1,9 @@
+/**
+ * Auth / permissions: `beforeValidate` hook of `Users` that strips privilege and auth
+ * internal fields from a public sign-up body. Create only; the deny-list must grow with
+ * every new privileged user field.
+ */
+
 import type { CollectionBeforeValidateHook } from 'payload'
 
 /**

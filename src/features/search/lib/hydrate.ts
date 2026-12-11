@@ -1,3 +1,8 @@
+/**
+ * Search: re-reads the Payload documents of a page of hits in ranking order, as
+ * the visitor, so Payload's access rules (not the possibly stale index) decide
+ * what is shown. Used by `search-page.ts` and the tours search page.
+ */
 import type { Payload, TypedLocale } from 'payload'
 import { asViewer } from '@/features/auth/lib/session'
 import type { SearchCollection, SearchHit } from './types'

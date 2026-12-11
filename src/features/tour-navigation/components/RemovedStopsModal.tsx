@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Tells the visitor which stops left their tour mid-visit, remembering the last
+ * stop list in sessionStorage. Rendered by `TourNavigation`
+ * (feature: Tour navigation).
+ */
+
 import { useIsGroupGuest } from '@/features/group-tours/components/GroupProvider'
 import { createSessionStore } from '@/lib/session-store'
 import { tourMuseumId, tourNavigationPath } from '@/features/tour-navigation/lib/tour-navigation'

@@ -1,3 +1,8 @@
+/**
+ * Object 3D models, step 2 of `generateObjectModel`: credit check and idempotent start
+ * of the paid Mint generation, with a cost cap. Registered in `payload.config.ts`.
+ */
+
 import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { outOfCredits, whileCreditsLast } from '@/features/object-models/mint/out-of-credits'
 import { MINT_GENERATION_PRESET, mintPrompt } from '@/features/object-models/lib/model-generation'

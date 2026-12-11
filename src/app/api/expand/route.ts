@@ -1,3 +1,10 @@
+/**
+ * `POST /api/expand`: streams a longer/simpler/"tell me more" text for a content
+ * or object and saves it as a `contentVariants` document. Feature: Content
+ * expansion, called by `features/content-expansion` (`ContentVersion`,
+ * `ExpansionText`).
+ */
+
 import config from '@/payload.config'
 import {
   keepKnownLinks,

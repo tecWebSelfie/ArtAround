@@ -1,3 +1,9 @@
+/**
+ * Tours: server helpers that fill in the works behind contents/tour stops (name,
+ * thumbnail) and the cover picture of tour rows, because Payload doesn't populate
+ * a join's documents. Called by tour, user and object pages and by related-lists code.
+ */
+
 import type { Payload, TypedLocale } from 'payload'
 import { isPopulated } from '@/lib/is-populated'
 import { PICTURE_SELECT, type Picture } from '@/lib/picture'

@@ -1,3 +1,8 @@
+/**
+ * QR: which museum an item belongs to and who may print its codes
+ * (`museumAffordances`, `itemMuseums`). Server only; shared by the pages that
+ * show `ShareButton` and `src/app/api/qr-sheet/route.ts`, so UI and access agree.
+ */
 import 'server-only'
 
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'

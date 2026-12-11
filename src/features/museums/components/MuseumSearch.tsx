@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client filter of the "Your museums" list (`my-museums/page.tsx`): rows are
+ * rendered on the server and hidden here by query, kept in the URL (`?q=`).
+ */
+
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { Search } from 'lucide-react'

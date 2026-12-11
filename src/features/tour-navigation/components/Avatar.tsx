@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * The visitor's 3D avatar on the museum map (react-three-fiber), turning
+ * smoothly toward the camera heading. Rendered by `MuseumMap` and by the
+ * `MuseumFloorplan` of the map editor (feature: Tour navigation).
+ */
+
 import '@/lib/gltf-decoder'
 
 import { useAnimations, useGLTF } from '@react-three/drei'

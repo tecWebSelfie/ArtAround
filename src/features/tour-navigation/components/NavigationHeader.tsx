@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Header of the navigation page: tour title, progress, way out and logistic
+ * notes, or the museum name in free navigation. Rendered by `TourNavigation`
+ * (feature: Tour navigation).
+ */
+
 import type { Tour } from '@/payload-types'
 import { ActionIcon, AppShellHeader, Group, Progress, Stack, Text, Title } from '@mantine/core'
 import { formatUnit } from '@/lib/duration'

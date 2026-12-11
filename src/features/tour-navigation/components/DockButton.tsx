@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Tool button of the map's dock capsules, adapting to phone vs desktop. Used by
+ * `NavigationControls`, `NavigationServices` and `GuidanceSettings`
+ * (feature: Tour navigation).
+ */
+
 import { Button, type ButtonProps } from '@mantine/core'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { NAVIGATION_HIT_AREA } from '../lib/navigation-touch'

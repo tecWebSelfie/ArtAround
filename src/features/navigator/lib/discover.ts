@@ -1,3 +1,9 @@
+/**
+ * Server-side reads for the navigator home's rails (museum tours, rotating
+ * candidate collections, museums), mapped to plain card data so no Payload
+ * documents reach client components. Used by `DiscoverSections` and `actions.ts`.
+ */
+
 import 'server-only'
 
 import { filterPopulated, isPopulated } from '@/lib/is-populated'

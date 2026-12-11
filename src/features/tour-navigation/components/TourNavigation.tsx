@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * The navigation page layout: map, header, directions strip, controls and
+ * panels, composed from `use-navigation-page` / `use-tour-navigation`.
+ * Rendered by `TourNavigationShell` (feature: Tour navigation,
+ * docs/tour-navigation.md).
+ */
+
 import { NavigationAssistant } from '@/features/assistant/components/NavigationAssistant'
 import { Museum, Tour } from '@/payload-types'
 import {

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Voice assistant: the navbar microphone, an opt-in that lazily loads the voice
+ * model and shows each reply as a notification. Rendered by `TourNavigation`
+ * (`features/tour-navigation`); wires `use-voice-assistant`, `use-speech` and `AssistantButton`.
+ */
+
 import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
 import { AssistantButton, type AssistantState } from './AssistantButton'

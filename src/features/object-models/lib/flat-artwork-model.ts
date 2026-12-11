@@ -1,3 +1,9 @@
+/**
+ * Object 3D models: builds the glTF of a flat work (painting, fresco, tapestry)
+ * from its picture, with no Mint and no credits. Pure server code (sharp, a
+ * hand-written binary glTF); called by `flat-artwork.ts`, which saves the result.
+ * Wall convention (+Z front, back on z = 0) must match `object-assets.ts`.
+ */
 import sharp from 'sharp'
 import type { FlatSurface } from '@/features/subjects/lib/wikidata-artwork'
 

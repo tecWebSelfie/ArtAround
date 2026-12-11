@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: dependency-free URL builders for the navigation tree and tour
+ * editor. Kept apart from `tour-navigation.ts` so client forms don't pull Pascal's
+ * map code; `tour-navigation.ts` re-exports them.
+ */
+
 import type { Route } from 'next'
 
 /**

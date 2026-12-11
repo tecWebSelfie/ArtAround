@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Nonmodal list of works recognised near the visitor, with "I'm here" to
+ * confirm the position. Rendered by `NavigationProximity` (feature: Tour
+ * navigation).
+ */
+
 import { ActionIcon, Button, Paper, UnstyledButton } from '@mantine/core'
 import { ChevronRight, Compass, FlagTriangleRight, ImageOff, X } from 'lucide-react'
 import Image from 'next/image'

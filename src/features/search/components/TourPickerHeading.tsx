@@ -1,3 +1,7 @@
+/**
+ * Search: heading of `/search/contents?pick=tour`, the tour editor's "add a
+ * stop" mode (see `features/tours/lib/tour-picker.ts`). Server component.
+ */
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'
 import { backToTourHref, newStopHref, type TourPicker } from '@/features/tours/lib/tour-picker'

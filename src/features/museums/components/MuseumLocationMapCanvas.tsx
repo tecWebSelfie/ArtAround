@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Client-only MapLibre canvas of the museum's point on the map. Default export
+ * so `MuseumLocationMap.tsx` can load it dynamically; sets the MapLibre worker
+ * URL copied to `/maplibre` by postinstall.
+ */
+
 import type { MuseumPoint } from '@/features/museums/lib/museum-location'
 import { MapPlaceMap } from '@asammad48/react-map-place'
 import { Anchor, Button, Stack, Text, useComputedColorScheme } from '@mantine/core'

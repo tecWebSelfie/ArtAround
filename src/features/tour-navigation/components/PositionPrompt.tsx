@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * "Where are you?" state of the directions strip: the ways to say where the
+ * visitor stands (entrance, work, QR). Rendered by `DirectionsBar` when no
+ * position is confirmed (feature: Tour navigation).
+ */
+
 import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core'
 import { ChevronDown, DoorOpen, MapPinOff, ScanQrCode, Search } from 'lucide-react'
 import { useId } from 'react'

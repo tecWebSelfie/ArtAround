@@ -1,3 +1,9 @@
+/**
+ * Object 3D models: automatic Mint generation. `queueAutomaticModelGeneration` is
+ * the `Objects` afterChange hook that queues the `generateObjectModel` job (when
+ * to queue is decided here); `automaticGenerationCredits` is the job's free
+ * credit check. Guide: docs/interactive-object-models.md.
+ */
 import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { MINT_GENERATION_PRESET } from '@/features/object-models/lib/model-generation'
 import { estimatePricing, getUsage } from '@/features/object-models/mint/client'

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Museum mode: the quiet banner that offers to lock the app to a museum when the
+ * visitor arrives from outside on that museum's page. Shown by the object,
+ * content and tour pages; the "not now" is kept in `localStorage`.
+ */
+
 import { Button, CloseButton, Group, Paper, Text } from '@mantine/core'
 import { Landmark } from 'lucide-react'
 import { useRouter } from 'next/navigation'

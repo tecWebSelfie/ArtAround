@@ -1,3 +1,9 @@
+/**
+ * Contents: Payload task that generates the read-aloud MP3 of one content in one
+ * locale (reads only a real translation; skips when the text hash is unchanged).
+ * Queued by the `contents` hook and `api/content-audio/[id]`; registered in `payload.config.ts`.
+ */
+
 import {
   AUDIO_MODEL,
   AUDIO_VOICE,

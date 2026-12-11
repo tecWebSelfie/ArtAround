@@ -1,3 +1,9 @@
+/**
+ * Permissions: per-document permissions (`docPermissions`, `canUpdateDoc`) asked
+ * from Payload's own access functions. The single entry point for frontend pages
+ * (`getDocPermissions` in `features/auth/lib/session.ts`) and custom endpoints.
+ * Guide: docs/permissions-and-editing.md.
+ */
 import { docAccessOperation, type CollectionSlug, type PayloadRequest } from 'payload'
 
 /**

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Client "tour deck" (stacked cards with pager) listing tours of a museum or an
+ * author. Used by `MuseumPage` and `UserPage`; styles in `ToursCarousel.module.css`.
+ */
+
 import { isPopulated } from '@/lib/is-populated'
 import { pictureSrc } from '@/lib/picture'
 import { summarizeTour } from '@/features/tours/lib/tour-summary'

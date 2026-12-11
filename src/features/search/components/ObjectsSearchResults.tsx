@@ -1,3 +1,7 @@
+/**
+ * Search: result cards of `/search/objects`, with "Place on the map" actions in
+ * the map editor's catalog picker mode. Server component.
+ */
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'

@@ -1,3 +1,9 @@
+/**
+ * Server-only: the museums where the signed-in user holds a role (director,
+ * curator...), cached per request. Feeds "Your museums" and the rights form of
+ * contents (`rights-actions.ts`).
+ */
+
 import 'server-only'
 
 import { isMuseumRole } from '@/fields/MuseumFunction'

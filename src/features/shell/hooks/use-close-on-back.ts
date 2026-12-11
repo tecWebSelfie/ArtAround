@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Hook that makes the browser/phone Back button close an open Mantine overlay
+ * instead of leaving the page (app shell). Used by `ShareButton` in the QR
+ * feature. Relies on a marker pushed in the history state: see the body for why
+ * the URL is never changed.
+ */
+
 import { useEffect, useRef } from 'react'
 
 /** Key of the history state that marks an entry pushed by an open overlay. */

@@ -1,3 +1,9 @@
+/**
+ * Uploads: response headers (nosniff, sandbox CSP) that make every uploaded file inert
+ * when opened as a document (N36, stored XSS). Applied to all upload collections by
+ * `plugins/uploadsDir.ts`; also used by `Users.ts`.
+ */
+
 import type { UploadConfig } from 'payload'
 
 /**

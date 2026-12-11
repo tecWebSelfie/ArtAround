@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Browser geolocation for "near you" hints on the navigator home (museums
+ * rail, search distance badges). Never asks on load, coordinates stay on the
+ * device. Used by `MuseumsRail` and `NavigatorSearch`; the map's own GPS is in
+ * `lib/gps-source.ts`.
+ */
+
 import { useCallback, useEffect, useState } from 'react'
 
 /**

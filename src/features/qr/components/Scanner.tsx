@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * QR: camera scanner (`QrScanner`) with the app's viewfinder, client only.
+ * Accepts only app URLs. Used by `QrScanPage` and the tour navigation page;
+ * loads ZXing through `lib/qr-scanner-module.ts`.
+ */
+
 import { Overlay, useComputedColorScheme } from '@mantine/core'
 import type { IScannerProps } from '@yudiel/react-qr-scanner'
 import dynamic from 'next/dynamic'

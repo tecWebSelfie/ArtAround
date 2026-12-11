@@ -1,3 +1,9 @@
+/**
+ * Tours: what a copy of someone's tour (`/tour/new?from=<id>`) keeps: only the stops
+ * and directions the new author may keep. Pure; used by `tour/new/page.tsx` and
+ * `tour-editing.ts`.
+ */
+
 import { directionsByStop } from '@/features/tour-navigation/lib/tour-logistics'
 import type { Tour } from '@/payload-types'
 

@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Tour navigation: the single list of commands a visitor can run (destinations,
+ * mobility, modal routes), each one just a URL. Feeds the Spotlight, its quick
+ * pills and the voice assistant, which only picks a command id.
+ * Client hook used by `TourNavigation.tsx`, `NavigationSpotlight.tsx`, `NavigationControls.tsx`.
+ */
+
 import type { Museum } from '@/payload-types'
 import type {
   ExitEntranceMarker,

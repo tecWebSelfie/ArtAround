@@ -1,3 +1,10 @@
+/**
+ * Server-side data of the marketplace tab: runs the Typesense query
+ * (`features/search`), then hydrates the hits from Payload into
+ * `MarketplaceItem`s. Called by `(tabs)/marketplace/page.tsx`; no Payload
+ * fallback if the search cluster is down (docs/search.md).
+ */
+
 import { displayName } from '@/features/auth/lib/display-name'
 import type { MarketplaceItem } from '@/features/marketplace/components/MarketplaceCard'
 import type {

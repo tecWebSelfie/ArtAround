@@ -1,3 +1,9 @@
+/**
+ * Object 3D models: adapters from Payload objects to Pascal catalog assets and
+ * map nodes (default standee fallback, wall-hung flat works, asset URL rebasing).
+ * Shared by the map editor/viewer, `Museums.ts`/`Objects.ts` hooks and the seed;
+ * `museumObjectId()` in tour-navigation reads back what is written here.
+ */
 import type { Object as MuseumObject, ObjectsModel } from '@/payload-types'
 import type { AssetInput } from '@pascal-app/core'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'

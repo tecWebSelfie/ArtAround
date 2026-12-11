@@ -1,3 +1,9 @@
+/**
+ * Auth, server-only: `getSession`, `requireUser` and `asViewer` for pages and route
+ * handlers. Read documents with `asViewer()` so Local API calls apply the visitor's
+ * own permissions (paid bodies, private fields); without it they bypass access control.
+ */
+
 import 'server-only'
 
 import config from '@/payload.config'

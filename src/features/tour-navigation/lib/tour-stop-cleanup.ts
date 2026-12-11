@@ -1,3 +1,10 @@
+/**
+ * Tours: removes a hard-deleted content from every tour (contents, directions, quiz
+ * questions). Writes through the db adapter to bypass author-edit validation, and
+ * keeps derived stops and search rows in sync. Called by `Contents.afterDelete` and
+ * `scripts/backfill-visitable-stops.ts`.
+ */
+
 import { relationshipIds } from '@/lib/relationship-ids'
 import { resyncSearchDocuments } from '@/features/search/lib/sync'
 import { tourQuizQuestionIds } from '@/features/quiz/lib/quiz-ownership'

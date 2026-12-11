@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Notifications for off-tour contents of the room the visitor enters, kept for
+ * the Spotlight "Nearby" pills. Used by `use-tour-navigation`.
+ */
+
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import type { MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import {

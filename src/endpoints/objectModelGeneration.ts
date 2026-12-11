@@ -1,3 +1,11 @@
+/**
+ * Payload endpoints on `objects`: `POST /create-for-model` and
+ * `POST /:id/generate-model`, which queue the 3D model job (Mint generation,
+ * revision, approval, or the flat-artwork build). Mounted by `src/collections/Objects.ts`,
+ * called by `features/object-models` (`model-generation-client.ts`). The paid-call
+ * rules (who may generate, one job at a time) live here. See docs/interactive-object-models.md.
+ */
+
 import {
   INTERACTIVE_MODEL_QUEUE,
   MODEL_WORKFLOWS,

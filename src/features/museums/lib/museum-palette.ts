@@ -1,3 +1,9 @@
+/**
+ * Turns a museum's brand color into the 10-shade Mantine palette (Leonardo, a
+ * pinned dependency: see AGENTS.md) and checks reserved hues. Run server-side by
+ * the `Museums` hook on save and in the browser by `MuseumAppearanceForm` (lazy).
+ */
+
 import { BackgroundColor, Color, Theme } from '@adobe/leonardo-contrast-colors'
 import { must } from '@/lib/must'
 import chroma from 'chroma-js'

@@ -1,3 +1,10 @@
+/**
+ * Payload collection `subjects`: people, movements and events a work relates to,
+ * usually imported from Wikidata by the `importWikidataSubjects` task. Changes
+ * refresh the search rows that use them. Feature: Subjects and Wikidata
+ * (docs/subjects-and-wikidata.md).
+ */
+
 import { anyMuseumStaff, superAdminOnly } from '@/access/museumRoles'
 import { editorial } from '@/fields/editorial'
 import { uniqueWikidataId, wikidataIdField } from '@/fields/wikidataId'

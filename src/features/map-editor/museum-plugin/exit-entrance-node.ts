@@ -1,3 +1,9 @@
+/**
+ * Zod schema and node type of the entrance/exit marker saved in `Museums.map`.
+ * Parsed by `collectMuseumMarkers` (markers-in-map.ts); the saved JSON shape,
+ * so changing it needs a `schemaVersion` bump in exit-entrance-definition.ts.
+ */
+
 import { BaseNode, nodeType, objectId } from '@pascal-app/core'
 import { z } from 'zod'
 

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Client rail "Museums near you" of the navigator home (global mode): asks the
+ * `museumsNear` action once the visitor shares a position. The exact position
+ * stays in the browser. Rendered by `DiscoverSections`.
+ */
+
 import { DiscoverRail, MuseumRailCard } from '@/features/navigator/components/DiscoverRail'
 import type { RailMuseum } from '@/features/navigator/lib/discover'
 import { distanceKm } from '@/features/museums/lib/museum-location'

@@ -1,3 +1,10 @@
+/**
+ * Payload hooks that keep the Typesense search collection in step with the
+ * database (feature: Search, docs/search.md). Wired as afterChange/afterDelete
+ * hooks by collections such as Objects and Subjects and by the tour/stop cleanup
+ * helpers; runs only on the Next server (the browser never holds a search key).
+ * Fail-soft by design: an outage logs and never blocks a save.
+ */
 import { Errors } from 'typesense'
 import { asId } from '@/access/museumRoles'
 import type {

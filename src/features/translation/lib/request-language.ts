@@ -1,3 +1,9 @@
+/**
+ * AI translation / i18n: `isSupportedLanguage` (guard for untrusted route and cookie
+ * values) and `requestLanguage`, the visitor's UI language for server-written
+ * messages (Payload's own `req.i18n` only knows the admin languages).
+ */
+
 import i18nConfig from '../../../../i18n.config'
 import type { PayloadRequest } from 'payload'
 import { parseCookies } from 'payload/shared'

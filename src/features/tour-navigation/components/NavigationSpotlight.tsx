@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Search / command palette of the map (Spotlight, shortcuts mod+K and "/").
+ * Rendered by `NavigationControls`; see docs/tour-navigation.md for the
+ * Spotlight and voice commands.
+ */
+
 import { TOUR_GRADIENT } from '@/theme'
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'

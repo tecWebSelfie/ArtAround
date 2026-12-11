@@ -1,5 +1,11 @@
 'use server'
 
+/**
+ * Server Action behind the navigator home's "Museums near you" (`MuseumsRail`).
+ * Public POST endpoint, so input is zod-validated. Kept as a separate module so
+ * Storybook swaps it via `__mocks__/actions.ts`.
+ */
+
 import { railMuseums, type RailMuseum } from '@/features/navigator/lib/discover'
 import { asViewer, getSession } from '@/features/auth/lib/session'
 import i18nConfig from '@/../i18n.config'

@@ -1,3 +1,9 @@
+/**
+ * Auth: typed browser wrapper over Payload's cookie-based auth REST endpoints (login,
+ * logout, me, sign-up) with a same-origin SDK. No credential touches `localStorage`.
+ * Used by `AuthProvider.tsx`.
+ */
+
 import type { Config, User } from '@/payload-types'
 import { PayloadSDK } from '@payloadcms/sdk'
 

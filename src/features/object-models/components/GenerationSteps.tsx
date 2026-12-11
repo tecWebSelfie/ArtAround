@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Read-only steps of the generation modal (job status, preview to approve or
+ * revise). Rendered only by `ObjectModelGeneration`.
+ */
+
 import { isFinalModelJob } from '@/features/object-models/lib/model-generation'
 import { modelErrorMessage } from '../lib/model-error'
 import { Button, Image } from '@mantine/core'

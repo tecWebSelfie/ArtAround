@@ -1,3 +1,9 @@
+/**
+ * Checkout: turns a paid Stripe session into a `purchases` row, idempotently. Called
+ * by the Stripe webhook hook (`src/hooks/onCheckoutCompleted.ts`) and by the success
+ * page's reconciliation (`checkout/success/page.tsx`).
+ */
+
 import type { Payload } from 'payload'
 import type Stripe from 'stripe'
 

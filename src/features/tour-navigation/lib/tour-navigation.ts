@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: catalog types, cursor parsing and `NavigationScope`, the shared
+ * vocabulary of the museum navigation route tree (pathnames, modal and scanner
+ * URLs). Imports Pascal types: client code that only needs URLs uses `tour-routes.ts`.
+ */
+
 import type { Content, Museum, Object as MuseumObject, Tour } from '@/payload-types'
 import { ItemNode, validateBuildJson } from '@pascal-app/core'
 import type { Route } from 'next'

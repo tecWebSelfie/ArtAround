@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Search: client shell of the search pages: holds the filter state, writes it to
+ * the URL (debounced) so the server page refetches, and renders the server-made
+ * results as children. Used by `/search/objects` and `/search/contents`.
+ */
+
 import type { Route } from 'next'
 import { Group, Stack } from '@mantine/core'
 import { LabeledPagination } from '@/components/mantine/LabeledPagination'

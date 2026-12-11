@@ -1,3 +1,8 @@
+/**
+ * Door state of a museum map: a closed door is an obstacle for navmeshes and is
+ * drawn shut in 3D and 2D. Used by `nav-geometry` and the map editor's
+ * `MuseumFloorplan`.
+ */
 import {
   clampDoorOperationState,
   DOOR_SWING_OPEN_ANGLE,

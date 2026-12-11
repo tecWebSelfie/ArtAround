@@ -1,3 +1,9 @@
+/**
+ * Tours: the "at a glance" figures (time, stops, reading minutes) and the visitable
+ * stops of a tour. Single source for the tour page, tour cards/rails, navigator and
+ * `api/rooms`, so no surface computes its own numbers.
+ */
+
 import { toMinutes } from '@/lib/duration'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { pictureFocus, type Picture } from '@/lib/picture'

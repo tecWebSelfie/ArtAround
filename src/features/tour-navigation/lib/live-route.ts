@@ -1,3 +1,7 @@
+/**
+ * Visitor's live position on the navmesh and the route still ahead, kept
+ * apart from the pinned `at` position. Used by `use-route-guidance`.
+ */
 import type { PolygonPoint2D } from '@pascal-app/core'
 import {
   createFindNearestPolyResult,

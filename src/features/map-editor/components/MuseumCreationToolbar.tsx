@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Director's building toolbar over the map editor canvas (select, walls, slab,
+ * doors, windows, floor-plan image upload, object catalog), mounted by `MapEditor`.
+ * Drives Pascal's editor stores; hidden in preview/capture mode and outside
+ * the edit workspace.
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import { ActionIcon, FileButton, Paper, Tooltip } from '@mantine/core'
 import { GuideNode, useScene } from '@pascal-app/core'

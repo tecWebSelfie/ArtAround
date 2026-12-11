@@ -1,3 +1,9 @@
+/**
+ * Object 3D models, step 1 of `generateObjectModel`: reads the object and builds the
+ * prompt server-side (a client-supplied prompt is never trusted for paid work).
+ * Registered in `payload.config.ts`.
+ */
+
 import { objectGenerationPrompt } from '@/features/object-models/lib/model-generation'
 import { Object } from '@/payload-types'
 import { TaskConfig } from 'payload'

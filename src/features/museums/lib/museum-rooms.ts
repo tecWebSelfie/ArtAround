@@ -1,3 +1,9 @@
+/**
+ * Reads rooms, doors and object positions from the saved Pascal `museum.map`
+ * JSON, without Pascal itself. Used by route guidance and nearby suggestions in
+ * tour navigation and by `api/plan-tour`. Plan coordinates in metres.
+ */
+
 import { pointInPolygon2D, type PolygonPoint2D } from '@pascal-app/core'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 

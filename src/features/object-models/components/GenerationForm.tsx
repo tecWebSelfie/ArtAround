@@ -1,3 +1,9 @@
+/**
+ * Form that starts a 3D model generation (new object or existing one): the
+ * fields and reference-image dropzone. Rendered only by `ObjectModelGeneration`,
+ * which owns the flow; values shape in `lib/generation-values.ts`.
+ */
+
 import { type GenerationValues, type WorkKind } from '../lib/generation-values'
 import { Button, Group, NumberInput, Radio, Stack, TextInput, Textarea } from '@mantine/core'
 import { Dropzone } from '@mantine/dropzone'

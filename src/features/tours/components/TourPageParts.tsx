@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Tours: heading, figures and stops timeline of the tour page, split out of
+ * `TourPage.tsx` (its only consumer).
+ */
+
 import { ACCESSIBILITY_COLOR } from '@/theme'
 import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'

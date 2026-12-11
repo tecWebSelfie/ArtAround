@@ -1,3 +1,11 @@
+/**
+ * Hardens Payload's own `payload-preferences` and `payload-locked-documents`
+ * collections, whose access plugins and `buildConfig` cannot change (they are
+ * appended after sanitizing). Wraps the whole config in `src/payload.config.ts`
+ * (`export default hardenInternalCollections(config)`). Feature: Permissions,
+ * docs/permissions-and-editing.md.
+ */
+
 import type { Access, CollectionBeforeChangeHook, SanitizedConfig, Where } from 'payload'
 import { APIError } from 'payload'
 

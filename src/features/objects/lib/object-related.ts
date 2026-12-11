@@ -1,3 +1,8 @@
+/**
+ * Objects: server-only read of what surrounds a work (its contents, listed tours
+ * and museum) as the visitor, for `ObjectDetailsModal`. Callers are the object
+ * page and the museum/navigation object modal pages.
+ */
 import 'server-only'
 
 import type { LinkRowContent, LinkRowTour } from '@/components/mantine/LinkRow'

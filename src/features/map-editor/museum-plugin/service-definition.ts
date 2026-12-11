@@ -1,3 +1,9 @@
+/**
+ * Pascal `NodeDefinition` of the service marker (schema in service-node.ts).
+ * Registered by the museum plugin in `./index.ts`; counterpart of
+ * exit-entrance-definition.ts.
+ */
+
 import type { NodeDefinition } from '@pascal-app/core'
 import { markerPlanSymbol } from './plan-symbols'
 import { SERVICE_META } from './markers'

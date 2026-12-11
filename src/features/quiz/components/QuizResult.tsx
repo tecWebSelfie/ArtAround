@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Quiz: the result page of an attempt (score, comparison with other visitors,
+ * answer review, rate/share/retake). Rendered by `tour/[id]/quiz/result/[token]/page.tsx`.
+ */
+
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { tourQuizPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { BarChart } from '@mantine/charts'

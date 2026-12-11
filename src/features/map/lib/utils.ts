@@ -1,3 +1,9 @@
+/**
+ * Navigation-mesh helpers for the mounted Pascal scene: wait for it to be fully
+ * mounted (`sceneMounted`) and generate the visitor navmeshes saved by the map
+ * editor (`MapEditor`). Client-only: reads Pascal's live scene registry.
+ */
+
 import {
   museumNavMeshOptions,
   wheelchairNavMeshOptions,

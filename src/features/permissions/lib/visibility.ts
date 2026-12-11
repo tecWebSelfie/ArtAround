@@ -1,3 +1,9 @@
+/**
+ * Permissions: public/private visibility of tours and contents. Defines the
+ * `visibility` options, the group-visit cookie token (signed with the LiveKit
+ * secret), and the `read` access functions and `LISTED_TOURS` filter used by the
+ * `Tours`/`Contents` collections and every list. Guide: docs/permissions-and-editing.md.
+ */
 import { asId, isSuperAdmin } from '@/access/museumRoles'
 import { jwtVerify, SignJWT } from 'jose'
 import { createSecretKey } from 'node:crypto'

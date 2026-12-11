@@ -1,3 +1,8 @@
+/**
+ * Object 3D models, step 3 of `generateObjectModel`: bounded polling of a Mint
+ * operation inside one job. Registered in `payload.config.ts`.
+ */
+
 import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { outOfCredits } from '@/features/object-models/mint/out-of-credits'
 import { getOperation } from '@/features/object-models/mint/client'

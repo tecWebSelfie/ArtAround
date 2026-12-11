@@ -1,3 +1,9 @@
+/**
+ * Builds the 2D floor-plan symbol (colored disc + white icon) of a marker, used
+ * by the `floorplan()` of both marker definitions. Kept free of react-dom on
+ * purpose: it ships in every map bundle, 3D included.
+ */
+
 import type { FloorplanGeometry } from '@pascal-app/core'
 import type { LucideIcon, LucideIconData } from 'lucide-react'
 

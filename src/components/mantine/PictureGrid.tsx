@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Shared UI: grid of a document's pictures that opens `PictureLightbox`.
+ * Used by `features/contents/components/ContentDetails.tsx`.
+ */
+
 import { pictureSrc, type Picture } from '@/lib/picture'
 import { Image, SimpleGrid, UnstyledButton } from '@mantine/core'
 import { useState } from 'react'

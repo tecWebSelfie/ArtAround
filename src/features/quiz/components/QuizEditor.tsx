@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Quiz: the author's quiz editor inside the tour form (`TourForm`), plus the
+ * draft type, validation and `saveQuizQuestions` persistence used by
+ * `features/tours/lib/save-tour.ts`. Ownership rules: `lib/quiz-ownership.ts`.
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import { ActionIcon, Button, Group, Paper, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { Plus, Trash2 } from 'lucide-react'

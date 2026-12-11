@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * The directions strip under the map header: one strip for every route state
+ * (see DESIGN.md, The One Strip Rule). `useStepSentence` is shared with voice
+ * guidance so spoken and written steps never differ. Rendered by `TourNavigation`
+ * and `use-tour-navigation`.
+ */
+
 import type { DirectionStep } from '@/features/tour-navigation/lib/tour-directions'
 import {
   ActionIcon,

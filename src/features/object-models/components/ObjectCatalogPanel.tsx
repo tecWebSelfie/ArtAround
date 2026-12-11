@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Map editor "Objects" panel: create, search and pick objects to place, plus
+ * `useObjectGeneration`, the hook that opens the generation modal. Mounted by
+ * `MapEditor` in place of Pascal's own items panel.
+ */
+
 import { objectLibraryOptions } from '@/features/object-models/lib/model-generation-client'
 import { museumPickerHref } from '@/features/museums/lib/museum-picker'
 import {

@@ -1,3 +1,10 @@
+/**
+ * Marketplace tab: one result card (tour, content, object or user) and the
+ * `MarketplaceItem` union the list is made of. Built by
+ * `lib/marketplace.ts`, rendered by the marketplace page
+ * (`(tabs)/marketplace/page.tsx`). See docs/search.md.
+ */
+
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import type { Difficulty } from '@/payload-types'
 import { Badge, Box, Card, CardSection, Group, Image, Stack, Text, Title } from '@mantine/core'

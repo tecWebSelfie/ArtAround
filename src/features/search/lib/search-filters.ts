@@ -1,3 +1,8 @@
+/**
+ * Search: bridge between mantine-composite-filters, the URL query string and
+ * Payload `where`; URL is the source of truth. Used by the picker modes and the
+ * search pages' filter field.
+ */
 import type { ActiveFilter, FilterDefinition, FilterOperator } from 'mantine-composite-filters'
 import type { Where, WhereField } from 'payload'
 

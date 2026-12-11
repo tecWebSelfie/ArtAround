@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Voice assistant: one tap-to-talk turn (mic, VAD, `POST /api/assistant`, run the
+ * chosen command, speak the reply). Used by `NavigationAssistant`. The VAD is
+ * created lazily on first tap (see its comment below); the commands it may run
+ * mirror the navigation search. See docs/tour-navigation.md.
+ */
+
 import type { MicVAD } from '@ricky0123/vad-web'
 import { loadVadModule, prewarmVad } from '@/features/assistant/lib/vad-module'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'

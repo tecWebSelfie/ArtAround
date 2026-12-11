@@ -1,3 +1,11 @@
+/**
+ * Content text for the dialogs and the page (Contents feature): a Mantine
+ * modal around `ContentDetailsModalContent`, which the content page, the
+ * tour-navigation step modal and the quiz content drawer also render without
+ * the modal. Hook-free so server pages can render it; the locked notice
+ * replaces the body when field access hid it (paid content).
+ */
+
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
 import { DurationBadge } from '@/components/mantine/DurationBadge'

@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Client component hosting the read-only Pascal scene (`@pascal-app/viewer`):
+ * loads the museum plugins once, normalizes the stored map (`loadableMap`),
+ * frames the camera. Used by tour navigation (`MuseumMap`), the floorplan and
+ * the map editor; see docs/tour-navigation.md.
+ */
+
 import '@/lib/gltf-decoder'
 
 import { Box, BoxProps } from '@mantine/core'

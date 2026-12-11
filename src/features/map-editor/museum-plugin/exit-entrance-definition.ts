@@ -1,3 +1,9 @@
+/**
+ * Pascal `NodeDefinition` of the entrance/exit marker (schema in
+ * exit-entrance-node.ts). Registered by the museum plugin in `./index.ts`.
+ * Counterpart of service-definition.ts: keep the two in step.
+ */
+
 import type { NodeDefinition } from '@pascal-app/core'
 import { markerPlanSymbol } from './plan-symbols'
 import { EXIT_ENTRANCE_META } from './markers'

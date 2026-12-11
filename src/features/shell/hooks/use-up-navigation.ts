@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * "Up" navigation for deep pages that never re-enters a museum map. Shared by
+ * the shell's `BackButton` and the map's own X in `NavigationHeader`
+ * (tour-navigation); depends on `parseNavigationPathname` to recognise map URLs.
+ */
+
 import type { Route } from 'next'
 import { useRouter } from 'next/navigation'
 import type { MouseEvent } from 'react'

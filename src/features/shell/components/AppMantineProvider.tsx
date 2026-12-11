@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Client wrapper around MantineProvider, mounted once by the frontend layout
+ * (`src/app/[lng]/(frontend)/layout.tsx`). Exists because the CSS variables
+ * resolver is a function that a server layout cannot pass to a client component;
+ * it also sets app-wide Modal/Drawer/Textarea defaults.
+ */
+
 import { cssVariablesResolver } from '@/theme'
 import {
   Drawer,

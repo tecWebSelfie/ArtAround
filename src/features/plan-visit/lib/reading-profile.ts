@@ -1,3 +1,8 @@
+/**
+ * Plan visit: the child-age rules (0-17; adults read the authored content) and
+ * the `?age` reading-profile helpers. Dependency-free besides zod, so the form,
+ * `/api/plan-tour`, content expansion and group rooms all share one definition.
+ */
 import { z } from 'zod'
 
 /** Oldest age read as a child: 18 and over read the authored base content. */

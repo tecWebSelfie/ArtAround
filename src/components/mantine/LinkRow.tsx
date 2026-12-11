@@ -1,3 +1,10 @@
+/**
+ * Shared UI (server components): the rows linking a tour, content or museum
+ * on object, content and museum-page modals (`ObjectDetailsModal`,
+ * `ContentDetails`, `object-related.ts`), so related documents look the same
+ * everywhere.
+ */
+
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { pictureFocus, pictureSrc, type Picture } from '@/lib/picture'

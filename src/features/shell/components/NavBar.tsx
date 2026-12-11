@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Phone bottom navigation bar of the `(tabs)` layout (feature: app shell).
+ * The desktop counterpart is `SiteHeader`; both take entries and account from
+ * `lib/nav-shared`, so keep them in sync through that file, not here.
+ */
+
 import { NAV_ITEMS, useNavState, type NavAccount } from '@/features/shell/lib/nav-shared'
 import { Avatar, Button, Center, Group, Stack, Text } from '@mantine/core'
 import { Compass, LogIn } from 'lucide-react'

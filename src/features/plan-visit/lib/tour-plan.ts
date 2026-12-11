@@ -1,3 +1,8 @@
+/**
+ * Plan visit: pure rules of the planner (request schema, request key, time
+ * budget, model prompt), shared by `PlanVisitPage` and `src/app/api/plan-tour/route.ts`.
+ * Keep it free of server-only imports. Guide: docs/planned-visits.md.
+ */
 import { z } from 'zod'
 import { ChildAge } from './reading-profile'
 

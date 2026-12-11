@@ -1,3 +1,8 @@
+/**
+ * Quiz: ownership and cleanup rules of quiz questions, hooks and filters used by
+ * the `Tours`, `Contents` and `QuizQuestions` collections (a question with empty
+ * `relatedTo` belongs to one tour). Guide: docs/tour-quiz.md.
+ */
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,

@@ -1,3 +1,9 @@
+/**
+ * Formats and validates museum opening hours (`src/fields/OpeningHours.ts`)
+ * for the museum page (`OpeningHours`, `MuseumInfo`). Times stay the museum's
+ * wall clock: never convert them to a time zone.
+ */
+
 import type { Museum } from '@/payload-types'
 
 /**

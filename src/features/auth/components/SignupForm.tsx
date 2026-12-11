@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Auth: the sign-up form (`POST /api/users`). Rendered by
+ * `app/[lng]/(frontend)/(auth)/signup/page.tsx`; privileged fields are stripped
+ * server-side by `sanitizePublicSignup` (`src/hooks`, used by `Users`).
+ */
+
 import {
   Alert,
   Anchor,

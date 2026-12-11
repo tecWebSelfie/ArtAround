@@ -1,3 +1,8 @@
+/**
+ * Object 3D models (Mint): server-side mapping of Mint's billing refusals to the
+ * single `MINT_OUT_OF_CREDITS` error, so the UI can translate it. Used by
+ * `src/tasks/startMintModelGeneration.ts`, `pollMintModelOperation.ts` and the interactive workflow.
+ */
 import { MINT_OUT_OF_CREDITS } from '@/features/object-models/lib/model-generation'
 
 /**

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Dev/diagnostic overlay (`?perf`) for `ModelViewer`'s canvas: FPS, CPU and GPU
+ * time via `stats-gl`. Shown in development, or in production only to a super
+ * admin; see docs/development.md for the performance tools.
+ */
+
 import { addAfterEffect, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { fetchCurrentUser } from '@/lib/auth-client'

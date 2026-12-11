@@ -1,3 +1,8 @@
+/**
+ * Search: projects a Payload document (tour, content, object, museum, user...)
+ * to the one Typesense row. Used by the sync hooks (`lib/sync.ts`) and the full
+ * reindex, so both give the same shape. Guide: docs/search.md.
+ */
 import { displayName } from '@/features/auth/lib/display-name'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { isEmptyTour, isPersonalTour } from '@/features/tour-navigation/lib/tour-stops'

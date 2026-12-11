@@ -1,3 +1,9 @@
+/**
+ * Hardening (N9): GraphQL validation rules capping query depth, field count and
+ * `limit` literals, since Payload's `maxComplexity` ignores joins. Registered in
+ * `payload.config.ts`.
+ */
+
 import { GraphQLError, Kind, type SelectionSetNode, type ValidationRule } from 'graphql'
 
 /**

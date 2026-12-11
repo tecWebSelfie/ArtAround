@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Checkout: client button that starts Stripe Checkout for a content or tour through
+ * `useCheckout`. Used by the sandbox shop page (`stripe-test/page.tsx`).
+ */
+
 import { Button, Stack, Text } from '@mantine/core'
 
 import { useCheckout } from '../hooks/use-checkout'

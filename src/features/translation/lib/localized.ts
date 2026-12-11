@@ -1,3 +1,10 @@
+/**
+ * AI translation: locale parsing, `resolveLocalized()` and the helpers that queue
+ * translations (`requestTranslations`, `enqueueTranslation`). Must stay free of
+ * `next/*` imports: `payload.config` reaches it and Playwright loads it as native
+ * ESM. Relies on the pinned translator plugin's internal stale route. docs/ai-translation.md.
+ */
+
 import IsoCodes from 'iso-639-1'
 // `.js` on purpose: this module is reachable from `payload.config`, which the Playwright
 // helpers (tests/helpers/seedUser.ts) import. Playwright loads them as native ESM

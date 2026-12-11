@@ -1,3 +1,10 @@
+/**
+ * The Payload CMS configuration: collections, plugins (RBAC, auto translation, upload
+ * hardening, request guards), GraphQL limits, jobs/tasks/workflows and the `seed` bin.
+ * Imported by every server read (`getPayload({ config })`) and by the standalone seed and
+ * boot scripts, so it must build and import without a database (docs/standalone-deploy.md).
+ */
+
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { upgradeIndexes } from './lib/index-upgrades'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'

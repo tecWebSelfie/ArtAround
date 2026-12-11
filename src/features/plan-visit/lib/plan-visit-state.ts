@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Plan visit: client-side form data of `PlanVisitPage`: the `Answers` shape, the
+ * sessionStorage store (answers + last plan), shared input props and the
+ * dictation hook (`useDictation`). Used by `use-plan-visit.ts` and the components.
+ */
+
 import type { PlannedTour } from '@/features/plan-visit/lib/tour-plan'
 import { createSessionStore } from '@/lib/session-store'
 import { useEffect, useRef, useState } from 'react'

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Explicit "go there / set my position" actions shown in work and content
+ * panels. Used by the navigation `@modal` object and content route pages
+ * (feature: Tour navigation).
+ */
+
 import type { Object as MuseumObject } from '@/payload-types'
 import { Button, Stack } from '@mantine/core'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'

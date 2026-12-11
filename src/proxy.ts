@@ -1,3 +1,9 @@
+/**
+ * Next proxy (middleware): 404 for URLs with broken percent escapes, i18n language
+ * redirects, and museum mode for printed QR codes (`?museum=<id>` becomes the
+ * `aa-museum` cookie and is dropped). API routes only get the escape check.
+ */
+
 import { createProxy } from 'next-i18next/proxy'
 import { NextResponse, type NextRequest } from 'next/server'
 import i18nConfig from '../i18n.config'

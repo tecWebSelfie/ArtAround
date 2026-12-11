@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Plan visit: the mic pill that dictates the interests field. UI only; the
+ * recording/recognition state comes from `useDictation` in `lib/plan-visit-state.ts`.
+ * Rendered by `PlanVisitPage`.
+ */
+
 import { Button, Loader } from '@mantine/core'
 import { Mic, Square } from 'lucide-react'
 import type { DictationState } from '../lib/plan-visit-state'

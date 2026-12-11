@@ -1,3 +1,7 @@
+/**
+ * Search: page size, URL param reading and `searchEntityPage` (one Typesense
+ * query, then hydrated documents) shared by the `/search/{contents,objects}` pages (tours use `hydrate.ts` directly).
+ */
 import type { Payload, TypedLocale } from 'payload'
 import { docsInHitOrder } from './hydrate'
 import { searchItems } from './query'

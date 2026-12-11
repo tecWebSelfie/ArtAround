@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * On-screen stick / arrow keys that simulate walking indoors for demos and
+ * tests. Mounted by `NavigationControls` only in builds made with
+ * NEXT_PUBLIC_GPS_SIMULATOR=true (see `lib/gps-source.ts`).
+ */
+
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 

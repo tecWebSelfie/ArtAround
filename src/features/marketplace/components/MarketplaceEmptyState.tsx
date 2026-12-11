@@ -1,3 +1,8 @@
+/**
+ * Marketplace tab: server component for the "no result" state, rendered by
+ * `(tabs)/marketplace/page.tsx` in place of the grid.
+ */
+
 import { getT } from '@/i18n.server'
 import { Button, Paper, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { SearchX } from 'lucide-react'

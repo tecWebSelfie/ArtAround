@@ -1,3 +1,8 @@
+/**
+ * Search: URL scopes (`?at=`, `?author=`, `?subject=`) that narrow the search
+ * pages to one museum, person or subject, as extra Typesense `filter_by`.
+ * Server only. Chips: `components/SearchScopeChips.tsx`.
+ */
 import 'server-only'
 
 import { displayName } from '@/features/auth/lib/display-name'

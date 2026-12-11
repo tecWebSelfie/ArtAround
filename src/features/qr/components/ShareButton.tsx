@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * QR: the share dialog (link + on-screen QR) of tour, object, content, museum,
+ * subject and profile pages. Staff of the museum also get printable codes from
+ * `/api/qr-sheet` (`lib/qr-museum.ts` decides who).
+ */
+
 import { QRCode } from '@gfazioli/mantine-qr-code'
 import { ActionIcon, Button, Center, Group, Modal, rem, Stack, Text, Tooltip } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'

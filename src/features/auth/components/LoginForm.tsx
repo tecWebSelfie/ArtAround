@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Auth: the sign-in form (`POST /api/users/login`, email or username). Rendered by
+ * `app/[lng]/(frontend)/(auth)/login/page.tsx`; sends the visitor to `?next=` via `useReturnTo`.
+ */
+
 import {
   Alert,
   Anchor,

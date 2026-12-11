@@ -1,3 +1,10 @@
+/**
+ * Tours: computes and stores `visitableStops` / `visitableContents`, the stops a
+ * visitor can actually reach, reusing navigation's `visitableTour` rule. Kept fresh by
+ * hooks in `Tours`, `Museums`, `Objects`, `Contents`; backfilled by
+ * `scripts/backfill-visitable-stops.ts`. See docs/permissions-and-editing.md.
+ */
+
 import { asId } from '@/access/museumRoles'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { resyncSearchDocuments } from '@/features/search/lib/sync'

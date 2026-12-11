@@ -1,3 +1,10 @@
+/**
+ * The single place the server chooses its AI models (Groq text and speech-to-text,
+ * Fish Audio text-to-speech), or the mocks in `ai-mock.ts` under `AI_MOCK=true`.
+ * Used by `/api/assistant`, `/api/expand`, `/api/plan-tour`, `/api/speech`,
+ * `/api/transcribe` and the audio task. Server-only; never set AI_MOCK in a deployment.
+ */
+
 import { createFishAudio } from '@ai-sdk/fish-audio'
 import { createGroq } from '@ai-sdk/groq'
 import type { LanguageModel, SpeechModel, TranscriptionModel } from 'ai'

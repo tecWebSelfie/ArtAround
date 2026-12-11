@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Client component of the navigator home (`(tabs)/navigator/page.tsx`): search
+ * and the two ways in (scan a QR, plan a visit). The discover rails below it
+ * come from `DiscoverSections`.
+ */
+
 import { JoinGroupForm } from '@/features/group-tours/components/JoinGroupForm'
 import { Box, Divider, Stack, Text, Title } from '@mantine/core'
 import { ChevronRight, Route as RouteIcon, ScanLine } from 'lucide-react'

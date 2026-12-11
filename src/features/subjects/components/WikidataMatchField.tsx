@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shows and lets the editor confirm the Wikidata item matched to a work, with a
+ * preview, inside the 3D model `GenerationForm` (feature: Interactive object
+ * models). Lookups go through the object-models server actions.
+ */
+
 import { WIKIDATA_ID, wikidataUrl } from '@/features/subjects/lib/wikidata'
 import type { WorkPreview } from '@/features/subjects/lib/wikidata-artwork'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'

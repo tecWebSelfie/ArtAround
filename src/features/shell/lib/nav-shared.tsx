@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Entries, active-state and account logic shared by the phone `NavBar` and the
+ * desktop `SiteHeader` (feature: app shell). Client-side: reads the auth context
+ * and the current path; the server half is `site-chrome.ts`.
+ */
+
 import { useAuth } from '@/features/auth/components/AuthProvider'
 import { type NavAccount, toNavAccount } from '@/features/shell/lib/nav-account'
 import { Compass, Store } from 'lucide-react'

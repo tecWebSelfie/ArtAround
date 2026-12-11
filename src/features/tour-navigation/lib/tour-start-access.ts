@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: server-side check of whether a visitor may start a tour (paid
+ * stops, via Payload's field access). Server-only; used by the tour layout, group
+ * room page and `api/rooms`.
+ */
+
 import 'server-only'
 
 import type { Content, Tour } from '@/payload-types'

@@ -1,3 +1,9 @@
+/**
+ * State and actions of the generation modal: queues the generation job, watches
+ * it and its Mint preview, and handles approval/revision. Used only by
+ * `ObjectModelGeneration`, which just renders it.
+ */
+
 import {
   createObjectOptions,
   mintOperationOptions,

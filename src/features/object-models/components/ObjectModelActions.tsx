@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Object page: "Generate/Regenerate 3D model" button for the object's managers
+ * (the route decides who sees it; the endpoint checks again). Rendered by
+ * `object/[id]/page.tsx`; opens `ObjectModelGeneration`.
+ */
+
 import { modelObjectOptions } from '@/features/object-models/lib/model-generation-client'
 import type { EditorViewer } from '@/features/map-editor/lib/editor-viewer'
 import type { Object as MuseumObject } from '@/payload-types'

@@ -1,3 +1,10 @@
+/**
+ * Tour navigation: collects the meshes the saved visitor navmeshes are built from,
+ * walking the scene Pascal has mounted (map editor, on save). Mirrors the rules of
+ * `@pascal-app/viewer`'s collider builder: re-compare it on every Pascal upgrade.
+ * Browser-only (Three.js meshes); int specs inject a `NavScene` (tests/int/nav-scene.ts).
+ */
+
 import {
   nodeRegistry,
   sceneRegistry,

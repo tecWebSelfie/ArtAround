@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * The museum map: Pascal's 3D viewer plus the route, avatar, destination flag
+ * and work markers (feature: Tour navigation, docs/tour-navigation.md).
+ * Rendered by `TourNavigation`; reports the computed route back through
+ * `use-navigation-route` and `use-route-guidance`. Client-only (WebGL).
+ */
+
 import { Avatar, AVATAR_FACE_HEIGHT } from '@/features/tour-navigation/components/Avatar'
 import { useWalkTo } from '@/features/tour-navigation/hooks/use-walk-to'
 import { MapViewer } from '@/features/map/components/MapViewer'

@@ -1,3 +1,8 @@
+/**
+ * Server-only read of the subjects linked to a work, localized for the visitor.
+ * Used by the object pages, the navigation `@modal` object routes and the voice
+ * commands (feature: Subjects, docs/subjects-and-wikidata.md).
+ */
 import 'server-only'
 
 import { normalizeLocale } from '@/features/translation/lib/localized'

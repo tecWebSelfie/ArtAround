@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shared UI: Mantine Tabs with an animated `FloatingIndicator`, driven by a
+ * `tabs` array. Used by the museum page (`features/museums`) and the profile
+ * page (`features/profile`). Client component.
+ */
+
 import {
   Box,
   Center,

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Tours: the tour details page (cover, figures, stops, actions) rendered by
+ * `tour/[id]/(overview)/page.tsx`. Figures come from `lib/tour-summary.ts`; pieces
+ * live in `TourPageParts.tsx`. Story: `TourPage.stories.tsx`.
+ */
+
 import { BACK_ROW_GAP, TOUR_GRADIENT } from '@/theme'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { DetailCover } from '@/components/mantine/DetailCover'

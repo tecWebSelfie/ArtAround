@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Quiz: the host's live board of a group quiz (progress, "End the quiz",
+ * scores), and `QuizPageContent`, which picks board or normal quiz for the
+ * `tour/[id]/quiz` page. Guest side: `lib/group-quiz.ts`. Guide: docs/tour-quiz.md, docs/group-tours.md.
+ */
+
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { useGroup, useGroupSettings } from '@/features/group-tours/components/GroupProvider'
 import { GroupRoom } from '@/features/group-tours/components/GroupRoom'

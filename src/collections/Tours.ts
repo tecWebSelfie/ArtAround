@@ -1,3 +1,10 @@
+/**
+ * Payload collections `tours` (exported as `Tour`) and `toursThumbnails`. A tour is an
+ * ordered list of contents with visibility, route logistics and an optional quiz;
+ * hooks guard stops, rights and visibility and keep search and visitable stops in
+ * step. Feature: Tours / Tour navigation; see docs/permissions-and-editing.md.
+ */
+
 import {
   anyone,
   asId,

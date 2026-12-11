@@ -1,3 +1,7 @@
+/**
+ * Search: result cards of `/search/tours`. Server component, fed by the
+ * Typesense hits hydrated from Payload (`lib/query.ts`, `lib/hydrate.ts`).
+ */
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'

@@ -1,3 +1,9 @@
+/**
+ * Reads museum markers (services, entrances, exits) out of a saved map or live
+ * scene. Shared by the museum page, the visit planner (`api/plan-tour`) and
+ * tour navigation so they all agree on what is a marker. Pure, client-safe.
+ */
+
 import type { z } from 'zod'
 import { ExitEntranceNode } from './exit-entrance-node'
 import { ServiceNode } from './service-node'

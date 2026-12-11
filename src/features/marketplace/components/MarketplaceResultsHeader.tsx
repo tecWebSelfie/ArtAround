@@ -1,3 +1,8 @@
+/**
+ * Marketplace tab: result count and removable filter chips above the grid,
+ * rendered by `(tabs)/marketplace/page.tsx`.
+ */
+
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { Group, Stack, Title } from '@mantine/core'
 import { X } from 'lucide-react'

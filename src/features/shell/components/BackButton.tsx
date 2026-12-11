@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Back button of deep pages (tour, work, profile, editors) in the app shell.
+ * Rendered by many route pages under `src/app/[lng]/(frontend)/`; its history
+ * logic lives in `use-up-navigation`, and the language switcher is shown beside
+ * it when a page asks for it.
+ */
+
 import { Button } from '@mantine/core'
 import { ArrowLeft } from 'lucide-react'
 import type { Route } from 'next'

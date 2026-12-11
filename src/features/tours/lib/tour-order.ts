@@ -1,3 +1,8 @@
+/**
+ * Tours: orders a planned tour's stops room by room (closest room, then closest
+ * stop). Pure; used by `api/plan-tour/route.ts` (Plan my visit, docs/tour-navigation.md).
+ */
+
 import type { PolygonPoint2D } from '@pascal-app/core'
 import { roomAt, type Room } from '@/features/museums/lib/museum-rooms'
 

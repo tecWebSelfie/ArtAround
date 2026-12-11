@@ -1,3 +1,9 @@
+/**
+ * Mantine theme and design tokens (default primary scale, gradients, shared spacing
+ * constants like `BACK_ROW_GAP`, CSS variable resolver). Museum mode swaps the primary
+ * per museum (DESIGN.md, The Museum Primary Rule). Client-safe; imported by providers and pages.
+ */
+
 import { must } from '@/lib/must'
 import {
   createTheme,

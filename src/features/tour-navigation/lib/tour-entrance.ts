@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: which entrance marker a tour starts from (author's choice, else
+ * the entrance nearest the first stop). Pure, over already-read map data. Used by
+ * `use-tour-navigation.ts` and validated by the `Tours` collection (`startEntrance`).
+ */
+
 import type { PlacedObject } from '@/features/museums/lib/museum-rooms'
 import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
 import {

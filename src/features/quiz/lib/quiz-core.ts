@@ -1,3 +1,8 @@
+/**
+ * Quiz: pure quiz logic (opaque option keys, shuffle, grading, statistics) with
+ * the secret passed in. Never import it from app code: use `quiz.server.ts`, which
+ * binds the secret. Must never reveal which option is correct before an answer.
+ */
 import { createHmac, randomInt } from 'node:crypto'
 import type { QuizQuestion } from '@/payload-types'
 

@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: turns a navmesh route into human directions (rooms entered,
+ * doors crossed, turns), without AI. Pure data: `DirectionsBar`, the voice
+ * guidance and GPS progress (`use-route-guidance.ts`, `use-tour-navigation.ts`) read it.
+ */
+
 import type { PolygonPoint2D } from '@pascal-app/core'
 import { roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 

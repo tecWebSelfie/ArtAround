@@ -1,3 +1,8 @@
+/**
+ * Server-rendered page body of a subject (author, movement or event): details,
+ * works and tours linked to it. Rendered by `subject/[id]/page.tsx`
+ * (feature: Subjects, docs/subjects-and-wikidata.md).
+ */
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { LinkAnchor } from '@/components/mantine/LinkAnchor'
 import { SeeAllLink } from '@/components/mantine/SeeAllLink'

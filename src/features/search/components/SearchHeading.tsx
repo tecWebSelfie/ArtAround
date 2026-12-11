@@ -1,3 +1,7 @@
+/**
+ * Search: title, result count and scope chips of the plain search pages
+ * (`/search/{tours,contents,objects}`); picker modes use their own headings.
+ */
 import { BackButton } from '@/features/shell/components/BackButton'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'

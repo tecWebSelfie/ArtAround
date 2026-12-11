@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: which works are "near" the visitor, with hysteresis (enter at
+ * 3 m / 30 degrees, leave at 4.5 m / 45) over `work-in-front.ts`. Used by
+ * `NavigationProximity.tsx`.
+ */
+
 import type { PolygonPoint2D } from '@pascal-app/core'
 import { MAX_CANDIDATES, workInFront, type PlacedWork } from './work-in-front'
 

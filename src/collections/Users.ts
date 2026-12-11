@@ -1,3 +1,10 @@
+/**
+ * Payload collections `users` (the auth collection), `user-museum-memberships` (a
+ * user's one role per museum) and `usersPropics`. Holds sign-up hardening and session
+ * invalidation on password change. Features: Auth, Profile, Permissions
+ * (docs/permissions-and-editing.md).
+ */
+
 import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   anyone,

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shared UI: the 3D viewer (React Three Fiber + drei) for an object's GLB model.
+ * Must only be imported lazily, by `DetailCover` via `React.lazy`, so three.js
+ * stays out of the initial bundle. Feature: Object 3D models.
+ */
+
 import '@/lib/gltf-decoder'
 
 import { Center as MantineCenter, Loader, Text } from '@mantine/core'

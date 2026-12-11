@@ -1,3 +1,8 @@
+/**
+ * Search: full rebuild of the Typesense index from Payload. Run by
+ * `src/scripts/search-reindex.ts` / `pnpm search:reindex` (outside Next, and
+ * bundled for the standalone boot), so it must not depend on Next. Guide: docs/search.md.
+ */
 import type { Payload } from 'payload'
 import { searchCollection } from './client'
 import { buildSearchDocument, isUnlistedInSearch } from './documents'

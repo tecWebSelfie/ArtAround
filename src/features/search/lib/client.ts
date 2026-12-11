@@ -1,3 +1,8 @@
+/**
+ * Search: the one Typesense client (server side only; the browser never holds a
+ * key). Not marked `server-only` because the reindex script and Payload hooks
+ * run outside Next's React tree. Guide: docs/search.md.
+ */
 import { Client } from 'typesense'
 
 /**

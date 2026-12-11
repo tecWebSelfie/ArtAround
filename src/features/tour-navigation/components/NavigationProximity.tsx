@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Turns sensor/GPS nearness into suggestions (`NearbyWorksNotice`) without ever
+ * changing the position or the URL. Rendered by `TourNavigation`
+ * (feature: Tour navigation).
+ */
+
 import { useMemo, useState } from 'react'
 import type { PolygonPoint2D } from '@pascal-app/core'
 import { roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'

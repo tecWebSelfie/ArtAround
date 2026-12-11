@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: decides whether a museum or content page may offer the
+ * "Explore the map" / "Find it on the map" CTA, returning a link or `null`.
+ * Server-only; called by the museum details and content overview pages.
+ */
+
 import 'server-only'
 
 import config from '@/payload.config'

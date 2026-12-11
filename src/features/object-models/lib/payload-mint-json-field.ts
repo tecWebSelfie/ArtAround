@@ -1,3 +1,8 @@
+/**
+ * Object 3D models: turns a generated Mint Zod schema into a Payload JSON field
+ * (typed via JSON schema), so jobs/tasks store Mint bodies without a second copy
+ * of the schema. Used by the Mint workflows and tasks in `src/jobs/` and `src/tasks/`.
+ */
 import type { JSONField } from 'payload'
 import * as z from 'zod'
 

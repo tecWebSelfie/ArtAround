@@ -1,3 +1,10 @@
+/**
+ * Tour navigation: turns the visitor's `at` / `to` / `service` / `exit` targets
+ * into navmesh positions from the live Pascal scene (works, services, entrance
+ * and exit markers). Client-only: needs the scene mounted by `MuseumMap.tsx`.
+ * See docs/tour-navigation.md.
+ */
+
 import {
   collectMuseumMarkers,
   placedEntrances,

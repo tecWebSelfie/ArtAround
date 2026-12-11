@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Shared UI: the "See all" pill at the end of a section heading, used by the
+ * navigator rails and carousels (`features/navigator`) and detail pages.
+ */
+
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { ChevronRight } from 'lucide-react'
 import type { Route } from 'next'

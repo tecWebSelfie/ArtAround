@@ -1,5 +1,12 @@
 'use server'
 
+/**
+ * Server Actions of the object form's "Link a known work" field
+ * (`WikidataMatchField`): Wikidata lookup/preview for signed-in users. Separate
+ * module so Storybook can swap it (`__mocks__/actions.ts`); see
+ * docs/subjects-and-wikidata.md.
+ */
+
 import { getSession } from '@/features/auth/lib/session'
 import { searchWikidata, type WikidataSearchResult } from '@/features/subjects/lib/wikidata'
 import {

@@ -1,3 +1,9 @@
+/**
+ * Payload collection `purchases`: durable receipt of a paid Stripe Checkout session.
+ * Written only by server code (webhook, success-page reconciliation) via the Local
+ * API; users read their own. Feature: Checkout (`features/checkout`).
+ */
+
 import type { Access, CollectionConfig, PayloadRequest, Where } from 'payload'
 
 import type { User } from '@/payload-types'

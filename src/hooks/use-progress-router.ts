@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * App shell: `useRouter()` variant whose push/replace drive the global navigation bar
+ * (`lib/navigation-progress.ts`). Client hook for code-triggered page changes only.
+ */
+
 import { useRouter } from 'next/navigation'
 import { useMemo, useTransition } from 'react'
 import { useNavigationPending } from '@/lib/navigation-progress'

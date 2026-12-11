@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Tour form: first item of the stops timeline where the author picks the
+ * entrance the tour starts from. Used by `TourForm` and `TourStopsEditor`;
+ * entrances come from the museum map (docs/tour-navigation.md).
+ */
+
 import { Select, Text, TimelineItem, type TimelineItemProps } from '@mantine/core'
 import { DoorOpen } from 'lucide-react'
 import { useId } from 'react'

@@ -1,3 +1,10 @@
+/**
+ * Payload collections `objects` (works on exhibit), `objectsThumbnails` and
+ * `objectsModels` (3D models). Carries the 3D-model generation endpoints
+ * (`src/endpoints/objectModelGeneration.ts`), Wikidata links to subjects and the
+ * museum-map cleanup when a work is deleted. Feature: Objects / Object 3D models.
+ */
+
 import {
   anyMuseumStaff,
   anyone,

@@ -1,3 +1,8 @@
+/**
+ * Checkout: price formatting and the "locked" rule (paid and body withheld by
+ * field access). Pure helpers shared by server and client; prices are integer euro cents.
+ */
+
 import type { Content } from '@/payload-types'
 
 /**

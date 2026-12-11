@@ -1,3 +1,9 @@
+/**
+ * `GET /api/qr-sheet`: printable QR codes (PDF/SVG/PNG) of a tour, object, content
+ * or museum, for that museum's staff only. Feature: QR, linked by `ShareButton`
+ * and the museum/my-museums pages. Printed URLs are built only here.
+ */
+
 import i18nConfig from '@/../i18n.config'
 import { getT } from '@/i18n.server'
 import { asId } from '@/access/museumRoles'

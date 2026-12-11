@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Progress bar of a tour: Start, the ordered stops, then Quiz or End. Rendered
+ * by `NavigationHeader` (feature: Tour navigation, docs/tour-quiz.md).
+ */
+
 import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { Tour } from '@/payload-types'
 import { Scroller, Stepper, StepperStep } from '@mantine/core'

@@ -1,3 +1,9 @@
+/**
+ * Tours: the author's logistic notes (practical info and per-stop directions, keyed
+ * by content id so reordering keeps them). Used by the tour editor/page and shown by
+ * navigation next to the computed route.
+ */
+
 import type { Tour } from '@/payload-types'
 
 /**

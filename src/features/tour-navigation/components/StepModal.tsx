@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Modal of a tour step: the next ordered content, confirmed to advance (or to
+ * the quiz after the last stop). Used by the tour `@modal/open` route page
+ * (feature: Tour navigation, docs/tour-quiz.md).
+ */
+
 import type { ReactNode } from 'react'
 
 import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'

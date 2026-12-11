@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Sources of GPS fixes (device or simulated) behind one `GpsFix` type. Used by
+ * `GuidanceSettings`, `NavigationControls` and `use-tour-navigation`; the
+ * simulator exists only when NEXT_PUBLIC_GPS_SIMULATOR=true.
+ */
+
 import { MAX_ACCURACY_METRES, moveFix, type GpsFix } from '@/features/tour-navigation/lib/gps'
 import { useCallback, useEffect, useState } from 'react'
 

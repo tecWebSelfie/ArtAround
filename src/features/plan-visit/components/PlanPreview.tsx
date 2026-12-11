@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Plan visit: the planned tour shown before it starts (stops, time, answers the
+ * start will honour, start alone or as a group). Rendered by `PlanVisitPage`
+ * when `?tour=` is set. Guide: docs/planned-visits.md.
+ */
+
 import type { PlannedTour } from '@/features/plan-visit/lib/tour-plan'
 import { BackToNavigator } from '@/features/shell/components/BackToNavigator'
 import { ReadingProfile } from '@/features/group-tours/components/ReadingProfile'

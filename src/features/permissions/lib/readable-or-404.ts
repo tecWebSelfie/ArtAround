@@ -1,3 +1,9 @@
+/**
+ * Permissions: `readableOr404`, the 404 guard called from the layouts of detail
+ * pages that have a `loading.tsx` (object, content, tour, museum), so a missing
+ * or private id answers 404 before streaming starts. Must run in a layout, not
+ * the page itself. Guide: docs/permissions-and-editing.md.
+ */
 import { notFound } from 'next/navigation'
 import { NotFound } from 'payload'
 import { cache } from 'react'

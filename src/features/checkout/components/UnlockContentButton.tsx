@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Checkout: the paid-orange purchase button for one content. Rendered by
+ * `ContentUnlock`.
+ */
+
 import { Button, Stack, Text } from '@mantine/core'
 import { ShoppingBag } from 'lucide-react'
 import { useParams } from 'next/navigation'

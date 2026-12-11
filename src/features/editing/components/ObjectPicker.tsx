@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Searchable pickers for the document a new content is about: `ObjectPicker`
+ * (optionally limited to one museum's objects) and `SubjectPicker`, both thin
+ * wrappers over `NamePicker` (server-side `name` search through the Payload
+ * SDK). Used by `ContentForm` (`/content/new`).
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import { Select } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'

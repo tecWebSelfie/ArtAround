@@ -1,3 +1,9 @@
+/**
+ * `POST /api/rooms/token`: LiveKit token for a group room (host via `X-Host-Key`,
+ * guest via a hashed `X-Guest-Id`) and sets the group cookie. Feature: Group
+ * tours (docs/group-tours.md), used by `GroupConnection` as a `TokenSource`.
+ */
+
 import { GroupName, HOST_IDENTITY, ROOM_CODE_PATTERN } from '@/features/group-tours/lib/group'
 import { findGroupRoom, groupToken, isHostKey } from '@/features/group-tours/lib/group-room'
 import { allowRequest } from '@/lib/rate-limit'

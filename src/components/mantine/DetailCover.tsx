@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shared UI: the cover card at the top of object, content, tour and museum pages,
+ * with the photo lightbox and the lazy 3D model toggle. Loads `ModelViewer`
+ * and the lightbox lazily so three.js never ships with the page.
+ */
+
 import { pictureFocus, pictureSrc, usablePictures, type Picture } from '@/lib/picture'
 import { COVER_HEIGHT } from './detail-cover-height'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'

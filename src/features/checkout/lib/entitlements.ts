@@ -1,3 +1,9 @@
+/**
+ * Checkout: "did this user pay for this document?" over the `purchases` collection,
+ * memoized per request. Behind `src/access/entitlements.ts` (paid-body access), the
+ * success page, `/api/checkout` and `/api/purchases`. Keep `PURCHASABLE_COLLECTIONS` in sync.
+ */
+
 import type { Payload, PayloadRequest, Where } from 'payload'
 
 import { PURCHASABLE_COLLECTIONS, PURCHASES_COLLECTION_SLUG } from '@/collections/Purchases'

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Floating controls over the map: 3D/2D switch, service shortcuts, GPS notices,
+ * simulator stick and the bottom action bar. Rendered by `TourNavigation`
+ * (feature: Tour navigation).
+ */
+
 import type { Museum } from '@/payload-types'
 import {
   ActionIcon,

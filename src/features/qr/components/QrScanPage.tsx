@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * QR: client page of `/scan` (and the museum navigation `scan` routes): opens
+ * the camera scanner and routes a scanned app URL to its page or map modal.
+ * Scanner itself is `Scanner.tsx`; navigation URL rules in `features/tour-navigation`.
+ */
+
 import i18nConfig from '@/../i18n.config'
 import { QrScanner } from '@/features/qr/components/Scanner'
 import { CloseButton, Stack } from '@mantine/core'

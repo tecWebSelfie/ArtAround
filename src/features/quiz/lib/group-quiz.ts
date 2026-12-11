@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Quiz: guest side of a group quiz (`useGroupQuizGuest`): publishes progress and
+ * result token to the host through LiveKit attributes. Client only; the host side
+ * is `components/GroupQuizBoard.tsx`. Attribute names live in `features/group-tours/lib/group.ts`.
+ */
+
 import { useGroup, useGroupSettings } from '@/features/group-tours/components/GroupProvider'
 import { isQuizHandedIn } from '@/features/group-tours/lib/group'
 import { useCallback, useEffect, useRef, useState } from 'react'

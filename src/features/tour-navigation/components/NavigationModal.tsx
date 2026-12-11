@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Modal shell for details opened over the map (work, content, step): centered
+ * below md, docked side panel from md. Used by the navigation `@modal` route
+ * pages under `museum/[id]/navigation/**` (feature: Tour navigation).
+ */
+
 import { useGroupSettings, useIsGroupGuest } from '@/features/group-tours/components/GroupProvider'
 import { useGroupExit } from '@/features/group-tours/hooks/use-group-exit'
 import { Button, Divider, Group, Modal, Text, useMatches } from '@mantine/core'

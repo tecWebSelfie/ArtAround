@@ -1,3 +1,10 @@
+/**
+ * Repairs legacy maps whose markers sit at the scene root (Pascal's `setScene`
+ * drops those). Applied on load by `features/map/lib/loadable-map.ts`, by the
+ * editor/floorplan, and on both sides of the curator permission diff
+ * (`map-editor/lib/map-permissions.ts`). Pure, no React.
+ */
+
 import { EXIT_ENTRANCE_NODE_TYPE } from './exit-entrance-node'
 import { SERVICE_NODE_TYPE } from './service-node'
 

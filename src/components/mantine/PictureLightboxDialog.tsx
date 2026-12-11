@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * The `@mantine/lightbox` body of `PictureLightbox`. Keep it separate: only
+ * `PictureLightbox` imports it, via `lazy`, so the lightbox code loads on first
+ * open.
+ */
+
 import { pictureSrc, type Picture } from '@/lib/picture'
 import { Lightbox } from '@mantine/lightbox'
 import { useTranslation } from 'react-i18next'

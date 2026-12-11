@@ -1,3 +1,10 @@
+/**
+ * `GET /api/navigator-search`: the home (navigator) search, tours / contents /
+ * museums (or the museum's own scope in museum mode), read from Typesense and
+ * hydrated with the visitor's locale. Feature: Search (docs/search.md), called by
+ * `NavigatorSearch` and `ArtAroundGlobalSearch`.
+ */
+
 import config from '@/payload.config'
 import { isMuseumPoint, type MuseumPoint } from '@/features/museums/lib/museum-location'
 import { museumAccent } from '@/features/museums/lib/museum-color'

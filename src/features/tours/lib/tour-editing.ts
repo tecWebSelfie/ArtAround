@@ -1,3 +1,9 @@
+/**
+ * Tours: server reads for the tour editor and picker (candidate contents of a
+ * museum, unavailable stops, placed entrances, existing visit copy). Server-only;
+ * used by `tour/new`, `tour/[id]/edit`, the contents picker and `search/lib/picker-reads.ts`.
+ */
+
 import 'server-only'
 
 import { notFound } from 'next/navigation'

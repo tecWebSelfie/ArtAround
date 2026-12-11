@@ -1,3 +1,8 @@
+/**
+ * Search: removable chips for the URL scopes (`?at=`, `?author=`, `?subject=`)
+ * of a search page; each is a plain link, so it works without JavaScript.
+ * Scopes are defined in `lib/search-scope.ts`.
+ */
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { getT } from '@/i18n.server'
 import type { SearchScope } from '@/features/search/lib/search-scope'

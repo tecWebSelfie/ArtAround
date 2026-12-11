@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Hook giving entrances the names people read ("Entrance 2" when nameless).
+ * Shared by tour navigation (where-are-you, progress) and the tour editor's
+ * `StartEntranceItem`, so the three agree on the labels.
+ */
+
 import {
   placedEntrances,
   type ExitEntranceMarker,

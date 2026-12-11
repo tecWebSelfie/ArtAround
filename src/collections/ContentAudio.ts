@@ -1,3 +1,9 @@
+/**
+ * Payload collection `contentAudio`: cached read-aloud MP3 per content, locale and
+ * version. Super-admin only; written by the `generateContentAudio` task and served
+ * to visitors only through `/api/content-audio/[id]`. Feature: Contents.
+ */
+
 import { isSuperAdmin, superAdminOnly } from '@/access/museumRoles'
 import type { CollectionConfig } from 'payload'
 

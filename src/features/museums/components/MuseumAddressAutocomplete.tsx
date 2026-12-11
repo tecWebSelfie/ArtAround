@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Museum form: address search field (Photon geocoder) that proposes places and
+ * hands the chosen one back, so the museum gets coordinates, not only text.
+ * Used by `MuseumMetadataForm`; see docs/museum-location.md.
+ */
+
 import { isMuseumPoint } from '@/features/museums/lib/museum-location'
 import { usePhotonAutocomplete, type MapPlace } from '@asammad48/react-map-place'
 import {

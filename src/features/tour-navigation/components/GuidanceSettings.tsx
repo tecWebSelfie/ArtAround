@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * The visitor's guidance choices (assistant, voice, nearby hints, GPS, map view), stored per
+ * device in localStorage and exposed through `useGuidanceSettings`. Used by
+ * `NavigationControls` and `use-tour-navigation` (feature: Tour navigation).
+ */
+
 import { DockButton } from './DockButton'
 import { Button, Popover, SegmentedControl, Stack, Switch, Text } from '@mantine/core'
 import { useLocalStorage } from '@mantine/hooks'

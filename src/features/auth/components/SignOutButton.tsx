@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Auth: sign-out button of the profile page (`user/[id]/page.tsx`). Goes through
+ * `AuthProvider` so the client session mirror clears with the cookie.
+ */
+
 import { Button } from '@mantine/core'
 import { LogOut } from 'lucide-react'
 import type { Route } from 'next'

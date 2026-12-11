@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Tours: the tour editor form (title, description, ordered stops, start entrance,
+ * quiz) behind `/tour/new` and `/tour/[id]/edit`. Client component; saves through
+ * `lib/save-tour.ts`. Its data comes from `lib/tour-editing.ts`; import URL builders
+ * from `tour-routes`, never `tour-navigation`, to keep Pascal out of the editor.
+ */
+
 import { ADD_PARAM, DRAFT_PARAM } from '@/features/tours/lib/tour-picker'
 // Not `tour-navigation`: that one pulls Pascal's map code into the editor.
 import { tourStartPath } from '@/features/tour-navigation/lib/tour-routes'

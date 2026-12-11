@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Glue between the map route, directions and GPS: pinned position + GPS offset
+ * -> live position -> current step (see `lib/gps.ts`, `lib/live-route.ts`).
+ * Used by `use-tour-navigation`.
+ */
+
 import {
   distanceAlongPath,
   estimatePlanPoint,

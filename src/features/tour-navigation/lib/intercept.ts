@@ -1,3 +1,9 @@
+/**
+ * Server-only helper of the intercepting `@modal` routes: decides which map
+ * (free or tour) a canonical work/content URL opens over. Used by the
+ * `(...)[lng]/object|content` and `@object` route pages (feature: Tour
+ * navigation; one interceptor per canonical route).
+ */
 import 'server-only'
 import { headers } from 'next/headers'
 import type { Route } from 'next'

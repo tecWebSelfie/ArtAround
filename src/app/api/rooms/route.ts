@@ -1,3 +1,9 @@
+/**
+ * `POST /api/rooms`: opens a LiveKit group room for a tour and returns its code
+ * and host key. Feature: Group tours (docs/group-tours.md), called by
+ * `StartGroupButton`.
+ */
+
 import config from '@/payload.config'
 import { GroupName, GroupRoomName } from '@/features/group-tours/lib/group'
 import { createGroupRoom, GroupNameTaken } from '@/features/group-tours/lib/group-room'

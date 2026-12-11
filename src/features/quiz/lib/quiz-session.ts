@@ -1,3 +1,7 @@
+/**
+ * Quiz: browser store (sessionStorage) of an in-progress quiz per tour, so a
+ * reload or language switch resumes it. Used by `TourQuiz` and `QuizParts`.
+ */
 import { createSessionStore } from '@/lib/session-store'
 
 /**

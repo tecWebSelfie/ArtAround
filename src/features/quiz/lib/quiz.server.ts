@@ -1,3 +1,8 @@
+/**
+ * Quiz: server-only reads of a tour's quiz (localized questions, statistics) and
+ * secret-bound wrappers of `quiz-core`. `server-only` keeps answers and the HMAC
+ * secret out of client bundles. Used by the quiz pages and `actions.ts`.
+ */
 import 'server-only'
 
 import config from '@/payload.config'

@@ -1,3 +1,9 @@
+/**
+ * Tours: client-side write of the tour form through the Payload SDK (cover and quiz
+ * questions first, then the tour; rolls back created questions on failure).
+ * Called by `TourForm.tsx`.
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import {
   saveCover,

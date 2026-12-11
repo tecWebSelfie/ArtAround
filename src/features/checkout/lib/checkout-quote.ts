@@ -1,3 +1,9 @@
+/**
+ * Checkout, server-only: prices a content or tour for the signed-in visitor and lists
+ * the contents it unlocks. Used by `POST /api/checkout` and the sandbox shop page,
+ * so the charged amount always matches what the page showed.
+ */
+
 import 'server-only'
 
 import type { Payload } from 'payload'

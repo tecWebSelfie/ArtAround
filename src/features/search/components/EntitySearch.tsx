@@ -1,3 +1,7 @@
+/**
+ * Search: the GET search form of the `/search/{tours,objects,contents}` pages;
+ * the query lives in the URL so it works without JavaScript.
+ */
 import { Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { LinkButton } from '@/components/mantine/LinkButton'

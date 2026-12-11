@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Museum page, director only: in-place form for name, descriptions, address and
+ * location (one draft committed by Save). Rendered by `MuseumPageParts` inside
+ * the editable Info section; docs/museum-location.md.
+ */
+
 import { MuseumAddressAutocomplete } from '@/features/museums/components/MuseumAddressAutocomplete'
 import { MuseumLocationMap } from '@/features/museums/components/MuseumLocationMap'
 import {

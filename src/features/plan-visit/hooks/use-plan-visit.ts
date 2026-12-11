@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Plan visit: state and actions of `PlanVisitPage` (answers kept in
+ * sessionStorage, dictation, submit to `/api/plan-tour`, preview as `?tour=`).
+ * Guide: docs/planned-visits.md.
+ */
+
 import { type PlannedTour, type PlanRequest } from '@/features/plan-visit/lib/tour-plan'
 import { tourNavigationPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { readerFor, setReadingProfile } from '@/features/plan-visit/lib/reading-profile'

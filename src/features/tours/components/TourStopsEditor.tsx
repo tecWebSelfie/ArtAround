@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Tours: the sortable stops timeline of the tour editor (dnd-kit drag, up/down
+ * buttons, per-stop directions, add-stop pickers). Rendered only by `TourForm.tsx`.
+ */
+
 import { formatPrice } from '@/features/checkout/lib/price'
 import { newStopHref, tourPickerHref } from '@/features/tours/lib/tour-picker'
 import type { TourCandidate, TourValues } from '@/features/tours/lib/tour-form-values'

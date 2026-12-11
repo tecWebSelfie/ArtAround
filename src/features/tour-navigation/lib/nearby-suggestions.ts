@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: "nearby" content suggestions, by room rather than radius.
+ * Pure rule used by `hooks/use-nearby-suggestions.tsx` (paid contents included,
+ * flagged `locked`).
+ */
+
 import type { PolygonPoint2D } from '@pascal-app/core'
 import { roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import type { NavigationCatalogContent, NavigationCatalogObject } from './tour-navigation'

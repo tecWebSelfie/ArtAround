@@ -1,3 +1,9 @@
+/**
+ * `POST /api/assistant`: one voice turn of the navigation assistant (speech ->
+ * transcript -> reply + command id). Feature: Voice assistant, called by
+ * `features/assistant/hooks/use-voice-assistant.ts`. See docs/tour-navigation.md.
+ */
+
 import { allowRequest } from '@/lib/rate-limit'
 import { matchControlledCommand } from '@/features/assistant/lib/voice-vocabulary'
 import { parseJson } from '@/lib/parse-json'

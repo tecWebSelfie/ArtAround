@@ -1,3 +1,8 @@
+/**
+ * Tours: types shared by the tour form, its stops editor and `save-tour.ts`
+ * (`TourCandidate`, `TourValues`). Types only.
+ */
+
 import type { QuizDraft } from '@/features/quiz/components/QuizEditor'
 
 /** Content a tour may include (see `getTourEditorData`). */

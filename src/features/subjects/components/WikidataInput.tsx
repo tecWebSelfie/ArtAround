@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Autocomplete that picks a work's Wikidata id in the object form
+ * (`ObjectMetadataForm`); searches through the `searchWikidataAction` server
+ * action (feature: Subjects and Wikidata, docs/subjects-and-wikidata.md).
+ */
+
 import { Anchor, Autocomplete, type AutocompleteProps } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'

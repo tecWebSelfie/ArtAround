@@ -1,3 +1,10 @@
+/**
+ * Browser Payload SDK instance (REST under `NEXT_PUBLIC_PAYLOAD_URL`, cookies sent)
+ * used by client forms to write documents, plus the typed client for the
+ * `/api/{slug}/:id/localized` read (docs/ai-translation.md). Auth calls use
+ * `lib/auth-client.ts` instead (relative base URL).
+ */
+
 import type { LocalizedDoc, LocalizedSlug } from '@/features/translation/lib/localized'
 import type { Config } from '@/payload-types'
 import { PayloadSDK } from '@payloadcms/sdk'

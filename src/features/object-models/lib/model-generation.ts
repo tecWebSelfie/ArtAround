@@ -1,3 +1,8 @@
+/**
+ * Object 3D models: constants and schemas shared by browser, endpoints, jobs and
+ * tasks: the generation command envelope, Mint preset, workflow slugs, the Mint
+ * prompt preamble and the one out-of-credits error text. Keep it free of server-only imports.
+ */
 import { z } from 'zod'
 import {
   zGenerateModelBody,

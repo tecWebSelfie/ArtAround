@@ -1,3 +1,10 @@
+/**
+ * `POST /api/plan-tour`: "Plan my visit", the model picks contents from the
+ * museum's free catalog and the result is saved as a normal generated tour.
+ * Feature: Planned visit (docs/planned-visits.md), called by
+ * `features/plan-visit/hooks/use-plan-visit.ts`.
+ */
+
 import { toMinutes } from '@/lib/duration'
 import config from '@/payload.config'
 import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'

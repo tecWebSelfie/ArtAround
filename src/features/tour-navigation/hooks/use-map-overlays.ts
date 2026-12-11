@@ -1,3 +1,7 @@
+/**
+ * Collects the refs of UI laid over the map so the camera keeps the journey
+ * clear of it. Used by `TourNavigation` (feature: Tour navigation).
+ */
 import { useMergedRef } from '@mantine/hooks'
 import { useMemo, useRef } from 'react'
 import { useMeasuredBars } from './use-tour-navigation'

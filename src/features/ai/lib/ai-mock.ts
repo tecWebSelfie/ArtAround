@@ -1,3 +1,10 @@
+/**
+ * Deterministic fake AI models for `AI_MOCK=true` (CI, e2e). Loaded only by dynamic
+ * import from `ai-models.ts`, so `ai/test` never reaches a real server. Footgun: it
+ * reads the `id: label` lines of the assistant and plan-tour prompts, so keep that
+ * prompt shape or the e2e answers stop matching.
+ */
+
 import { simulateReadableStream } from 'ai'
 import { MockLanguageModelV4, MockSpeechModelV4, MockTranscriptionModelV4 } from 'ai/test'
 import { silentMp3 } from '@/features/contents/lib/content-audio'

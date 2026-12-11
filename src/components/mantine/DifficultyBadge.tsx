@@ -1,3 +1,9 @@
+/**
+ * Shared UI: easy/medium/hard chip used by cards, search results and link rows.
+ * `DIFFICULTY_LABEL_KEY` holds the English label keys (also read by `LinkRow`
+ * and the Storybook stories).
+ */
+
 import { type Difficulty } from '@/payload-types'
 import { Badge, type BadgeProps } from '@mantine/core'
 import { Flame, Gauge, Leaf } from 'lucide-react'

@@ -1,3 +1,9 @@
+/**
+ * AI translation: wrapper over the pinned `@focus-reactive/payload-plugin-translator`
+ * that mounts the `/:id/localized` read endpoint on the registered collections.
+ * Only collections listed in `payload.config.ts` are translated. See docs/ai-translation.md.
+ */
+
 import type { CollectionConfig, CollectionSlug, Config, Endpoint, PayloadHandler } from 'payload'
 import { TEXT_MODEL } from '@/features/ai/lib/ai-models'
 import OpenAI from 'openai'

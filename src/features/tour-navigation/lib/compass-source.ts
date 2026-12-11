@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Device compass: converts orientation sensor events to a heading from north
+ * and subscribes to them. Used by `GuidanceSettings`, `NavigationControls` and
+ * `use-tour-navigation`.
+ */
+
 import {
   angleBetween,
   bearing,

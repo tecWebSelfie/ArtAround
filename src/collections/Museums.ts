@@ -1,3 +1,10 @@
+/**
+ * Payload collections `museums`, `museumThumbnails` and `museumMaps`. A museum holds
+ * its Pascal map, staff, opening hours and location; hooks keep its objects index,
+ * palette, tours' visitable stops and search rows in step with map saves. Feature:
+ * Museums / Museum map editor; see docs/permissions-and-editing.md and docs/museum-location.md.
+ */
+
 import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   APIError,

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Search combobox of the navigator home: queries `/api/navigator-search` (home
+ * scope, see docs/search.md) and opens the chosen result's page.
+ */
+
 import {
   ArtAroundGlobalSearch,
   type AutoCompleteItem,

@@ -1,3 +1,9 @@
+/**
+ * Tours: `findListedTours`, the one way to read a list of tours. It always applies
+ * the list rule (`LISTED_TOURS`, no personal tours/visit copies) and the visitor's
+ * read permissions. Server-only; used by object, content and navigator reads.
+ */
+
 import 'server-only'
 
 import { asViewer } from '@/features/auth/lib/session'

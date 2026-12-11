@@ -1,3 +1,8 @@
+/**
+ * Pieces split out of `MuseumPage.tsx`: the staff's edit actions and the Info
+ * tab (editable metadata, appearance, opening hours).
+ */
+
 import { EditableSection } from '@/features/editing/components/EditableSection'
 import { MuseumAppearanceForm } from '@/features/museums/components/MuseumAppearanceForm'
 import { MuseumMetadataForm } from '@/features/museums/components/MuseumMetadataForm'

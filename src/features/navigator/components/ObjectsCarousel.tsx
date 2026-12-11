@@ -1,3 +1,8 @@
+/**
+ * Server component: swipeable row of a museum's objects (`CoverCard` slides).
+ * Used by `MuseumPage`; the contents counterpart is `ContentsCarousel`.
+ */
+
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'

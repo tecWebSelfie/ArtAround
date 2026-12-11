@@ -1,3 +1,8 @@
+/**
+ * Search: the single read path over the Typesense collection (`searchItems`),
+ * with one ranking rule for every search bar. No Payload fallback on purpose: a
+ * failure is thrown so each caller shows its own error. Guide: docs/search.md.
+ */
 import type { OperationMode } from 'typesense/lib/Typesense/Documents'
 import { SEARCH_COLLECTION_NAME, isSemanticSearchEnabled, typesense } from './client'
 import { SEARCH_EMBEDDING_FIELD, ensureSearchCollection } from './schema'

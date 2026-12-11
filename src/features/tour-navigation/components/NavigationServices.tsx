@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Rail of service shortcuts (toilets, food, nearest exit, wheelchair route) on
+ * the map's top row. Rendered by `NavigationControls` (feature: Tour navigation).
+ */
+
 import { Button, Popover } from '@mantine/core'
 import { MapPin, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'

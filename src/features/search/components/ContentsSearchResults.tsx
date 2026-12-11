@@ -1,3 +1,7 @@
+/**
+ * Search: result cards of `/search/contents`, with the tour-picker actions
+ * ("Add to tour") when opened from the tour editor. Server component.
+ */
 import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'
 import { backToTourHref, type TourPicker } from '@/features/tours/lib/tour-picker'

@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Quiz: drawer to re-read a content from the quiz or its results without
+ * leaving the page. Opened by `TourQuiz` and `QuizResult`.
+ */
+
 import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
 import type { Content } from '@/payload-types'
 import { getLocalizedDoc } from '@/payload-sdk'

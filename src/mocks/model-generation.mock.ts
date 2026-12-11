@@ -1,3 +1,9 @@
+/**
+ * Storybook fixtures: object model jobs per phase and MSW handlers that fake the
+ * model generation API (preview, finalize, flat artwork, out of credits).
+ * Used by the map editor and object model stories.
+ */
+
 import {
   MINT_OUT_OF_CREDITS,
   type ObjectModelJob,

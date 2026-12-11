@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Search: the "clear" X for search fields. Shared by the navigator, marketplace,
+ * map Spotlight and museum switch, so every search clears the same way.
+ */
+
 import { CloseButton } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 

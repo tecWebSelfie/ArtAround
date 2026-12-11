@@ -1,3 +1,8 @@
+/**
+ * Server-rendered start page of a tour (start alone, lead a group, join with a
+ * code), shown before the persistent map session starts. Rendered by
+ * `museum/[id]/navigation/tour/[tourId]/page.tsx` (feature: Tour navigation).
+ */
 import type { Route } from 'next'
 import { BackButton } from '@/features/shell/components/BackButton'
 import { getT } from '@/i18n.server'

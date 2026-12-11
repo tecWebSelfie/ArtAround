@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Shared UI: lazy wrapper of the picture lightbox, controlled by one `index`
+ * (null = closed). Used by `DetailCover` and `PictureGrid`; the real viewer is
+ * `PictureLightboxDialog`, loaded on first open.
+ */
+
 import type { Picture } from '@/lib/picture'
 import { lazy, Suspense } from 'react'
 

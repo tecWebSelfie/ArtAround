@@ -1,3 +1,9 @@
+/**
+ * Pure geography helpers for museums: the `MuseumPoint` type (longitude first,
+ * like Payload), distance for "Museums near you", address formatting and
+ * validation of manual coordinates. No server or browser dependencies.
+ */
+
 import type { MapPlace } from '@asammad48/react-map-place'
 import { EARTH_RADIUS_METRES } from '@/features/tour-navigation/lib/gps'
 import type { Museum } from '@/payload-types'

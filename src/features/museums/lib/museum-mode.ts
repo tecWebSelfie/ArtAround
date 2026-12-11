@@ -1,3 +1,9 @@
+/**
+ * Server-only: reads the museum-mode cookie and derives what the locked museum
+ * shows (`museumScope`) and the search filter (`museumSearchMuseumId`). Called by
+ * server pages and API routes; client code gets the result as props.
+ */
+
 import 'server-only'
 
 import config from '@/payload.config'

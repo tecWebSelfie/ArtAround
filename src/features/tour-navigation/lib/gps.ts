@@ -1,3 +1,7 @@
+/**
+ * Pure GPS maths: offset since the confirmed position, estimate on the plan,
+ * progress along the route. Used by `use-route-guidance` and `gps-source`.
+ */
 import type { PolygonPoint2D } from '@pascal-app/core'
 
 /**

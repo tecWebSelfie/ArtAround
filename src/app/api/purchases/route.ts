@@ -1,3 +1,9 @@
+/**
+ * `GET /api/purchases`: the signed-in user's entitlements (anonymous gets an
+ * empty result). Feature: Checkout. No component in `src` calls it today; pages
+ * read entitlements server-side through `features/checkout/lib/entitlements.ts`.
+ */
+
 import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'

@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: server reads (cached per request) shared by the museum
+ * navigation route tree and the tour quiz, so both agree on a tour's visitable
+ * stops and the museum's Spotlight catalog. Server-only; see docs/tour-navigation.md.
+ */
+
 import 'server-only'
 
 import config from '@/payload.config'

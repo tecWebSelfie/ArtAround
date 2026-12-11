@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Museum page, director only: picks the museum's brand color and previews the
+ * derived theme before saving. The palette math (`lib/museum-palette.ts`) is
+ * loaded on demand; the server hook in `collections/Museums.ts` repeats the checks.
+ * Rendered by `MuseumPageParts`.
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import type { Museum } from '@/payload-types'
 import { HEX, PRIMARY_SHADE } from '@/features/museums/lib/museum-color'

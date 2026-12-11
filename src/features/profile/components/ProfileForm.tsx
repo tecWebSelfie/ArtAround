@@ -1,5 +1,10 @@
 'use client'
 
+/**
+ * Profile: edit form for the user's name and bio, shown to the profile's owner
+ * only. Rendered inside `UserPage` (`EditableSection`).
+ */
+
 import { payloadSdk } from '@/payload-sdk'
 import type { User } from '@/payload-types'
 import { Stack, TextInput, Textarea } from '@mantine/core'

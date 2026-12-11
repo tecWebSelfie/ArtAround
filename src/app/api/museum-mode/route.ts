@@ -1,3 +1,9 @@
+/**
+ * `POST/DELETE /api/museum-mode`: enters or leaves museum mode by setting or
+ * clearing the museum cookie. Feature: Museums, called by `MuseumSwitch`
+ * (`features/museums`).
+ */
+
 import config from '@/payload.config'
 import { MUSEUM_COOKIE_OPTIONS, MUSEUM_MODE_COOKIE } from '@/features/museums/lib/museum-cookie'
 import { NextResponse } from 'next/server'

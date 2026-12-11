@@ -1,3 +1,8 @@
+/**
+ * Profile: the public user page (identity, badges, bio, authored tours and
+ * contents, museum memberships), an async server component. Rendered by
+ * `user/[id]/page.tsx` and `my-museums/page.tsx`; editing is `ProfileForm`.
+ */
 import { BackButton } from '@/features/shell/components/BackButton'
 import { EditableSection } from '@/features/editing/components/EditableSection'
 import { ProfileForm } from '@/features/profile/components/ProfileForm'

@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Top-edge navigation progress bar, mounted once by the frontend layout
+ * (feature: app shell). Driven by `@/lib/navigation-progress` (started by
+ * `ProgressLink` / `useProgressRouter`) and finished on route changes here.
+ */
+
 import { NavigationProgress, useNprogress } from '@mantine/nprogress'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'

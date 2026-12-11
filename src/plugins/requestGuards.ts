@@ -1,3 +1,9 @@
+/**
+ * Hardening plugin: installs on every collection the guards against hostile REST input
+ * (object-only bodies, field value types, server-owned fields), so a new collection
+ * can't forget them. Registered last in `payload.config.ts`.
+ */
+
 import { APIError, type CollectionBeforeOperationHook, type Config } from 'payload'
 
 import { isSuperAdmin } from '@/access/museumRoles'

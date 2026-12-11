@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Desktop top bar of the frontend layout (`src/app/[lng]/(frontend)/layout.tsx`):
+ * brand, navigation entries, museum switch, language switcher and account.
+ * The phone counterpart is `NavBar`; both share `lib/nav-shared`.
+ */
+
 import { LanguageSwitcher } from '@/features/shell/components/LanguageSwitcher'
 import { MuseumSwitch, type MuseumOption } from '@/features/museums/components/MuseumSwitch'
 import { Anchor, Avatar, Box, Button, Group, Text } from '@mantine/core'

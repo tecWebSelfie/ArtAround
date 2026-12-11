@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Auth: client mirror of Payload's httpOnly session (`/api/users/me`), exposing
+ * `useAuth()` to the navbar and forms. Mounted once in `src/app/[lng]/(frontend)/layout.tsx`;
+ * the real session stays in the cookie.
+ */
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 import {

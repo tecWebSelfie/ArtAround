@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Language picker (all supported languages, searchable) of the app shell.
+ * Shown by `SiteHeader`, the `(tabs)` layout, `BackButton` and the navigation
+ * map's `NavigationHeader`; switching rewrites the `[lng]` URL segment.
+ */
+
 import { Badge, Combobox, Group, Text, UnstyledButton, useCombobox } from '@mantine/core'
 import IsoCodes from 'iso-639-1'
 import { Languages, Search } from 'lucide-react'

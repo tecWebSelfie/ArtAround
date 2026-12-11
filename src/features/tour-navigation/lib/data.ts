@@ -1,3 +1,9 @@
+/**
+ * Server reads of the museum navigation tree (free navigation and tours),
+ * cached per request. Used by the navigation layout and the route/`@modal`
+ * pages under `museum/[id]/navigation/**`; touches the database, so keep it
+ * off client components.
+ */
 import { isPersonalTour } from '@/features/permissions/lib/visibility'
 import config from '@/payload.config'
 import { getPayload } from 'payload'

@@ -1,3 +1,9 @@
+/**
+ * Tour navigation: navcat adapters that snap a Pascal exhibit to the saved navmesh
+ * and compute a route (corners plus polygon corridor) between two points.
+ * Used by `live-route.ts` and `museum-route.ts`, on the navmesh stored on the museum.
+ */
+
 import {
   createFindNearestPolyResult,
   DEFAULT_QUERY_FILTER,

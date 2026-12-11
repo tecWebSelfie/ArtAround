@@ -1,3 +1,8 @@
+/**
+ * Object 3D models (Mint): uploads a reference image to Mint and waits for its
+ * URL (server only, polls the upload operation). Used by `lib/model-reference.ts`
+ * and the `/api/mint/v1/reference-images` bridge in `src/endpoints/mint.ts`.
+ */
 import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import {
   getOperation,

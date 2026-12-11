@@ -1,3 +1,9 @@
+/**
+ * Objects: the body of an object's detail view (`ObjectDetailsContent`: cover,
+ * creators, movements, related contents/tours/museum). Server component with no
+ * database reads, so Storybook can render it; the data comes from the object page
+ * (`object/[id]`) and the museum/navigation object modals, via `loadObjectRelated`.
+ */
 import { getT } from '@/i18n.server'
 import { pictureFocus, pictureSrc } from '@/lib/picture'
 import { isPopulated } from '@/lib/is-populated'

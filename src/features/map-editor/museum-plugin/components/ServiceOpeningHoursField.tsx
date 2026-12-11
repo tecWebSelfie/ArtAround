@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Map editor: weekly opening-hours editor for a museum service marker (toilets,
+ * shop...). Edits `ServiceNode.openingHours` (service-node.ts); rendered by
+ * `MuseumServicesPanel` and wired as the service's inspector field in
+ * service-definition.ts.
+ */
+
 import { TimeInput } from '@mantine/dates'
 import { ActionIcon, Button, Group, Stack, Text, Textarea, Tooltip } from '@mantine/core'
 import { modals } from '@mantine/modals'

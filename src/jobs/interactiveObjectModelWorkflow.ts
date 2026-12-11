@@ -1,3 +1,10 @@
+/**
+ * Object 3D models: the workflows behind the curator's reviewable flow
+ * (`interactiveObjectModel` preview/revise, `finalizeObjectModel`) and the Mint-free
+ * `flatArtworkModel` for paintings. Server-only; registered in `payload.config.ts`.
+ * See docs/interactive-object-models.md.
+ */
+
 import { mintServerClient } from '@/features/object-models/mint/mint-server-client'
 import { INTERACTIVE_MODEL_QUEUE } from '@/features/object-models/lib/model-generation'
 import { whileCreditsLast } from '@/features/object-models/mint/out-of-credits'

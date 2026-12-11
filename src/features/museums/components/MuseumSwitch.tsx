@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Museum mode switcher in the site header ("Change museum" modal): sets the
+ * museum-mode cookie via `setMuseumMode` (`lib/museum-cookie.ts`, `/api/museum-mode`),
+ * read server-side by `lib/museum-mode.ts`. Used by the tabs layout and `SiteHeader`.
+ */
+
 import { parseMuseumConfig } from '@/features/museums/lib/museum-config'
 import {
   Alert,

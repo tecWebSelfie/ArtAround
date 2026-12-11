@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Live member list of a group tour (Group tours, docs/group-tours.md).
+ * `GroupMembers` reads LiveKit participants and must sit inside the room;
+ * `GroupMemberList` is the pure list, usable without LiveKit (stories).
+ * Rendered by `GroupRoomPage` (waiting room) and `GroupBadgePanel`.
+ */
+
 import { HOST_IDENTITY } from '@/features/group-tours/lib/group'
 import { useParticipants } from '@livekit/components-react'
 import { Avatar, Badge, Group, Stack, Text } from '@mantine/core'

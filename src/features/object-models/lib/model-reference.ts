@@ -1,3 +1,9 @@
+/**
+ * Object 3D models: adds a work's Wikidata reference (label, Commons picture) or
+ * the object's own photo to a Mint generation. Server code called by the model
+ * workflows in `src/jobs/` and `src/endpoints/objectModelGeneration.ts`; best effort,
+ * Wikidata failures never block a generation.
+ */
 import { uploadMintReferenceImage } from '@/features/object-models/mint/reference-image'
 import { objectThumbnailFile } from '@/features/objects/lib/object-thumbnail'
 import {

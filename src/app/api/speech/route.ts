@@ -1,3 +1,9 @@
+/**
+ * `POST /api/speech`: text-to-speech (MP3) for the assistant's replies and spoken
+ * directions. Feature: Voice assistant, called by `use-speech.ts`; model from
+ * `features/ai/lib/ai-models.ts` (mocked under AI_MOCK).
+ */
+
 import { AUDIO_MODEL, AUDIO_VOICE } from '@/features/contents/lib/content-audio'
 import { allowRequest } from '@/lib/rate-limit'
 import { speechModel } from '@/features/ai/lib/ai-models'

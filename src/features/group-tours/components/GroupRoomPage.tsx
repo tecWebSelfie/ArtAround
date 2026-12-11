@@ -1,5 +1,13 @@
 'use client'
 
+/**
+ * Client body of the group room page `/room/[code]` (Group tours,
+ * docs/group-tours.md): join form for newcomers, waiting room with members,
+ * share QR and host actions for people already in the group. Rendered by
+ * `app/[lng]/(frontend)/room/[code]/page.tsx`, which does the server-side
+ * lookups; membership itself lives in `GroupProvider` (localStorage).
+ */
+
 import { GroupMembers } from '@/features/group-tours/components/GroupMembers'
 import { GroupNameForm } from '@/features/group-tours/components/GroupNameForm'
 import { GroupRoomHostActions } from '@/features/group-tours/components/GroupRoomHostActions'

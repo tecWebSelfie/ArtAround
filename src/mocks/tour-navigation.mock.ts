@@ -1,3 +1,9 @@
+/**
+ * Storybook/test fixtures: a small museum with a real navmesh (a divider the route
+ * must bend around) and a catalog, for the tour navigation stories and the live-route
+ * and GPS int specs.
+ */
+
 import { ItemNode, LevelNode, SlabNode, ZoneNode } from '@pascal-app/core'
 import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
 import { ServiceNode } from '@/features/map-editor/museum-plugin/service-node'

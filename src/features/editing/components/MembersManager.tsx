@@ -1,5 +1,12 @@
 'use client'
 
+/**
+ * Staff list and "add someone" form of a museum, rendered by the members page
+ * (`museum/[id]/members`). Writes `user-museum-memberships` straight from the
+ * browser; the collection's access rules are the enforcement, the `grantable`
+ * roles only shape the UI (docs/permissions-and-editing.md).
+ */
+
 import type { MuseumRole } from '@/fields/MuseumFunction'
 import { payloadSdk } from '@/payload-sdk'
 import { UserPicker } from './UserPicker'
