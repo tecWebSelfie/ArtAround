@@ -1,5 +1,5 @@
 import { getT } from '@/i18n.server'
-import { commonsFilePage, commonsFileUrl } from '@/lib/commons'
+import { commonsFilePage, commonsPictureSrc } from '@/lib/commons'
 import { filterPopulated, isPopulated } from '@/lib/isPopulated'
 import { normalizeLocale } from '@/lib/localized'
 import { PICTURE_SELECT, pictureSrc } from '@/lib/picture'
@@ -140,7 +140,7 @@ export default async function SubjectPage({ params }: PageProps<'/[lng]/subject/
       event: t('Event'),
     }[subject.kind],
     picture: subject.image
-      ? { src: commonsFileUrl(subject.image), page: commonsFilePage(subject.image) }
+      ? { src: commonsPictureSrc(subject.image), page: commonsFilePage(subject.image) }
       : null,
     works: works.docs.map((work) => ({
       id: work.id,

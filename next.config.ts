@@ -87,6 +87,10 @@ const nextConfig: NextConfig = {
       {
         pathname: '/icons/**',
       },
+      // Subjects' Commons pictures, through our own route (src/lib/commons.ts).
+      {
+        pathname: '/api/commons/**',
+      },
     ],
     // Pascal's official item-catalog CDN (thumbnails / models / floor-plans
     // hardcoded in @pascal-app/editor). Verified public 200s — without this,
@@ -98,9 +102,9 @@ const nextConfig: NextConfig = {
         hostname: 'byrpxoiotywskoojsrzd.supabase.co',
         pathname: '/storage/v1/object/public/items/**',
       },
-      // Subjects' pictures, referenced on Wikimedia Commons by file name
-      // (src/lib/commons.ts): fetched, resized and cached by our server, so
-      // visitors' browsers never contact Wikimedia.
+      // Commons thumbnails (catalog search results, src/lib/wikidata-artwork.ts).
+      // Subjects' pictures go through /api/commons instead (src/lib/commons.ts):
+      // Wikimedia answers 429 to the optimizer's own User-Agent on originals.
       {
         protocol: 'https',
         hostname: 'upload.wikimedia.org',
