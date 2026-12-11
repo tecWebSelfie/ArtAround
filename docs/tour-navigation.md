@@ -43,7 +43,9 @@ and cached build artifacts are not reliable handoff state.
   itself is `routeStart` (`src/lib/route-start.ts`).
 - **Tour entrance.** A tour starts from one of the museum's placed entrances:
   the one its author chose in the tour editor (`tours.startEntrance`, an
-  entrance marker's node id), else the one nearest the first stop. In the
+  entrance marker's node id), else the one nearest the first stop, among the
+  entrances on that stop's floor when there are any (stacked floors share plan
+  coordinates, so an entrance upstairs would otherwise stand nearer). In the
   editor it is the stops timeline's first, fixed item (`StartEntranceItem`: a
   door bullet, never dragged or moved): a choice with two or more entrances,
   just the name with one, absent with none. A choice that stops being a placed

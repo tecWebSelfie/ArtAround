@@ -1,9 +1,16 @@
 import type { z } from 'zod'
+import { levelOf } from '../levels'
 import { ExitEntranceNode } from './ExitEntranceNode'
 import { ServiceNode } from './ServiceNode'
 
 export type ServiceMarker = z.infer<typeof ServiceNode>
-export type ExitEntranceMarker = z.infer<typeof ExitEntranceNode>
+/**
+ * An entrance or exit marker. On a map with stacked floors it also carries
+ * the level it stands on, read from the nodes' parents (`levelOf`): plan
+ * coordinates overlap between floors, so a choice by position alone cannot
+ * tell an entrance upstairs from one downstairs.
+ */
+export type ExitEntranceMarker = z.infer<typeof ExitEntranceNode> & { levelId?: string | null }
 
 /**
  * Parse every museum marker out of any node record: a Payload `map` JSON blob,
@@ -24,7 +31,12 @@ export function collectMuseumMarkers(nodes: Record<string, unknown> | null | und
       continue
     }
     const exitEntrance = ExitEntranceNode.safeParse(node)
-    if (exitEntrance.success) exitEntrances.push(exitEntrance.data)
+    if (exitEntrance.success) {
+      exitEntrances.push({
+        ...exitEntrance.data,
+        levelId: levelOf(nodes ?? {}, exitEntrance.data.id),
+      })
+    }
   }
   return { services, exitEntrances }
 }

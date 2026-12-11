@@ -10,11 +10,16 @@ import { nearestEntrance } from '@/lib/route-start'
  *
  * An author may choose it (`tours.startEntrance`). Unchosen, or chosen but no
  * longer a placed entrance of the map (staff moved or removed the marker), it
- * is the placed entrance nearest the tour's first stop (with no first stop on
- * the map, the first entrance), which is what a tour without the field always
- * did. "Nearest" is `nearestEntrance`, `routeStart`'s own rule, over plan distances between the
- * markers' and works' stored positions, as the visit planner measures them
- * (`src/app/api/plan-tour/route.ts`).
+ * is the placed entrance nearest the tour's first stop, among the entrances on
+ * that stop's floor when there are any (with no first stop on the map, the
+ * first entrance), which is what a tour without the field always did.
+ * "Nearest" is `nearestEntrance`, `routeStart`'s own rule, over plan distances
+ * between the markers' and works' stored positions, as the visit planner
+ * measures them (`src/app/api/plan-tour/route.ts`). The floor preference
+ * matters because plan coordinates overlap between stacked floors: an
+ * entrance upstairs would otherwise stand nearer than one downstairs. It is
+ * the same floor-aware measure as `orderStops` (`tour-order.ts`), but a tour
+ * should not begin with a floor change when it can begin on the right floor.
  *
  * Pure, over what the caller already read from the map (its markers and its
  * placed works, `useMuseumMapData` on the navigation page), so it never parses
@@ -35,13 +40,20 @@ export function tourStartEntrance(
   const entrances = placedEntrances(map.exitEntrances).map((entrance) => ({
     id: entrance.id,
     point: [entrance.position[0], entrance.position[2]] as [number, number],
+    levelId: entrance.levelId ?? null,
   }))
   if (startEntrance && entrances.some((entrance) => entrance.id === startEntrance)) {
     return startEntrance
   }
-  const first = map.objects.find((object) => object.objectId === firstObjectId)?.point
+  const first = map.objects.find((object) => object.objectId === firstObjectId)
+  // Entrances on the first stop's floor win; without one there, all compete.
+  const sameFloor = first?.levelId
+    ? entrances.filter((entrance) => entrance.levelId === first.levelId)
+    : []
   const nearest = first
-    ? nearestEntrance(entrances, first, (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]))
+    ? nearestEntrance(sameFloor.length ? sameFloor : entrances, first.point, (a, b) =>
+        Math.hypot(a[0] - b[0], a[1] - b[1]),
+      )
     : null
   return nearest?.id ?? entrances[0]?.id ?? null
 }

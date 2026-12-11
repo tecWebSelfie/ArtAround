@@ -442,11 +442,12 @@ export function usePositionPrompt({
 
 /**
  * The tour's start entrance (the author's, else the one nearest its first
- * stop: `tourStartEntrance`, src/lib/tour-entrance.ts), named under the
- * progress bar's "Start", and the entrance the route is previewed from while
- * the visitor hasn't said where they are: the tour's own at its start, on its
- * route; mid-tour, or heading somewhere the visitor chose, none, so the map
- * keeps the entrance nearest the destination.
+ * stop, on its floor when an entrance is there: `tourStartEntrance`,
+ * src/lib/tour-entrance.ts), named under the progress bar's "Start", and the
+ * entrance the route is previewed from while the visitor hasn't said where
+ * they are: the tour's own at its start, on its route; mid-tour, or heading
+ * somewhere the visitor chose, none, so the map keeps the entrance nearest the
+ * destination.
  */
 export function useTourEntrance({
   tour,
