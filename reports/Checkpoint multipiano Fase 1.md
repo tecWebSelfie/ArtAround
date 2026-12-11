@@ -76,13 +76,10 @@ Gotcha incontrati:
 
 Ogni passo è finito quando il criterio scritto sotto è vero.
 
-1. **Ingresso di partenza del tour consapevole dei piani.**
-   `tourStartEntrance` (`src/lib/tour-entrance.ts`) sceglie per distanza in
-   pianta e può proporre un ingresso al piano 1 per una prima tappa al piano
-   terra (è il bug emerso nella storia `EntranceOnAnotherFloor` della #57).
-   Prima una spec rossa, poi il fix: preferire gli ingressi sul piano della
-   prima tappa (`levelOf`), come fa `orderStops`. _Fatto quando_ la spec passa
-   e `tests/int` sulle aree toccate è verde.
+1. **Ingresso di partenza del tour consapevole dei piani.** **Fatto**
+   (`470e249a`): `tourStartEntrance` preferisce gli ingressi sul piano della
+   prima tappa, con la spec di regressione in
+   `tests/int/tour-start-entrance.int.spec.ts`.
 2. **Fase 1, parte visiva**, dopo il merge della #57 in
    `claude/jolly-heisenberg-xfxpeo` (riportarla su `multifloor`). Ogni
    modifica UI passa da Impeccable (AGENTS.md):
@@ -106,7 +103,11 @@ Ogni passo è finito quando il criterio scritto sotto è vero.
    produzione): seguire il piano nel vecchio checkpoint. Per i builder delle
    mappe e le navmesh del seed (con la misura della memoria al boot) i passi
    sono in `reports/Guida Fase 2 builder mappe.md`: leggila prima di scrivere
-   una mappa.
+   una mappa. **Avanzato**: kit (`scripts/map-kit.ts`), navmesh del seed dal
+   kit, builder per tutti e sette i musei in `scripts/museum-maps/`, spec per
+   ognuno, misure in `reports/Misure navmesh del seed.md` (la Pinacoteca a tre
+   piani costa 18,8 s e +1598 MiB RSS: è il vincolo del boot). Restano il seed
+   protetto, la verifica end-to-end del catalogo e le rampe.
 
 Ancora aperti sulla PR #57: i punti 5–8 della review, la passata mobile e
 l'inquadratura iniziale della camera.

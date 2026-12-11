@@ -454,9 +454,10 @@ maintainer, 2026-12-11:
   `tests/int/multi-floor-navmesh.int.spec.ts` cover all of the above,
   including the connections' round trip through MongoDB.
 - Still to do: the floor shown in the 3D and 2D maps (hide the floors above,
-  a floor switcher), the floor step's button and icon in the dock, floor
-  names on services, and the other museums' multi-floor maps (the demo
-  Pinacoteca already has one, `scripts/museum-maps/pinacoteca.ts`).
+  a floor switcher), the floor step's button and icon in the dock, and floor
+  names on services. The seed's museum maps are already multi-floor: the demo
+  Pinacoteca and all six catalog museums have builders in
+  `scripts/museum-maps/`.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
