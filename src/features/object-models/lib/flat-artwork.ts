@@ -142,7 +142,9 @@ export async function saveFlatArtworkModel(
     work.thumbnailId && work.thumbnailId === currentThumbnail && !isOwnPhotoModel(current)
       ? undefined
       : work.thumbnailId
-  const source = work.image ? 'wikidata' : photoId ? 'photo' : 'blank'
+  let source: 'wikidata' | 'photo' | 'blank' = 'blank'
+  if (work.image) source = 'wikidata'
+  else if (photoId) source = 'photo'
   const model = await buildFlatArtworkModel(
     await flatArtworkPicture(req, work, photoId, fetchImpl),
     work,

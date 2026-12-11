@@ -37,11 +37,9 @@ export async function withWikidataReference(
   { search = false, fetchImpl = fetch }: { search?: boolean; fetchImpl?: Fetch } = {},
 ): Promise<{ generation: Generation; wikidataId?: string }> {
   try {
-    const work = object.wikidataId
-      ? await artworkById(object.wikidataId, fetchImpl)
-      : search
-        ? await findArtwork(object.name, fetchImpl, object)
-        : null
+    let work = null
+    if (object.wikidataId) work = await artworkById(object.wikidataId, fetchImpl)
+    else if (search) work = await findArtwork(object.name, fetchImpl, object)
     if (!work) return { generation }
     const prompt = `${generation.prompt}\nArtwork: ${artworkPromptLine(work)}.`.slice(0, 8000)
     const imageUrl =

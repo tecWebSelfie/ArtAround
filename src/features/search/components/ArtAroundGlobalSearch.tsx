@@ -135,6 +135,17 @@ function makeRoomForResults(field: HTMLElement) {
   setTimeout(() => viewport.removeEventListener('resize', reveal), 1000)
 }
 
+/** Caps the floating list at the room left below the field (see the `size` middleware use). */
+function limitListHeight({
+  availableHeight,
+  elements,
+}: {
+  availableHeight: number
+  elements: { floating: HTMLElement }
+}) {
+  elements.floating.style.maxHeight = `calc(${availableHeight}px - max(0px, var(--app-shell-footer-offset, 0rem) - ${keyboardHeight()}px) - var(--mantine-spacing-xs))`
+}
+
 export function ArtAroundGlobalSearch({
   items,
   onChange,
@@ -236,11 +247,7 @@ export function ArtAroundGlobalSearch({
         middlewares={{
           flip: true,
           shift: true,
-          size: {
-            apply: ({ availableHeight, elements }) => {
-              elements.floating.style.maxHeight = `calc(${availableHeight}px - max(0px, var(--app-shell-footer-offset, 0rem) - ${keyboardHeight()}px) - var(--mantine-spacing-xs))`
-            },
-          },
+          size: { apply: limitListHeight },
         }}
         onOptionSubmit={(optionValue, optionProps) => {
           if (optionValue === RETRY_VALUE) {

@@ -13,6 +13,66 @@ import { LinkAnchor, LinkBadge } from '@/components/mantine/LinkAnchor'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { ContentLinkRow, LinkRow, TourLinkRow } from '@/components/mantine/LinkRow'
 
+type SubjectRef = { id: string; name: string }
+type SubjectHref = (id: string) => Route
+
+/** Comma-separated creators, each a link to its subject page unless links are off. */
+function CreatorLinks({
+  creators,
+  subjectLinks,
+  subjectHref,
+}: {
+  creators: SubjectRef[]
+  subjectLinks: boolean
+  subjectHref: SubjectHref
+}) {
+  return creators.map((creator, index) => (
+    <span key={creator.id}>
+      {index > 0 && ', '}
+      {subjectLinks ? (
+        <LinkAnchor href={subjectHref(creator.id)} inherit>
+          {creator.name}
+        </LinkAnchor>
+      ) : (
+        creator.name
+      )}
+    </span>
+  ))
+}
+
+/** The movements as badges, linked to their subject pages unless links are off. */
+function MovementBadges({
+  movements,
+  subjectLinks,
+  subjectHref,
+}: {
+  movements: SubjectRef[]
+  subjectLinks: boolean
+  subjectHref: SubjectHref
+}) {
+  return (
+    <Group gap={6}>
+      {movements.map((movement) =>
+        subjectLinks ? (
+          <LinkBadge
+            key={movement.id}
+            href={subjectHref(movement.id)}
+            variant="light"
+            color="gray"
+            className="cursor-pointer"
+          >
+            {movement.name}
+          </LinkBadge>
+        ) : (
+          <Badge key={movement.id} variant="light" color="gray">
+            {movement.name}
+          </Badge>
+        ),
+      )}
+    </Group>
+  )
+}
+
 // Server Component: renders the modal body. Wrap it in the `ObjectModal` shell
 // from `./Modal` (client) to get open/close behaviour — never import this file
 // from a Client Component: it pulls in `next-i18next/server`, which imports
@@ -95,44 +155,25 @@ export async function ObjectDetailsContent({
       </Title>
       {(creators.length > 0 || object.artist || object.dating) && (
         <Text size="sm" c="dimmed">
-          {creators.length
-            ? creators.map((creator, index) => (
-                <span key={creator.id}>
-                  {index > 0 && ', '}
-                  {subjectLinks ? (
-                    <LinkAnchor href={subjectHref(creator.id)} inherit>
-                      {creator.name}
-                    </LinkAnchor>
-                  ) : (
-                    creator.name
-                  )}
-                </span>
-              ))
-            : object.artist}
+          {creators.length ? (
+            <CreatorLinks
+              creators={creators}
+              subjectLinks={subjectLinks}
+              subjectHref={subjectHref}
+            />
+          ) : (
+            object.artist
+          )}
           {(creators.length > 0 || object.artist) && object.dating && ' · '}
           {object.dating}
         </Text>
       )}
       {movements.length > 0 && (
-        <Group gap={6}>
-          {movements.map((movement) =>
-            subjectLinks ? (
-              <LinkBadge
-                key={movement.id}
-                href={subjectHref(movement.id)}
-                variant="light"
-                color="gray"
-                className="cursor-pointer"
-              >
-                {movement.name}
-              </LinkBadge>
-            ) : (
-              <Badge key={movement.id} variant="light" color="gray">
-                {movement.name}
-              </Badge>
-            ),
-          )}
-        </Group>
+        <MovementBadges
+          movements={movements}
+          subjectLinks={subjectLinks}
+          subjectHref={subjectHref}
+        />
       )}
       {object.description && (
         <Text size={headingOrder === 1 ? 'md' : 'sm'} maw="68ch">

@@ -17,7 +17,7 @@ import {
 import { Search, SlidersHorizontal } from 'lucide-react'
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 import type { Route } from 'next'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type ReactNode, type SubmitEvent } from 'react'
 import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /** Values accepted by the marketplace URL. Kept in one place so the server
@@ -112,7 +112,7 @@ export function MarketplaceSearch({
     router.push(buildHref(basePath, next) as Route)
   }
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     navigate({ query, kind, price })
   }

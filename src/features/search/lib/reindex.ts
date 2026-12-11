@@ -20,6 +20,68 @@ import { SEARCH_COLLECTIONS, type SearchDocument } from './types'
 const IMPORT_CHUNK = 100
 const PAGE_SIZE = 200
 
+/** Builds the rows of one page of a collection, skipping unlisted documents. */
+async function buildPageDocuments(
+  payload: Payload,
+  collection: (typeof SEARCH_COLLECTIONS)[number],
+  docs: { id: number | string }[],
+) {
+  const batch: SearchDocument[] = []
+  for (const doc of docs) {
+    // Same rule as live syncing: private documents and planned visits
+    // never get a row.
+    if (isUnlistedInSearch(doc)) continue
+    const document = await buildSearchDocument({
+      payload,
+      collection,
+      id: String(doc.id),
+      source: doc as unknown as Record<string, unknown>,
+    })
+    if (document) batch.push(document)
+  }
+  return batch
+}
+
+/** Imports rows in chunks; returns how many were indexed and records failures. */
+async function importDocuments(collection: string, batch: SearchDocument[], failures: string[]) {
+  let indexed = 0
+  for (let start = 0; start < batch.length; start += IMPORT_CHUNK) {
+    const chunk = batch.slice(start, start + IMPORT_CHUNK)
+    const imported = await searchCollection().documents().import(chunk, { action: 'upsert' })
+    for (const entry of imported) {
+      if (entry.success) indexed += 1
+      else failures.push(`${collection}:${entry.id ?? '?'} — ${entry.error}`)
+    }
+  }
+  return indexed
+}
+
+/** Reindexes every page of one collection; returns the indexed count. */
+async function reindexCollection(
+  payload: Payload,
+  collection: (typeof SEARCH_COLLECTIONS)[number],
+  failures: string[],
+) {
+  let page = 1
+  let indexed = 0
+  while (true) {
+    const result = await payload.find({
+      collection,
+      depth: 0,
+      locale: 'en',
+      page,
+      limit: PAGE_SIZE,
+      overrideAccess: true,
+      pagination: true,
+    })
+    const batch = await buildPageDocuments(payload, collection, result.docs)
+    indexed += await importDocuments(collection, batch, failures)
+    if (!result.hasNextPage) break
+    page += 1
+  }
+  return indexed
+}
+
 export async function reindexSearchIndex(payload: Payload) {
   payload.logger.info('Dropping the search collection...')
   await dropSearchCollection()
@@ -29,46 +91,7 @@ export async function reindexSearchIndex(payload: Payload) {
   const failures: string[] = []
 
   for (const collection of SEARCH_COLLECTIONS) {
-    let page = 1
-    let indexed = 0
-    while (true) {
-      const result = await payload.find({
-        collection,
-        depth: 0,
-        locale: 'en',
-        page,
-        limit: PAGE_SIZE,
-        overrideAccess: true,
-        pagination: true,
-      })
-
-      const batch: SearchDocument[] = []
-      for (const doc of result.docs) {
-        // Same rule as live syncing: private documents and planned visits
-        // never get a row.
-        if (isUnlistedInSearch(doc)) continue
-        const document = await buildSearchDocument({
-          payload,
-          collection,
-          id: String(doc.id),
-          source: doc as unknown as Record<string, unknown>,
-        })
-        if (document) batch.push(document)
-      }
-
-      for (let start = 0; start < batch.length; start += IMPORT_CHUNK) {
-        const chunk = batch.slice(start, start + IMPORT_CHUNK)
-        const imported = await searchCollection().documents().import(chunk, { action: 'upsert' })
-        for (const entry of imported) {
-          if (entry.success) indexed += 1
-          else failures.push(`${collection}:${entry.id ?? '?'} — ${entry.error}`)
-        }
-      }
-
-      if (!result.hasNextPage) break
-      page += 1
-    }
-
+    const indexed = await reindexCollection(payload, collection, failures)
     counts[collection] = indexed
     payload.logger.info(`Indexed ${indexed} ${collection} document(s).`)
   }

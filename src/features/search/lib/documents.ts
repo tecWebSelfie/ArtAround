@@ -200,6 +200,110 @@ async function subjectIdsOfContents({
   return docs.length > 0 ? docs.map((subject) => String(subject.id)) : undefined
 }
 
+type DocumentContext = {
+  payload: Payload
+  req?: PayloadRequest
+  /** Fields every kind shares (id, kind, priority, creation time). */
+  base: Pick<SearchDocument, 'id' | 'source_id' | 'kind' | 'priority' | 'source_created_at'>
+}
+
+async function buildTourDocument({
+  payload,
+  req,
+  base,
+  tour,
+}: DocumentContext & { tour: Tour }): Promise<SearchDocument> {
+  const museumId = idOf(tour.museum)
+  const museums = museumId
+    ? await museumsWhere({ payload, where: { id: { equals: museumId } }, req })
+    : []
+  const museum = museums[0]
+  // Visitable stops only, as the card, tour page and checkout count them
+  // (`withVisitableStops`): otherwise the price and duration filters
+  // disagree with the tour once a paid stop stops being visitable.
+  const stopIds = relationshipIds(withVisitableStops(tour).contents)
+  const [stops, subjectIds] = await Promise.all([
+    tourStops({ payload, contentIds: stopIds, req }),
+    subjectIdsOfContents({ payload, contentIds: stopIds, req }),
+  ])
+  const stopSeconds = stops.reduce((sum, stop) => sum + (stop.durationSeconds ?? 0), 0)
+  const seconds = tour.durationMinutes ? tour.durationMinutes * 60 : stopSeconds
+  return {
+    ...base,
+    title: tour.title,
+    excerpt: joinParts(museum?.name, museum?.city),
+    // Descriptions only for public documents: a tour is never a paid body.
+    description: tour.description || undefined,
+    city: museum?.city || undefined,
+    museum_id: museums.map((entry) => entry.id),
+    museum_name: museum?.name,
+    author_id: idOf(tour.author) ?? undefined,
+    // The tour is about a subject when one of its stops is.
+    subject_ids: subjectIds,
+    duration_seconds: seconds || undefined,
+    price_cents: stops.reduce((sum, stop) => sum + (stop.price ?? 0), 0),
+  }
+}
+
+async function buildUserDocument({
+  payload,
+  req,
+  id,
+  base,
+  user,
+}: DocumentContext & { id: string; user: User }): Promise<SearchDocument> {
+  const name = displayName(user)
+  const [tours, contents] = await Promise.all([
+    payload.find({
+      collection: 'tours',
+      where: { author: { equals: id } },
+      // Every field `isUnlistedInSearch` reads, so the person's museums
+      // come only from work that itself gets a search row.
+      select: {
+        museum: true,
+        visibility: true,
+        generation: true,
+        visitCopyOf: true,
+        visitableStops: true,
+      },
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      req,
+    }),
+    payload.find({
+      collection: 'contents',
+      where: { author: { equals: id } },
+      select: { visibility: true },
+      depth: 0,
+      pagination: false,
+      overrideAccess: true,
+      req,
+    }),
+  ])
+  // Private contents/tours and personal tours have no search row of their
+  // own, so they must not reveal their museum through the person's row
+  // (museum-mode people search is public).
+  const listedTours = tours.docs.filter((tour) => !isUnlistedInSearch(tour))
+  const listedContents = contents.docs.filter((content) => !isUnlistedInSearch(content))
+  const tourMuseums = listedTours
+    .map((tour) => idOf(tour.museum))
+    .filter((museumId): museumId is string => Boolean(museumId))
+  const contentMuseums = await museumsForContent({
+    payload,
+    contentIds: listedContents.map((content) => String(content.id)),
+    req,
+  })
+  const museumIds = [...new Set([...tourMuseums, ...contentMuseums.map((entry) => entry.id)])]
+  return {
+    ...base,
+    title: name,
+    // Username stays searchable; description and bio are not indexed.
+    excerpt: joinParts(user.username),
+    museum_id: museumIds.length > 0 ? museumIds : undefined,
+  }
+}
+
 export async function buildSearchDocument({
   payload,
   collection,
@@ -228,39 +332,8 @@ export async function buildSearchDocument({
   }
 
   switch (collection) {
-    case 'tours': {
-      const tour = doc as unknown as Tour
-      const museumId = idOf(tour.museum)
-      const museums = museumId
-        ? await museumsWhere({ payload, where: { id: { equals: museumId } }, req })
-        : []
-      const museum = museums[0]
-      // Visitable stops only, as the card, tour page and checkout count them
-      // (`withVisitableStops`): otherwise the price and duration filters
-      // disagree with the tour once a paid stop stops being visitable.
-      const stopIds = relationshipIds(withVisitableStops(tour).contents)
-      const [stops, subjectIds] = await Promise.all([
-        tourStops({ payload, contentIds: stopIds, req }),
-        subjectIdsOfContents({ payload, contentIds: stopIds, req }),
-      ])
-      const stopSeconds = stops.reduce((sum, stop) => sum + (stop.durationSeconds ?? 0), 0)
-      const seconds = tour.durationMinutes ? tour.durationMinutes * 60 : stopSeconds
-      return {
-        ...base,
-        title: tour.title,
-        excerpt: joinParts(museum?.name, museum?.city),
-        // Descriptions only for public documents: a tour is never a paid body.
-        description: tour.description || undefined,
-        city: museum?.city || undefined,
-        museum_id: museums.map((entry) => entry.id),
-        museum_name: museum?.name,
-        author_id: idOf(tour.author) ?? undefined,
-        // The tour is about a subject when one of its stops is.
-        subject_ids: subjectIds,
-        duration_seconds: seconds || undefined,
-        price_cents: stops.reduce((sum, stop) => sum + (stop.price ?? 0), 0),
-      }
-    }
+    case 'tours':
+      return buildTourDocument({ payload, req, base, tour: doc as unknown as Tour })
     case 'contents': {
       const content = doc as unknown as Content
       const [museums, subjectIds] = await Promise.all([
@@ -316,59 +389,8 @@ export async function buildSearchDocument({
         museum_name: museum.name,
       }
     }
-    case 'users': {
-      const user = doc as unknown as User
-      const name = displayName(user)
-      const [tours, contents] = await Promise.all([
-        payload.find({
-          collection: 'tours',
-          where: { author: { equals: id } },
-          // Every field `isUnlistedInSearch` reads, so the person's museums
-          // come only from work that itself gets a search row.
-          select: {
-            museum: true,
-            visibility: true,
-            generation: true,
-            visitCopyOf: true,
-            visitableStops: true,
-          },
-          depth: 0,
-          pagination: false,
-          overrideAccess: true,
-          req,
-        }),
-        payload.find({
-          collection: 'contents',
-          where: { author: { equals: id } },
-          select: { visibility: true },
-          depth: 0,
-          pagination: false,
-          overrideAccess: true,
-          req,
-        }),
-      ])
-      // Private contents/tours and personal tours have no search row of their
-      // own, so they must not reveal their museum through the person's row
-      // (museum-mode people search is public).
-      const listedTours = tours.docs.filter((tour) => !isUnlistedInSearch(tour))
-      const listedContents = contents.docs.filter((content) => !isUnlistedInSearch(content))
-      const tourMuseums = listedTours
-        .map((tour) => idOf(tour.museum))
-        .filter((museumId): museumId is string => Boolean(museumId))
-      const contentMuseums = await museumsForContent({
-        payload,
-        contentIds: listedContents.map((content) => String(content.id)),
-        req,
-      })
-      const museumIds = [...new Set([...tourMuseums, ...contentMuseums.map((entry) => entry.id)])]
-      return {
-        ...base,
-        title: name,
-        // Username stays searchable; description and bio are not indexed.
-        excerpt: joinParts(user.username),
-        museum_id: museumIds.length > 0 ? museumIds : undefined,
-      }
-    }
+    case 'users':
+      return buildUserDocument({ payload, req, id, base, user: doc as unknown as User })
     default:
       return null
   }

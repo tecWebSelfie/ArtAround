@@ -80,7 +80,7 @@ export function ModelGenerationNotifier({
         ])
         onModelSaved?.()
       }
-      const object = await client.fetchQuery(modelObjectOptions(objectId)).catch(() => null)
+      const object = await client.query(modelObjectOptions(objectId)).catch(() => null)
       const name = object?.name ?? t('Your object')
       const copy = {
         preview: {

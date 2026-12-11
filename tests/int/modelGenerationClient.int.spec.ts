@@ -39,7 +39,7 @@ describe('native Payload job observation', () => {
       completedAt: '2026-10-17T10:00:00Z',
     })
     const options = modelGenerationOptions('object', client, 'final-job')
-    await client.fetchQuery(options)
+    await client.query(options)
     expect(api.findByID).toHaveBeenCalledWith(
       expect.objectContaining({ collection: 'payload-jobs', id: 'final-job' }),
       expect.anything(),
@@ -50,7 +50,7 @@ describe('native Payload job observation', () => {
   it('uses native collection queries to restore the latest job after reopening', async () => {
     api.find.mockResolvedValue({ docs: [{ id: 'preview-job' }] })
     const client = new QueryClient()
-    expect(await client.fetchQuery(modelGenerationOptions('object', client))).toMatchObject({
+    expect(await client.query(modelGenerationOptions('object', client))).toMatchObject({
       id: 'preview-job',
     })
     expect(api.find).toHaveBeenCalledWith(

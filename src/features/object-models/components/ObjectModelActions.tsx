@@ -57,7 +57,7 @@ export function ObjectModelActions({
     try {
       // The source-locale document (the modal's prompt is its description).
       // "Regenerate" opens straight on the form that replaces the model.
-      open(await client.fetchQuery({ ...modelObjectOptions(objectId), staleTime: 0 }), hasModel)
+      open(await client.query({ ...modelObjectOptions(objectId), staleTime: 0 }), hasModel)
     } finally {
       setOpening(false)
     }
