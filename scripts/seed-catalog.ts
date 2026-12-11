@@ -37,6 +37,7 @@ import { placedObjectIds } from '../src/lib/tour-navigation'
 import { museumRooms } from '../src/lib/museum-rooms'
 import { collectMuseumMarkers } from '../src/lib/pascal/museum-plugin/markers-in-map'
 import { refreshVisitableStops } from '../src/lib/visitable-stops'
+import { must } from '../src/lib/must'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import {
@@ -558,6 +559,22 @@ export async function seedCatalog(
     }
   }
 
+  // Every run: the first run rewrote these records in English only, so a
+  // translation stored under their old identity could outlive it.
+  let dropped = 0
+  for (const tour of CATALOG_TOURS) {
+    const id = tourIdByTitle[tour.title]
+    if (id) dropped += await dropLegacyTitleTranslations(payload, 'tours', id, tour.legacyTitles)
+  }
+  for (const content of CATALOG_MUSEUMS.flatMap((museum) => museum.objects).flatMap(
+    (object) => object.contents,
+  )) {
+    const id = contentIdByTitle[content.title]
+    if (id)
+      dropped += await dropLegacyTitleTranslations(payload, 'contents', id, content.legacyTitles)
+  }
+  if (dropped) console.log(`Catalog: ${dropped} translations of old titles dropped`)
+
   await backfillCatalogMedia(payload, {
     objectIdByKey,
     contentIdByTitle,
@@ -565,6 +582,52 @@ export async function seedCatalog(
     museumIdByKey,
   })
   return { userIdByEmail, contentIdByTitle, tourIdByTitle, museumIdByKey }
+}
+
+/**
+ * Drops the translations of a record's title that are one of the titles an
+ * earlier seed gave it (`legacyTitles`). The catalog's first run rewrote those
+ * records in English only, so on the deployed site the Riace tours kept their
+ * old Italian titles ("[DEV] Capolavori del museo civico" over "The Riace
+ * Bronzes and Magna Graecia") on every Italian page. The stale value is
+ * unset in the database (Payload's update can't remove a required field's
+ * locale) and the translator's receipts for those locales are deleted, so the
+ * next visit in that language reads a clean miss and queues a fresh
+ * translation of the current English title. Returns how many it dropped.
+ */
+export async function dropLegacyTitleTranslations(
+  payload: Payload,
+  collection: 'tours' | 'contents',
+  id: string,
+  legacyTitles: string[] | undefined,
+) {
+  if (!legacyTitles?.length) return 0
+  const model = must(payload.db.collections[collection], `the ${collection} model`)
+  const raw = (await model.findById(id, { title: 1 }).lean()) as {
+    title?: Record<string, unknown> | string
+  } | null
+  const titles = raw?.title
+  if (!titles || typeof titles !== 'object') return 0
+  const stale = Object.entries(titles)
+    .filter(([locale, value]) => locale !== 'en' && legacyTitles.includes(value as string))
+    .map(([locale]) => locale)
+  if (stale.length === 0) return 0
+  await model.updateOne(
+    { _id: id },
+    { $unset: Object.fromEntries(stale.map((locale) => [`title.${locale}`, ''])) },
+  )
+  await payload.delete({
+    collection: 'translator-provenance',
+    where: {
+      and: [
+        { collectionSlug: { equals: collection } },
+        { documentId: { equals: id } },
+        { targetLocale: { in: stale } },
+      ],
+    },
+    overrideAccess: true,
+  })
+  return stale.length
 }
 
 /**
