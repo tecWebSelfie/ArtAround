@@ -872,10 +872,10 @@ export const listWorldsInfiniteOptions = (options?: Options<ListWorldsData>) => 
     QueryKey<Options<ListWorldsData>>,
     string | Pick<QueryKey<Options<ListWorldsData>>[0], 'body' | 'headers' | 'path' | 'query'>
   >(
-    // @ts-expect-error
+    // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-expect-error
+        // @ts-ignore
         const page: Pick<
           QueryKey<Options<ListWorldsData>>[0],
           'body' | 'headers' | 'path' | 'query'
@@ -976,10 +976,10 @@ export const listModelsInfiniteOptions = (options?: Options<ListModelsData>) => 
     QueryKey<Options<ListModelsData>>,
     string | Pick<QueryKey<Options<ListModelsData>>[0], 'body' | 'headers' | 'path' | 'query'>
   >(
-    // @ts-expect-error
+    // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-expect-error
+        // @ts-ignore
         const page: Pick<
           QueryKey<Options<ListModelsData>>[0],
           'body' | 'headers' | 'path' | 'query'
@@ -1138,10 +1138,10 @@ export const listAssetsInfiniteOptions = (options?: Options<ListAssetsData>) => 
     QueryKey<Options<ListAssetsData>>,
     string | Pick<QueryKey<Options<ListAssetsData>>[0], 'body' | 'headers' | 'path' | 'query'>
   >(
-    // @ts-expect-error
+    // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-expect-error
+        // @ts-ignore
         const page: Pick<
           QueryKey<Options<ListAssetsData>>[0],
           'body' | 'headers' | 'path' | 'query'
@@ -2200,10 +2200,10 @@ export const listAnimationSetsInfiniteOptions = (options?: Options<ListAnimation
     | string
     | Pick<QueryKey<Options<ListAnimationSetsData>>[0], 'body' | 'headers' | 'path' | 'query'>
   >(
-    // @ts-expect-error
+    // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-expect-error
+        // @ts-ignore
         const page: Pick<
           QueryKey<Options<ListAnimationSetsData>>[0],
           'body' | 'headers' | 'path' | 'query'
@@ -2280,10 +2280,10 @@ export const listAnimationOptionsInfiniteOptions = (
     | string
     | Pick<QueryKey<Options<ListAnimationOptionsData>>[0], 'body' | 'headers' | 'path' | 'query'>
   >(
-    // @ts-expect-error
+    // @ts-ignore
     {
       queryFn: async ({ pageParam, queryKey, signal }) => {
-        // @ts-expect-error
+        // @ts-ignore
         const page: Pick<
           QueryKey<Options<ListAnimationOptionsData>>[0],
           'body' | 'headers' | 'path' | 'query'

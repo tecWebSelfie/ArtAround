@@ -92,7 +92,7 @@ export const createQuerySerializer = <T = unknown>({
   parameters = {},
   ...args
 }: QuerySerializerOptions = {}): ((queryParams: T) => string) => {
-  return (queryParams: T): string => {
+  const querySerializer = (queryParams: T): string => {
     const search: string[] = []
     if (queryParams && typeof queryParams === 'object') {
       for (const name in queryParams) {
@@ -136,6 +136,7 @@ export const createQuerySerializer = <T = unknown>({
     }
     return search.join('&')
   }
+  return querySerializer
 }
 
 /**
@@ -230,7 +231,7 @@ export async function setAuthParams(
 }
 
 export const buildUrl: Client['buildUrl'] = (options) => {
-  return getUrl({
+  const url = getUrl({
     baseUrl: options.baseUrl as string,
     path: options.path,
     query: options.query,
@@ -240,6 +241,7 @@ export const buildUrl: Client['buildUrl'] = (options) => {
         : createQuerySerializer(options.querySerializer),
     url: options.url,
   })
+  return url
 }
 
 export const getUrl = ({

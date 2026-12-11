@@ -7,3 +7,4 @@ src/hooks/agents-ui/
 # Nested git worktrees of Claude sessions: full copies of the project, not
 # source of this checkout (`prettier --check .` would format them too).
 .claude/worktrees/
+src/features/object-models/mint/client/
