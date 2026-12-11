@@ -58,6 +58,9 @@ export function DiscoverRail({
           an arrow that can't move (`data-inactive`) is hidden, so a row
           that fits shows none. */}
       <Carousel
+        // The rail's region, named by its title: the home's rails were
+        // several unnamed regions alike (axe: landmark-unique).
+        aria-label={title}
         className="-mr-(--mantine-spacing-md) from-sm:-mr-(--mantine-spacing-xl) from-md:mr-0"
         classNames={{ controls: 'below-md:hidden', control: 'data-inactive:invisible' }}
         emblaOptions={{ align: 'start', containScroll: 'trimSnaps' }}

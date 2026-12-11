@@ -48,6 +48,8 @@ export const ObjectsCarousel = async ({
         {seeAllHref && <SeeAllLink href={seeAllHref} />}
       </Group>
       <Carousel
+        // The carousel's region, named like its section (Mantine leaves it unnamed).
+        aria-label={t('Objects')}
         {...props}
         emblaOptions={{
           align: 'start',

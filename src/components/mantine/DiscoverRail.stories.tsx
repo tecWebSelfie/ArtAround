@@ -56,6 +56,8 @@ export const Tours: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Quick visits' })).toBeVisible()
+    // The carousel region is named by the rail, so the home's rails differ.
+    await expect(canvas.getByRole('region', { name: 'Quick visits' })).toBeTruthy()
     // Each card is one link to the tour, named by its title and figures.
     await expect(canvas.getByRole('link', { name: /masterpieces in an hour/i })).toHaveAttribute(
       'href',
