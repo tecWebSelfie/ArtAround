@@ -122,6 +122,18 @@ export async function museumAffordances(kind: QrKind, id: string) {
 }
 
 /**
+ * The origin a printed code carries (`printedCodeUrl`'s first argument). The
+ * standalone deploy runs behind a reverse proxy: the request reaches Next
+ * with the proxy's internal origin (`http://localhost:3000`), which a
+ * visitor's phone cannot open. `NEXT_PUBLIC_APP_URL` names the public
+ * origin in every deploy's `.env` (docs/deploy.md), so it wins when set;
+ * the request's own origin stands in only where no proxy exists (local
+ * development). The checkout route builds its return URLs the same way.
+ */
+export const printedCodeOrigin = (requestOrigin: string) =>
+  process.env.NEXT_PUBLIC_APP_URL || requestOrigin
+
+/**
  * The URL a printed code carries: language-free (the i18n proxy picks the
  * visitor's language) and ending with the museum (`src/proxy.ts`).
  */

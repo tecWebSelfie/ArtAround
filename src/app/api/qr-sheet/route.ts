@@ -3,7 +3,7 @@ import { getT } from '@/i18n.server'
 import { asId } from '@/access/museumRoles'
 import { normalizeLocale } from '@/lib/localized'
 import { OBJECT_ID } from '@/lib/museum-cookie'
-import { itemMuseums, printedCodeUrl, staffMuseumId } from '@/lib/qr-museum'
+import { itemMuseums, printedCodeOrigin, printedCodeUrl, staffMuseumId } from '@/lib/qr-museum'
 import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/lib/qr-sheet'
 import { getSession } from '@/lib/session'
 import { renderToBuffer } from '@react-pdf/renderer'
@@ -59,7 +59,9 @@ export async function GET(request: NextRequest) {
   const { t } = await getT('common', { lng })
   const { payload, user } = await session
   const viewer = { user, overrideAccess: false } as const
-  const origin = request.nextUrl.origin
+  // The public origin, not the proxy-facing one a phone cannot open
+  // (`printedCodeOrigin`): the QR encodes it and must open from anywhere.
+  const origin = printedCodeOrigin(request.nextUrl.origin)
   const hint = t('Scan with your phone camera to open it in ArtAround.')
   const forbidden = () => NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 

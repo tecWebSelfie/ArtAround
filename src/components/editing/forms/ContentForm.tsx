@@ -38,6 +38,7 @@ export function ContentForm({
   museum,
   returnTo,
   cancelHref,
+  author,
 }: {
   initialObject?: { id: string; name: string } | null
   /** Preselected subject (`?subject=`, from a subject page's "Write about it"). */
@@ -55,6 +56,8 @@ export function ContentForm({
    * would let its mount effect overwrite the stored draft.
    */
   cancelHref: Route
+  /** The signed-in author, shown by the rights-holder field. */
+  author: { name: string; avatarUrl?: string | null }
 }) {
   const { t } = useTranslation('editing')
   const router = useProgressRouter()
@@ -158,7 +161,12 @@ export function ContentForm({
             error={subjectError ?? undefined}
           />
         )}
-        <ContentFields form={form} cover={{ change: cover, onChange: setCover }} isNew />
+        <ContentFields
+          form={form}
+          cover={{ change: cover, onChange: setCover }}
+          author={author}
+          isNew
+        />
         <Group justify="end">
           {/* Cancel pushes to `cancelHref` (the page's parent, never a history
               step): back could exit the app on a deep link, or reach the tour

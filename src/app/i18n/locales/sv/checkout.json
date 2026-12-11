@@ -3,8 +3,10 @@
   "Back to the content": "Tillbaka till innehållet",
   "Back to the navigator": "Tillbaka till navigatorn",
   "Back to the tour": "Tillbaka till turen",
+  "Check the status": "",
   "Checkout cancelled": "Betalningen avbröts",
-  "No payment was taken. You can unlock it whenever you like.": "Ingen betalning drogs. Du kan låsa upp det när du vill.",
+  "Content": "",
+  "No payment was taken.": "",
   "Payment not confirmed yet": "Betalningen är inte bekräftad än",
   "Payment received": "Betalning mottagen",
   "Payment reference": "Betalningsreferens",
@@ -14,5 +16,7 @@
   "Stripe has not confirmed this payment to us yet. It unlocks on your account as soon as it does; there is nothing else to do.": "Stripe har inte bekräftat betalningen för oss än. Den låses upp på ditt konto så snart det sker; du behöver inte göra något mer.",
   "The paid contents of “{{title}}” are now unlocked on your account.": "Det betalda innehållet i ”{{title}}” är nu upplåst på ditt konto.",
   "The paid contents of this tour are now unlocked on your account.": "Det betalda innehållet i den här turen är nu upplåst på ditt konto.",
+  "Tour": "",
+  "You can unlock it whenever you like.": "",
   "Your purchase is now unlocked on your account.": "Ditt köp är nu upplåst på ditt konto."
 }

@@ -90,7 +90,10 @@ export function RichTextInput({
             <RichTextEditor.Redo />
           </RichTextEditor.ControlsGroup>
         </RichTextEditor.Toolbar>
-        <RichTextEditor.Content />
+        {/* A fixed, generous writing area (the typography wrapper inside
+            scrolls its overflow, so the toolbar stays reachable), sized to
+            match the loading skeleton so nothing jumps when TipTap mounts. */}
+        <RichTextEditor.Content h={288} />
       </RichTextEditor>
     </Input.Wrapper>
   )

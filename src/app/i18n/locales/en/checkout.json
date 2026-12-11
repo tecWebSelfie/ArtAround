@@ -3,8 +3,10 @@
   "Back to the content": "Back to the content",
   "Back to the navigator": "Back to the navigator",
   "Back to the tour": "Back to the tour",
+  "Check the status": "Check the status",
   "Checkout cancelled": "Checkout cancelled",
-  "No payment was taken. You can unlock it whenever you like.": "No payment was taken. You can unlock it whenever you like.",
+  "Content": "Content",
+  "No payment was taken.": "No payment was taken.",
   "Payment not confirmed yet": "Payment not confirmed yet",
   "Payment received": "Payment received",
   "Payment reference": "Payment reference",
@@ -14,5 +16,7 @@
   "Stripe has not confirmed this payment to us yet. It unlocks on your account as soon as it does; there is nothing else to do.": "Stripe has not confirmed this payment to us yet. It unlocks on your account as soon as it does; there is nothing else to do.",
   "The paid contents of “{{title}}” are now unlocked on your account.": "The paid contents of “{{title}}” are now unlocked on your account.",
   "The paid contents of this tour are now unlocked on your account.": "The paid contents of this tour are now unlocked on your account.",
+  "Tour": "Tour",
+  "You can unlock it whenever you like.": "You can unlock it whenever you like.",
   "Your purchase is now unlocked on your account.": "Your purchase is now unlocked on your account."
 }

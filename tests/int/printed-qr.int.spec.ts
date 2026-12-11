@@ -15,7 +15,7 @@ import { NextRequest } from 'next/server'
  * `tests/e2e/tour-qr.e2e.spec.ts`.
  */
 vi.mock('server-only', () => ({}))
-const { printedCodeUrl } = await import('@/lib/qr-museum')
+const { printedCodeOrigin, printedCodeUrl } = await import('@/lib/qr-museum')
 const { proxy } = await import('@/proxy')
 const { parseAppUrl } = await import('@/lib/app-url')
 const { MUSEUM_MODE_COOKIE } = await import('@/lib/museum-cookie')
@@ -27,6 +27,25 @@ const OBJECT = '0123456789abcdef01234567'
 /** What a phone sends when its camera opens the printed code. */
 const scan = (url: string, language = 'it-IT,it;q=0.9') =>
   proxy(new NextRequest(url, { headers: { 'accept-language': language } }))
+
+describe('the origin a downloaded code carries', () => {
+  // Regression: the deploy runs behind a reverse proxy, so the request
+  // reaches Next with an internal origin ("localhost:3000") that a
+  // visitor's phone cannot open; the downloaded QR encoded it.
+  it('prefers the app’s public URL over the request’s proxy-facing origin', () => {
+    const PUBLIC = 'https://artaround.example'
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', PUBLIC)
+    expect(printedCodeOrigin('http://localhost:3000')).toBe(PUBLIC)
+    vi.unstubAllEnvs()
+  })
+
+  it('falls back to the request’s origin when no public URL is set', () => {
+    // Empty string, as an unset variable: local development has no proxy.
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', '')
+    expect(printedCodeOrigin('http://localhost:3000')).toBe('http://localhost:3000')
+    vi.unstubAllEnvs()
+  })
+})
 
 describe('a printed QR code next to a work', () => {
   it('carries the object, not a language, and the museum it hangs in', () => {

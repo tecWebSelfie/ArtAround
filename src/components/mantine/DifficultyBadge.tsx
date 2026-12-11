@@ -16,6 +16,18 @@ export const DIFFICULTY_LABEL_KEY = {
   hard: 'Hard',
 } as const satisfies Record<Difficulty, string>
 
+/**
+ * The level's color for a bare stroke mark on a surface (a form field's
+ * left section): the badge's own hue in a shade that stays a readable mark
+ * on light and dark alike. Badge fills keep using `DIFFICULTY_META.color`
+ * with automatic text contrast.
+ */
+export const DIFFICULTY_MARK_COLOR = {
+  easy: 'var(--mantine-color-green-8)',
+  medium: 'var(--mantine-color-yellow-8)',
+  hard: 'var(--mantine-color-red-9)',
+} as const satisfies Record<Difficulty, string>
+
 export type DifficultyBadgeProps = Omit<BadgeProps, 'color' | 'leftSection' | 'children'> & {
   difficulty: Difficulty
   children?: ReactNode

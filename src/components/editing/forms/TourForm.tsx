@@ -1,6 +1,7 @@
 'use client'
 
 import { formatPrice } from '@/lib/price'
+import type { Difficulty } from '@/payload-types'
 import { ADD_PARAM, DRAFT_PARAM, newStopHref, tourPickerHref } from '@/lib/tour-picker'
 // Not `tour-navigation`: that one pulls Pascal's map code into the editor.
 import { tourStartPath } from '@/lib/tour-routes'
@@ -13,11 +14,12 @@ import {
   Badge,
   Button,
   Group,
-  Select,
+  Image,
   Stack,
   Text,
   Textarea,
   TextInput,
+  ThemeIcon,
   Timeline,
   TimelineItem,
   type TimelineItemProps,
@@ -27,15 +29,19 @@ import { useForm, type UseFormReturnType } from '@mantine/form'
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
   GripVertical,
   Lock,
   MapPinOff,
   PenLine,
+  Plus,
   Search,
   Trash2,
 } from 'lucide-react'
 import type { Route } from 'next'
-import { ProgressLink } from '@/components/navigation/ProgressLink'
+import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
+import { DurationBadge } from '@/components/mantine/DurationBadge'
+import { StopPicker, PickerLinkRow } from '@/components/editing/StopPicker'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { minStopsFor } from '@/lib/tour-stops'
@@ -60,6 +66,11 @@ export type TourCandidate = {
   objectName: string
   price: number
   locked: boolean
+  /** The stop's look at card size (its image, else its work's thumbnail). */
+  imageUrl: string | null
+  /** Its level and length: what the picker's option rows show. */
+  difficulty: Difficulty
+  durationSeconds: number | null
   /** One of the tour's stops that can no longer be visited (`getUnavailableStops`). */
   unavailable?: boolean
 }
@@ -132,29 +143,71 @@ function SortableStop({
   onDirectionsChange: (value: string) => void
 }) {
   const { t } = useTranslation('editing')
+  const { lng } = useParams<{ lng: string }>()
+  // Literal `t()` calls so `i18next-cli extract` keeps the labels
+  // (DIFFICULTY_LABEL_KEY is dynamic).
+  const difficultyLabel = { easy: t('Easy'), medium: t('Medium'), hard: t('Hard') }
   const { ref, handleRef, isDragging } = useSortable({ id, index })
+  // The stop's look, as on the tour page's rows: the content's image, else
+  // the work's thumbnail, else the content's teal book mark.
   return (
     <TimelineItem ref={ref} {...timelineProps} style={{ opacity: isDragging ? 0.6 : 1 }}>
-      <Group justify="space-between" wrap="nowrap" gap="xs">
-        <Stack gap={2} miw={0}>
-          <Text size="xs" c="dimmed" truncate>
-            {content.objectName}
-          </Text>
-          {lockedLabel && (
-            <Badge variant="light" color="orange" leftSection={<Lock size={12} />}>
-              {lockedLabel}
-            </Badge>
+      <Group justify="space-between" wrap="nowrap" gap="xs" align="flex-start">
+        <Group gap="sm" wrap="nowrap" miw={0} className="flex-1">
+          {content.imageUrl ? (
+            <Image
+              src={content.imageUrl}
+              alt=""
+              w={56}
+              h={56}
+              radius="md"
+              fit="cover"
+              className="shrink-0"
+            />
+          ) : (
+            <ThemeIcon size={56} radius="md" variant="light" color="teal" className="shrink-0">
+              <BookOpen size={22} aria-hidden />
+            </ThemeIcon>
           )}
-          {content.unavailable && (
-            // Icon + label + color (Triplet Rule): the stop stays, flagged.
-            <Group gap={4} wrap="nowrap" c="dimmed">
-              <MapPinOff size={12} aria-hidden />
-              <Text size="xs" fw={500}>
-                {t("Visitors don't see this stop: replace or remove it")}
-              </Text>
-            </Group>
-          )}
-        </Stack>
+          <Stack gap={2} miw={0}>
+            <Text size="xs" c="dimmed" truncate>
+              {content.objectName}
+            </Text>
+            {/* The facts a stop's row shows on the tour page too: how long
+                it reads and at what level, so the editor's route reads like
+                the visit it builds. */}
+            {(content.durationSeconds != null || content.difficulty) && (
+              <Group gap={4} wrap="nowrap">
+                {content.durationSeconds != null && (
+                  <DurationBadge
+                    seconds={content.durationSeconds}
+                    lng={lng}
+                    size="xs"
+                    variant="light"
+                    color="gray"
+                  />
+                )}
+                <DifficultyBadge difficulty={content.difficulty} size="xs" variant="light">
+                  {difficultyLabel[content.difficulty]}
+                </DifficultyBadge>
+              </Group>
+            )}
+            {lockedLabel && (
+              <Badge variant="light" color="orange" leftSection={<Lock size={12} />}>
+                {lockedLabel}
+              </Badge>
+            )}
+            {content.unavailable && (
+              // Icon + label + color (Triplet Rule): the stop stays, flagged.
+              <Group gap={4} wrap="nowrap" c="dimmed">
+                <MapPinOff size={12} aria-hidden />
+                <Text size="xs" fw={500}>
+                  {t("Visitors don't see this stop: replace or remove it")}
+                </Text>
+              </Group>
+            )}
+          </Stack>
+        </Group>
         <Group gap={2} wrap="nowrap">
           <ActionIcon
             ref={handleRef}
@@ -390,7 +443,7 @@ export function TourForm({
           form={form}
           candidates={candidates}
           byId={byId}
-          museumId={museum.id}
+          museum={{ id: museum.id, name: museum.name }}
           entrances={museum.entrances}
           returnTo={editorUrl}
         />
@@ -498,23 +551,25 @@ function useTourDraft(
 
 /**
  * The stops, in visiting order: notices about paid, unvisitable or
- * unexplained stops, the timeline (the fixed start entrance, then the
- * sortable stops: drag, arrows, per-stop directions), then the ways to add
- * one: the quick select for a known title, or the contents search and the
- * content editor in picker mode.
+ * unexplained stops, the timeline (the fixed start entrance, the sortable
+ * stops with drag, arrows and per-stop directions, then the picker as the
+ * timeline's last item — where the next stop lands), and the two ways out
+ * when the quick picker doesn't have the content: the contents search in
+ * picker mode and the content editor, which both come back here.
  */
 function TourStopsEditor({
   form,
   candidates,
   byId,
-  museumId,
+  museum,
   entrances,
   returnTo,
 }: {
   form: UseFormReturnType<TourValues>
   candidates: TourCandidate[]
   byId: Map<string, TourCandidate>
-  museumId: string
+  /** The museum the tour runs in: its id names the picker's round trip. */
+  museum: { id: string; name: string }
   /** The museum's placed entrances: the first, fixed item of the timeline. */
   entrances: EntranceChoice[]
   /** The editor's own URL, where the contents picker comes back. */
@@ -522,6 +577,7 @@ function TourStopsEditor({
 }) {
   const { t } = useTranslation('editing')
   const { lng } = useParams<{ lng: string }>()
+  const museumId = museum.id
   const selected = form.values.contents
   const lockedSelected = selected.filter((id) => byId.get(id)?.locked)
   const unavailableSelected = selected.filter((id) => byId.get(id)?.unavailable)
@@ -570,59 +626,45 @@ function TourStopsEditor({
           </Stack>
         </Alert>
       )}
-      <StopsTimeline form={form} byId={byId} entrances={entrances} />
-      <Select
-        label={t('Add a stop')}
-        placeholder={t('Search the museum’s contents')}
-        searchable
-        value={null}
-        data={candidates
-          .filter((candidate) => !candidate.unavailable && !selected.includes(candidate.id))
-          .map((candidate) => ({
-            value: candidate.id,
-            label: `${candidate.title} — ${candidate.objectName}${
-              candidate.locked ? ` (${formatPrice(candidate.price, lng)})` : ''
-            }`,
-          }))}
-        onChange={(id) => id && form.setFieldValue('contents', [...selected, id])}
-        nothingFoundMessage={t('No contents available in this museum')}
-        error={form.errors.contents}
-      />
-      <Group gap="xs">
-        <Button
-          component={ProgressLink}
+      <StopsTimeline form={form} candidates={candidates} byId={byId} entrances={entrances} />
+      {/* When the quick picker doesn't have it: the two roads out, whole
+          rows in the app's link-row shape (they leave and come back with a
+          picked or freshly written stop, `?draft=1&add=<id>`). */}
+      <Stack gap="xs" mt="xs">
+        <PickerLinkRow
           href={tourPickerHref(lng, { museumId, returnTo, have: selected }) as Route}
-          variant="light"
-          leftSection={<Search size={16} aria-hidden />}
-        >
-          {t('Browse contents')}
-        </Button>
-        <Button
-          component={ProgressLink}
+          icon={<Search size={22} aria-hidden />}
+          color="gray"
+          title={t('Browse contents')}
+          subtitle={t('Every content on show at {{museum}}', { museum: museum.name })}
+        />
+        <PickerLinkRow
           href={newStopHref(lng, { museumId, returnTo }) as Route}
-          variant="light"
+          icon={<PenLine size={22} aria-hidden />}
           color="teal"
-          autoContrast
-          leftSection={<PenLine size={16} aria-hidden />}
-        >
-          {t('Write a new content')}
-        </Button>
-      </Group>
+          title={t('Write a new content')}
+          subtitle={t('Write it now: it comes back here as a stop')}
+        />
+      </Stack>
     </Stack>
   )
 }
 
 /**
- * The tour's timeline: the fixed start entrance (when the map has one), then
- * the stops, sortable among themselves (drag, arrows), each with its
- * directions.
+ * The tour's timeline: the fixed start entrance (when the map has one), the
+ * stops sortable among themselves (drag, arrows, each with its directions),
+ * then the "add a stop" picker as the timeline's last item, so adding reads
+ * as growing the route at its end — the tour's own visiting order — instead
+ * of a detached field the timeline happens to sit above.
  */
 function StopsTimeline({
   form,
+  candidates,
   byId,
   entrances,
 }: {
   form: UseFormReturnType<TourValues>
+  candidates: TourCandidate[]
   byId: Map<string, TourCandidate>
   entrances: EntranceChoice[]
 }) {
@@ -645,7 +687,8 @@ function StopsTimeline({
         move(source.initialIndex, source.index - source.initialIndex)
       }}
     >
-      {/* Every item is active: `active` at or past the last index. */}
+      {/* Every stop is active: `active` at or past the last stop index. The
+          trailing add item stays inactive, a slot rather than a stop. */}
       <Timeline bulletSize={28} lineWidth={2} active={selected.length}>
         {/* Left out here, not inside the item: Timeline counts its
             children, even one that renders nothing. */}
@@ -687,6 +730,15 @@ function StopsTimeline({
             />
           )
         })}
+        <TimelineItem bullet={<Plus size={14} aria-hidden />}>
+          <StopPicker
+            candidates={candidates.filter(
+              (candidate) => !candidate.unavailable && !selected.includes(candidate.id),
+            )}
+            onPick={(id) => form.setFieldValue('contents', [...selected, id])}
+            error={form.errors.contents}
+          />
+        </TimelineItem>
       </Timeline>
     </DragDropProvider>
   )
