@@ -15,12 +15,13 @@ import { mergeConfig, type Plugin } from 'vite'
 const serverActionMocks: Plugin = {
   name: 'server-action-mocks',
   enforce: 'pre',
-  resolveId(source, importer) {
-    if (!importer || !/^(\.\.?\/|@\/)(?:.*\/)?actions$/.test(source)) return null
-    const actions = source.startsWith('@/')
-      ? path.resolve(import.meta.dirname, '../src', source.slice(2))
-      : path.resolve(path.dirname(importer.split('?')[0]), source)
-    const mock = path.join(path.dirname(actions), '__mocks__', 'actions.ts')
+  async resolveId(source, importer, options) {
+    if (!importer || !/(^|\/)actions$/.test(source)) return null
+    // Let Vite resolve the import first (relative or `@/` alias alike), then
+    // look for the mock beside the module it found.
+    const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+    if (!resolved || !/[\\/]actions\.tsx?$/.test(resolved.id)) return null
+    const mock = path.join(path.dirname(resolved.id), '__mocks__', 'actions.ts')
     return existsSync(mock) ? mock : null
   },
 }
