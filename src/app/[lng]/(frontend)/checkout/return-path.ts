@@ -31,3 +31,16 @@ export function checkoutReturn(
   }
   return { href: `/${lng}/navigator` as Route, kind: 'navigator', target }
 }
+
+/**
+ * The `?session_id=` Stripe appends to the success URL, or undefined when it
+ * isn't shaped like a Checkout Session id (`cs_test_…`, `cs_live_…`). The
+ * page shows it as the payment reference and sends it to Stripe: any text in
+ * a crafted link was printed as a "Payment reference" on our page and put in
+ * the server log.
+ */
+export function checkoutSessionId(value: string | string[] | undefined) {
+  return typeof value === 'string' && /^cs_(test|live)_[A-Za-z0-9]{8,250}$/.test(value)
+    ? value
+    : undefined
+}

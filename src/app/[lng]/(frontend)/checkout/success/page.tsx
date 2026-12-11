@@ -9,7 +9,7 @@ import { reconcileCheckoutSession } from '@/lib/purchases'
 import { getSession } from '@/lib/session'
 import { getStripe } from '@/lib/stripe'
 import { CheckoutOutcome } from '../CheckoutOutcome'
-import { checkoutReturn } from '../return-path'
+import { checkoutReturn, checkoutSessionId } from '../return-path'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,7 +41,7 @@ export default async function CheckoutSuccess(props: {
 }) {
   const { lng } = await props.params
   const search = await props.searchParams
-  const sessionId = typeof search.session_id === 'string' ? search.session_id : undefined
+  const sessionId = checkoutSessionId(search.session_id)
   const back = checkoutReturn(lng, search)
   // The request's cached session (only signed-in users, not MCP API keys),
   // read together with the translations.
