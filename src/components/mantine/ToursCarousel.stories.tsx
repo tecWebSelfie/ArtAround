@@ -75,8 +75,19 @@ export const SingleTour: Story = {
   },
 }
 
+/**
+ * No tours: the heading and a short note, with neither an empty deck nor a
+ * "See all" to an empty search (a museum page left a blank stage there).
+ */
 export const Empty: Story = {
   args: {
     tours: toursPreset('Empty'),
+    seeAllHref: '/en/search/tours' as Route,
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { name: 'Tours' })).toBeVisible()
+    await expect(canvas.getByText('No tours yet')).toBeVisible()
+    await expect(canvas.queryByRole('link', { name: /see all/i })).toBeNull()
+    await expect(canvas.queryByRole('listbox')).toBeNull()
   },
 }

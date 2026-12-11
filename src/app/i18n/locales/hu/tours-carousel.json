@@ -2,6 +2,7 @@
   "{{count}} stops_one": "{{count}} megálló",
   "{{count}} stops_other": "{{count}} megálló",
   "{{current}} of {{total}}": "{{current}}/{{total}}",
+  "No tours yet": "Még nincsenek túrák",
   "Open the tour {{title}}": "A(z) {{title}} túra megnyitása",
   "Show next tour": "Következő túra",
   "Show previous tour": "Előző túra",

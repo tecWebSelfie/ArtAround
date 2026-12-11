@@ -4,6 +4,7 @@
   "{{count}} stops_many": "{{count}} przystanków",
   "{{count}} stops_other": "{{count}} przystanku",
   "{{current}} of {{total}}": "{{current}} z {{total}}",
+  "No tours yet": "Brak jeszcze tras",
   "Open the tour {{title}}": "Otwórz trasę {{title}}",
   "Show next tour": "Pokaż następną trasę",
   "Show previous tour": "Pokaż poprzednią trasę",

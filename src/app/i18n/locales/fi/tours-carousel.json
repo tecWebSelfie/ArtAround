@@ -2,6 +2,7 @@
   "{{count}} stops_one": "{{count}} kohde",
   "{{count}} stops_other": "{{count}} kohdetta",
   "{{current}} of {{total}}": "{{current}}/{{total}}",
+  "No tours yet": "Ei vielä kierroksia",
   "Open the tour {{title}}": "Avaa kierros {{title}}",
   "Show next tour": "Näytä seuraava kierros",
   "Show previous tour": "Näytä edellinen kierros",
