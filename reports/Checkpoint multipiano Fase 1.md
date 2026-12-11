@@ -2,9 +2,9 @@
 
 Handoff per continuare in un'altra sessione (opencode). Stato al 2026-12-11.
 Sostituisce lo stato di `reports/Checkpoint mappe multipiano seed.md`, che
-resta la fonte per la **richiesta del maintainer**, il **piano delle Fasi 2–5**
+resta la fonte per la **richiesta del maintainer**, il **piano delle Fasi 2 e 3 e del seed protetto**
 e i **fatti tecnici** su Pascal, navcat e seed: leggilo prima di toccare le
-Fasi 2–5. Il report di ricerca completo è
+Fasi 2 e 3 o il seed protetto. Il report di ricerca completo è
 `reports/Supporto multipiano navigazione museo.md`.
 
 ## Branch e stato della CI
@@ -102,7 +102,7 @@ Ogni passo è finito quando il criterio scritto sotto è vero.
    (`npx i18next-cli status`), poi `extract --ci` senza modifiche. _Fatto
    quando_ `status` non elenca chiavi di `tour-navigation` mancanti.
 4. **PR della Fase 1** verso `db-populate`: chiedere prima al maintainer.
-5. **Fasi 2–5** (mappe verosimili, Pinacoteca di test, seed protetto in
+5. **Fasi 2 e 3 e seed protetto** (mappe verosimili, Pinacoteca di test, seed protetto in
    produzione): seguire il piano nel vecchio checkpoint. In più: misurare il
    picco di memoria al boot del seed su una mappa realistica, perché lo
    standalone ha poca memoria.
