@@ -6,6 +6,7 @@ import { useMemo, useRef } from 'react'
 import type * as THREE from 'three'
 import type { z } from 'zod'
 import { SERVICE_META } from '../markers'
+import { useMarkerLabels } from '../marker-labels'
 import type { ServiceNode } from '../ServiceNode'
 
 const RING_INNER = 0.28
@@ -31,17 +32,15 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
     [node, override],
   )
   const position = live?.position ?? effectiveNode.position
-  const { Icon, hex, label } = SERVICE_META[effectiveNode.service]
+  const { Icon, hex } = SERVICE_META[effectiveNode.service]
+  // Translated name and tooltip (the meta's `label` is the English fallback).
+  const label = useMarkerLabels().service[effectiveNode.service]
 
   return (
     <group ref={ref} position={position} visible={node.visible !== false}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
         <ringGeometry args={[RING_INNER, RING_OUTER, 32]} />
-        <meshBasicMaterial
-          color={hex}
-          transparent
-          opacity={effectiveNode.placed ? 0.95 : 0.5}
-        />
+        <meshBasicMaterial color={hex} transparent opacity={effectiveNode.placed ? 0.95 : 0.5} />
       </mesh>
       <mesh position={[0, PIN_HEIGHT / 2, 0]}>
         <cylinderGeometry args={[0.015, 0.015, PIN_HEIGHT, 8]} />

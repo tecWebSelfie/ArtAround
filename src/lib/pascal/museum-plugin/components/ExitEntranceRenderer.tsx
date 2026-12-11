@@ -6,6 +6,7 @@ import { useMemo, useRef } from 'react'
 import type * as THREE from 'three'
 import type { z } from 'zod'
 import { EXIT_ENTRANCE_META } from '../markers'
+import { useMarkerLabels } from '../marker-labels'
 import type { ExitEntranceNode } from '../ExitEntranceNode'
 import { TintedModel } from './MarkerModel'
 
@@ -17,11 +18,7 @@ const BADGE_HEIGHT = 1.1
  * Entrance / exit marker: the shared exhibit plate recolored per direction
  * (blue entrance, light red exit) plus a floating icon badge.
  */
-export default function ExitEntranceRenderer({
-  node,
-}: {
-  node: z.infer<typeof ExitEntranceNode>
-}) {
+export default function ExitEntranceRenderer({ node }: { node: z.infer<typeof ExitEntranceNode> }) {
   // A custom renderer owns its transform; folding the live transform/override in
   // keeps drag-to-move smooth instead of snapping only on commit. The ref is
   // declared non-null so it satisfies both `useRegistry` and the group ref.
@@ -34,7 +31,9 @@ export default function ExitEntranceRenderer({
     [node, override],
   )
   const position = live?.position ?? effectiveNode.position
-  const { Icon, hex, label } = EXIT_ENTRANCE_META[effectiveNode.direction]
+  const { Icon, hex } = EXIT_ENTRANCE_META[effectiveNode.direction]
+  // Translated name and tooltip (the meta's `label` is the English fallback).
+  const label = useMarkerLabels().direction[effectiveNode.direction]
 
   return (
     <group ref={ref} position={position} visible={node.visible !== false}>

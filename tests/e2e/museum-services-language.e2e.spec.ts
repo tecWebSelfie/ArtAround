@@ -20,3 +20,17 @@ test('the service badges of an Italian museum page are in Italian', async ({ pag
   await expect(page.getByRole('img', { name: 'Punto informazioni' })).toBeVisible()
   await expect(page.getByRole('img', { name: 'Toilets' })).toHaveCount(0)
 })
+
+/** The same for the map's 3D marker badges (their names and tooltips). */
+test("the museum map's marker badges are in Italian", async ({ page, request }) => {
+  test.setTimeout(240_000)
+  const found = await request.get(
+    `${origin}/api/museums?where[name][equals]=Pinacoteca Nazionale di Bologna&depth=0&limit=1`,
+  )
+  const museumId = ((await found.json()) as { docs: { id: string }[] }).docs[0]?.id
+  expect(museumId, 'the Pinacoteca (pnpm seed)').toBeTruthy()
+  await page.goto(`${origin}/it/museum/${museumId}/navigation`, { timeout: 120_000 })
+  await expect(page.locator('span[title="Bagni"]').first()).toBeAttached({ timeout: 90_000 })
+  await expect(page.locator('span[title="Uscita"]').first()).toBeAttached()
+  await expect(page.locator('span[title="Toilets"], span[title="Exit"]')).toHaveCount(0)
+})
