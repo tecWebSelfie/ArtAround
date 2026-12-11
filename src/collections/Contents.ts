@@ -54,6 +54,7 @@ import { text } from 'payload/shared'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
 import { docExists } from '@/features/permissions/lib/doc-exists'
+import { operationOf } from '@/hooks/operationOf'
 import { estimateSeconds } from '@/lib/duration'
 import { imageUpload } from '../fields/imageUpload'
 
@@ -572,9 +573,10 @@ export const Contents: CollectionConfig = {
     // copy, bypassing `canReadPaidBody` (N41). Refuse it unless the caller may
     // read the body of the original; nothing in the app duplicates contents.
     beforeOperation: [
-      async ({ args, operation, req }) => {
+      async (hookArgs) => {
+        const { args, req } = hookArgs
         const id = (args as { duplicateFromID?: string }).duplicateFromID
-        if (operation !== 'create' || !id) return args
+        if (operationOf(hookArgs) !== 'create' || !id) return args
         const doc = await req.payload.findByID({
           collection: 'contents',
           id,

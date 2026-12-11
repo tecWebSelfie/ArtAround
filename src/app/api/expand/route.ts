@@ -176,7 +176,7 @@ export async function POST(request: Request) {
     }),
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
-    onFinish: async ({ text }) => {
+    onEnd: async ({ text }) => {
       if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return

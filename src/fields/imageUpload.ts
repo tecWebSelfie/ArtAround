@@ -1,5 +1,6 @@
 import type { CollectionBeforeOperationHook, UploadConfig } from 'payload'
 
+import { operationOf } from '@/hooks/operationOf'
 import { RASTER_IMAGE_MIME_TYPES } from './inertUpload'
 
 /**
@@ -45,7 +46,9 @@ export const imageUpload = {
  * the file). `uploadsDirPlugin` installs it on every upload collection with
  * `imageSizes`.
  */
-export const keepResizedNamesFree: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+export const keepResizedNamesFree: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args, req } = hookArgs
+  const operation = operationOf(hookArgs)
   if (operation !== 'create' && operation !== 'update' && operation !== 'updateByID') return args
   const file = req.file
   if (!file?.name) return args

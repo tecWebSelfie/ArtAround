@@ -1,3 +1,4 @@
+import { MarketplaceEmptyState } from '@/features/marketplace/components/MarketplaceEmptyState'
 import { MarketplaceCard } from '@/features/marketplace/components/MarketplaceCard'
 import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import {
@@ -14,8 +15,7 @@ import {
 } from '@/features/marketplace/lib/marketplace'
 import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import config from '@/payload.config'
-import { Button, Container, Paper, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core'
-import { SearchX } from 'lucide-react'
+import { Container, SimpleGrid, Stack, Title } from '@mantine/core'
 import { getPayload, type TypedLocale } from 'payload'
 import type { Route } from 'next'
 import {
@@ -206,26 +206,7 @@ export default async function Marketplace(props: {
     )
   } else if (!searchFailed) {
     // The empty state follows the same result heading and active filter chips.
-    resultContent = (
-      <Paper withBorder radius="lg" p="xl">
-        <Stack align="center" gap="xs">
-          <ThemeIcon size={48} radius="xl" variant="light" color="gray">
-            <SearchX size={24} aria-hidden />
-          </ThemeIcon>
-          <Title order={2} size="h4">
-            {t('noResults')}
-          </Title>
-          <Text c="dimmed" ta="center">
-            {t('noResultsHint')}
-          </Text>
-          {hasFilters && (
-            <Button component="a" href={basePath} variant="light" mt="xs">
-              {t('clearFilters')}
-            </Button>
-          )}
-        </Stack>
-      </Paper>
-    )
+    resultContent = <MarketplaceEmptyState basePath={basePath} hasFilters={hasFilters} />
   }
 
   return (

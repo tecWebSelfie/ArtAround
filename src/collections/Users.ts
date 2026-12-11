@@ -36,6 +36,7 @@ import type {
 } from 'payload'
 import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } from 'payload'
 
+import { operationOf } from '@/hooks/operationOf'
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
 
 export const USERS_COLLECTION_SLUG = 'users'
@@ -131,8 +132,9 @@ const protectPrivilegedFields: CollectionBeforeChangeHook = ({ data, req, origin
 }
 
 /** Sign-in attempts per client IP (`allowSignIn`), 429 past the budget. */
-const limitSignIns: CollectionBeforeOperationHook = ({ args, operation, req }) => {
-  if (operation === 'login' && !allowSignIn(req)) {
+const limitSignIns: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args, req } = hookArgs
+  if (operationOf(hookArgs) === 'login' && !allowSignIn(req)) {
     throw new APIError('Too many sign-in attempts. Try again in a minute.', 429, null, true)
   }
   return args

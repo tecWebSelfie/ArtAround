@@ -4,28 +4,23 @@ import { ObjectsSearchResults } from '@/features/search/components/ObjectsSearch
 import { EntitySearch } from '@/features/search/components/EntitySearch'
 import { SearchHeading } from '@/features/search/components/SearchHeading'
 import { SearchShell } from '@/features/search/components/SearchShell'
+import { MuseumPickerHeading } from '@/features/search/components/MuseumPickerHeading'
 import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
 import { activeFiltersToWhere, parseFilterSearchParams } from '@/features/search/lib/search-filters'
-import { Container, Group, Stack, Text, Title } from '@mantine/core'
-import type { FilterDefinition } from 'mantine-composite-filters'
+import { Container, Stack } from '@mantine/core'
 import { getPayload, type TypedLocale } from 'payload'
 import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
-import { LinkButton } from '@/components/mantine/LinkButton'
-import {
-  createObjectHref,
-  museumPickerParams,
-  parseMuseumPicker,
-} from '@/features/museums/lib/museum-picker'
+import { museumPickerParams, parseMuseumPicker } from '@/features/museums/lib/museum-picker'
 import { can } from '@/features/auth/lib/session'
-import { docsInHitOrder } from '@/features/search/lib/hydrate'
-import { searchItems } from '@/features/search/lib/query'
 import { resolveSearchScopes, scopeParams } from '@/features/search/lib/search-scope'
+import { objectPickerDefinitions } from '@/features/search/lib/picker-reads'
+import {
+  readSearchPageParams,
+  SEARCH_PAGE_SIZE,
+  searchEntityPage,
+} from '@/features/search/lib/search-page'
 import type { Object as ArtObject } from '@/payload-types'
-import { ArrowLeft, Sparkles } from 'lucide-react'
-import type { Route } from 'next'
-
-const PAGE_SIZE = 12
 
 /**
  * Objects search. Two modes:
@@ -62,10 +57,7 @@ export default async function SearchObjectsPage(props: {
   const { t } = await getT('search')
   const [payload, museumId] = await setup
 
-  const firstValue = (value: string | string[] | undefined) =>
-    Array.isArray(value) ? value[0] : value
-  const query = (firstValue(searchParams.q) ?? '').trim()
-  const page = Math.max(1, Number(firstValue(searchParams.page)) || 1)
+  const { query, page } = readSearchPageParams(searchParams)
   const { filters, scopes } = await scoping
 
   const requested = parseMuseumPicker(lng, searchParams)
@@ -85,67 +77,35 @@ export default async function SearchObjectsPage(props: {
 
   // The picker keeps the old Payload read (permission-scoped candidates) and
   // its composite filters; the plain search is one full-text query on Typesense.
-  const definitions: FilterDefinition[] = picker
-    ? [
-        {
-          key: 'name',
-          label: t('Name'),
-          type: 'text',
-          operators: ['contains', 'starts_with', 'ends_with', '='],
-        },
-        {
-          key: 'description',
-          label: t('Description'),
-          type: 'text',
-          operators: ['contains', 'starts_with', 'ends_with', '='],
-        },
-      ]
-    : []
+  const definitions = picker ? await objectPickerDefinitions() : []
   const initialFilters = picker ? parseFilterSearchParams(searchParams, definitions) : []
 
-  let objects: ArtObject[] = []
-  let total = 0
-  let totalPages = 1
-  let searchFailed = false
-  if (picker) {
-    const result = await payload.find({
-      collection: 'objects',
-      where: activeFiltersToWhere(initialFilters, definitions),
-      page,
-      limit: PAGE_SIZE,
-      depth: 1,
-    })
-    objects = result.docs
-    total = result.totalDocs
-    totalPages = result.totalPages ?? 1
-  } else {
-    // Objects only: this page's own bar. Museum mode scopes it through
-    // `museum_id`, a "See all" link through the URL scopes (`filters`).
-    // No Payload fallback: an outage is shown, not replaced by other results.
-    try {
-      const { hits, total: found } = await searchItems({
-        q: query,
-        kinds: ['object'],
-        museumId,
+  const picked = picker
+    ? await payload.find({
+        collection: 'objects',
+        where: activeFiltersToWhere(initialFilters, definitions),
         page,
-        limit: PAGE_SIZE,
-        queryBy: ['title', 'artist', 'description'],
-        queryByWeights: '5,3,2',
-        filterBy: filters,
+        limit: SEARCH_PAGE_SIZE,
+        depth: 1,
       })
-      total = found
-      objects = await docsInHitOrder<ArtObject>({
+    : null
+  const found = picked
+    ? null
+    : await searchEntityPage<ArtObject>({
         payload,
         collection: 'objects',
-        hits,
         locale: lng as TypedLocale,
+        query,
+        page,
+        museumId,
+        filterBy: filters,
+        queryBy: ['title', 'artist', 'description'],
+        queryByWeights: '5,3,2',
       })
-      totalPages = Math.max(1, Math.ceil(found / PAGE_SIZE))
-    } catch (error) {
-      console.error('[search] Typesense objects search failed', error)
-      searchFailed = true
-    }
-  }
+  const objects = picked?.docs ?? found?.docs ?? []
+  const total = picked?.totalDocs ?? found?.total ?? 0
+  const totalPages = picked?.totalPages ?? found?.totalPages ?? 1
+  const searchFailed = found?.searchFailed ?? false
 
   return (
     // Desktop (≥ md): the page sits in the shared `lg` container (≤ 1140px,
@@ -162,33 +122,7 @@ export default async function SearchObjectsPage(props: {
     >
       <Stack>
         {picker && museum ? (
-          <Stack gap="xs">
-            <Title order={1} size="h2">
-              {t('Add an object')}
-            </Title>
-            <Text c="dimmed" size="sm">
-              {t('Pick an object from the catalog to place it on the map of {{museum}}', {
-                museum: museum.name,
-              })}
-            </Text>
-            <Group gap="xs">
-              <LinkButton
-                href={picker.returnTo as Route}
-                variant="default"
-                leftSection={<ArrowLeft size={16} aria-hidden />}
-              >
-                {t('Back to the map')}
-              </LinkButton>
-              {/* Not in the catalog yet: create it (and its 3D model) in the editor. */}
-              <LinkButton
-                href={createObjectHref(picker) as Route}
-                variant="light"
-                leftSection={<Sparkles size={16} aria-hidden />}
-              >
-                {t('Create a new object')}
-              </LinkButton>
-            </Group>
-          </Stack>
+          <MuseumPickerHeading picker={picker} museumName={museum.name} />
         ) : (
           <SearchHeading
             title={t('Search objects')}

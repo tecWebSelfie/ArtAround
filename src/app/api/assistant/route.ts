@@ -83,7 +83,7 @@ export async function POST(request: Request) {
           commandId: z.enum(['none', ...ids]),
         }),
       }),
-      system: [
+      instructions: [
         'You are the voice guide of a museum navigation app.',
         'The visitor speaks a request. If one of the available commands does what they ask,',
         'choose its id and say in one sentence what you are doing. Otherwise choose "none"',

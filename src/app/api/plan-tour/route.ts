@@ -239,7 +239,7 @@ async function museumNamedIn(payload: Payload, interests: string, locale: TypedL
     output: Output.object({
       schema: z.object({ museumId: z.enum(['none', ...docs.map((museum) => museum.id)]) }),
     }),
-    system:
+    instructions:
       'Pick the museum the visitor means from the list, or "none" when their words name or clearly describe none of them.',
     prompt: [
       `Visitor: ${interests}`,
