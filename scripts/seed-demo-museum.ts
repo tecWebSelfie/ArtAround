@@ -14,10 +14,11 @@
  * Unlike `seed-tour-navigation.ts` (the e2e fixture, kept minimal on
  * purpose), nothing tests depend on reads this museum.
  *
- * The navmeshes are built here from the map's own walls (split at every
- * open doorway) and blocks over a flat floor, because Pascal's navigation geometry
- * needs a rendered scene. Saving the map in the editor replaces them with
- * Pascal's (`generateMuseumNavMeshesFromSceneRegistry`).
+ * The navmeshes are built from the saved map by the seed map kit
+ * (`map-kit.ts`: `mapNavigationMeshes`, both navcat profiles, then floor
+ * connections), because Pascal's navigation geometry needs a rendered scene.
+ * Saving the map in the editor replaces them with Pascal's
+ * (`generateMuseumNavMeshesFromSceneRegistry`).
  */
 import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import { config as loadEnv } from 'dotenv'
@@ -25,23 +26,12 @@ import { JSDOM } from 'jsdom'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createLocalReq, getPayload, type Payload } from 'payload'
-import {
-  BlockNode,
-  DoorNode,
-  ItemNode,
-  LevelNode,
-  WallNode,
-  type ParsedBuildJson,
-} from '@pascal-app/core'
+import { ItemNode, LevelNode } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
-import { generateSoloNavMesh } from 'navcat/blocks'
-import { getPositionsAndIndices } from 'navcat/three'
-import { BoxGeometry, Mesh, PlaneGeometry, type BufferGeometry } from 'three'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
-import { museumNavMeshOptions, wheelchairNavMeshOptions } from '../src/lib/pascal/navmesh-options'
-import { isDoorOpen } from '../src/lib/pascal/doors'
 import { museumNavigationPath } from '../src/lib/pascal/navigation'
 import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
+import { generateMapNavMeshes } from './map-kit'
 import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { offlineWikidataFetch } from './offline-wikidata'
@@ -51,58 +41,6 @@ import { seedAssetPath, seedPhotoOnce, type PhotoCollection } from './seed-media
 export const MAP_KEY = 'demo_pinacoteca'
 /** Main entrance marker of the realistic map, where every route starts. */
 export const ENTRANCE: Vec3 = [15, 0, 1]
-
-/** Walkable floor plus obstacles, approximating what Pascal feeds navcat. */
-export function navigationMeshes(map: ParsedBuildJson): Mesh[] {
-  const nodes = Object.values(map.nodes)
-  const geometries: BufferGeometry[] = [
-    // The building footprint (30 × 24 m), flat: room slabs are 5 cm finishes.
-    new PlaneGeometry(30, 24).rotateX(-Math.PI / 2).translate(15, 0, 12),
-  ]
-  const doors = nodes.flatMap((node) => {
-    const door = DoorNode.safeParse(node)
-    return door.success ? [door.data] : []
-  })
-  for (const node of nodes) {
-    const wall = WallNode.safeParse(node)
-    if (!wall.success) continue
-    const { start, end, height = 3.4, thickness = 0.2 } = wall.data
-    const [dx, dz] = [end[0] - start[0], end[1] - start[1]]
-    const length = Math.hypot(dx, dz)
-    // Only open doorways are walkable: a closed door is an obstacle, as in
-    // the navmesh the editor saves (src/lib/pascal/doors.ts).
-    const gaps = doors
-      .filter((door) => door.wallId === wall.data.id && isDoorOpen(door))
-      .map((door) => [door.position[0] - door.width / 2, door.position[0] + door.width / 2])
-      .sort(([a], [b]) => a! - b!)
-    let from = 0
-    for (const [gapStart, gapEnd] of [...gaps, [length, length]]) {
-      if (gapStart! - from > 0.01) {
-        const middle = (from + gapStart!) / 2 / length
-        geometries.push(
-          new BoxGeometry(gapStart! - from, height, thickness)
-            // Box length runs along x; turn it onto the wall's direction.
-            .rotateY(Math.atan2(-dz, dx))
-            .translate(start[0] + dx * middle, height / 2, start[1] + dz * middle),
-        )
-      }
-      from = Math.max(from, gapEnd!)
-    }
-  }
-  for (const node of nodes) {
-    const block = BlockNode.safeParse(node)
-    if (!block.success) continue
-    // Box topologies are centred on x/z with their base at the node's y.
-    const vertices = block.data.topology.vertices.map(({ position }) => position)
-    const size = [0, 1, 2].map(
-      (axis) =>
-        Math.max(...vertices.map((v) => v[axis]!)) - Math.min(...vertices.map((v) => v[axis]!)),
-    ) as [number, number, number]
-    const [x, y, z] = block.data.position
-    geometries.push(new BoxGeometry(...size).translate(x, y + size[1] / 2, z))
-  }
-  return geometries.map((geometry) => new Mesh(geometry))
-}
 
 /** Route length in metres from the entrance through every stop, or the leg that fails. */
 export function routeLength(mesh: NavMesh, stops: Vec3[]) {
@@ -467,15 +405,22 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
   }
   ;(map.nodes as Record<string, unknown>)[level.id] = level
 
-  const meshes = navigationMeshes(map)
-  const [positions, indices] = getPositionsAndIndices(meshes)
-  for (const mesh of meshes) mesh.geometry.dispose()
+  // Both navmeshes from the saved map, with a measurement for the boot's
+  // memory budget (`reports/Guida Fase 2 builder mappe.md`, step 2).
   console.info('Generating the walking and wheelchair navmeshes…')
-  const navMesh = generateSoloNavMesh({ positions, indices }, museumNavMeshOptions).navMesh
-  const navMeshWheelchair = generateSoloNavMesh(
-    { positions, indices },
-    wheelchairNavMeshOptions,
-  ).navMesh
+  const started = performance.now()
+  const rssBefore = process.memoryUsage().rss
+  const {
+    pedestrian: navMesh,
+    wheelchair: navMeshWheelchair,
+    connections,
+  } = generateMapNavMeshes(map)
+  const rssAfter = process.memoryUsage().rss
+  console.info(
+    `Navmeshes of ${MAP_KEY}: ${Math.round(performance.now() - started)} ms, ` +
+      `RSS +${Math.round((rssAfter - rssBefore) / 2 ** 20)} MiB, ` +
+      `${connections.pedestrian.lifts} lift and ${connections.pedestrian.stairs} stair links`,
+  )
 
   const museum = await upsert<{ id: string }>(payload, 'museums', 'name', MUSEUM.name, {
     name: MUSEUM.name,

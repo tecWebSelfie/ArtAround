@@ -24,7 +24,8 @@ import { levelElevations, levelOf } from './levels'
  *   shaft passes (every served floor but the lowest), as Pascal's
  *   `StairOpeningSystem`/`ElevatorOpeningSystem` cut them on the client;
  * - walls: boxes, open only where a door stands open (a closed door is an
- *   obstacle, as in the editor's navmesh, `doors.ts`);
+ *   obstacle, as in the editor's navmesh, `doors.ts`), with a floor patch under
+ *   each open door (the slabs stop short of the wall line);
  * - stairs: no walkable flight, only an obstacle over their footprint on the
  *   floor they stand on (nobody walks under them);
  * - blocks: their bounding box.
@@ -117,6 +118,55 @@ function wallBoxes(nodes: Nodes, levelId: string, baseY: number, storey: number)
   })
 }
 
+/**
+ * The floor of each open doorway: room slabs stop short of the wall line
+ * (their finish tucks under the wall), leaving a strip with no slab between
+ * two rooms, exactly where a door's gap lets visitors through. navcat erodes
+ * the walkable area by the visitor's radius, so that strip would cut the
+ * mesh at every door: a patch of floor under each open door keeps it
+ * continuous where people pass (a closed door stays an obstacle).
+ */
+function doorThresholds(nodes: Nodes, levelId: string, baseY: number) {
+  // The level's own slab top (all slabs agree in our maps), so the patch is
+  // flush with the floor it bridges, not a step a wheelchair refuses.
+  const tops = nodesOfType<AnyNode>(nodes, 'slab').flatMap((slab) =>
+    slab.type === 'slab' && slab.parentId === levelId
+      ? [baseY + (slab.elevation ?? DEFAULT_SLAB_ELEVATION)]
+      : [],
+  )
+  const [first] = tops
+  const top =
+    first !== undefined && tops.every((value) => Math.abs(value - first) < 0.001)
+      ? first
+      : baseY + DEFAULT_SLAB_ELEVATION
+  // Enough to reach the slabs past their inset, small enough not to bridge a
+  // hole (a stairwell) beyond the doorway.
+  const halfDepth = 0.25
+  return nodesOfType<AnyNode>(nodes, 'door').flatMap((door) => {
+    if (door.type !== 'door' || !isDoorOpen(door) || !door.wallId) return []
+    const wall = nodes[door.wallId] as
+      { parentId?: string | null; start?: number[]; end?: number[] } | undefined
+    if (!wall || wall.parentId !== levelId || !wall.start || !wall.end) return []
+    const [dx, dz] = [wall.end[0]! - wall.start[0]!, wall.end[1]! - wall.start[1]!]
+    const length = Math.hypot(dx, dz)
+    if (!length) return []
+    const [ux, uz] = [dx / length, dz / length]
+    const [px, pz] = [
+      wall.start[0]! + ux * door.position[0],
+      wall.start[1]! + uz * door.position[0],
+    ]
+    const half = door.width / 2
+    // Across the wall (its normal) and along it (the door's width).
+    const corners = [
+      [px - ux * half - uz * halfDepth, pz - uz * half + ux * halfDepth],
+      [px + ux * half - uz * halfDepth, pz + uz * half + ux * halfDepth],
+      [px + ux * half + uz * halfDepth, pz + uz * half - ux * halfDepth],
+      [px - ux * half + uz * halfDepth, pz - uz * half - ux * halfDepth],
+    ] as [number, number][]
+    return [surface(corners, [], top)]
+  })
+}
+
 /** The navigation meshes of `nodes`, in world space (see the module comment). */
 export function mapNavigationMeshes(nodes: Nodes): Mesh[] {
   const elevations = levelElevations(nodes)
@@ -155,6 +205,7 @@ export function mapNavigationMeshes(nodes: Nodes): Mesh[] {
       local.push(surface(slab.polygon, [...slab.holes, ...holes], top))
     }
     local.push(...wallBoxes(nodes, levelId, baseY, height))
+    local.push(...doorThresholds(nodes, levelId, baseY))
     for (const stair of stairs) {
       if (levelOf(nodes, stair.id) !== levelId) continue
       const box = stairFootprintAABB(stair, nodes as Record<string, AnyNode>)

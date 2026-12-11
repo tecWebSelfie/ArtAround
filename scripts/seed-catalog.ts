@@ -44,6 +44,7 @@ import {
   type CatalogMuseum,
   type CatalogObject,
 } from './catalog-data'
+import { generateMapNavMeshes } from './map-kit'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { seedAssetPath, seedPhoto, seedPhotoOnce } from './seed-media'
 
@@ -331,6 +332,21 @@ export async function seedCatalog(
         }),
         works,
       )
+    /**
+     * Both navmeshes of a map, measured: the boot's memory budget matters
+     * (`reports/Guida Fase 2 builder mappe.md`, step 2).
+     */
+    const navMeshesOf = (map: ParsedBuildJson) => {
+      console.log(`Generating the navmeshes of "${museum.name}"…`)
+      const started = performance.now()
+      const rssBefore = process.memoryUsage().rss
+      const { pedestrian, wheelchair } = generateMapNavMeshes(map)
+      console.info(
+        `Navmeshes of "${museum.name}": ${Math.round(performance.now() - started)} ms, ` +
+          `RSS +${Math.round((process.memoryUsage().rss - rssBefore) / 2 ** 20)} MiB`,
+      )
+      return { navMesh: pedestrian, navMeshWheelchair: wheelchair }
+    }
     const museumData = async () => ({
       name: museum.name,
       shortDescription: museum.shortDescription,
@@ -371,12 +387,13 @@ export async function seedCatalog(
       ...(museum.legacyNames ?? []),
     ])
     if (!found) {
+      const map = freshMap()
       const created = await payload.create({
         collection: 'museums',
         locale: 'en',
         depth: 0,
         overrideAccess: true,
-        data: { ...(await museumData()), map: freshMap() } as never,
+        data: { ...(await museumData()), map, ...navMeshesOf(map) } as never,
       })
       museumIdByKey[museum.key] = String(created.id)
       console.log(`Museum "${museum.name}" created`)
@@ -398,13 +415,18 @@ export async function seedCatalog(
     if (rewrite || map) {
       // Through the Local API: its `syncMuseumObjects` hook derives
       // `museums.objects` from the map, which a raw write would leave stale.
+      const navMap = map ?? existingMap
       await payload.update({
         collection: 'museums',
         id: found.id,
         locale: 'en',
         depth: 0,
         overrideAccess: true,
-        data: { ...(rewrite ? await museumData() : {}), ...(map ? { map } : {}) } as never,
+        data: {
+          ...(rewrite ? await museumData() : {}),
+          ...(map ? { map } : {}),
+          ...(navMap ? navMeshesOf(navMap) : {}),
+        } as never,
       })
       console.log(`Museum "${museum.name}" updated`)
     }

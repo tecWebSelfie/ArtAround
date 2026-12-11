@@ -10,16 +10,14 @@
  */
 import { DoorNode, useInteractive, type AnyNode } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
-import { generateSoloNavMesh } from 'navcat/blocks'
-import { getPositionsAndIndices } from 'navcat/three'
 import { BoxGeometry, Group, Mesh, PlaneGeometry } from 'three'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { ENTRANCE, MAP_KEY, navigationMeshes, routeLength } from '../../scripts/seed-demo-museum'
+import { ENTRANCE, MAP_KEY, routeLength } from '../../scripts/seed-demo-museum'
+import { generateMapNavMeshes } from '../../scripts/map-kit'
 import { OBJECTS, TOURS } from '../../scripts/demo-museum-data'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
 import { isDoorOpen } from '@/lib/pascal/doors'
 import { museumNavigationPath } from '@/lib/pascal/navigation'
-import { museumNavMeshOptions, wheelchairNavMeshOptions } from '@/lib/pascal/navmesh-options'
 import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
 import { navScene, nodeOf } from './nav-scene'
 
@@ -115,13 +113,8 @@ describe('the demo museum (Pinacoteca)', { timeout: 300_000 }, () => {
       (node): node is DoorNode => node.type === 'door' && node.name === name,
     )!
   const navMeshes = (map: Map) => {
-    const meshes = navigationMeshes(map)
-    const [positions, indices] = getPositionsAndIndices(meshes)
-    for (const mesh of meshes) mesh.geometry.dispose()
-    return {
-      walking: generateSoloNavMesh({ positions, indices }, museumNavMeshOptions).navMesh,
-      wheelchair: generateSoloNavMesh({ positions, indices }, wheelchairNavMeshOptions).navMesh,
-    }
+    const { pedestrian, wheelchair } = generateMapNavMeshes(map)
+    return { walking: pedestrian, wheelchair }
   }
   const position = (title: string) => {
     const object = OBJECTS.find((o) => o.contents.some((content) => content.title === title))!

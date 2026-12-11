@@ -288,7 +288,10 @@ export function museumMapKit(
         id: `slab_${key}_${number}`,
         name: `Pavimento — ${name}`,
         parentId: level.id,
-        polygon: rectangle(x + 0.1, z + 0.1, width - 0.2, depth - 0.2),
+        // The room's exact outline, not inset: adjacent rooms' slabs must meet
+        // under their shared wall, or a 20 cm gap would cut the navmesh at
+        // every doorway.
+        polygon: rectangle(x, z, width, depth),
         elevation: 0.05,
         thickness: 0.05,
         slots: { surface: finish },
