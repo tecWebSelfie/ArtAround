@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-23T17:20:00Z",
+  "generatedAt": "2026-12-11T02:08:11.369Z",
   "title": "Design System: ArtAround",
   "extensions": {
     "colorMeta": {
@@ -506,9 +506,9 @@
         "purpose": "Plain Card surfaces such as search results and the QR paper, and the scanner's desktop camera frame"
       },
       {
-        "name": "mantine-md",
+        "name": "hover-lift",
         "value": "var(--mantine-shadow-md)",
-        "purpose": "Hover lift of a card that is one whole link (linked search-result card, phone QR card); menus"
+        "purpose": "Hover lift of a card that is one whole link (linked search-result card, phone QR card)."
       },
       {
         "name": "mantine-md",
@@ -533,24 +533,19 @@
         "purpose": "BorderAnimate surround on the global search input"
       },
       {
-        "name": "tour-stack-transition",
-        "value": "500ms",
-        "purpose": "Observed tour carousel stacked-selection transition"
+        "name": "tour-deck-hover",
+        "value": "280ms cubic-bezier(0.22, 1, 0.36, 1); picture lean 700ms; active dot 220ms",
+        "purpose": "The tour deck’s go button slides 4px on hover, keyboard focus or press, the picture leans 4%, the active page dot stretches; reduced motion keeps it still."
       },
       {
-        "name": "orb-ready",
-        "value": "speed 0.15; glow 0.8",
-        "purpose": "Assistant orb breathing slowly while the mic is closed"
+        "name": "assistant-ring",
+        "value": "1.8s exponential ease-out, second ring half a period behind",
+        "purpose": "The assistant button’s two 2px rings while the microphone is open, widening to 1.85x while fading; under reduced motion they stand still as one 1.18x outline."
       },
       {
-        "name": "orb-voice",
-        "value": "speed 0.4 + level*1.6; glow 1 + level*0.6",
-        "purpose": "Assistant orb following the live voice level while listening or speaking"
-      },
-      {
-        "name": "orb-thinking",
-        "value": "speed 1.2; crackle 0.9",
-        "purpose": "Assistant orb waiting for the answer"
+        "name": "outcome-in",
+        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1); opacity 0→1, scale .95→1",
+        "purpose": "The checkout outcome’s one entrance: the status mark settles in from 0.95, never 0; applied with motion-safe, so reduced motion shows it at once."
       },
       {
         "name": "nearby-notification",
@@ -566,6 +561,11 @@
         "name": "panel-slide-left",
         "value": "200ms slide-left",
         "purpose": "Docked map-navigation panel entering from the right edge (md and up)"
+      },
+      {
+        "name": "map-loading-rise",
+        "value": "2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite, per-column delay var(--i) * 120ms",
+        "purpose": "MapLoading’s museum building itself while the map code and data load; the pediment settles a half second in. Reduced motion keeps the icon whole and still."
       }
     ],
     "breakpoints": [
@@ -639,11 +639,11 @@
       "css": ".ds-result-card{position:relative;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:280px;padding:12px;border:1px solid var(--mantine-color-default-border,#dee2e6);border-radius:var(--mantine-radius-md,8px);background:var(--mantine-color-body,#fff);box-shadow:var(--mantine-shadow-sm,0 4px 12px rgba(0,0,0,.06));overflow:hidden;transition:box-shadow .15s ease}.ds-result-card:hover,.ds-result-card:has(a:focus-visible){box-shadow:var(--mantine-shadow-md,0 8px 20px rgba(0,0,0,.1))}.ds-result-img{height:160px;margin:-12px -12px 10px;background:var(--mantine-color-gray-2,#e9ecef)}.ds-result-title{display:block;font-size:15px;font-weight:500;color:var(--mantine-color-text,#212529);text-decoration:none}.ds-result-title::after{content:'';position:absolute;inset:0}.ds-result-title:focus-visible{outline:2px solid #228be6;outline-offset:2px}.ds-result-meta{margin-top:4px;font-size:13px;color:var(--mantine-color-dimmed,#868e96)}"
     },
     {
-      "name": "Tour card frame",
+      "name": "Tour deck card",
       "kind": "card",
-      "description": "The scoped playful exception: purple-to-orange diagonal gradient, grape border, deep decorative shadow. Museum content is supplied by the live carousel.",
-      "html": "<article class=\"ds-tour-card\"><span class=\"ds-tour-tag\">Tours</span><div class=\"ds-tour-body\">Tour discovery</div><button class=\"ds-tour-action\">Explore all tours</button></article>",
-      "css": ".ds-tour-card{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:280px;padding:12px;border:1px solid var(--mantine-color-grape-6,#be4bdb);border-radius:8px;background:linear-gradient(to bottom right,#7e22ce,#fb923c);box-shadow:var(--mantine-shadow-lg,0 12px 24px rgba(0,0,0,.12))}.ds-tour-tag{display:inline-block;padding:4px 12px;border-radius:32px;background:#fff;color:#7e22ce;font-size:12px;text-transform:uppercase}.ds-tour-body{margin:16px 0;padding:24px 12px;border-radius:8px;background:var(--mantine-color-body,#fff);color:var(--mantine-color-text,#212529)}.ds-tour-action{font-family:inherit;font-size:14px;font-weight:600;height:36px;width:100%;padding:0 10px;border:1px solid transparent;border-radius:var(--mantine-radius-sm,4px);cursor:pointer;background:#fff;color:#228be6}.ds-tour-action:hover{background:#f8f9fa}.ds-tour-action:focus-visible{outline:2px solid var(--mantine-color-blue-6,#228be6);outline-offset:2px}"
+      "description": "One card of the tour deck (ToursCarousel, museum and profile pages): no frame or panel around the deck; the card is the cover under a deep-plum scrim (oklch(0.24 0.06 330), warmer than black) with an h3 title at 1.25rem/700 and icon-led figures (pin + stops, clock + minutes), a 5px gradient foot line, a hairline light edge and a soft drop shadow, 16:10. Without a cover, or while it loads or fails, a quiet neutral surface with the ImageOff mark stands in. The front card is one link over the deck, with a small white 30px go button only it shows; hover moves that button 4px right and leans the picture 4%, still under reduced motion.",
+      "html": "<article class=\"ds-tour-deck\"><div class=\"ds-tour-cover\"><span class=\"ds-tour-fallback\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><line x1=\"2\" x2=\"22\" y1=\"2\" y2=\"22\"/><path d=\"M10.41 10.41a2 2 0 1 1-2.83-2.83\"/><line x1=\"13.5\" x2=\"6\" y1=\"13.5\" y2=\"21\"/><line x1=\"18\" x2=\"21\" y1=\"12\" y2=\"15\"/><path d=\"M3.59 3.59A1.99 1.99 0 0 1 5 3h14a2 2 0 0 1 2 2v14\"/><path d=\"M21 21H5a2 2 0 0 1-2-2V5\"/></svg></span><div class=\"ds-tour-scrim\"></div><h3>Family trail: look closer</h3><p class=\"ds-tour-figures\"><span><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg>4 stops</span><span><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/></svg>40 min</span></p><span class=\"ds-tour-go\" aria-hidden=\"true\">›</span><span class=\"ds-tour-foot\"></span></div></article>",
+      "css": ".ds-tour-deck{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:320px;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -12px rgba(40,10,50,.35),0 1px 2px rgba(0,0,0,.08)}.ds-tour-cover{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:16/10;padding:16px;color:#fff;background:#f4f1f5;isolation:isolate}.ds-tour-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#adb5bd;z-index:-2}.ds-tour-scrim{position:absolute;inset:0;background:linear-gradient(to top,oklch(0.24 0.06 330 / .94),oklch(0.24 0.06 330 / .45) 55%,transparent);z-index:-1}.ds-tour-cover h3{margin:0;font-size:20px;line-height:1.25;font-weight:700}.ds-tour-figures{display:flex;gap:12px;margin:6px 0 0;font-size:13px;opacity:.9}.ds-tour-figures span{display:inline-flex;align-items:center;gap:4px}.ds-tour-go{position:absolute;right:14px;bottom:14px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#212529;font-size:18px;line-height:1;transition:translate .28s cubic-bezier(.22,1,.36,1)}.ds-tour-deck:hover .ds-tour-go{translate:4px 0}.ds-tour-foot{position:absolute;inset-inline:0;bottom:0;height:5px;background:linear-gradient(in oklch to right,oklch(0.45 0.18 305),oklch(0.70 0.15 50))}@media (prefers-reduced-motion:reduce){.ds-tour-go{transition:none}.ds-tour-deck:hover .ds-tour-go{translate:0}}"
     },
     {
       "name": "Editor creation toolbar",
@@ -681,9 +681,9 @@
       "name": "Museum services toolbar",
       "kind": "toolbar",
       "refersTo": "map-tool-icon",
-      "description": "Right-hand mirror of the creation toolbar: vertical bordered paper with 44px marker-colored action icons; the active filter is light + aria-pressed.",
-      "html": "<div class=\"ds-services-bar\" role=\"group\" aria-label=\"Museum services\"><button class=\"ds-svc\" style=\"--c:#228be6\" aria-label=\"Toilets\" aria-pressed=\"true\">WC</button><button class=\"ds-svc\" style=\"--c:#40c057\" aria-label=\"Food\" aria-pressed=\"false\">F</button><button class=\"ds-svc\" style=\"--c:#fd7e14\" aria-label=\"Info point\" aria-pressed=\"false\">i</button><button class=\"ds-svc\" style=\"--c:#fa5252\" aria-label=\"Shop\" aria-pressed=\"false\">S</button></div>",
-      "css": ".ds-services-bar{display:inline-flex;flex-direction:column;gap:6px;padding:6px;background:var(--mantine-color-body,#fff);border:1px solid var(--mantine-color-default-border,#dee2e6);border-radius:var(--mantine-radius-md,8px);box-shadow:var(--mantine-shadow-xs,0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.1))}.ds-svc{width:44px;height:44px;font:700 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;border:1px solid var(--mantine-color-default-border,#dee2e6);border-radius:var(--mantine-radius-sm,4px);background:var(--mantine-color-default,#fff);color:var(--c);cursor:pointer}.ds-svc:hover{background:var(--mantine-color-default-hover,#f8f9fa)}.ds-svc[aria-pressed=true]{border-color:transparent;background:color-mix(in srgb,var(--c) 12%,transparent)}.ds-svc:focus-visible{outline:2px solid var(--c);outline-offset:2px}"
+      "description": "Right-hand mirror of the creation toolbar in the staff map editor: a vertical Paper with a role=group label holding 44px ActionIcons in marker colors (from markers.ts, never picked locally). Service icons are default and open the sidebar panel at that service's section; they do not filter it. A Divider separates them from the entrance/exit placement tools. The creation toolbar sits on the left, centred in the band below Pascal's level selector and above the compass.",
+      "html": "<div class=\"ds-services-bar\" role=\"group\" aria-label=\"Museum services\"><button class=\"ds-svc\" style=\"--c:#228be6\" aria-label=\"Toilets\">WC</button><button class=\"ds-svc\" style=\"--c:#40c057\" aria-label=\"Food\">F</button><button class=\"ds-svc\" style=\"--c:#fd7e14\" aria-label=\"Info point\">i</button><button class=\"ds-svc\" style=\"--c:#fa5252\" aria-label=\"Shop\">S</button><span class=\"ds-svc-divider\" role=\"separator\"></span><button class=\"ds-svc\" style=\"--c:#228be6\" aria-label=\"Place the entrance\">IN</button><button class=\"ds-svc\" style=\"--c:#ff8787\" aria-label=\"Place the exit\">OUT</button></div>",
+      "css": ".ds-services-bar{display:inline-flex;flex-direction:column;gap:6px;padding:6px;background:var(--mantine-color-body,#fff);border:1px solid var(--mantine-color-default-border,#dee2e6);border-radius:var(--mantine-radius-md,8px);box-shadow:var(--mantine-shadow-xs,0 1px 3px rgba(0,0,0,.05),0 1px 2px rgba(0,0,0,.1))}.ds-svc{width:44px;height:44px;font:700 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;border:1px solid var(--mantine-color-default-border,#dee2e6);border-radius:var(--mantine-radius-sm,4px);background:var(--mantine-color-default,#fff);color:var(--c);cursor:pointer}.ds-svc:hover{background:var(--mantine-color-default-hover,#f8f9fa)}.ds-svc:focus-visible{outline:2px solid var(--c);outline-offset:2px}.ds-svc-divider{height:1px;background:var(--mantine-color-default-border,#dee2e6);margin:2px 4px}"
     },
     {
       "name": "Site header",
@@ -697,9 +697,9 @@
       "name": "Bottom navigation",
       "kind": "navigation",
       "refersTo": "tab-active",
-      "description": "Phones and tablets only (hidden from md, where the site header takes over). Grow-distributed icon-over-label entries: green Navigator, red Marketplace, blue account (a direct link to the profile), grape My museums (an upward menu); light when active (aria-current), subtle otherwise. The language switcher lives in the top row, not here.",
-      "html": "<nav class=\"ds-bottom-nav\"><a href=\"#\" style=\"--c:#2f9e44\" aria-current=\"page\">Navigator</a><a href=\"#\" style=\"--c:#e03131\">Marketplace</a><a href=\"#\" style=\"--c:#1c7ed6\">Account</a><a href=\"#\" style=\"--c:#ae3ec9\">My museums</a></nav>",
-      "css": ".ds-bottom-nav{display:flex;gap:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.ds-bottom-nav a{flex:1;text-align:center;padding:12px 8px;font-size:12px;line-height:1;text-decoration:none;color:var(--c);border-radius:var(--mantine-radius-sm,4px)}.ds-bottom-nav a::before{content:\"\";display:block;width:20px;height:20px;margin:0 auto 4px;border:2px solid currentColor;border-radius:50%}.ds-bottom-nav a:hover{background:color-mix(in srgb,var(--c) 8%,transparent)}.ds-bottom-nav a[aria-current=page]{background:color-mix(in srgb,var(--c) 12%,transparent)}.ds-bottom-nav a:focus-visible{outline:2px solid var(--c);outline-offset:2px}"
+      "description": "Phones and tablets only (hidden from md, where the site header takes over). Grow-distributed icon-over-label entries, exactly three at 390px: green Navigator, red Marketplace, blue account. The account entry is the signed-in visitor’s 20px avatar (photo or initials, aria-hidden) over the display name clamped to one line (10ch), which is also the accessible name; it links straight to the profile, where Sign out lives, and is never active. Signed out it is LogIn over \"Sign in\", linking to /login?next= the current page. Museum staff reach their museums from their profile, not from this bar. Light when active (aria-current), subtle otherwise. The language switcher lives in the top row, not here.",
+      "html": "<nav class=\"ds-bottom-nav\"><a href=\"#\" style=\"--c:#2f9e44\" aria-current=\"page\">Navigator</a><a href=\"#\" style=\"--c:#e03131\">Marketplace</a><a href=\"#\" style=\"--c:#1c7ed6\"><span class=\"ds-bottom-avatar\">M</span>Michele</a></nav>",
+      "css": ".ds-bottom-nav{display:flex;gap:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.ds-bottom-nav a{flex:1;min-width:0;text-align:center;padding:12px 4px;font-size:12px;line-height:1;text-decoration:none;color:var(--c);border-radius:var(--mantine-radius-sm,4px)}.ds-bottom-nav a::before{content:\"\";display:block;width:20px;height:20px;margin:0 auto 4px;border:2px solid currentColor;border-radius:50%}.ds-bottom-nav a:hover{background:color-mix(in srgb,var(--c) 8%,transparent)}.ds-bottom-nav a[aria-current=page]{background:color-mix(in srgb,var(--c) 12%,transparent)}.ds-bottom-nav a:focus-visible{outline:2px solid var(--c);outline-offset:2px}.ds-bottom-avatar{display:grid;place-items:center;width:20px;height:20px;margin:0 auto 4px;border-radius:50%;background:var(--c);color:#fff;font-size:10px;font-weight:700}.ds-bottom-nav a:has(.ds-bottom-avatar)::before{display:none}"
     },
     {
       "name": "Directions strip",
@@ -710,12 +710,12 @@
       "css": ".ds-dir-wrap{container-type:inline-size;max-width:40rem}.ds-dir{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;min-height:48px;padding:0 10px;background:#fff;border-radius:6px 6px 0 0;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;max-width:100%}.ds-dir-chev{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:0;border-radius:4px;background:transparent;color:#868e96;cursor:pointer}.ds-dir-chev:hover{background:#f1f3f5}.ds-dir-chev:focus-visible,.ds-dir-body:focus-visible{outline:2px solid #228be6;outline-offset:2px}.ds-dir-body{grid-column:1/-1;grid-row:1;min-height:44px;min-width:0;display:flex;flex-direction:column;text-align:left;border:0;background:transparent;border-radius:8px;padding:2px 4px;cursor:pointer}.ds-dir-body:hover{background:#f8f9fa}.ds-dir-meta{font-size:12px;color:#868e96}.ds-dir-text{font-size:14px;font-weight:600;color:#212529;overflow-wrap:anywhere}.ds-orb{flex:none;width:44px;height:44px;margin-left:auto;border-radius:50%;background:radial-gradient(circle at 45% 40%,#ffd3a8 0,#ff8a2a 35%,rgba(255,138,42,.15) 70%,transparent 72%)} .ds-dir-chev{grid-row:2}.ds-dir-chev:nth-of-type(3){justify-self:end}.ds-dir .ds-orb{grid-row:2}@container (min-width:22rem){.ds-dir{grid-template-columns:auto minmax(0,1fr) auto auto}.ds-dir-chev,.ds-dir .ds-orb{grid-row:1}.ds-dir-body{grid-column:2;grid-row:1}.ds-dir-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}"
     },
     {
-      "name": "Assistant orb",
+      "name": "Assistant button",
       "kind": "custom",
       "refersTo": "assistant-orb",
-      "description": "The only assistance affordance: a 52px ember crystal ball whose motion encodes off, ready, listening, thinking and speaking. Static approximation; the real one is a WebGL particle ball.",
-      "html": "<button class=\"ds-orb-btn\" aria-label=\"Talk to the assistant\" aria-pressed=\"false\" data-state=\"ready\"><span class=\"ds-orb-ball\"></span></button>",
-      "css": ".ds-orb-btn{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:transparent;cursor:pointer}.ds-orb-btn:focus-visible{outline:2px solid #228be6;outline-offset:2px}.ds-orb-ball{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#ffd3a8 0,#ff8a2a 35%,rgba(255,138,42,.18) 70%,transparent 72%);animation:ds-orb-breathe 4s ease-in-out infinite}.ds-orb-btn[aria-pressed=true] .ds-orb-ball{animation-duration:.9s}@keyframes ds-orb-breathe{50%{transform:scale(1.06);filter:brightness(1.15)}}@media (prefers-reduced-motion:reduce){.ds-orb-ball{animation:none}}"
+      "description": "The voice assistant's control: a 52px round Mantine ActionIcon (xl radius, sm shadow), the same size as the Scan shutter. Off is outlined white with MicOff; ready is filled in the primary color (the museum's in museum mode) with Mic, the mic closed; listening is the only state with the mic open: two 2px rings in the primary color widen to 1.85x while fading (1.8s), a halo under the button swells with the voice level; thinking shows the loader; speaking shows Volume2 and the halo follows the assistant's voice. Under reduced motion the rings stand still as one 1.18x outline. Its aria-label and tooltip say what a tap does now, aria-pressed is true only while listening, and a polite hidden status announces each state.",
+      "html": "<button class=\"ds-assist\" data-state=\"listening\" aria-label=\"Stop listening\" aria-pressed=\"true\"><span class=\"ds-assist-halo\"></span><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\"/><line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\"/></svg></button>",
+      "css": ".ds-assist{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid var(--mantine-color-default-border,#dee2e6);background:var(--mantine-color-body,#fff);color:var(--mantine-color-text,#212529);box-shadow:var(--mantine-shadow-sm,0 1px 3px rgba(0,0,0,.1));cursor:pointer}.ds-assist:hover{background:var(--mantine-color-default-hover,#f8f9fa)}.ds-assist:focus-visible{outline:2px solid var(--mantine-primary-color-filled,#0077d1);outline-offset:2px}.ds-assist::before,.ds-assist::after{content:\"\";position:absolute;inset:0;border-radius:50%;border:2px solid var(--mantine-primary-color-filled,#0077d1);opacity:0;pointer-events:none}.ds-assist[data-state=listening]{background:var(--mantine-primary-color-filled,#0077d1);color:#fff;border-color:transparent}.ds-assist[data-state=listening]::before{animation:ds-assist-ring 1.8s cubic-bezier(.2,.8,.2,1) infinite}.ds-assist[data-state=listening]::after{animation:ds-assist-ring 1.8s cubic-bezier(.2,.8,.2,1) .9s infinite}.ds-assist-halo{position:absolute;inset:-8px;border-radius:50%;background:var(--mantine-primary-color-light,#d0ebff);opacity:.5;z-index:-1}.ds-assist[data-state=listening] .ds-assist-halo{opacity:.9}@keyframes ds-assist-ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.85);opacity:0}}@media (prefers-reduced-motion:reduce){.ds-assist::before{animation:none;opacity:.5;transform:scale(1.18)}.ds-assist::after{display:none}}"
     },
     {
       "name": "Command pills",
@@ -729,9 +729,9 @@
       "name": "GPS simulator pad",
       "kind": "custom",
       "refersTo": "gps-pad",
-      "description": "Demo-build D-pad that walks the simulated GPS fix two metres per press; north is the top of the map.",
-      "html": "<div class=\"ds-gps\" role=\"group\" aria-label=\"Simulated GPS\"><span class=\"ds-gps-cap\">Simulated GPS · 2 m</span><div class=\"ds-gps-grid\"><span></span><button aria-label=\"Walk north\">↑</button><span></span><button aria-label=\"Walk west\">←</button><span></span><button aria-label=\"Walk east\">→</button><span></span><button aria-label=\"Walk south\">↓</button><span></span></div></div>",
-      "css": ".ds-gps{display:inline-block;padding:6px;background:#fff;border:1px solid #dee2e6;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 10px 15px -5px rgba(0,0,0,.05);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif}.ds-gps-cap{display:block;text-align:center;font-size:12px;font-weight:600;color:#868e96;margin-bottom:4px}.ds-gps-grid{display:grid;grid-template-columns:repeat(3,34px);gap:4px}.ds-gps-grid button{width:34px;height:34px;border:1px solid #dee2e6;border-radius:4px;background:#fff;color:#212529;font-size:16px;cursor:pointer}.ds-gps-grid button:hover{background:#f8f9fa}.ds-gps-grid button:focus-visible{outline:2px solid #228be6;outline-offset:2px}"
+      "description": "The simulated GPS of developer builds: a joystick, not a D-pad. A 72px translucent ring (the body color at 40%, default border, xs shadow) with one solid 28px knob that travels 22px; it walks continuously at up to walking pace and is keyboard-operable (role=application, arrows nudge or walk). Only a new confirmed position moves the camera: GPS steps never fight the visitor's panning, and the route line always leaves from the avatar.",
+      "html": "<div class=\"ds-gps\" role=\"application\" aria-label=\"Simulated GPS joystick\" tabindex=\"0\"><span class=\"ds-gps-knob\"></span></div>",
+      "css": ".ds-gps{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;border:1px solid var(--mantine-color-default-border,#dee2e6);background:color-mix(in srgb,var(--mantine-color-body,#fff) 40%,transparent);box-shadow:var(--mantine-shadow-xs,0 1px 3px rgba(0,0,0,.05));cursor:grab;touch-action:none;user-select:none}.ds-gps:active{cursor:grabbing}.ds-gps:focus-visible{outline:2px solid var(--mantine-primary-color-filled,#0077d1);outline-offset:2px}.ds-gps-knob{width:28px;height:28px;border-radius:50%;background:var(--mantine-color-dark-7,#343a40);translate:0 -11px}"
     },
     {
       "name": "Reading options and Tell me more",
@@ -886,11 +886,32 @@
       "description": "Map labels (MapLabel: halo text, never a box). A start the visitor has not confirmed (an entrance previewing the route) is a 40% ghost avatar labelled \"Are you here?\" in the museum color, with a dashed route; the 2D plan fades the visitor disc to the same 40% and dashes the line. The destination flag carries its name (\"Stop 2 · …\") in the text color, truncated at 12rem. Confirming the position turns the ghost into \"You\" and the line solid. The camera frames start, route and destination between the header and the controls.",
       "html": "<div class=\"ds-guess\"><span class=\"ds-guess-label ds-guess-you\">Are you here?</span><span class=\"ds-guess-avatar\" aria-hidden=\"true\"></span><svg class=\"ds-guess-route\" viewBox=\"0 0 160 8\" aria-hidden=\"true\"><line x1=\"0\" y1=\"4\" x2=\"160\" y2=\"4\"/></svg><span class=\"ds-guess-label\">Stop 2 · Giotto signs his name</span></div>",
       "css": ".ds-guess{display:flex;align-items:center;gap:8px;padding:16px;background:#f8f9fa;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif}.ds-guess-label{font-size:14px;font-weight:700;color:#212529;white-space:nowrap;max-width:12rem;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.ds-guess-you{color:#0053a9}.ds-guess-avatar{width:18px;height:36px;border-radius:9px;background:#1c7ed6;opacity:.4}.ds-guess-route{width:160px;height:8px;stroke:#228be6;stroke-width:5;stroke-dasharray:10 9}"
+    },
+    {
+      "name": "Checkout outcome",
+      "kind": "custom",
+      "description": "The shared frame of the Stripe success and cancel landing pages (CheckoutOutcome), a small receipt rather than a thank-you screen: one status mark per state (green CircleCheck only when ownership is verified, yellow Clock while processing, a sign-in mark for a signed-out viewer, a neutral Info for a cancellation, never red), an h1, a full-strength lead line, dimmed support, a receipt Paper naming the item and the Stripe reference, an optional quieter secondary action and the thumb-reach footer action. The mark has one 260ms entrance, still under reduced motion.",
+      "html": "<main class=\"ds-outcome\"><span class=\"ds-outcome-mark\" data-tone=\"success\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg></span><h1>Payment received</h1><p class=\"ds-outcome-lead\">“Masterpieces of the Pinacoteca” is now unlocked on your account.</p><div class=\"ds-outcome-receipt\"><div class=\"ds-outcome-item\"><span class=\"ds-outcome-thumb\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M6 19a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2\"/><path d=\"M9 22h6\"/><path d=\"M12 17v5\"/><path d=\"M4 11h16\"/></svg></span><span><strong>Masterpieces of the Pinacoteca</strong><small>Tour</small></span></div><hr><small class=\"ds-outcome-ref-label\">Payment reference</small><code class=\"ds-outcome-ref\">cs_test_a1B2c3D4e5F6g7H8i9J0</code></div><button class=\"ds-outcome-action\" type=\"button\">Back to the tour</button></main>",
+      "css": ".ds-outcome{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:540px;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--mantine-color-text,#212529)}.ds-outcome h1{margin:0;font-size:34px;line-height:1.3;font-weight:700}.ds-outcome-mark{display:grid;place-items:center;width:56px;height:56px;border-radius:32px;animation:ds-outcome-in .26s cubic-bezier(.16,1,.3,1) both}.ds-outcome-mark[data-tone=success]{background:var(--mantine-color-green-light,#d3f9d8);color:var(--mantine-color-green-light-color,#277c38)}.ds-outcome-lead{margin:0;font-weight:500}.ds-outcome-receipt{width:100%;box-sizing:border-box;padding:16px;border:1px solid var(--mantine-color-default-border,#dee2e6);border-radius:8px}.ds-outcome-item{display:flex;gap:12px;align-items:flex-start}.ds-outcome-thumb{display:grid;place-items:center;width:40px;height:40px;border-radius:4px;background:var(--mantine-color-grape-light,#f3d9fa);color:var(--mantine-color-grape-light-color,#862e9c);flex-shrink:0}.ds-outcome-item strong{display:block;font-size:14px}.ds-outcome-item small{color:var(--mantine-color-dimmed,#868e96);font-size:12px}.ds-outcome-receipt hr{border:0;border-top:1px solid var(--mantine-color-default-border,#dee2e6);margin:12px 0}.ds-outcome-ref-label{display:block;color:var(--mantine-color-dimmed,#868e96);font-size:12px}.ds-outcome-ref{display:block;color:var(--mantine-color-dimmed,#868e96);font-size:12px;overflow-wrap:anywhere}.ds-outcome-action{width:100%;height:42px;border:0;border-radius:4px;background:var(--mantine-primary-color-filled,#0077d1);color:#fff;font:600 14px inherit;cursor:pointer}.ds-outcome-action:hover{filter:brightness(.95)}.ds-outcome-action:focus-visible{outline:2px solid var(--mantine-primary-color-filled,#0077d1);outline-offset:2px}@keyframes ds-outcome-in{from{opacity:0;transform:scale(.95)}}@media (prefers-reduced-motion:reduce){.ds-outcome-mark{animation:none}}"
+    },
+    {
+      "name": "Cover image input",
+      "kind": "input",
+      "description": "The editing forms’ cover picture (CoverImageInput): a wide 16:9 slot, dashed while empty, whose whole area opens the file chooser; with a picture the image fills it and the removal sits in the card like the detail pages’ media controls. The picked file previews in the browser until the form is saved.",
+      "html": "<div class=\"ds-cover\"><span class=\"ds-cover-label\">Cover image</span><button type=\"button\" class=\"ds-cover-slot\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 5h6\"/><path d=\"M19 2v6\"/><path d=\"M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/></svg><strong>Choose an image</strong><small>A wide picture shows best</small></button></div>",
+      "css": ".ds-cover{display:grid;gap:4px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.ds-cover-label{font-size:14px;font-weight:500;color:var(--mantine-color-text,#212529)}.ds-cover-slot{display:grid;place-items:center;gap:4px;aspect-ratio:16/9;max-width:480px;border:1px dashed var(--mantine-color-default-border,#ced4da);border-radius:8px;background:transparent;color:var(--mantine-color-dimmed,#868e96);cursor:pointer;font-family:inherit}.ds-cover-slot:hover{background:var(--mantine-color-default-hover,#f8f9fa)}.ds-cover-slot:focus-visible{outline:2px solid var(--mantine-primary-color-filled,#0077d1);outline-offset:2px}.ds-cover-slot strong{font-size:14px;font-weight:500}.ds-cover-slot small{font-size:12px}"
+    },
+    {
+      "name": "Stop picker",
+      "kind": "input",
+      "description": "The tour editor’s \"add a stop\" field (StopPicker), the last item of the stops timeline: a searchable combobox whose option rows mirror the navigator search’s results (48px thumb, title with the paid mark, the work it is about, duration and difficulty badges, locked price), inferred from the museum’s candidates that now carry their picture and facts. Picking appends the stop and empties the field.",
+      "html": "<div class=\"ds-stop-picker\"><label for=\"ds-stop-input\">Add a stop</label><div class=\"ds-stop-field\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input id=\"ds-stop-input\" placeholder=\"Search the museum’s contents\" value=\"venus\" /></div><ul class=\"ds-stop-list\" role=\"listbox\" aria-label=\"Add a stop\"><li role=\"option\" aria-selected=\"true\"><span class=\"ds-stop-thumb\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg></span><span class=\"ds-stop-body\"><strong>The Birth of Venus, told simply</strong><small>The Birth of Venus</small><span class=\"ds-stop-badges\"><em>1 min 30 s</em><em>Easy</em></span></span></li></ul></div>",
+      "css": ".ds-stop-picker{display:grid;gap:4px;max-width:420px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.ds-stop-picker label{font-size:14px;font-weight:500}.ds-stop-field{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--mantine-color-default-border,#ced4da);border-radius:4px;background:var(--mantine-color-body,#fff)}.ds-stop-field:focus-within{border-color:var(--mantine-primary-color-filled,#0077d1)}.ds-stop-field svg{color:var(--mantine-color-dimmed,#868e96);flex-shrink:0}.ds-stop-field input{flex:1;border:0;outline:0;font:inherit;font-size:14px;background:transparent;color:inherit}.ds-stop-list{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--mantine-color-default-border,#ced4da);border-radius:4px;background:var(--mantine-color-body,#fff);box-shadow:var(--mantine-shadow-md,0 4px 12px rgba(0,0,0,.1))}.ds-stop-list li{display:flex;gap:12px;align-items:center;padding:8px;border-radius:4px;cursor:pointer}.ds-stop-list li[aria-selected=true]{background:var(--mantine-primary-color-filled,#0077d1);color:#fff}.ds-stop-thumb{display:grid;place-items:center;width:48px;height:48px;border-radius:4px;background:var(--mantine-color-teal-light,#c3fae8);color:var(--mantine-color-teal-light-color,#087f5b);flex-shrink:0}.ds-stop-body{display:grid;gap:2px;min-width:0}.ds-stop-body strong{font-size:14px;line-height:1.3}.ds-stop-body small{font-size:12px;opacity:.75}.ds-stop-badges{display:flex;gap:4px}.ds-stop-badges em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:32px;background:color-mix(in srgb,currentColor 12%,transparent);border:1px solid color-mix(in srgb,currentColor 20%,transparent)}"
     }
   ],
   "narrative": {
     "northStar": "The Adaptable Museum Companion",
-    "overview": "ArtAround should feel familiar and approachable to casual museum visitors as well as staff. Mantine is the main design system: recognizable controls, clear labels, system typography, neutral surfaces, and straightforward task flows provide the foundation. The existing UI is the main suggestion for the product's feel, but remains a prototype rather than a finished specification.\n\nThe system is best described as **one product over four namespaces**. They coexist in the same runtime and dress very different jobs:\n\n1. **Visitor Mantine UI** — the visitor-facing interface. `src/theme.ts` is an empty `createTheme({})`, so the palette is Mantine's stock tokens plus Tailwind utilities; this layer is the brand authority for the visitor experience.\n2. **shadcn / editor token layer** — Tailwind v4 `@theme inline` plus `:root` / `.dark` OKLCH variables (background, foreground, primary, border). Neutral by design; it is not Mantine's palette and should not be mistaken for it.\n3. **Pascal editor and viewer** — the staff map editor and museum viewer, styled largely by `@pascal-app/*` module CSS and Tailwind `dark:` variants. Task-dense, dark-neutral, functionally layered.\n4. **Assistance layer** — the voice assistant's look. Its shipped identity is the ember **assistant orb** (React Bits `CrystalizedBall`, `src/components/assistant/`), which sits in the tour-navigation bar. The older LiveKit `agents-ui` shader visualizers (cyan aura) remain in the code, but no screen renders them any more: only their session provider is still mounted in the frontend layout. Either way this namespace has exactly one sanctioned expression per screen (see Components → Assistant orb), not a global motif.\n\nPlayfulness belongs in small key components. Existing examples include the purple-to-orange tour carousel, the animated search border (the navigator home's one moving accent), the brand name's gradient in the home title, and selected discovery accents. These establish permission for selective expression; they do not require every page or control to animate or become decorative. Future refinement can improve consistency, spacing, accessibility, and responsive behavior while keeping this approachable character.",
+    "overview": "ArtAround should feel familiar and approachable to casual museum visitors as well as staff. Mantine is the main design system: recognizable controls, clear labels, system typography, neutral surfaces, and straightforward task flows provide the foundation. The existing UI is the main suggestion for the product's feel, but remains a prototype rather than a finished specification.\r\n\r\nThe system is best described as **one product over four namespaces**. They coexist in the same runtime and dress very different jobs:\r\n\r\n1. **Visitor Mantine UI** — the visitor-facing interface. `src/theme.ts` is an empty `createTheme({})`, so the palette is Mantine's stock tokens plus Tailwind utilities; this layer is the brand authority for the visitor experience.\r\n2. **shadcn / editor token layer** — Tailwind v4 `@theme inline` plus `:root` / `.dark` OKLCH variables (background, foreground, primary, border). Neutral by design; it is not Mantine's palette and should not be mistaken for it.\r\n3. **Pascal editor and viewer** — the staff map editor and museum viewer, styled largely by `@pascal-app/*` module CSS and Tailwind `dark:` variants. Task-dense, dark-neutral, functionally layered.\r\n4. **Assistance layer** — the voice assistant's look. Its shipped identity is the **assistant button** (`AssistantButton`, `src/components/assistant/`): a round microphone button in the tour-navigation bar whose rings show the open mic. It replaced the ember crystal ball (2026-11-17): visitors could not tell its states apart. The older LiveKit `agents-ui` shader visualizers (cyan aura) remain in the code, but no screen renders them any more: only their session provider is still mounted in the frontend layout. Either way this namespace has exactly one sanctioned expression per screen (see Components → Assistant button), not a global motif.\r\n\r\nPlayfulness belongs in small key components. Existing examples include the tour deck (its gradient foot lines, page dot and the light under the stack), the animated search border (the navigator home's one moving accent), the brand name's gradient in the home title, and selected discovery accents. These establish permission for selective expression; they do not require every page or control to animate or become decorative. Future refinement can improve consistency, spacing, accessibility, and responsive behavior while keeping this approachable character.",
     "keyCharacteristics": [
       "Familiar and approachable Mantine controls as the visitor-facing foundation.",
       "Neutral light and dark surfaces with clear task hierarchy.",
@@ -908,43 +929,43 @@
       },
       {
         "name": "The Scoped Playfulness Rule",
-        "body": "Decorative motion and gradient belong to named discovery components. If a playful treatment is being added to an ordinary form, list, or navigation element, it is out of scope by default.",
+        "body": "Decorative motion and gradient belong to named discovery components. If a playful treatment is being added to an ordinary form, list, or navigation element, it is out of scope by default. The Plan my visit interests field is one approved exception: its optional dictation affordance carries the assistant ember halo, scoped to that field alone.",
         "section": "overview"
       },
       {
         "name": "The Single Marker Table Rule",
         "body": "Never pick a marker color locally. Add or change a marker kind in `markers.ts` so that the 2D chrome and the 3D material stay in sync.",
-        "section": "colors"
+        "section": "tertiary:"
+      },
+      {
+        "name": "The Follow-the-System Rule",
+        "body": "The app is light or dark as the visitor's system says (`defaultColorScheme=\"auto\"` in `AppMantineProvider` and `MantineColorSchemeScript`, set before the first paint). Tailwind's `dark:` follows the same `data-mantine-color-scheme` attribute (the `.dark` class stays for the Pascal editor). Text colored with a fixed dark shade (`c=\"green.8\"`, `museum.8`, primary .8) is written `light-dark(<color>.8, <color>.4)` so it keeps AA on the dark page. A primary-colored foreground drawn with the filled step (the search dropdown's links, the museum switch's landmark, the group icon, the active-tab underline, the scanner frame, custom focus rings) is written `light-dark(<filled>, primary-4)`: the filled step is chosen for white labels on filled buttons and reads at 1.5:1 on the dark page (the default blue at ~3:1 on a dark card), while the .4 step stays above 5:1 on page and card alike. Every focus ring in dark takes primary-4: one `globals.css` rule (`[data-mantine-color-scheme='dark'] :focus-visible`, components layer, above Mantine's own ring) covers all Mantine controls; the custom rings in `.module.css` files keep their `light-dark()` (the module compiler lowers it scheme-aware), while the skip link — a plain rule in `globals.css`, whose build drops `light-dark()`'s dark branch — carries an explicit attribute override, like `--tour-text-*`. The base theme carries `autoContrast`, so a filled label is white only where white wins — light fills like the marketplace's red search button and the unlock orange take a dark label in every mode, matching what museum mode (`museumTheme`) already rendered. `light-dark()` works in Mantine props (inline styles) and in Tailwind classes alike: Lightning CSS lowers the Tailwind ones to `--lightningcss-light/dark` variables, which `globals.css` sets from Mantine's attribute. In dark the theme lifts `dimmed` and the placeholder to dark.2/dark.1 mixes (about 4.8:1 and 4.6:1 on a card). The 3D map scene keeps its own light stage.",
+        "section": "named"
       },
       {
         "name": "The Highlight-One Rule",
         "body": "A chart colors exactly one series or bar: the visitor's own. Everything else is `chart-muted`. If nothing belongs to the viewer, the chart is single-hue.",
-        "section": "colors"
+        "section": "named"
       },
       {
         "name": "The Museum Primary Rule",
         "body": "In museum mode (the museum switch, or a printed QR with `?museum=`) the navigation blue becomes the museum's color, and only it: buttons, links, active tab, selection, focus ring, the museum switch. Tour gradient, content teal, paid orange, difficulty, quiz feedback, markers, the destructive red and the accessibility blue (`accessibility-blue`, `ACCESSIBILITY_COLOR` in `src/theme.ts`: the museum's accessibility badge and feature checks, the tour's step-free badge, the map's wheelchair-route toggle) never change. The director picks one `brandColor`; `src/lib/museum-palette.ts` derives the 10 shades with Leonardo: a brand color with ≥ 4.5:1 on white is used as is for shade 6, a lighter one is darkened within its family until it reaches it; shade 9 stays ≥ 4.5:1 on shades 1–2. Saturated red and orange are refused (they already mean \"delete\" and \"paid\"); tour grape, content teal and Navigator green only warn. The scale is computed once per save and rendered on the server (`museumTheme` → `MantineProvider`), so there is no flash of blue. QR codes stay black on white.",
-        "section": "colors"
+        "section": "named"
       },
       {
         "name": "The Triplet Rule",
         "body": "Difficulty and status are never carried by color alone. The incumbent renders label + icon + color together (`Leaf`/green, `Gauge`/yellow, `Flame`/red.9). Keep all three when restyling.",
-        "section": "colors"
+        "section": "named"
+      },
+      {
+        "name": "The One-Outline Rule",
+        "body": "Every page has exactly one `h1` (the page's subject: the tour, the work, the museum, the person, the search kind), and its sections are `h2` (visually `h4`-sized where they are compact: `EditableSection` titles, carousel sections, \"Tours that stop here\"); cards inside a section are `h3`. A dialog's title is its own `h2` (`headingOrder` on `ObjectDetailsModal` and `ContentDetailsModalContent`: `1` when the same body is a page, `2` in a modal). Visual size is set with `size`, never by picking a lower level.",
+        "section": "hierarchy"
       },
       {
         "name": "The Gradient-Span Rule",
         "body": "A gradient is applied to a fragment of text (a single word or short label) with `inherit` sizing, never to a paragraph. The navigator hero colors exactly one word this way, the app's name. Its stops are theme tokens per scheme, `light-dark(blue.7, blue.4)` → `light-dark(violet.7, violet.4)`, each above the 3:1 large text needs.",
-        "section": "typography"
-      },
-      {
-        "name": "The Below-md-Unchanged Rule",
-        "body": "A desktop adaptation is additive from `md` (62em). Gate it with Mantine's responsive props or an `md` media query; never change the phone layout for a desktop reason.",
-        "section": "layout"
-      },
-      {
-        "name": "The Thumb-Reach Rule",
-        "body": "Below `md`, on a focused task page, the next step lives full-width in the footer, inside reach of a standing visitor's thumb, and nowhere else. Content scrolls; the forward action does not. Build it with `ActionFooter` (`src/components/mantine/ActionFooter.tsx`): the 64px `AppShellFooter` with a `Container` matching the page column (`xs` for task pages, `sm` for the tour and content pages). From `md` there is no thumb to reach for: detail and outcome pages (tour, content, checkout) pass `inlineFrom=\"md\"`: the footer steps aside and `ActionFooter` renders the same action inline where it is placed, right under what it acts on (`inlineProps` sizes and spaces it), so the action is written once. Step flows (the quiz, its results, the group quiz board) keep the footer at every width.",
-        "section": "layout"
+        "section": "named"
       },
       {
         "name": "The Navigation Reach Rule",
@@ -952,136 +973,171 @@
         "section": "layout"
       },
       {
+        "name": "The Opt-in Bar Rule",
+        "body": "Only a user-initiated change of page lights the bar: links through `ProgressLink` (also as Mantine `component={ProgressLink}`, and inside `LinkButton`/`LinkAnchor`), code through `useProgressRouter()` (`push`/`replace` in a transition). URL-state changes whose page stays keep the plain `Link`/`useRouter`: tour steps, modals and `at`/`to` on the map, search filters and paging, group following, `router.refresh()` after a save, a museum switch or a translation. Those get local feedback (the button's `loading`, the stepper, the modal) or none. Never a second global indicator or a spinner beside the bar.",
+        "section": "desktop"
+      },
+      {
+        "name": "The Below-md-Unchanged Rule",
+        "body": "A desktop adaptation is additive from `md` (62em). Gate it with `from-md:`, `hiddenFrom`/`visibleFrom` or an `md` media query; never change the phone layout for a desktop reason.",
+        "section": "named"
+      },
+      {
+        "name": "The No-Tuning Rule",
+        "body": "A layout must hold at every size. Never calibrate a value to one device; when a page has to fit a screen, let flexbox share the height and let one element (a visual, not text) give way.",
+        "section": "named"
+      },
+      {
+        "name": "The Thumb-Reach Rule",
+        "body": "Below `md`, on a focused task page, the next step lives full-width in the footer, inside reach of a standing visitor's thumb, and nowhere else. Content scrolls; the forward action does not. Build it with `ActionFooter` (`src/components/mantine/ActionFooter.tsx`): the 64px `AppShellFooter` with a `Container` matching the page column (`xs` for task pages, `sm` for the tour and content pages). From `md` there is no thumb to reach for: detail and outcome pages (tour, content, checkout) pass `inlineFrom=\"md\"`: the footer steps aside and `ActionFooter` renders the same action inline where it is placed, right under what it acts on (`inlineProps` sizes and spaces it), so the action is written once. Step flows (the quiz, its results, the group quiz board) keep the footer at every width.",
+        "section": "named"
+      },
+      {
+        "name": "The End-Space Rule",
+        "body": "A scrolling page ends with air under its last block: bottom padding `pb-(--page-end)` (globals.css, `clamp(var(--mantine-spacing-lg), 5svh, 3rem)`: about 28px on a 568px-tall phone, 32px at 640, 42-47px on tall phones, 40px on a laptop, `lg` on a landscape phone), whether the page ends at the screen's edge or above the 64px `ActionFooter`, which `AppShellMain` already clears. That clearance follows the footer (globals.css, `--app-shell-footer-offset` on the shell): its height plus the bottom safe area where a footer shows, none where it steps aside (from `md` with `inlineFrom`) or the page has none. The end gap is never smaller than the gaps between the page's own groups (proximity): a 16px end under a timeline whose stops sit ~36px apart made the last stop read as part of the footer. Tab pages keep the tabs layout's own reservation (`--tabs-bottom`). Measured at 320×568, 360×640, 375×667, 390×844, 430×932 and 1280×800.",
+        "section": "named"
+      },
+      {
         "name": "The Overlay Opt-In Rule",
         "body": "Floating controls over a map or canvas sit in a transparent, non-interactive overlay container; each control re-enables pointer events on itself. Never give the container pointer events back.",
-        "section": "layout"
+        "section": "named"
       },
       {
         "name": "The Functional-First Rule",
         "body": "Shadows appear because something floats or overlays. Marketing-style ambient shadow on ordinary content is not part of the incumbent vocabulary.",
-        "section": "elevation"
+        "section": "named"
       },
       {
         "name": "The Inherit-Radius Rule",
         "body": "Nested surfaces take their radius from the parent (`rounded-[inherit]`) rather than inventing a new value; this is what keeps the `BorderAnimate` wrapper flush with the input it decorates.",
-        "section": "shapes"
+        "section": "named"
+      },
+      {
+        "name": "The Arrival and Discovery Rule",
+        "body": "Proximity suggestions stay inside the map's",
+        "section": "nearby-work"
       },
       {
         "name": "The Chart-Follows-Sentence Rule",
         "body": "A chart never carries the takeaway alone. The sentence above it states the finding; the chart adds the distribution, and its container exposes a text summary for screen readers.",
-        "section": "components"
+        "section": "quiz"
       },
       {
         "name": "The Edit-In-Place Rule",
         "body": "Editing reuses the visitor's typography, spacing and Mantine controls. Don't introduce the neutral shadcn/editor layer or a dashboard look to visitor-facing pages because a form appeared on them.",
-        "section": "components"
+        "section": "inline"
       },
       {
-        "name": "The Black-Code Rule",
-        "body": "QR codes are black on white with a 4-module quiet zone, error correction Q when printed, and never wear the museum color or a gradient: cameras read contrast, and a code must still scan in a dim room.",
-        "section": "components"
+        "name": "The One Scheme Rule",
+        "body": "The map editor follows Mantine's computed color scheme (the visitor's system scheme): the body gets Pascal's `.dark` class exactly when Mantine is dark, so Pascal's chrome and Mantine's panels, modals and notifications always share one scheme. Editor panels use `default`/`subtle` buttons, which read as part of Pascal's neutral chrome in both schemes; the primary fill is kept for the one main action of a modal. Pascal's Plugins side-menu entry is hidden (globals.css, `.map-editor`): staff can't install plugins.",
+        "section": "museum"
       },
       {
         "name": "The One Strip Rule",
         "body": "Route status and the current direction share one slot in the navigation bar. A new route state becomes a state of the strip, never another banner in the footer.",
-        "section": "components"
+        "section": "directions"
       },
       {
-        "name": "The One Crystal Rule",
-        "body": "The crystal/aura treatment belongs to the assistant orb and nowhere else. It is not background texture, not a card hover, and not a loading state. One orb per screen.",
-        "section": "components"
+        "name": "The Author-Notes Rule",
+        "body": "The author's notes are text, not a route state: they live in the header, never in the directions strip, so they stay readable while the strip asks for a position (exactly when the first stop's notes matter) and never replace the computed route.",
+        "section": "logistic"
+      },
+      {
+        "name": "The One Ring Rule",
+        "body": "Expanding rings mean \"the microphone is open\" and belong to the assistant button alone: not a loading state, not a highlight for other controls.",
+        "section": "assistant"
       },
       {
         "name": "The Mic-Closed-Looks-Calm Rule",
         "body": "Only `listening` may look like it is hearing. If a change makes `ready` and `listening` hard to tell apart, the change is wrong.",
-        "section": "components"
+        "section": "assistant"
       },
       {
-        "name": "The Estimate-Looks-Lighter Rule",
-        "body": "The GPS estimate is always drawn lighter than the confirmed position (a translucent dot against the avatar), so nobody reads an estimate as the shareable position.",
-        "section": "components"
+        "name": "The Pin-Moves-the-Camera Rule",
+        "body": "The avatar stands at the live position (the confirmed position moved by GPS) and walks there at walking pace; only a new confirmed position moves the camera, so GPS steps never fight the visitor's panning. The route line always leaves from the avatar.",
+        "section": "guidance"
+      },
+      {
+        "name": "The Halo-Not-Box Rule",
+        "body": "Anything written over the map is text with a halo, never a filled pill: a pill hides what stands behind it.",
+        "section": "map"
       },
       {
         "name": "The Same-Voice Rule",
         "body": "Generated text wears the museum's own voice: no chat bubbles, avatars, typing cursor, word-by-word streaming, sparkle icon, \"AI\" wording or \"generated\" badge. It arrives one whole paragraph at a time, and only the metadata (`generation` groups in Payload) tells it apart from authored text.",
-        "section": "components"
-      },
-      {
-        "name": "The Follow-the-Host Rule",
-        "body": "In a group, guests never get a control that would move them away from the host (steps, destinations, \"go to\" commands, scanner, position); they keep every control that only changes how they read or move (language, reading options, Tell me more, wheelchair route). Hide such controls; don't disable them. This covers the stepper (read-only progress), the step modal's \"Go to next step\", the object actions, the directions strip's \"Take the quiz\", and the quiz's \"Back to the map\".",
-        "section": "components"
-      },
-      {
-        "name": "The Generated Size Rule",
-        "body": "Upload collections generate a `card` (480px) and a `cover` (1280px) size, never enlarged (`src/fields/imageUpload.ts`). Read pictures with `PICTURE_SELECT` and draw them with `pictureSrc(picture, 'card' | 'cover')` (`src/lib/picture.ts`), which falls back to the original. Only the lightbox draws the original.",
-        "section": "components"
-      },
-      {
-        "name": "The Arrival and Discovery Rule",
-        "body": "Proximity suggestions stay inside the map's controls as a compact, scrollable, nonmodal surface. A next destination uses a flag, an explicit next-stop label and a filled primary action; an optional discovery uses a compass, a discovery label and a neutral action. Meaning must not depend on color alone. The filled action uses the deeper museum-primary shade with automatic text contrast. Recognition choices pair small images with names, with text/actions preserved when the image is missing. Opening an object and confirming “I am here” remain separate actions. No new design tokens were needed; the notice composes the existing Paper, Button and ActionIcon vocabulary.",
-        "section": "components"
+        "section": "reading"
       },
       {
         "name": "The Personal Reader Rule",
         "body": "A family shares the works and host-led progress; each device chooses its own reader. The preview and group join reuse the labeled “Reading for” Select: Adult is the default, followed by the distinct planned child ages. Its description explains that language and detail change only on this device. Exact age remains in personal URL reading state across stops, versions and further explanations, never in shared group location state.",
-        "section": "components"
+        "section": "plan"
+      },
+      {
+        "name": "The Black-Code Rule",
+        "body": "QR codes are black on white with a 4-module quiet zone, error correction Q when printed, and never wear the museum color or a gradient: cameras read contrast, and a code must still scan in a dim room.",
+        "section": "sharing"
+      },
+      {
+        "name": "The Follow-the-Host Rule",
+        "body": "In a group, guests never get a control that would move them away from the host (steps, destinations, \"go to\" commands, scanner, position); they keep every control that only changes how they read or move (language, reading options, Tell me more, wheelchair route). Hide such controls; don't disable them. This covers the stepper (read-only progress), the step modal's \"Go to next step\", the object actions, the directions strip's \"Take the quiz\", and the quiz's \"Back to the map\".",
+        "section": "group"
+      },
+      {
+        "name": "The Generated Size Rule",
+        "body": "Upload collections generate a `card` (480px) and a `cover` (1280px) size, never enlarged (`src/fields/imageUpload.ts`). Read pictures with `PICTURE_SELECT` and draw them with `pictureSrc(picture, 'card' | 'cover')` (`src/lib/picture.ts`), which falls back to the original. Only the lightbox draws the original.",
+        "section": "media"
       },
       {
         "name": "The Museum Address Rule",
         "body": "Use one Mantine address autocomplete with the provider's full postal label. Derive structured city from the selection; expose City only in the manual-location disclosure. Reuse MuseumLocationMap for public information and the editor draft, with a bounded one-pin map, readable address and recovery link. Save address and geographic point together. This extension adds no global tokens; existing Mantine fields and shared FormActions remain the design-system primitives.",
-        "section": "components"
-      },
-      {
-        "name": "The Follow-the-System Rule",
-        "body": "The app is light or dark as the visitor's system says (`defaultColorScheme=\"auto\"` in `AppMantineProvider` and `MantineColorSchemeScript`, set before the first paint). Tailwind's `dark:` follows the same `data-mantine-color-scheme` attribute (the `.dark` class stays for the Pascal editor). Text colored with a fixed dark shade (`c=\"green.8\"`, `museum.8`, primary .8) is written `light-dark(<color>.8, <color>.4)` so it keeps AA on the dark page; filled buttons with `autoContrast` need nothing. `light-dark()` works in Mantine props (inline styles) and in Tailwind classes alike: Lightning CSS lowers the Tailwind ones to `--lightningcss-light/dark` variables, which `globals.css` sets from Mantine's attribute. In dark the theme lifts `dimmed` and the placeholder to dark.2/dark.1 mixes (about 4.8:1 and 4.6:1 on a card). The 3D map scene keeps its own light stage.",
-        "section": "colors"
+        "section": "motion"
       }
     ],
     "dos": [
-      "**Do** use Mantine as the main visual foundation for visitor and staff task controls.",
-      "**Do** preserve an approachable feel for casual museum visitors.",
-      "**Do** keep the four namespaces distinct, and use semantic Mantine variables (`--mantine-color-*`) rather than hardcoding light surfaces.",
-      "**Do** confine playfulness to small named components where it helps discovery or feedback (see The Scoped Playfulness Rule).",
-      "**Do** keep content meaning available through labels and icons as well as color (see The Triplet Rule).",
-      "**Do** use the `museum` color (or no color) for the common action, so museum mode re-skins it; use `ACCESSIBILITY_COLOR` for anything that says \"accessible\", and plain `blue` only for markers (see The Museum Primary Rule).",
-      "**Do** keep QR codes black on white and build printed ones only through `/api/qr-sheet` (see The Black-Code Rule).",
-      "**Do** preserve explicit position confirmation, shareable modal URLs, and the Overlay Opt-In pattern when touching navigation.",
-      "**Do** source every museum-marker color and icon from `markers.ts` (see The Single Marker Table Rule).",
-      "**Do** pair paid orange with a `Lock`/`ShoppingBag` icon and a price or label, and keep navigation available beside any unlock action.",
-      "**Do** give every assistant capability a non-voice path: a command pill, an overlay control, or the directions modal.",
-      "**Do** show route states inside the directions strip, and transient guidance as top-center notifications.",
-      "**Do** offer generated help as named buttons, form fields and voice commands, and keep its state in the URL.",
-      "**Do** improve prototype inconsistencies, accessibility, and responsive behavior while preserving the intended feel.",
-      "**Do** put a focused task's single forward action full-width in the 64px footer below `md` (`ActionFooter`), with the content inside `AppShellMain`; from `md` detail and outcome pages pass `inlineFrom=\"md\"`, which renders the same action inline where `ActionFooter` is placed, and only step flows keep the footer (see The Thumb-Reach Rule).",
-      "**Do** gate every desktop change at `md` and leave the phone layout as it is (see The Below-md-Unchanged Rule).",
-      "**Do** stick panes at `var(--site-pane-top)` and bound them with `var(--site-pane-height)`, and offset in-page sticky headers by `var(--site-header-height, 0px)`, so they sit under the site header on desktop and at the top on phones. Don't rewrite the calc inline: a bare `2 *` in a Mantine style prop becomes rem and breaks it.",
-      "**Do** build desktop detail pages as two Mantine `Grid` panes in the 1140px width, with the media or summary pane sticky where the other one scrolls; a page whose text is the point (content) keeps its reading column instead.",
-      "**Do** grade answers with color + icon + word, and keep graded options readable rather than disabled-gray.",
-      "**Do** state a chart's finding in a sentence first, and color only the viewer's own series (see The Highlight-One Rule).",
-      "**Do** build sign-in, sign-up and checkout outcomes from the existing planner column and focused-task patterns rather than new chrome.",
-      "**Do** show a checkout failure as text under the control that started it, and return the buyer to where the purchase began.",
-      "**Do** open a detail page with its `DetailCover`, and let it carry the pictures (lightbox) and the 3D model; draw pictures at a generated size (see The Generated Size Rule).",
+      "Do use Mantine as the main visual foundation for visitor and staff task controls.",
+      "Do preserve an approachable feel for casual museum visitors.",
+      "Do keep the four namespaces distinct, and use semantic Mantine variables (`--mantine-color-*`) rather than hardcoding light surfaces.",
+      "Do confine playfulness to small named components where it helps discovery or feedback (see The Scoped Playfulness Rule).",
+      "Do keep content meaning available through labels and icons as well as color (see The Triplet Rule).",
+      "Do use the `museum` color (or no color) for the common action, so museum mode re-skins it; use `ACCESSIBILITY_COLOR` for anything that says \"accessible\", and plain `blue` only for markers (see The Museum Primary Rule).",
+      "Do keep QR codes black on white and build printed ones only through `/api/qr-sheet` (see The Black-Code Rule).",
+      "Do preserve explicit position confirmation, shareable modal URLs, and the Overlay Opt-In pattern when touching navigation.",
+      "Do source every museum-marker color and icon from `markers.ts` (see The Single Marker Table Rule).",
+      "Do pair paid orange with a `Lock`/`ShoppingBag` icon and a price or label, and keep navigation available beside any unlock action.",
+      "Do give every assistant capability a non-voice path: a command pill, an overlay control, or the directions modal.",
+      "Do show route states inside the directions strip, and transient guidance as top-center notifications.",
+      "Do offer generated help as named buttons, form fields and voice commands, and keep its state in the URL.",
+      "Do improve prototype inconsistencies, accessibility, and responsive behavior while preserving the intended feel.",
+      "Do put a focused task's single forward action full-width in the 64px footer below `md`, with the content inside `AppShellMain`; from `md` put outcome and summary actions inline, and keep the footer only for step flows (see The Thumb-Reach Rule).",
+      "Do gate every desktop change at `md` and leave the phone layout as it is (see The Below-md-Unchanged Rule).",
       "Do keep the navigator's three ways in (search, the two start blocks, the group form) on a phone's first screen; let the space above the title give way first, and scroll rather than shrink their text.",
-      "Do keep the navigator home to at most two discover rails, each named by what it holds; browsing every collection is the marketplace job."
+      "Do stick panes at `var(--site-pane-top)` and bound them with `var(--site-pane-height)`, and offset in-page sticky headers by `var(--site-header-height, 0px)`, so they sit under the site header on desktop and at the top on phones. Don't rewrite the calc inline: a bare `2 *` in a Mantine style prop becomes rem and breaks it.",
+      "Do build desktop detail pages as two Mantine `Grid` panes in the 1140px width, with the media or summary pane sticky where the other one scrolls; a page whose text is the point (content) keeps its reading column instead.",
+      "Do grade answers with color + icon + word, and keep graded options readable rather than disabled-gray.",
+      "Do state a chart's finding in a sentence first, and color only the viewer's own series (see The Highlight-One Rule).",
+      "Do build sign-in, sign-up and checkout outcomes from the existing planner column and focused-task patterns rather than new chrome.",
+      "Do show a checkout failure as text under the control that started it, and return the buyer to where the purchase began.",
+      "Do open a detail page with its `DetailCover`, and let it carry the pictures (lightbox) and the 3D model; draw pictures at a generated size (see The Generated Size Rule).",
+      "Do keep the navigator home to at most two discover rails, each named by what it holds; browsing every collection is the marketplace's job."
     ],
     "donts": [
-      "**Don't** treat every prototype measurement, gradient, or animation in this file as an immutable brand requirement.",
-      "**Don't** turn ordinary forms and navigation into continuously animated showcases.",
-      "**Don't** confuse Mantine tokens with the separate Pascal/editor CSS-token layer.",
-      "**Don't** promote the orb's ember or the voice aura into a global motif, background, accent color, or loading treatment.",
-      "**Don't** draw the GPS estimate like the confirmed position, or add a compass: the map is always north-up.",
-      "**Don't** give group guests a disabled step or destination control; hide it (see The Follow-the-Host Rule).",
-      "**Don't** label generated text or tours as AI, add sparkles, chat bubbles or a typing effect, or open a free prompt box (see The Same-Voice Rule).",
-      "**Don't** present planned product capabilities or unverified accessibility compliance as implemented design evidence.",
-      "**Don't** treat the unused `shine-border`/`orbiting-circles` primitives, or the hardcoded search copy, as settled design.",
-      "**Don't** show disabled edit or delete controls to viewers who lack permission; omit them (see The Edit-In-Place Rule).",
-      "**Don't** wrap quiz review items or result sections in cards; use spacing, compact headings and dividers.",
-      "**Don't** add axes, grids or tooltips to small visitor-facing charts unless the reader needs to look up exact values.",
-      "**Don't** treat the `stripe-test` sandbox shop as a product pattern, or say a purchase is unlocked before the purchases collection confirms it.",
-      "**Don't** add another bottom-navigation entry until the 390px row stops truncating its labels.",
-      "**Don't** open the picture lightbox from inside a modal, or build a separate gallery beside the cover.",
-      "**Don't** show the site header on immersive surfaces (map navigation, scanner, map editor), or a second copy of the tabs' top row or bottom bar from `md`.",
-      "**Don't** dim or scroll-lock the map behind a contextual panel on desktop; dock it beside the map."
+      "Don't treat every prototype measurement, gradient, or animation in this file as an immutable brand requirement.",
+      "Don't turn ordinary forms and navigation into continuously animated showcases.",
+      "Don't confuse Mantine tokens with the separate Pascal/editor CSS-token layer.",
+      "Don't promote the assistant's rings, the planner's ember or the voice aura into a global motif, background, accent color, or loading treatment.",
+      "Don't draw the GPS estimate like the confirmed position, or add a compass: the map is always north-up.",
+      "Don't give group guests a disabled step or destination control; hide it (see The Follow-the-Host Rule).",
+      "Don't label generated text or tours as AI, add sparkles, chat bubbles or a typing effect, or open a free prompt box (see The Same-Voice Rule).",
+      "Don't present planned product capabilities or unverified accessibility compliance as implemented design evidence.",
+      "Don't treat the unused `shine-border`/`orbiting-circles` primitives, or the hardcoded search copy, as settled design.",
+      "Don't show disabled edit or delete controls to viewers who lack permission; omit them (see The Edit-In-Place Rule).",
+      "Don't wrap quiz review items or result sections in cards; use spacing, compact headings and dividers.",
+      "Don't add axes, grids or tooltips to small visitor-facing charts unless the reader needs to look up exact values.",
+      "Don't treat the `stripe-test` sandbox shop as a product pattern, or say a purchase is unlocked before the purchases collection confirms it.",
+      "Don't add another bottom-navigation entry until the 390px row stops truncating its labels.",
+      "Don't open the picture lightbox from inside a modal, or build a separate gallery beside the cover.",
+      "Don't show the site header on immersive surfaces (map navigation, scanner, map editor), or a second copy of the tabs' top row or bottom bar from `md`.",
+      "Don't dim or scroll-lock the map behind a contextual panel on desktop; dock it beside the map."
     ]
   }
 }
