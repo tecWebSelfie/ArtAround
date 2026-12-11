@@ -1,5 +1,10 @@
 # Checkpoint: mappe multipiano per il seed e Pinacoteca di test
 
+> Stato superato: prototipo e Fase 1 (logica) sono fatti, la decisione sul
+> cambio di piano è presa. Lo stato attuale e i prossimi passi sono in
+> `reports/Checkpoint multipiano Fase 1.md`; qui restano validi la richiesta,
+> il piano delle Fasi 2–5 e i fatti tecnici.
+
 Handoff per continuare in un'altra sessione. Stato al 2026-12-10, branch
 `db-populate` (nessun codice scritto finora: solo analisi). Nel working tree
 c'è una modifica non nostra a `src/app/(payload)/admin/importMap.js`: lasciarla
