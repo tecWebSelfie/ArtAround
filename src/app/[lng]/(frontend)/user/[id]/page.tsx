@@ -44,10 +44,15 @@ const readUser = cache(async (id: string, museumOnly: boolean, lng: string) => {
   ])
   const isSelf = sessionUser != null && String(sessionUser.id) === id
   const inMuseum = museumOnly && scope
+  // The page's language for the joined tours and contents (English where a
+  // translation is missing). Without it they read in English on every
+  // profile, while the marketplace showed the same tours translated.
+  const locale = normalizeLocale(lng) ?? 'en'
   const userRead = payload
     .findByID({
       id,
       collection: 'users',
+      locale,
       // The tour deck's cards: covers populated, not each tour's museum or author.
       populate: { tours: TOUR_CARD_POPULATE },
       joins: {
@@ -86,6 +91,7 @@ const readUser = cache(async (id: string, museumOnly: boolean, lng: string) => {
           sort: '-createdAt',
           depth: 0,
           pagination: false,
+          locale,
           ...viewer,
         })
         .then((found) => found.docs)
@@ -94,7 +100,7 @@ const readUser = cache(async (id: string, museumOnly: boolean, lng: string) => {
   const contents = filterPopulated<Content>(user.authoredContents?.docs)
   // Only contents without a picture of their own need their work's photo.
   const authoredContents = contents.some((content) => !(content.images ?? []).some(isPopulated))
-    ? await withContentObjects(payload, contents, normalizeLocale(lng) ?? 'en', viewer)
+    ? await withContentObjects(payload, contents, locale, viewer)
     : contents
   const byId = new Map(authoredContents.map((content) => [content.id, content]))
   return {
