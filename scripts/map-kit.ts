@@ -261,7 +261,8 @@ export function museumMapKit(
   /**
    * A room's floor plan and its slab: `[x, z, width, depth]` metres from the
    * corner, on `level`. `number` must be unique across the museum (it names
-   * both nodes).
+   * both nodes). `elevation` lifts the floor above the level's slab (a room up
+   * a few steps); it defaults to Pascal's 5 cm finish.
    */
   function room(
     level: LevelNode,
@@ -269,6 +270,7 @@ export function museumMapKit(
     number: string,
     [x, z, width, depth]: [number, number, number, number],
     finish: string,
+    { elevation = 0.05, holes = [] }: { elevation?: number; holes?: Point[][] } = {},
   ) {
     const zone = add(
       ZoneNode.parse({
@@ -292,13 +294,36 @@ export function museumMapKit(
         // under their shared wall, or a 20 cm gap would cut the navmesh at
         // every doorway.
         polygon: rectangle(x, z, width, depth),
-        elevation: 0.05,
+        holes,
+        elevation,
         thickness: 0.05,
         slots: { surface: finish },
       }),
     )
     level.children = [...level.children, zone.id, slab.id] as typeof level.children
     return { zone, slab }
+  }
+
+  /** A bare floor slab on `level` (a porch, an outside landing), no room. */
+  function slab(
+    level: LevelNode,
+    name: string,
+    polygon: Point[],
+    { elevation = 0.05, finish = palette.stone }: { elevation?: number; finish?: string } = {},
+  ) {
+    const node = add(
+      SlabNode.parse({
+        id: `slab_${key}_${slug(name)}`,
+        name,
+        parentId: level.id,
+        polygon,
+        elevation,
+        thickness: 0.05,
+        slots: { surface: finish },
+      }),
+    )
+    level.children = [...level.children, node.id] as typeof level.children
+    return node
   }
 
   function service(
@@ -464,6 +489,7 @@ export function museumMapKit(
     window,
     block,
     room,
+    slab,
     service,
     entrance,
     stair,
