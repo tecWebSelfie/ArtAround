@@ -1,7 +1,7 @@
 'use client'
 
-import { NamePicker } from '@/components/editing/ObjectPicker'
-import { useProgressRouter } from '@/lib/use-progress-router'
+import { NamePicker } from '@/features/editing/components/ObjectPicker'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 import { Landmark } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import type { Route } from 'next'

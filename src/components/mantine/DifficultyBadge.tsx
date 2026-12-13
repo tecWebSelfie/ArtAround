@@ -10,7 +10,7 @@ import { Flame, Gauge, Leaf } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 // Teal identity: tours are purple/orange, objects are plain, contents are teal.
-const DIFFICULTY_META = {
+export const DIFFICULTY_META = {
   easy: { icon: Leaf, color: 'green' },
   medium: { icon: Gauge, color: 'yellow' },
   hard: { icon: Flame, color: 'red.9' },
