@@ -170,8 +170,9 @@ Il QR di un tour ("Mostra il codice QR" nella sua pagina) contiene
 `https://IL-NOSTRO-DOMINIO/tour/ID`, senza lingua: ognuno lo apre nella propria
 (italiano o inglese, le altre ricadono sull'inglese). Prima di stampare:
 
-- generalo dal dominio vero, non da `localhost`: il QR usa l'indirizzo da cui lo
-  apri;
+- generalo dal dominio vero, non da `localhost`: il QR codifica l'indirizzo
+  pubblico configurato in `NEXT_PUBLIC_APP_URL` (lo stesso che l'app usa per
+  i ritorni di pagamento), non quello da cui apri la pagina;
 - stampa quando i tour sul server sono definitivi: l'ID cambia se il tour viene
   ricreato o il database rifatto.
 

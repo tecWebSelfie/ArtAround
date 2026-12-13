@@ -23,7 +23,14 @@ import { ContentFields, contentFieldValidators, type ContentFormValues } from '.
  * form opens (the `loadContentSource` Server Function), so readers and authors
  * who never press Edit pay nothing for it.
  */
-export function ContentEditForm({ id }: { id: string }) {
+export function ContentEditForm({
+  id,
+  author,
+}: {
+  id: string
+  /** The signed-in author (editing is author-only): their avatar stands for the rights holder. */
+  author: { name: string; avatarUrl?: string | null }
+}) {
   const { t } = useTranslation('editing')
   const source = useQuery({
     queryKey: ['content-source', id],
@@ -40,11 +47,19 @@ export function ContentEditForm({ id }: { id: string }) {
       </Text>
     )
   }
-  return <LoadedForm id={id} source={source.data} />
+  return <LoadedForm id={id} source={source.data} author={author} />
 }
 
 /** Mounted once the source is in, so `useForm` starts from it. */
-function LoadedForm({ id, source }: { id: string; source: ContentSource }) {
+function LoadedForm({
+  id,
+  source,
+  author,
+}: {
+  id: string
+  source: ContentSource
+  author: { name: string; avatarUrl?: string | null }
+}) {
   const { t } = useTranslation('editing')
   const { close } = useEditableSection()
   const form = useForm<ContentFormValues>({
@@ -106,6 +121,7 @@ function LoadedForm({ id, source }: { id: string; source: ContentSource }) {
       <Stack gap="sm">
         <ContentFields
           form={form}
+          author={author}
           cover={{ current: source.cover, change: cover, onChange: setCover }}
         />
         <FormActions saving={save.isPending} />

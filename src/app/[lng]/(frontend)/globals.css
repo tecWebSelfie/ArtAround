@@ -657,6 +657,18 @@
    The component applies them with `motion-safe:`, so reduced motion keeps the
    whole icon still. */
 @theme inline {
+  /* The checkout outcome's one entrance: the status mark settles in from
+     0.95 (never 0) and fades. Applied with `motion-safe:`, so reduced motion
+     shows the final mark at once. */
+  --animate-outcome-in: outcome-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes outcome-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+
   --animate-map-rise: map-loading-rise 2.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 120ms)
     infinite backwards;
   --animate-map-settle: map-loading-settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s infinite

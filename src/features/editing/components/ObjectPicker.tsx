@@ -11,7 +11,9 @@ import { payloadSdk } from '@/payload-sdk'
 import { Select } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
+import { Amphora, Palette } from 'lucide-react'
 import type { Where } from 'payload'
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,26 +27,29 @@ type PickerProps = {
 
 /**
  * Searchable select over a public collection with a `name`, searched
- * server-side as the author types: the shared body of `ObjectPicker` and
- * `SubjectPicker`.
+ * server-side as the author types: the shared body of `ObjectPicker`,
+ * `SubjectPicker` and the new-tour museum picker.
  */
-function NamePicker({
+export function NamePicker({
   collection,
   where = [],
   label,
   description,
   nothingFound,
+  icon,
   value,
   initial,
   onChange,
   error,
 }: PickerProps & {
-  collection: 'objects' | 'subjects'
+  collection: 'objects' | 'subjects' | 'museums'
   /** Extra constraints, also part of the query key. */
   where?: Where[]
   label: string
   description: string
   nothingFound: string
+  /** The kind's mark in the field (an Amphora, a Palette, a Landmark). */
+  icon: ReactNode
 }) {
   const [search, setSearch] = useState(initial?.name ?? '')
   const [debounced] = useDebouncedValue(search, 300)
@@ -75,6 +80,9 @@ function NamePicker({
       clearable
       searchValue={search}
       onSearchChange={setSearch}
+      // The kind's mark names the field at a glance (as the global search
+      // rows do), dimmed like other field icons until a value is chosen.
+      leftSection={<span className="text-(--mantine-color-dimmed)">{icon}</span>}
       // Results are already filtered by the server query.
       filter={({ options }) => options}
       data={data}
@@ -115,6 +123,7 @@ export function ObjectPicker({
           : t('The museum object this content is about.')
       }
       nothingFound={t('No objects found')}
+      icon={<Amphora size={16} aria-hidden />}
     />
   )
 }
@@ -134,6 +143,7 @@ export function SubjectPicker(props: PickerProps) {
       label={t('Subject')}
       description={t('The artist, movement, style or event this content is about.')}
       nothingFound={t('No subjects found')}
+      icon={<Palette size={16} aria-hidden />}
     />
   )
 }

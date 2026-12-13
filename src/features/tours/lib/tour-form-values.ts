@@ -4,6 +4,7 @@
  */
 
 import type { QuizDraft } from '@/features/quiz/components/QuizEditor'
+import type { Difficulty } from '@/payload-types'
 
 /** Content a tour may include (see `getTourEditorData`). */
 export type TourCandidate = {
@@ -12,6 +13,11 @@ export type TourCandidate = {
   objectName: string
   price: number
   locked: boolean
+  /** The stop's look at card size (its image, else its work's thumbnail). */
+  imageUrl: string | null
+  /** Its level and length: what the picker's option rows show. */
+  difficulty: Difficulty
+  durationSeconds: number | null
   /** One of the tour's stops that can no longer be visited (`getUnavailableStops`). */
   unavailable?: boolean
 }
