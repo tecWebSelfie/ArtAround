@@ -1,11 +1,12 @@
 'use client'
 
-import { ActionIcon, Button, Divider, Popover, Tooltip, useMatches } from '@mantine/core'
+import { ActionIcon, Button, Divider, Paper, Popover, Tooltip, useMatches } from '@mantine/core'
 import { MapPin, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DockButton } from './DockButton'
 import { NAVIGATION_ACTION_CLASS } from './navigation-touch'
+import classes from './navigation-desktop.module.css'
 
 export type NavigationServiceAction = {
   id: string
@@ -26,18 +27,19 @@ export type NavigationServiceAction = {
  * wheelchair route…), always in sight and one tap each: a visitor looking for
  * the toilets shouldn't have to guess they hide behind a menu.
  *
- * A column of round icon buttons at the bottom left of the map, each icon in
- * its service's marker color (`SERVICE_META`, as on the map, so the column
- * doubles as the map's legend): the shape of the first iteration, which the
- * maintainer preferred to a row of labelled pills under the header, now at
- * full 44px targets. The name is the button's accessible name and, from md
- * (a pointer that can hover), its tooltip.
+ * A column at the bottom left of the map, one rounded group: each service a
+ * disc in its marker color with a white icon (`SERVICE_META`), the same sign
+ * as its marker on the map, so the column doubles as the map's legend (live
+ * Impeccable session, 2026-12: separate icons read at once, a "Services"
+ * menu didn't). 40px discs in 44px targets; the name is the accessible name
+ * and, from md (a pointer that can hover), the tooltip.
  *
- * - A destination (a service, the nearest exit) is white with its colored
- *   icon at rest and filled in its color while it is where the route leads;
+ * - Under the pointer or the keyboard a disc grows a little and a ring in its
+ *   own color appears (`.service` in navigation-desktop.module.css); the
+ *   same ring stays while it is where the route leads (`aria-pressed`), and
  *   tapping it again returns to the tour route.
  * - The wheelchair route is a mode, not a place: it sits apart under a
- *   divider, filled while on, like a switch.
+ *   divider, ringed while on, like a switch.
  *
  * `aria-pressed` says the same to assistive technology. On a map too short
  * for the column (`NavigationControls`' container query) the overlay hides it
@@ -60,37 +62,35 @@ export function NavigationServices({ actions }: { actions: NavigationServiceActi
       <ActionIcon
         size={44}
         radius="xl"
-        variant={active ? 'filled' : 'white'}
-        color={color}
-        autoContrast
+        variant="transparent"
         aria-label={label}
         aria-pressed={active}
         onClick={onSelect}
-        className="shadow-(--mantine-shadow-md)"
+        className={classes.service}
+        style={{ '--service': `var(--mantine-color-${color}-filled)` } as CSSProperties}
       >
-        <Icon
-          size={22}
-          strokeWidth={2.25}
-          aria-hidden
-          // At rest the icon carries the marker color on the white button;
-          // filled, it takes the button's contrasting color.
-          color={active ? undefined : `var(--mantine-color-${color}-filled)`}
-        />
+        <span className={classes.serviceDisc}>
+          <Icon size={20} strokeWidth={2.25} aria-hidden />
+        </span>
       </ActionIcon>
     </Tooltip>
   )
   return (
-    <div
+    <Paper
       role="group"
       aria-label={t('Services')}
-      className="pointer-events-auto flex flex-col gap-2"
+      radius="xl"
+      shadow="md"
+      withBorder
+      p={6}
+      className="pointer-events-auto flex flex-col gap-1"
     >
       {places.map(button)}
       {modes.length > 0 && places.length > 0 && (
-        <Divider aria-hidden className="mx-2.5 border-(--mantine-color-default-border)" />
+        <Divider aria-hidden className="mx-1.5 my-0.5 border-(--mantine-color-default-border)" />
       )}
       {modes.map(button)}
-    </div>
+    </Paper>
   )
 }
 

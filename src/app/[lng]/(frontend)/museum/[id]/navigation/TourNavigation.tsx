@@ -7,7 +7,6 @@ import { spotlight } from '@mantine/spotlight'
 import { useMergedRef } from '@mantine/hooks'
 import { useNamedEntrances } from '@/hooks/use-named-entrances'
 import { prewarmQrScanner } from '@/lib/qr-scanner-module'
-import { createPortal } from 'react-dom'
 import {
   Suspense,
   useEffect,
@@ -19,8 +18,13 @@ import {
   type Ref,
 } from 'react'
 import { MuseumMap, type MuseumRoute } from './MuseumMap'
+import { mapNodes } from '@/lib/pascal/museum-plugin/markers-in-map'
+import { entranceFloors } from './EntrancePins'
+import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/components/pascal/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
+import { DOCK_VOICE_SIZE, DockFind, DockLead, NavigationDock } from './NavigationDock'
+import { useCanScanQr } from '@/hooks/use-can-scan-qr'
 import { NavigationHeader } from './NavigationHeader'
 import {
   assistantContext,
@@ -196,9 +200,7 @@ export const TourNavigationPage = ({
     setFramedJourney(journeyKey)
     setFraming((current) => ({ mode: 'start', nonce: current.nonce + 1 }))
   }
-  // Where the footer portals the assistant: its button among the map's
-  // tools, and what it hears and answers above the controls.
-  const [assistantSlot, setAssistantSlot] = useState<HTMLDivElement | null>(null)
+  // Where the assistant shows what it hears and answers: above the controls.
   const [voiceSlot, setVoiceSlot] = useState<HTMLDivElement | null>(null)
   const measuredHeaderRef = useMergedRef(headerRef, header)
 
@@ -242,9 +244,23 @@ export const TourNavigationPage = ({
     hasDestination: Boolean(destination),
     hasSteps: guidance.steps.length > 0,
   })
-  // "Where are you?" is opened in the strip: it carries scan and search, so
-  // the map's controls leave them out instead of offering them twice.
-  const asking = status === 'no-position' && Boolean(positionPrompt?.opened)
+
+  // The landing: until the visitor says where they start, the 3D map itself
+  // asks, with a pin at every entrance and the rest of the map dimmed
+  // (EntrancePins). Not on the 2D plan (it has no DOM pins) nor for group
+  // guests (the host's position is theirs).
+  const landing = status === 'no-position' && !guest && !planView && entrances.length > 0
+  const pickEntrance = (id: string) => setNavigation('at', id)
+  // Entrances on other floors than the pinned one: chips at the map's edge,
+  // read from the stored map, so they don't wait for the 3D viewer.
+  const otherFloors = entranceFloors(
+    mapNodes(museum.map) ?? {},
+    entrances,
+    guessedEntranceId,
+  ).others
+  const entrancePins = landing
+    ? { entrances, guessedId: guessedEntranceId, onPick: pickEntrance }
+    : null
 
   // GPS notices about the works around. A guessed entrance is never treated
   // as the visitor's position; group guests keep following the host,
@@ -282,6 +298,8 @@ export const TourNavigationPage = ({
       {tour && <RemovedStopsModal tour={tour} step={step} />}
 
       <NavigationStage
+        landing={landing}
+        floorEntrances={landing && <FloorEntrances entrances={otherFloors} onPick={pickEntrance} />}
         map={
           museumMap.parsed && (
             <MuseumMap
@@ -304,6 +322,7 @@ export const TourNavigationPage = ({
                   : null
               }
               previewEntranceId={previewEntranceId}
+              entrancePins={entrancePins}
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
               // computed on its meshes) but draws no frames, and is hidden
@@ -338,7 +357,6 @@ export const TourNavigationPage = ({
             sensors={{ settings, gps, compass, walk: guidance.walk }}
             proximity={proximity}
             planAvailable={Boolean(museumMap.parsed)}
-            asking={asking}
             positioned={positioned}
             framing={route?.start ? framing.mode : undefined}
             onFramingChange={(mode) =>
@@ -346,7 +364,6 @@ export const TourNavigationPage = ({
             }
             bottomRowRef={controlsRow}
             topRowRef={topRow}
-            assistantSlot={setAssistantSlot}
             voiceSlot={setVoiceSlot}
           />
         }
@@ -363,15 +380,16 @@ export const TourNavigationPage = ({
         settings={settings}
         commands={commands}
         onCommand={runId}
+        onRun={run}
+        positioned={positioned}
         status={status}
         // A completed tour with a quiz offers it right where "Tour completed" shows.
         action={
           tour && complete && hasQuiz(tour) && !guest && <QuizAction tour={tour} step={step} />
         }
         voiceGuidance={settings.voiceGuidance && positioned}
-        positionPrompt={positionPrompt}
+        positionPrompt={positionPrompt && { ...positionPrompt, onMap: landing }}
         startEntranceId={guessedEntranceId}
-        assistantSlot={assistantSlot}
         voiceSlot={voiceSlot}
       />
     </>
@@ -386,11 +404,17 @@ function NavigationStage({
   map,
   plan,
   controls,
+  landing,
+  floorEntrances,
 }: {
   map: ReactNode
   /** Pascal's 2D floor plan, drawn over the (paused) 3D map when chosen. */
   plan: ReactNode
   controls: ReactNode
+  /** The landing: the map dims around the entrance pins. */
+  landing: boolean
+  /** The landing's entrances on other floors, at the map's end edge. */
+  floorEntrances?: ReactNode
 }) {
   const { t } = useTranslation('tour-navigation')
   return (
@@ -401,6 +425,17 @@ function NavigationStage({
       <Box pos="relative" h="100%">
         <Suspense fallback={<MapLoading />}>{map || <Box>{t('Map not available')}</Box>}</Suspense>
         {plan}
+        {/* The landing's scrim: over the map and its room names (z ≤ 10),
+            under the entrance pins (27–29) and the controls (30); it takes
+            no pointer events, so the map still pans. */}
+        <div aria-hidden className={classes.landingScrim} data-on={landing || undefined} />
+        {/* Entrances on other floors: centred on the map's end edge, clear
+            of the map tools (top start) and the dock (bottom centre). */}
+        {floorEntrances && (
+          <div className="pointer-events-none absolute end-(--mantine-spacing-md) bottom-0 top-[var(--navigation-header-height,7rem)] z-30 flex items-center">
+            {floorEntrances}
+          </div>
+        )}
         {/* z-30: above the map's DOM labels and markers (room names ≤ 10,
             service badges ≤ 20, the avatar's "You" ≤ 26, via drei's
             `zIndexRange`), below the app shell's bars (z 100), so a notice or
@@ -416,14 +451,13 @@ function NavigationStage({
 }
 
 /**
- * The directions strip: the steps, or the status that replaces them (asking
- * where the visitor starts from, a completed tour). Below md it is the
- * bottom sheet, edge to edge; from md a card floating over the map
- * (navigation-desktop.module.css). Voice guidance speaks each step from
- * here, and the voice assistant is rendered here too, with the speech and
- * context it shares with the strip, but portalled out of it: its button
- * among the map's tools (`assistantSlot`), what it hears and answers above
- * the controls (`voiceSlot`), so it never squeezes the directions.
+ * The navigation dock (`NavigationDock`): the voice, the walk (the
+ * directions strip and the way forward) and find (QR, search, back to the
+ * tour route). Below md it is the bottom bar, edge to edge; from md its
+ * groups float over the map (navigation-desktop.module.css). Voice guidance
+ * speaks each step from here; the assistant's button is the dock's voice
+ * circle, and what it hears and answers shows above the controls
+ * (`voiceSlot`), so it never squeezes the directions.
  */
 function NavigationFooter({
   ref,
@@ -436,12 +470,13 @@ function NavigationFooter({
   settings,
   commands,
   onCommand,
+  onRun,
+  positioned,
   status,
   action,
   voiceGuidance,
   positionPrompt,
   startEntranceId,
-  assistantSlot,
   voiceSlot,
 }: {
   ref: Ref<HTMLElement>
@@ -455,61 +490,100 @@ function NavigationFooter({
   settings: ReturnType<typeof useGuidance>['settings']
   commands: NavigationCommand[]
   onCommand: (id: string) => void
+  onRun: (command: NavigationCommand) => void
+  /** Whether the visitor said where they are: the way forward waits for it. */
+  positioned: boolean
   status: DirectionsStatus | null
   action: ReactNode
   voiceGuidance: boolean
   positionPrompt: ComponentProps<typeof DirectionsBar>['positionPrompt']
   /** The entrance the route is previewed from, offered first in "Where are you starting from?". */
   startEntranceId: string | null | undefined
-  assistantSlot: HTMLElement | null
   voiceSlot: HTMLElement | null
 }) {
   const { lng } = useParams<{ lng: string }>()
   const guest = useIsGroupGuest()
+  const canScan = useCanScanQr()
   const destinationName = destination || ''
   const { sentence, speech, currentStep } = useVoiceGuidance({
     guidance,
     destinationName,
     enabled: voiceGuidance,
   })
+  const command = (id: string) => commands.find((item) => item.id === id)
+  // The way forward only once the visitor has a position: before that the
+  // landing asks where they start, and nothing else competes with it.
+  const lead = positioned ? (command('arrived') ?? command('next-stop')) : undefined
+  // "I'm by a work" only where the device can scan (a touch screen with a
+  // camera); group guests lack the command, as the host leads.
+  const scan = canScan ? command('scan') : undefined
+  // Only the question while it is open: folded ("Hide"), or with no question
+  // to ask, the voice and find come back (search, QR), the visitor's other
+  // ways to say where they are.
+  const asking = status === 'no-position' && Boolean(positionPrompt?.opened)
   return (
     <AppShellFooter ref={ref} className={`h-auto rounded-t-md ${classes.footer}`}>
-      <div className={`px-(--mantine-spacing-xs) py-1 ${classes.card}`}>
-        <DirectionsBar
-          steps={guidance.steps}
-          current={guidance.current}
-          onCurrentChange={guidance.setCurrent}
-          destination={destinationName}
-          status={status}
-          // Search lists the museum's objects; each one's modal offers
-          // "set as my position" and "go here".
-          onSearch={spotlight.open}
-          action={action}
-          positionPrompt={positionPrompt && { ...positionPrompt, startEntranceId }}
+      <div className="px-(--mantine-spacing-xs) py-1 from-md:p-0">
+        <NavigationDock
+          asking={asking}
+          voice={
+            <NavigationAssistant
+              enabled={settings.assistant}
+              onEnable={() => settings.setAssistant(true)}
+              commands={commands.map(({ id, label, description }) => ({ id, label, description }))}
+              context={assistantContext({
+                museum,
+                tour,
+                step,
+                destination: destination || null,
+                direction: currentStep ? sentence(currentStep, destinationName) : null,
+                notes,
+                guest,
+              })}
+              language={lng}
+              speech={speech}
+              onCommand={onCommand}
+              stripSlot={voiceSlot}
+              size={DOCK_VOICE_SIZE}
+            />
+          }
+          walk={
+            <>
+              <div className="min-w-0 flex-[1_1_14rem]">
+                <DirectionsBar
+                  steps={guidance.steps}
+                  current={guidance.current}
+                  onCurrentChange={guidance.setCurrent}
+                  destination={destinationName}
+                  status={status}
+                  // Search lists the museum's objects; each one's modal offers
+                  // "set as my position" and "go here".
+                  onSearch={spotlight.open}
+                  action={action}
+                  positionPrompt={
+                    positionPrompt && { ...positionPrompt, startEntranceId, scan: canScan }
+                  }
+                  dense
+                />
+              </div>
+              {lead && (
+                // Beside the step when there is room, a full row under it on a phone.
+                <div className="flex grow justify-end from-md:grow-0">
+                  <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
+                </div>
+              )}
+            </>
+          }
+          find={
+            <DockFind
+              scan={scan}
+              resume={command('resume-tour')}
+              onRun={onRun}
+              onSearch={spotlight.open}
+            />
+          }
         />
       </div>
-      {assistantSlot &&
-        createPortal(
-          <NavigationAssistant
-            enabled={settings.assistant}
-            onEnable={() => settings.setAssistant(true)}
-            commands={commands.map(({ id, label, description }) => ({ id, label, description }))}
-            context={assistantContext({
-              museum,
-              tour,
-              step,
-              destination: destination || null,
-              direction: currentStep ? sentence(currentStep, destinationName) : null,
-              notes,
-              guest,
-            })}
-            language={lng}
-            speech={speech}
-            onCommand={onCommand}
-            stripSlot={voiceSlot}
-          />,
-          assistantSlot,
-        )}
     </AppShellFooter>
   )
 }
