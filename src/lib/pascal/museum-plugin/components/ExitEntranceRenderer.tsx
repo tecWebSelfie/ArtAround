@@ -17,11 +17,7 @@ const BADGE_HEIGHT = 1.1
  * Entrance / exit marker: the shared exhibit plate recolored per direction
  * (blue entrance, light red exit) plus a floating icon badge.
  */
-export default function ExitEntranceRenderer({
-  node,
-}: {
-  node: z.infer<typeof ExitEntranceNode>
-}) {
+export default function ExitEntranceRenderer({ node }: { node: z.infer<typeof ExitEntranceNode> }) {
   // A custom renderer owns its transform; folding the live transform/override in
   // keeps drag-to-move smooth instead of snapping only on commit. The ref is
   // declared non-null so it satisfies both `useRegistry` and the group ref.
@@ -46,6 +42,7 @@ export default function ExitEntranceRenderer({
         zIndexRange={[20, 0]}
       >
         <span
+          data-map-label="marker"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex }}

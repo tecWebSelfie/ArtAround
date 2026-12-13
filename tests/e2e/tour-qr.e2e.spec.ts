@@ -1,5 +1,5 @@
 import { expect as baseExpect, test } from '@playwright/test'
-import { showQrToCamera } from '../helpers/qr-camera'
+import { playScanningDevice, showQrToCamera } from '../helpers/qr-camera'
 import { requireTourFixture, tourFixture, SCAN_BUTTON } from '../helpers/tour-fixture'
 import { prepareSoftwareWebGL } from '../helpers/software-webgl'
 import { must } from '@/lib/must'
@@ -88,6 +88,8 @@ for (const target of ['object', 'content'] as const) {
 test('closing the scan page returns to the tour as it was', async ({ page }) => {
   const base = new URL(tourURL!)
   base.searchParams.set('to', must(tourFixture!.objectIds[2]))
+  // The scan button shows only on a device that can scan.
+  await playScanningDevice(page)
   await page.goto(base.toString(), { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('main').locator('canvas')).toBeVisible({ timeout: 60_000 })
   await expect(async () => {

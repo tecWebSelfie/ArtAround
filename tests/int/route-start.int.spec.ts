@@ -28,6 +28,7 @@ describe('routeStart', () => {
     expect(routeStart({ at: null, workPoint: null, entrances, end: [2, 45], distance })).toEqual({
       start: [0, 50],
       confirmed: false,
+      entranceId: 'entrance-south',
     })
   })
 
@@ -46,7 +47,7 @@ describe('routeStart', () => {
   it('treats an `at` naming nothing on the map as no position', () => {
     expect(
       routeStart({ at: 'removed-work', workPoint: null, entrances, end: [0, 5], distance }),
-    ).toEqual({ start: [0, 0], confirmed: false })
+    ).toEqual({ start: [0, 0], confirmed: false, entranceId: 'entrance-north' })
   })
 
   it('skips an entrance whose point cannot be resolved', () => {
@@ -59,6 +60,6 @@ describe('routeStart', () => {
         end: [0, 5],
         distance,
       }),
-    ).toEqual({ start: [0, 50], confirmed: false })
+    ).toEqual({ start: [0, 50], confirmed: false, entranceId: 'entrance-south' })
   })
 })

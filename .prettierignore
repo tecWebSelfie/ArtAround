@@ -9,3 +9,9 @@ src/components/assistant/CrystalizedBall.tsx
 # Nested git worktrees of Claude sessions: full copies of the project, not
 # source of this checkout (`prettier --check .` would format them too).
 .claude/worktrees/
+
+# Vendored Impeccable skill scripts: kept as published. Its live mode
+# concatenates them into one browser script, so a statement-ending `;`
+# that `semi: false` strips makes the next IIFE call the previous one.
+.agents/skills/impeccable/scripts/
+.claude/skills/impeccable/scripts/

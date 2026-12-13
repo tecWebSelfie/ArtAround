@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, type ButtonProps } from '@mantine/core'
+import { ActionIcon, Button, type ActionIconProps, type ButtonProps } from '@mantine/core'
 import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { NAVIGATION_HIT_AREA } from './navigation-touch'
 
@@ -40,5 +40,39 @@ export function DockButton({
       {icon}
       <span className="below-md:hidden">{label}</span>
     </Button>
+  )
+}
+
+/**
+ * A tool of the map itself (the route view, guidance settings): a quiet
+ * 44px white circle with a dark icon, the same at every size, on the
+ * right edge of the map (the "map action strip" of navigation apps). Plainer
+ * than the services' colored icons and the filled actions, so the tiers
+ * read apart: color marks a category, fill the one action that moves the
+ * visit on, white a tool. Named by `aria-label`; it forwards its ref and
+ * props, so it can be a `Popover.Target`.
+ */
+export function MapToolButton({
+  icon,
+  label,
+  className = '',
+  ...props
+}: Omit<ActionIconProps, 'children'> &
+  Omit<ComponentPropsWithRef<'button'>, 'children' | 'color' | 'style'> & {
+    icon: ReactNode
+    label: string
+  }) {
+  return (
+    <ActionIcon
+      size={44}
+      radius="xl"
+      variant="white"
+      color="dark"
+      aria-label={label}
+      className={`pointer-events-auto shadow-(--mantine-shadow-md) ${className}`}
+      {...props}
+    >
+      {icon}
+    </ActionIcon>
   )
 }

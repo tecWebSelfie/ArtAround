@@ -106,7 +106,7 @@ test('keeps side exploration separate, shares position through reload, and compl
   await expect(mapCanvas(page)).toBeVisible({ timeout: 60_000 })
   // Search: the map's tool, or "Where are you?"'s own while it is opened
   // (no confirmed position yet), which replaces it.
-  await page.getByRole('button', { name: /^(Search|Find the work in front of you)$/ }).click()
+  await page.getByRole('button', { name: /^(Search|Pick the work in front of you)$/ }).click()
   await page.getByRole('textbox', { name: 'Search', exact: true }).fill('Object 3')
   await page
     .getByRole('button', { name: '[DEV] Tour navigation: Object 3 Object', exact: true })
@@ -122,19 +122,19 @@ test('keeps side exploration separate, shares position through reload, and compl
   await expect(page).toHaveURL(/\/navigation\/tour\/[^/]+\/0\?at=/)
   const position = new URL(page.url()).searchParams.get('at')
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: 'Open next stop' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Open stop \d+$/ })).toBeVisible()
   expect(new URL(page.url()).searchParams.get('at')).toBe(position)
   // A click right after the reload can land before hydration: retry it.
   await expect(async () => {
     if (!(await page.getByRole('dialog').isVisible())) {
-      await page.getByRole('button', { name: 'Open next stop' }).click({ timeout: 2_000 })
+      await page.getByRole('button', { name: /^Open stop \d+$/ }).click({ timeout: 2_000 })
     }
     await expect(page).toHaveURL(/\/navigation\/tour\/[^/]+\/0\/open\?at=/, { timeout: 5_000 })
   }).toPass({ timeout: 60_000 })
   await page.getByRole('button', { name: 'Go to next step' }).click()
   await expect(page).toHaveURL(/\/navigation\/tour\/[^/]+\/1\?at=/)
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Open next stop' }).click()
+  await page.getByRole('button', { name: /^Open stop \d+$/ }).click()
   // The seed gives the fixture tour a quiz: completing its last stop opens it.
   await page.getByRole('button', { name: 'Complete and go to the quiz' }).click()
   await expect(page).toHaveURL(/\/quiz\?.*from=2/)

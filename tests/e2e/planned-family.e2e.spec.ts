@@ -1,6 +1,6 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test'
 import { requireLiveKit } from '../helpers/livekit'
-import { requireTourFixture } from '../helpers/tour-fixture'
+import { openNextStop, requireTourFixture } from '../helpers/tour-fixture'
 import { MUSEUM_MODE_COOKIE } from '@/lib/museum-cookie'
 import { prepareSoftwareWebGL } from '../helpers/software-webgl'
 import { must } from '@/lib/must'
@@ -104,7 +104,7 @@ test('a planned family follows the same works with adult, five-year-old and eigh
         { timeout: 120_000 },
       ),
     )
-    await host.getByRole('button', { name: 'Open next stop' }).click()
+    await openNextStop(host)
     const versions = await Promise.all(requests)
     expect(versions.map((request) => request.postDataJSON().request.age)).toEqual([5, 8])
     expect(must(versions[0]).postDataJSON().id).toBe(must(versions[1]).postDataJSON().id)
