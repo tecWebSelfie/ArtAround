@@ -114,6 +114,7 @@ export interface Config {
     quizQuestions: QuizQuestion
     quizAttempts: QuizAttempt
     purchases: Purchase
+    seedState: SeedState
     'translator-provenance': TranslatorProvenance
     forms: Form
     'form-submissions': FormSubmission
@@ -188,6 +189,7 @@ export interface Config {
     quizQuestions: QuizQuestionsSelect<false> | QuizQuestionsSelect<true>
     quizAttempts: QuizAttemptsSelect<false> | QuizAttemptsSelect<true>
     purchases: PurchasesSelect<false> | PurchasesSelect<true>
+    seedState: SeedStateSelect<false> | SeedStateSelect<true>
     'translator-provenance': TranslatorProvenanceSelect<false> | TranslatorProvenanceSelect<true>
     forms: FormsSelect<false> | FormsSelect<true>
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>
@@ -2662,6 +2664,22 @@ export interface QuizAttempt {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seedState".
+ */
+export interface SeedState {
+  id: string
+  /**
+   * The seed key of the museum (borghese, demo_pinacoteca, …).
+   */
+  museumKey: string
+  mapVersion: number
+  structureHash: string
+  placementsHash: string
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "translator-provenance".
  */
 export interface TranslatorProvenance {
@@ -3906,6 +3924,10 @@ export interface PayloadLockedDocument {
         value: string | Purchase
       } | null)
     | ({
+        relationTo: 'seedState'
+        value: string | SeedState
+      } | null)
+    | ({
         relationTo: 'translator-provenance'
         value: string | TranslatorProvenance
       } | null)
@@ -4725,6 +4747,18 @@ export interface PurchasesSelect<T extends boolean = true> {
   currency?: T
   email?: T
   purchasedAt?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seedState_select".
+ */
+export interface SeedStateSelect<T extends boolean = true> {
+  museumKey?: T
+  mapVersion?: T
+  structureHash?: T
+  placementsHash?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -5713,6 +5747,7 @@ export interface TaskCreateCollectionExport {
       | 'quizQuestions'
       | 'quizAttempts'
       | 'purchases'
+      | 'seedState'
       | 'translator-provenance'
       | 'forms'
       | 'form-submissions'

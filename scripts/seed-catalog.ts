@@ -52,6 +52,13 @@ import { createMannMap } from './museum-maps/mann'
 import { createMarrcMap } from './museum-maps/marrc'
 import { createNovecentoMap } from './museum-maps/novecento'
 import { offlineWikidataFetch } from './offline-wikidata'
+import {
+  mapMayBeReplaced,
+  mapState,
+  readSeedMapState,
+  saveSeedMapState,
+  workPlacements,
+} from './seed-map-state'
 import { seedAssetPath, seedPhoto, seedPhotoOnce } from './seed-media'
 
 /** The demo authors' password (fictional accounts, like the specification's). */
@@ -420,16 +427,37 @@ export async function seedCatalog(
         data: { ...(await museumData()), map, ...navMeshesOf(map) } as never,
       })
       museumIdByKey[museum.key] = String(created.id)
+      // The marker of what was written: later seed versions may replace it
+      // only while it is intact (`scripts/seed-map-state.ts`).
+      await saveSeedMapState(payload, museum.key, mapState(map))
       console.log(`Museum "${museum.name}" created`)
       continue
     }
     museumIdByKey[museum.key] = String(found.id)
     // A map edited in the editor is staff work: never replaced, only given
     // the works it lacks (in the rooms after the ones already used). A
-    // museum saved before maps existed gets the whole scene.
+    // museum saved before maps existed gets the whole scene. A map still
+    // exactly as an older seed wrote it is replaced by the current builder.
     const existingMap = validateBuildJson(found.map).parsed
+    const marker = await readSeedMapState(payload, museum.key)
+    // The layout the previous seed built: the frozen fixture with its works.
+    const legacyMap = placeObjects(
+      createRealisticMuseumMap(`seed-${museum.key}`, {
+        gardenEntrance: museum.key === 'borghese',
+      }),
+      works,
+    )
     let map: ParsedBuildJson | undefined
     if (!existingMap) {
+      map = freshMap()
+    } else if (
+      mapMayBeReplaced({
+        map: existingMap,
+        marker,
+        legacy: { map: legacyMap, placements: workPlacements(legacyMap) },
+      })
+    ) {
+      console.log(`Museum "${museum.name}": its map is still the seed's, replacing it`)
       map = freshMap()
     } else {
       const placed = placedObjectIds(existingMap)
@@ -439,7 +467,10 @@ export async function seedCatalog(
     if (rewrite || map) {
       // Through the Local API: its `syncMuseumObjects` hook derives
       // `museums.objects` from the map, which a raw write would leave stale.
-      const navMap = map ?? existingMap
+      // Navmeshes are generated only when a map is written (or the first run
+      // fills old ones), never on every boot: each costs seconds and memory.
+      const navMap =
+        map ?? (rewrite && (!found.navMesh || !found.navMeshWheelchair) ? existingMap : undefined)
       await payload.update({
         collection: 'museums',
         id: found.id,
@@ -452,6 +483,7 @@ export async function seedCatalog(
           ...(navMap ? navMeshesOf(navMap) : {}),
         } as never,
       })
+      if (map) await saveSeedMapState(payload, museum.key, mapState(map))
       console.log(`Museum "${museum.name}" updated`)
     }
   }

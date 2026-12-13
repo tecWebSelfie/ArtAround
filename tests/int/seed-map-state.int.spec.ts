@@ -1,11 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { getPayload, type Payload } from 'payload'
+import { beforeAll, describe, expect, it } from 'vitest'
+import config from '@/payload.config'
 import { museumMapKit, placeWorkItems } from '../../scripts/map-kit'
 import {
   mapIsAsSeeded,
   mapIsLegacySeed,
   mapState,
+  readSeedMapState,
+  saveSeedMapState,
   workPlacements,
 } from '../../scripts/seed-map-state'
+import { requireMongoDB } from '../helpers/mongodb'
 
 /**
  * The protected seed's state (`scripts/seed-map-state.ts`): a map is
@@ -93,5 +98,38 @@ describe('the protected seed state', () => {
     const moved = item(legacy, 'object-1')
     moved.position = [4, 0, 3]
     expect(mapIsLegacySeed(legacy, { map, placements: workPlacements(map) })).toBe(false)
+  })
+})
+
+describe('the seed state marker', () => {
+  let payload: Payload
+
+  beforeAll(async () => {
+    await requireMongoDB()
+    payload = await getPayload({ config: await config })
+  }, 60_000)
+
+  it('saves, reads and updates the marker of a museum', async () => {
+    const museumKey = `spec_${Math.random().toString(36).slice(2, 8)}`
+    const state = {
+      mapVersion: 2,
+      structureHash: 'a'.repeat(64),
+      placementsHash: 'b'.repeat(64),
+    }
+    try {
+      expect(await readSeedMapState(payload, museumKey)).toBeNull()
+      await saveSeedMapState(payload, museumKey, state)
+      expect(await readSeedMapState(payload, museumKey)).toEqual(state)
+      await saveSeedMapState(payload, museumKey, { ...state, mapVersion: 3 })
+      expect((await readSeedMapState(payload, museumKey))?.mapVersion).toBe(3)
+    } finally {
+      await payload
+        .delete({
+          collection: 'seedState',
+          where: { museumKey: { equals: museumKey } },
+          overrideAccess: true,
+        })
+        .catch(() => undefined)
+    }
   })
 })

@@ -26,11 +26,13 @@ import { JSDOM } from 'jsdom'
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { createLocalReq, getPayload, type Payload } from 'payload'
-import { ItemNode } from '@pascal-app/core'
+import { ItemNode, LevelNode, validateBuildJson } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
+import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
 import { museumNavigationPath } from '../src/lib/pascal/navigation'
 import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
 import { generateMapNavMeshes } from './map-kit'
+import { mapMayBeReplaced, mapState, readSeedMapState, saveSeedMapState } from './seed-map-state'
 import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { offlineWikidataFetch } from './offline-wikidata'
@@ -55,6 +57,161 @@ export function routeLength(mesh: NavMesh, stops: Vec3[], start: Vec3) {
     }
   }
   return { metres: Math.round(total) }
+}
+
+/** The works' plan points the single-floor demo map was seeded with (map v1). */
+const LEGACY_WORK_POINTS: Record<string, [number, number]> = {
+  giotto: [2.5, 11.3],
+  vitale: [5.5, 11.3],
+  cossa: [8.5, 11.3],
+  francia: [3, 18.7],
+  perugino: [8, 18.7],
+  raphael: [9.8, 22.8],
+  parmigianino: [12.6, 22.6],
+  titian: [15, 19.6],
+  ludovico: [15, 11.6],
+  agostino: [12.6, 14.4],
+  annibale: [20.8, 11],
+  'reni-innocents': [28.8, 10.8],
+  'reni-plague': [28.8, 13.4],
+  'reni-mother': [28.8, 18],
+  domenichino: [28.8, 21],
+  guercino: [21, 22.8],
+}
+
+/**
+ * The demo map with its works placed and both navmeshes: what the seed saves,
+ * and what the protected-seed branch rebuilds. `objectIdByKey` are the
+ * Payload object ids the items point at.
+ */
+export function buildDemoMuseumMap(objectIdByKey: Map<string, string>) {
+  // The map is the Pinacoteca builder's (`scripts/museum-maps/pinacoteca.ts`)
+  // and each work's stored point is level-local, as Pascal stores it.
+  const { map, levels, at, entrance, accessibleEntrance } = demoMuseumMap()
+  for (const object of OBJECTS) {
+    const id = objectIdByKey.get(object.key)!
+    // Demo objects have no Mint model: the default info standee stands in.
+    const asset = placeableObjectAsset({ id, name: object.name, model: null, thumbnail: null })
+    // Pascal's schema accepts plain http only on localhost, so any http
+    // origin (e.g. a LAN address for phone testing) becomes localhost. An
+    // https one (a deploy, run by the boot seed) is kept as it is: baking
+    // localhost there would point visitors' browsers at their own machine.
+    for (const field of ['src', 'thumbnail'] as const) {
+      const url = new URL(asset[field] as string)
+      if (url.protocol === 'http:') asset[field] = `http://localhost:3000${url.pathname}`
+    }
+    const level = levels[object.level]
+    const item = ItemNode.parse({
+      id: `item_${MAP_KEY}_${object.key.replace(/-/g, '_')}`,
+      parentId: level.id,
+      position: [object.position[0], 0, object.position[1]],
+      asset,
+    })
+    ;(map.nodes as Record<string, unknown>)[item.id] = item
+    level.children = [...level.children, item.id] as typeof level.children
+  }
+
+  // Both navmeshes from the saved map, with a measurement for the boot's
+  // memory budget (`reports/Guida Fase 2 builder mappe.md`, step 2).
+  console.info('Generating the walking and wheelchair navmeshes…')
+  const started = performance.now()
+  const rssBefore = process.memoryUsage().rss
+  const {
+    pedestrian: navMesh,
+    wheelchair: navMeshWheelchair,
+    connections,
+  } = generateMapNavMeshes(map)
+  const rssAfter = process.memoryUsage().rss
+  console.info(
+    `Navmeshes of ${MAP_KEY}: ${Math.round(performance.now() - started)} ms, ` +
+      `RSS +${Math.round((rssAfter - rssBefore) / 2 ** 20)} MiB, ` +
+      `${connections.pedestrian.lifts} lift and ${connections.pedestrian.stairs} stair links`,
+  )
+  return { map, navMesh, navMeshWheelchair, at, entrance, accessibleEntrance }
+}
+
+/**
+ * Replaces the demo museum's map when it is still exactly what an older seed
+ * wrote (`scripts/seed-map-state.ts`), with only what derives from the map:
+ * works, navmeshes and tour lengths. Contents and tour texts stay the staff's.
+ * Returns whether it replaced it.
+ *
+ * First adoption has no marker yet: the stored map is compared with the
+ * single-floor fixture and the works' old points. A map seeded by an even
+ * older layout will not match and is left alone, as any staff edit would be.
+ */
+export async function seedDemoMapIfIntact(payload: Payload): Promise<boolean> {
+  const found = await payload.find({
+    collection: 'museums',
+    where: { name: { equals: MUSEUM.name } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const museum = found.docs[0]
+  if (!museum) return false
+  const existingMap = validateBuildJson(museum.map).parsed
+  if (!existingMap) return false
+  const marker = await readSeedMapState(payload, MAP_KEY)
+
+  const legacyMap = createRealisticMuseumMap(MAP_KEY)
+  const legacyLevel = Object.values(legacyMap.nodes).find(
+    (node) => LevelNode.safeParse(node).success,
+  ) as { id: string }
+  const objectDocs = await payload.find({
+    collection: 'objects',
+    where: { name: { in: OBJECTS.map((object) => object.name) } },
+    locale: 'en',
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const idByName = new Map(objectDocs.docs.map((doc) => [doc.name, String(doc.id)]))
+  const placements = OBJECTS.flatMap((object) => {
+    const objectId = idByName.get(object.name)
+    const point = LEGACY_WORK_POINTS[object.key]
+    return objectId && point ? [{ objectId, levelId: legacyLevel.id, point }] : []
+  })
+  // Not every work resolved: this database is not the demo's, leave it alone.
+  if (placements.length !== OBJECTS.length) return false
+  if (!mapMayBeReplaced({ map: existingMap, marker, legacy: { map: legacyMap, placements } })) {
+    return false
+  }
+
+  const objectIdByKey = new Map(OBJECTS.map((object) => [object.key, idByName.get(object.name)!]))
+  const { map, navMesh, navMeshWheelchair, at, entrance } = buildDemoMuseumMap(objectIdByKey)
+  await payload.update({
+    collection: 'museums',
+    id: museum.id,
+    depth: 0,
+    overrideAccess: true,
+    data: { map, navMesh, navMeshWheelchair } as never,
+  })
+  await saveSeedMapState(payload, MAP_KEY, mapState(map))
+  // Lengths follow the new map; the tours' texts stay as the staff has them.
+  for (const tour of TOURS) {
+    const tourDoc = await payload.find({
+      collection: 'tours',
+      where: { title: { equals: tour.title } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const doc = tourDoc.docs[0]
+    if (!doc) continue
+    const stops = tour.stops.map((title) => {
+      const object = OBJECTS.find((candidate) =>
+        candidate.contents.some((content) => content.title === title),
+      )!
+      return at(object.level, object.position)
+    })
+    const { metres } = routeLength(navMesh, stops, entrance)
+    if (metres !== undefined) {
+      await payload.update({ collection: 'tours', id: doc.id, data: { distanceMeters: metres } })
+    }
+  }
+  console.info(`Demo museum "${MUSEUM.name}": map replaced by the current seed's`)
+  return true
 }
 
 /** Updates the first match or creates it, keeping IDs stable across runs. */
@@ -264,6 +421,8 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     })
     if (existing.totalDocs) {
       console.info(`Demo museum "${MUSEUM.name}" already exists, skipping`)
+      // The map alone may still be an older seed's: replace it if intact.
+      await seedDemoMapIfIntact(payload)
       await backfillThumbnails(payload)
       await backfillDemoPhotos(payload)
       return null
@@ -375,50 +534,8 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     })
   }
 
-  // Place every object on its floor; `museums.objects` is derived from these
-  // items on save. The map is the Pinacoteca builder's
-  // (`scripts/museum-maps/pinacoteca.ts`), and each work's stored point is
-  // level-local, as Pascal stores it.
-  const { map, levels, at, entrance, accessibleEntrance } = demoMuseumMap()
-  for (const object of OBJECTS) {
-    const id = objectIdByKey.get(object.key)!
-    // Demo objects have no Mint model: the default info standee stands in.
-    const asset = placeableObjectAsset({ id, name: object.name, model: null, thumbnail: null })
-    // Pascal's schema accepts plain http only on localhost, so any http
-    // origin (e.g. a LAN address for phone testing) becomes localhost. An
-    // https one (a deploy, run by the boot seed) is kept as it is: baking
-    // localhost there would point visitors' browsers at their own machine.
-    for (const field of ['src', 'thumbnail'] as const) {
-      const url = new URL(asset[field] as string)
-      if (url.protocol === 'http:') asset[field] = `http://localhost:3000${url.pathname}`
-    }
-    const level = levels[object.level]
-    const item = ItemNode.parse({
-      id: `item_${MAP_KEY}_${object.key.replace(/-/g, '_')}`,
-      parentId: level.id,
-      position: [object.position[0], 0, object.position[1]],
-      asset,
-    })
-    ;(map.nodes as Record<string, unknown>)[item.id] = item
-    level.children = [...level.children, item.id] as typeof level.children
-  }
-
-  // Both navmeshes from the saved map, with a measurement for the boot's
-  // memory budget (`reports/Guida Fase 2 builder mappe.md`, step 2).
-  console.info('Generating the walking and wheelchair navmeshes…')
-  const started = performance.now()
-  const rssBefore = process.memoryUsage().rss
-  const {
-    pedestrian: navMesh,
-    wheelchair: navMeshWheelchair,
-    connections,
-  } = generateMapNavMeshes(map)
-  const rssAfter = process.memoryUsage().rss
-  console.info(
-    `Navmeshes of ${MAP_KEY}: ${Math.round(performance.now() - started)} ms, ` +
-      `RSS +${Math.round((rssAfter - rssBefore) / 2 ** 20)} MiB, ` +
-      `${connections.pedestrian.lifts} lift and ${connections.pedestrian.stairs} stair links`,
-  )
+  const { map, navMesh, navMeshWheelchair, at, entrance, accessibleEntrance } =
+    buildDemoMuseumMap(objectIdByKey)
 
   const museum = await upsert<{ id: string }>(payload, 'museums', 'name', MUSEUM.name, {
     name: MUSEUM.name,

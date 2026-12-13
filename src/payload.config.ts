@@ -68,6 +68,7 @@ import { Objects, ObjectsModels, ObjectsThumbnails } from './collections/Objects
 import { Purchases } from './collections/Purchases'
 import { QuizAttempts } from './collections/QuizAttempts'
 import { QuizQuestions } from './collections/QuizQuestions'
+import { SeedState } from './collections/SeedState'
 import { Tour, ToursThumbnails } from './collections/Tours'
 import { UserMuseumMembership, Users, UsersPropics } from './collections/Users'
 import { museumFunctionField } from './fields/MuseumFunction'
@@ -158,6 +159,8 @@ const config = buildConfig({
     QuizAttempts,
     // Stripe receipts: who may read which paid content (src/lib/entitlements.ts).
     Purchases,
+    // The protected seed's map markers (scripts/seed-map-state.ts): internal.
+    SeedState,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

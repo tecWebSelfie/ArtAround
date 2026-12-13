@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import type { Payload } from 'payload'
 
 /**
  * The protected seed's state (`reports/Supporto multipiano navigazione museo.md`
@@ -39,6 +40,7 @@ export type WorkPlacement = {
 }
 
 type MapLike = { nodes?: Record<string, unknown> | null } | null | undefined
+export type { MapLike }
 
 /** Metres to the tenth of a millimetre: the stored map is not bit-exact forever. */
 const round = (value: number) => Math.round(value * 10000) / 10000
@@ -141,4 +143,76 @@ export function mapIsLegacySeed(
     structureHash(map) === structureHash(legacy.map) &&
     placementsHash(workPlacements(map)) === placementsHash(legacy.placements)
   )
+}
+
+/**
+ * Whether a stored map may be replaced by the current builder's: the marker
+ * says it is an older version still exactly as the seed wrote it, or -- first
+ * adoption, no marker yet -- it is still the previous seed's untouched
+ * layout. Anything else is staff work and stays.
+ */
+export function mapMayBeReplaced({
+  map,
+  marker,
+  legacy,
+}: {
+  map: MapLike
+  marker: SeedMapState | null
+  legacy: { map: MapLike; placements: WorkPlacement[] }
+}): boolean {
+  if (marker) return marker.mapVersion < SEED_MAP_VERSION && mapIsAsSeeded(map, marker)
+  return mapIsLegacySeed(map, legacy)
+}
+
+/** The marker of a museum, if the seed ever wrote one. */
+export async function readSeedMapState(
+  payload: Payload,
+  museumKey: string,
+): Promise<SeedMapState | null> {
+  const found = await payload.find({
+    collection: 'seedState',
+    where: { museumKey: { equals: museumKey } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const doc = found.docs[0]
+  if (!doc || typeof doc.mapVersion !== 'number' || !doc.structureHash || !doc.placementsHash) {
+    return null
+  }
+  return {
+    mapVersion: doc.mapVersion,
+    structureHash: doc.structureHash,
+    placementsHash: doc.placementsHash,
+  }
+}
+
+/** Records the map the seed just wrote: later runs replace it only while intact. */
+export async function saveSeedMapState(
+  payload: Payload,
+  museumKey: string,
+  state: SeedMapState,
+): Promise<void> {
+  const found = await payload.find({
+    collection: 'seedState',
+    where: { museumKey: { equals: museumKey } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const doc = found.docs[0]
+  if (doc) {
+    await payload.update({
+      collection: 'seedState',
+      id: doc.id,
+      data: state,
+      overrideAccess: true,
+    })
+  } else {
+    await payload.create({
+      collection: 'seedState',
+      data: { museumKey, ...state },
+      overrideAccess: true,
+    })
+  }
 }
