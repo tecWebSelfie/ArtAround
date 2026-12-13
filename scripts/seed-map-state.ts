@@ -1,0 +1,144 @@
+import { createHash } from 'node:crypto'
+
+/**
+ * The protected seed's state (`reports/Supporto multipiano navigazione museo.md`
+ * → "Le mappe nuove arrivano in produzione solo con una guardia mappa
+ * intatta"): how the seed recognises a map it wrote, so a new map version
+ * replaces it only while nobody has edited it. A map saved from the editor never
+ * updates this state, so any staff edit protects the map.
+ *
+ * Two parts:
+ * - `structureHash`: the scene's structure (every node but the works, whose
+ *   asset URLs carry the deploy's origin), canonical JSON so a round trip
+ *   through MongoDB does not change it;
+ * - `placementsHash`: where each work stands (its catalog object id, its floor
+ *   and its plan point), so moving a work counts as an edit even though its
+ *   item id may differ.
+ *
+ * The state is stored per museum (`seedState` collection) when the seed writes
+ * a map, with `mapVersion` = `SEED_MAP_VERSION`. A run replaces the map only if
+ * the stored state's version is older and both hashes still match.
+ */
+
+/** Bump when a museum map changes: older maps are then replaced if intact. */
+export const SEED_MAP_VERSION = 2
+
+export type SeedMapState = {
+  mapVersion: number
+  structureHash: string
+  placementsHash: string
+}
+
+export type WorkPlacement = {
+  /** The Payload object id (an item's asset id). */
+  objectId: string
+  /** The level the work stands on. */
+  levelId: string | null
+  /** Its plan point, level-local, as stored. */
+  point: [number, number]
+}
+
+type MapLike = { nodes?: Record<string, unknown> | null } | null | undefined
+
+/** Metres to the tenth of a millimetre: the stored map is not bit-exact forever. */
+const round = (value: number) => Math.round(value * 10000) / 10000
+
+const hash = (text: string) => createHash('sha256').update(text).digest('hex')
+
+const sortedKeys = (object: Record<string, unknown>) =>
+  Object.keys(object).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+
+/** JSON with sorted keys and rounded numbers: equal scenes give equal text. */
+function canonical(value: unknown): string {
+  if (value === null || value === undefined) return 'null'
+  if (typeof value === 'number') return Number.isFinite(value) ? String(round(value)) : 'null'
+  if (typeof value === 'boolean' || typeof value === 'string') return JSON.stringify(value)
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (typeof value !== 'object') return 'null'
+  const object = value as Record<string, unknown>
+  return `{${sortedKeys(object)
+    .filter((key) => object[key] !== undefined)
+    .map((key) => `${JSON.stringify(key)}:${canonical(object[key])}`)
+    .join(',')}}`
+}
+
+const nodesOf = (map: MapLike) => map?.nodes ?? null
+
+/**
+ * Hash of the map's structure: every node but the works (`type: 'item'`),
+ * whose asset URLs are rewritten per deploy and whose item ids the old seed
+ * generated at random. Null without a map.
+ */
+export function structureHash(map: MapLike): string | null {
+  const nodes = nodesOf(map)
+  if (!nodes) return null
+  const structure = Object.fromEntries(
+    Object.entries(nodes).filter(([, node]) => (node as { type?: string } | null)?.type !== 'item'),
+  )
+  return hash(canonical(structure))
+}
+
+/** The map's placed works, by catalog object id, floor and plan point. */
+export function workPlacements(map: MapLike): WorkPlacement[] {
+  const nodes = nodesOf(map)
+  if (!nodes) return []
+  return Object.values(nodes)
+    .flatMap((node) => {
+      const item = node as {
+        type?: string
+        parentId?: string | null
+        position?: number[]
+        asset?: { id?: unknown }
+      } | null
+      if (item?.type !== 'item' || typeof item.asset?.id !== 'string') return []
+      const [x = 0, , z = 0] = item.position ?? []
+      return [
+        {
+          objectId: item.asset.id,
+          levelId: item.parentId ?? null,
+          point: [round(x), round(z)] as [number, number],
+        },
+      ]
+    })
+    .sort((a, b) => (a.objectId < b.objectId ? -1 : a.objectId > b.objectId ? 1 : 0))
+}
+
+export function placementsHash(placements: WorkPlacement[]): string {
+  return hash(canonical(placements))
+}
+
+/** The state a map written by this seed version records. */
+export function mapState(map: MapLike): SeedMapState {
+  return {
+    mapVersion: SEED_MAP_VERSION,
+    structureHash: structureHash(map) ?? '',
+    placementsHash: placementsHash(workPlacements(map)),
+  }
+}
+
+/** Whether `map` is still exactly what the seed wrote when it recorded `state`. */
+export function mapIsAsSeeded(map: MapLike, state: SeedMapState): boolean {
+  const current = structureHash(map)
+  return (
+    current !== null &&
+    current === state.structureHash &&
+    placementsHash(workPlacements(map)) === state.placementsHash
+  )
+}
+
+/**
+ * Whether a map from an older seed can be replaced: its structure is the one
+ * that seed built, and its works are still the seeded ones (an old seed gave
+ * items random ids, so works are matched by object id and position, not item
+ * id). `legacy` is the map that seed would build today and `works` its
+ * expected placements.
+ */
+export function mapIsLegacySeed(
+  map: MapLike,
+  legacy: { map: MapLike; placements: WorkPlacement[] },
+): boolean {
+  return (
+    structureHash(map) === structureHash(legacy.map) &&
+    placementsHash(workPlacements(map)) === placementsHash(legacy.placements)
+  )
+}
