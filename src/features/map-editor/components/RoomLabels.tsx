@@ -2,7 +2,8 @@
 
 import { polygonInteriorPoint, sceneRegistry, useScene } from '@pascal-app/core'
 import { Html } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
 import { Vector3 } from 'three'
 
 /**
@@ -35,13 +36,20 @@ const LABEL_HEIGHT = 2.2
  * Callers add the text color.
  */
 const MAP_LABEL_CLASS =
-  'block text-sm leading-tight font-bold whitespace-nowrap select-none [text-shadow:0_0_1px_var(--mantine-color-body),0_0_2px_var(--mantine-color-body),0_0_3px_var(--mantine-color-body),0_0_4px_var(--mantine-color-body)]'
+  'block transition-opacity duration-200 text-sm leading-tight font-bold whitespace-nowrap select-none [text-shadow:0_0_1px_var(--mantine-color-body),0_0_2px_var(--mantine-color-body),0_0_3px_var(--mantine-color-body),0_0_4px_var(--mantine-color-body)]'
 
 /**
  * drei `Html`'s z-index range for map labels: under the navigation's
- * controls layer (z-20 in `TourNavigation`), which must stay on top.
+ * controls layer (z-30 in `TourNavigation`), which must stay on top.
  */
 const MAP_LABEL_Z_RANGE: [number, number] = [10, 0]
+
+/**
+ * The avatar's label: above every other marker (services and entrances reach
+ * 20), so a nearby service's badge never hides where the visitor is; still
+ * under the controls layer.
+ */
+export const AVATAR_LABEL_Z_RANGE: [number, number] = [26, 21]
 
 /**
  * One label over the map at `position` (metres): text with the halo above,
@@ -52,19 +60,22 @@ export function MapLabel({
   position,
   className,
   children,
+  zIndexRange = MAP_LABEL_Z_RANGE,
+  priority = 'room',
 }: {
   position: [number, number, number]
   className: string
   children: React.ReactNode
+  /** drei's range, for a label that must stay above the markers (the avatar's). */
+  zIndexRange?: [number, number]
+  /** `fixed` labels (the avatar's, the destination's) are never hidden by `MapLabelDeclutter`. */
+  priority?: 'fixed' | 'room'
 }) {
   return (
-    <Html
-      center
-      position={position}
-      zIndexRange={MAP_LABEL_Z_RANGE}
-      style={{ pointerEvents: 'none' }}
-    >
-      <span className={`${MAP_LABEL_CLASS} ${className}`}>{children}</span>
+    <Html center position={position} zIndexRange={zIndexRange} style={{ pointerEvents: 'none' }}>
+      <span data-map-label={priority} className={`${MAP_LABEL_CLASS} ${className}`}>
+        {children}
+      </span>
     </Html>
   )
 }
@@ -93,4 +104,68 @@ export function RoomLabels() {
       {label.name}
     </MapLabel>
   ))
+}
+
+/** How often (ms) `MapLabelDeclutter` checks the labels while the camera moves. */
+const DECLUTTER_EVERY_MS = 120
+/** Pixels of air a room name keeps from anything already shown. */
+const DECLUTTER_PADDING = 4
+
+/**
+ * Keeps the map readable when zoomed out: a room name that would overlap an
+ * avatar or destination label, a marker badge, or a room name already shown
+ * fades out until there is room again. The simple label placement of map
+ * libraries (first come, first placed; no clustering): fixed labels and
+ * badges always stay, room names follow in a stable order, and a room name
+ * already shown wins over one that is hidden, so labels don't flicker while
+ * the camera moves.
+ *
+ * Labels opt in through `data-map-label` (`fixed`, `room`, or `marker` on a
+ * badge).
+ */
+export function MapLabelDeclutter() {
+  // Where drei's `Html` mounts labels: R3F's event target (the canvas'
+  // wrapper), else the canvas' parent.
+  const root = useThree(
+    (state) =>
+      (state.events.connected as HTMLElement | undefined) ?? state.gl.domElement.parentElement,
+  )
+  const camera = useThree((state) => state.camera)
+  const last = useRef({ time: 0, matrix: '', count: 0 })
+  useFrame(() => {
+    if (!root) return
+    const now = performance.now()
+    if (now - last.current.time < DECLUTTER_EVERY_MS) return
+    last.current.time = now
+    const labels = [...root.querySelectorAll<HTMLElement>('[data-map-label]')]
+    // Only when something moved: the camera, or labels coming and going.
+    const matrix = camera.matrixWorld.elements.join()
+    if (matrix === last.current.matrix && labels.length === last.current.count) return
+    last.current.matrix = matrix
+    last.current.count = labels.length
+    const rank = (label: HTMLElement) => {
+      const kind = label.dataset.mapLabel
+      if (kind !== 'room') return 0
+      return label.dataset.mapLabelHidden ? 2 : 1
+    }
+    const placed: DOMRect[] = []
+    for (const label of labels.toSorted((a, b) => rank(a) - rank(b))) {
+      const box = label.getBoundingClientRect()
+      const free =
+        label.dataset.mapLabel !== 'room' ||
+        !placed.some(
+          (other) =>
+            box.left - DECLUTTER_PADDING < other.right &&
+            box.right + DECLUTTER_PADDING > other.left &&
+            box.top - DECLUTTER_PADDING < other.bottom &&
+            box.bottom + DECLUTTER_PADDING > other.top,
+        )
+      if (free) placed.push(box)
+      if (label.dataset.mapLabel !== 'room') continue
+      if (free) delete label.dataset.mapLabelHidden
+      else label.dataset.mapLabelHidden = 'true'
+      label.style.opacity = free ? '' : '0'
+    }
+  })
+  return null
 }

@@ -7,14 +7,17 @@
  */
 
 import { notifications } from '@mantine/notifications'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { AssistantButton, type AssistantState } from './AssistantButton'
-import type { useSpeech } from '../hooks/use-speech'
+import { AssistantButton, type AssistantState } from '@/features/assistant/components/AssistantButton'
+import type { useSpeech } from '@/features/assistant/hooks/use-speech'
 import {
   useVoiceAssistant,
   type AssistantCommand,
   type AssistantTurn,
-} from '../hooks/use-voice-assistant'
+} from '@/features/assistant/hooks/use-voice-assistant'
+import { VoiceStrip, type VoiceTurn } from './VoiceStrip'
 
 type Props = {
   enabled: boolean
@@ -25,13 +28,17 @@ type Props = {
   language: string
   speech: ReturnType<typeof useSpeech>
   onCommand: (id: string) => void
+  /** Where the voice strip (what it hears and answers) is portalled; none, no strip. */
+  stripSlot?: HTMLElement | null
 }
 
 /**
- * The microphone button in the navbar. While the visitor has not opted in, a
+ * The navigation's voice assistant: the microphone button among the map's
+ * tools and, portalled above the controls, the voice strip with what it
+ * hears and answers (`VoiceStrip`). While the visitor has not opted in, a
  * tap turns the assistant on; the voice model only loads after that.
  */
-export function NavigationAssistant({ enabled, onEnable, ...props }: Props) {
+export function NavigationAssistant({ enabled, onEnable, stripSlot, ...props }: Props) {
   const { t } = useTranslation('tour-navigation')
   if (!enabled) {
     return (
@@ -43,7 +50,7 @@ export function NavigationAssistant({ enabled, onEnable, ...props }: Props) {
       />
     )
   }
-  return <ActiveAssistant {...props} />
+  return <ActiveAssistant {...props} stripSlot={stripSlot} />
 }
 
 function ActiveAssistant({
@@ -52,22 +59,16 @@ function ActiveAssistant({
   language,
   speech,
   onCommand,
+  stripSlot,
 }: Omit<Props, 'enabled' | 'onEnable'>) {
   const { t } = useTranslation('tour-navigation')
-  // The reply is also shown as text: a caption for people who can't hear it,
-  // and the fallback when speech is unavailable.
-  const showTurn = (turn: AssistantTurn) => {
-    if (turn.commandId && commands.some((command) => command.id === turn.commandId)) {
-      onCommand(turn.commandId)
+  // The last exchange, shown in the strip until closed or replaced.
+  const [turn, setTurn] = useState<VoiceTurn | null>(null)
+  const showTurn = (next: AssistantTurn) => {
+    if (next.commandId && commands.some((command) => command.id === next.commandId)) {
+      onCommand(next.commandId)
     }
-    if (turn.reply || turn.transcript) {
-      notifications.show({
-        id: 'assistant-reply',
-        position: 'top-center',
-        title: turn.transcript ? `“${turn.transcript}”` : undefined,
-        message: turn.reply || t('Sorry, I did not catch that.'),
-      })
-    }
+    if (next.reply || next.transcript) setTurn({ transcript: next.transcript, reply: next.reply })
   }
   const assistant = useVoiceAssistant({
     commands,
@@ -96,13 +97,27 @@ function ActiveAssistant({
     speaking: [t('Stop speaking'), t('Speaking')],
   }
   const [label, status] = labels[assistant.state]
+  const press = () => {
+    // A new question replaces the last answer.
+    if (assistant.state === 'ready') setTurn(null)
+    void assistant.press()
+  }
+  const busy = ['listening', 'thinking', 'speaking'].includes(assistant.state)
   return (
-    <AssistantButton
-      state={assistant.state}
-      level={assistant.level}
-      label={label}
-      status={status}
-      onPress={() => void assistant.press()}
-    />
+    <>
+      <AssistantButton state={assistant.state} label={label} status={status} onPress={press} />
+      {stripSlot &&
+        (busy || turn) &&
+        createPortal(
+          <VoiceStrip
+            state={assistant.state}
+            level={assistant.level}
+            turn={turn}
+            onStop={press}
+            onClose={() => setTurn(null)}
+          />,
+          stripSlot,
+        )}
+    </>
   )
 }

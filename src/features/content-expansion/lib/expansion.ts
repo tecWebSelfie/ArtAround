@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { ExpansionRequestSchema } from './expansion-request'
+import type { AskRequestSchema, ExpansionRequestSchema } from './expansion-request'
 
 /**
  * Pure rules shared by `/api/expand` (server) and `ContentExpansion` (browser)
@@ -30,6 +30,9 @@ export const MAX_EXPANSION_STEPS = 4
 
 /** One request for extra text, as `/api/expand` validates it (`expansion-request.ts`). */
 export type ExpansionRequest = z.infer<typeof ExpansionRequestSchema>
+
+/** A visitor's question about the work, answered by `/api/expand` and never saved. */
+export type AskRequest = z.infer<typeof AskRequestSchema>
 
 /** A museum entity the text may link to, with its thumbnail for the preview row. */
 export type ExpansionLink = {

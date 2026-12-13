@@ -11,7 +11,7 @@ import {
   linksLine,
   type ExpansionLink,
 } from '@/features/content-expansion/lib/expansion'
-import { expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
+import { askPrompt, expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
 import {
   type MoreStep,
   previousStepsWhere,
@@ -40,7 +40,7 @@ import { NextResponse } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 import { extractID } from 'payload/shared'
 import { z } from 'zod'
-import { ExpansionRequestSchema } from '@/features/content-expansion/lib/expansion-request'
+import { AskRequestSchema, ExpansionRequestSchema } from '@/features/content-expansion/lib/expansion-request'
 
 /**
  * Extra text for a content or object modal, streamed as plain text:
@@ -50,6 +50,10 @@ import { ExpansionRequestSchema } from '@/features/content-expansion/lib/expansi
  *   here) → museum entities it may link to + Wikidata/Wikipedia facts →
  *   one model call, streamed to the browser → saved as a `contentVariants`
  *   document (Lexical rich text) for the next visitor
+ *
+ * A visitor's question (`kind: 'ask'`, the "Ask about this work" composer)
+ * skips the saved lookup, the external facts and the saving: it is answered
+ * from the museum's own texts and the linkable entities only.
  *
  * The response header `X-Expansion-Links` lists the entities the text may
  * link to, so the browser can turn `[name](/object/ID)` into a modal link with
@@ -64,7 +68,8 @@ const Body = z.object({
   target: z.enum(['contents', 'objects']),
   id: z.string().min(1).max(64),
   lng: z.string().min(2).max(10),
-  request: ExpansionRequestSchema,
+  // A saved kind of text, or a visitor's own question (answered, never saved).
+  request: z.union([ExpansionRequestSchema, AskRequestSchema]),
 })
 
 /**
@@ -123,6 +128,22 @@ export async function POST(request: Request) {
   // The links go first in the body (`linksLine`), never in a header: the
   // list can outgrow a reverse proxy's header buffer (nginx: 502).
   const headers = { 'Content-Type': 'text/plain; charset=utf-8' }
+
+  // A question is answered now, from the museum's texts only, and not kept.
+  if (ask.kind === 'ask') {
+    const answer = streamText({
+      model: await textModel(),
+      ...askPrompt({
+        request: ask,
+        language: IsoCodes.getName(locale) || 'English',
+        subject: subject.name,
+        text: subject.text,
+        links,
+      }),
+      onError: ({ error }) => console.error('Answering failed', error),
+    })
+    return answer.toTextStreamResponse({ headers })
+  }
 
   // 3. Already written for this request and language? Send it as is.
   const where = variantWhere(target, id, ask)

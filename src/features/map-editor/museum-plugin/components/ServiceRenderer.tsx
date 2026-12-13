@@ -61,6 +61,7 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
         {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
         <span
           role="img"
+          data-map-label="marker"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex, opacity: effectiveNode.placed ? 1 : 0.55 }}

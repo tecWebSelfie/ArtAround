@@ -76,6 +76,52 @@ describe('progressive "Tell me more"', async () => {
   })
 })
 
+// "Ask about this work" (AskComposer → /api/expand with `kind: 'ask'`).
+describe('a visitor question', async () => {
+  const { askPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
+  const { AskRequestSchema } = await import('@/features/content-expansion/lib/expansion-request')
+
+  it('is answered from the museum text only, with the earlier turns as context', () => {
+    const prompt = askPrompt({
+      request: {
+        kind: 'ask',
+        question: 'And who paid for it?',
+        earlier: [{ question: 'Who made it?', answer: 'Raphael painted it.' }],
+      },
+      language: 'English',
+      subject: 'Ecstasy of Saint Cecilia',
+      text: 'Commissioned by Elena Duglioli for San Giovanni in Monte.',
+      links: [],
+    })
+    expect(prompt.system).toContain("use only the museum's text")
+    expect(prompt.system).toContain('never use outside knowledge')
+    expect(prompt.prompt).toContain('Commissioned by Elena Duglioli')
+    expect(prompt.prompt).toContain(
+      'Earlier question: Who made it?\nYour answer: Raphael painted it.',
+    )
+    // The question comes last, after the context it may refer to.
+    expect(prompt.prompt.trimEnd().endsWith('Question: And who paid for it?')).toBe(true)
+  })
+
+  it('accepts short questions and at most three earlier turns', () => {
+    const turn = { question: 'q', answer: 'a' }
+    expect(AskRequestSchema.safeParse({ kind: 'ask', question: '  Why?  ' }).data?.question).toBe(
+      'Why?',
+    )
+    expect(AskRequestSchema.safeParse({ kind: 'ask', question: 'x' }).success).toBe(false)
+    expect(AskRequestSchema.safeParse({ kind: 'ask', question: 'x'.repeat(301) }).success).toBe(
+      false,
+    )
+    expect(
+      AskRequestSchema.safeParse({
+        kind: 'ask',
+        question: 'Why?',
+        earlier: [turn, turn, turn, turn],
+      }).success,
+    ).toBe(false)
+  })
+})
+
 describe('/api/expand body: links line, then text', () => {
   const links = [{ kind: 'object' as const, id: 'a1', title: 'A work', thumbnail: null }]
 

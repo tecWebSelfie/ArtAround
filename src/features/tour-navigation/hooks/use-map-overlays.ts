@@ -6,6 +6,13 @@ import { useMergedRef } from '@mantine/hooks'
 import { useMemo, useRef } from 'react'
 import { useMeasuredBars } from './use-tour-navigation'
 
+/** Of two elements, the one whose bottom edge is lower on screen (an empty one counts as absent). */
+function lowest(a: HTMLElement | null, b: HTMLElement | null) {
+  const bottom = (element: HTMLElement | null) =>
+    element?.offsetHeight ? element.getBoundingClientRect().bottom : -Infinity
+  return bottom(a) >= bottom(b) ? a : b
+}
+
 /**
  * The UI laid over the map, which the camera keeps the journey clear of:
  * the header, the controls row, the overlay's top row and the docked panel.
@@ -21,7 +28,9 @@ export function useMapOverlays(docked: () => Element | null) {
   const topRow = useRef<HTMLDivElement>(null)
   const overlays = useMemo(
     () => ({
-      top: () => (topRow.current?.offsetHeight ? topRow.current : header.current),
+      // Whichever reaches lower: the top row under the header (phones), or
+      // the header beside a top row risen into its corner (wide desktop).
+      top: () => lowest(topRow.current, header.current),
       bottom: controlsRow,
       right: docked,
     }),

@@ -126,7 +126,7 @@ export function resolveMuseumRoute(
   }
   const end = routeEnd()
 
-  const { start, confirmed } = startFrom(end)
+  const { start, confirmed, entranceId } = startFrom(end)
   // Directions say which side an object stands on, so they need the object's
   // own centre; markers (services, exits) are small enough to be "ahead".
   const targetObject = destination?.kind === 'object' ? workObject(destination.id) : null
@@ -135,6 +135,7 @@ export function resolveMuseumRoute(
     end,
     target: targetObject ? planCentre(targetObject) : null,
     confirmed,
+    startEntranceId: entranceId ?? null,
     position: confirmed ? start : null,
     path: start && end ? museumNavigationPath(navMesh, start, end) : null,
   }

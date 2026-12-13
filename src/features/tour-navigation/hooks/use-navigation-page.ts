@@ -182,5 +182,6 @@ export function useNavigationPage({
     asking,
     destinationName,
     complete,
+    entrances,
   }
 }

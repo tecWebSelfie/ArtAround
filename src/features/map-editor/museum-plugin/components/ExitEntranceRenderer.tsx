@@ -47,6 +47,7 @@ export default function ExitEntranceRenderer({ node }: { node: z.infer<typeof Ex
         {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
         <span
           role="img"
+          data-map-label="marker"
           aria-label={label}
           className="flex size-6 items-center justify-center rounded-full text-white shadow"
           style={{ background: hex }}

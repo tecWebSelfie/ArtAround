@@ -324,10 +324,10 @@ export const FreeNavigation: Story = {
     // Directions ask for a start before an end: with no position yet, the bar
     // opens "Where are you?" (DirectionsBar's "no-position" state); this
     // mock map has no entrance marker, so it offers the QR code and search.
-    const prompt = canvas.getByRole('region', { name: 'Where are you?' })
+    const prompt = canvas.getByRole('region', { name: 'Where are you starting from?' })
     await expect(prompt).toBeVisible()
     await expect(
-      within(prompt).getByRole('button', { name: "Scan a work's QR code" }),
+      within(prompt).getByRole('button', { name: 'Scan the QR code by a work' }),
     ).toBeVisible()
     // Regression: the map's controls offered scan, search and "Where to?" a
     // second time beside the opened prompt. They step aside while it asks…

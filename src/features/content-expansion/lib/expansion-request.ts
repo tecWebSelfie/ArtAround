@@ -27,3 +27,27 @@ export const ExpansionRequestSchema = z.discriminatedUnion('kind', [
   }),
   VersionRequest,
 ])
+
+/** Longest question (characters) the "Ask" composer sends. */
+export const MAX_QUESTION_LENGTH = 300
+
+/**
+ * A visitor's own question about the work ("Ask about this work"), with the
+ * last few questions and answers of the same modal so a follow-up ("and who
+ * paid for it?") reads in context. Answered from the museum's own texts only
+ * and never saved: questions are personal, and rarely asked twice the same way.
+ */
+export const AskRequestSchema = z.object({
+  kind: z.literal('ask'),
+  question: z.string().trim().min(2).max(MAX_QUESTION_LENGTH),
+  earlier: z
+    .array(
+      z.object({
+        question: z.string().max(MAX_QUESTION_LENGTH),
+        answer: z.string().max(3_000),
+      }),
+    )
+    .max(3)
+    .optional(),
+  age: ChildAge.optional(),
+})

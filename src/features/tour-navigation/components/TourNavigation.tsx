@@ -20,14 +20,20 @@ import {
   Text,
 } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
-import { Suspense, type ComponentProps, type ReactNode, type Ref } from 'react'
+import { Suspense, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigationPage } from '../hooks/use-navigation-page'
 import { useMapOverlays } from '../hooks/use-map-overlays'
 import { MuseumMap } from './MuseumMap'
 import { MapLoading } from '@/features/map/components/MapLoading'
-import { NavigationControls } from './NavigationControls'
+import { NavigationControls, type MapFraming } from './NavigationControls'
 import { NavigationHeader } from './NavigationHeader'
-import { assistantContext, useGuidance, useVoiceGuidance } from '../hooks/use-tour-navigation'
+import {
+  assistantContext,
+  destinationKey,
+  useGuidance,
+  useVoiceGuidance,
+} from '../hooks/use-tour-navigation'
 import { MuseumFloorplan } from '@/features/map-editor/components/MuseumFloorplan'
 import { DirectionsBar, type DirectionsStatus } from './DirectionsBar'
 import type { NavigationCommand } from '../lib/navigation-commands'
@@ -57,6 +63,13 @@ const dockedPanel = () =>
   window.matchMedia(`(min-width: ${DOCKED_PANEL_FROM})`).matches
     ? document.querySelector(`.${classes.panelInner} > *`)
     : null
+
+/** Of two elements, the one whose bottom edge is lower on screen (an empty one counts as absent). */
+function lowest(a: HTMLElement | null, b: HTMLElement | null) {
+  const bottom = (element: HTMLElement | null) =>
+    element?.offsetHeight ? element.getBoundingClientRect().bottom : -Infinity
+  return bottom(a) >= bottom(b) ? a : b
+}
 
 /** The tour (with its cursor) the map follows, or free navigation of the museum. */
 export type NavigationPageScope =
@@ -124,9 +137,34 @@ export const TourNavigationPage = ({
     asking,
     destinationName,
     complete,
+    entrances,
   } = useNavigationPage({ scope, museum, catalog, tours })
   const { footerRef, measuredHeaderRef, controlsRow, topRow, overlays } =
     useMapOverlays(dockedPanel)
+  const { t } = useTranslation('tour-navigation')
+  const { previewEntranceId } = mapRouteProps
+  // The entrance the map guessed as the start (its ghost avatar stands
+  // there): named on the map and offered first in "Where are you starting from?".
+  const guessedEntranceId = route?.startEntranceId ?? previewEntranceId ?? null
+  const guessedEntranceName = entrances.find(({ id }) => id === guessedEntranceId)?.name
+  // How the camera frames the journey: the visitor's start on entering (the
+  // avatar large enough to find), the whole route on request. `nonce` makes
+  // a repeated choice reframe (after the visitor panned away).
+  const [framing, setFraming] = useState<{ mode: MapFraming; nonce: number }>({
+    mode: 'start',
+    nonce: 0,
+  })
+  // A new journey (another destination, a new position) opens on its start again.
+  const journeyKey = `${currentObjectId ?? ''}>${destinationKey(destination)}`
+  const [framedJourney, setFramedJourney] = useState(journeyKey)
+  if (framedJourney !== journeyKey) {
+    setFramedJourney(journeyKey)
+    setFraming((current) => ({ mode: 'start', nonce: current.nonce + 1 }))
+  }
+  // Where the footer portals the assistant: its button among the map's
+  // tools, and what it hears and answers above the controls.
+  const [assistantSlot, setAssistantSlot] = useState<HTMLDivElement | null>(null)
+  const [voiceSlot, setVoiceSlot] = useState<HTMLDivElement | null>(null)
 
   // GPS notices about the works around. A guessed entrance is never treated
   // as the visitor's position; group guests keep following the host,
@@ -178,6 +216,12 @@ export const TourNavigationPage = ({
               destinationLabel={destinationLabel}
               overlays={overlays}
               {...mapRouteProps}
+              framing={framing}
+              ghostLabel={
+                guessedEntranceName
+                  ? t('{{entrance}}: start here?', { entrance: guessedEntranceName })
+                  : null
+              }
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
               // computed on its meshes) but draws no frames, and is hidden
@@ -213,8 +257,15 @@ export const TourNavigationPage = ({
             proximity={proximity}
             planAvailable={Boolean(museumMap.parsed)}
             asking={asking}
+            positioned={positioned}
+            framing={route?.start ? framing.mode : undefined}
+            onFramingChange={(mode) =>
+              setFraming((current) => ({ mode, nonce: current.nonce + 1 }))
+            }
             bottomRowRef={controlsRow}
             topRowRef={topRow}
+            assistantSlot={setAssistantSlot}
+            voiceSlot={setVoiceSlot}
           />
         }
       />
@@ -237,6 +288,9 @@ export const TourNavigationPage = ({
         }
         voiceGuidance={settings.voiceGuidance && positioned}
         positionPrompt={positionPrompt}
+        startEntranceId={guessedEntranceId}
+        assistantSlot={assistantSlot}
+        voiceSlot={voiceSlot}
       />
     </>
   )
@@ -258,7 +312,10 @@ function NavigationStage({
 }) {
   const { t } = useTranslation('tour-navigation')
   return (
-    <AppShellMain h="100dvh" className="overflow-hidden pb-[var(--navigation-footer-height,4rem)]">
+    <AppShellMain
+      h="100dvh"
+      className={`overflow-hidden pb-[var(--navigation-footer-height,4rem)] ${classes.stage}`}
+    >
       <Box pos="relative" h="100%">
         <Suspense fallback={<MapLoading />}>
           {map || (
@@ -272,10 +329,13 @@ function NavigationStage({
           )}
         </Suspense>
         {plan}
-        {/* z-20: above the map's DOM labels (room names, "You", z ≤ 10 via
-            drei's `zIndexRange`), below the app shell's bars (z 100), so a
-            notice or a control is never crossed by a label. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[var(--navigation-header-height,7rem)] z-20 min-h-0">
+        {/* z-30: above the map's DOM labels and markers (room names ≤ 10,
+            service badges ≤ 20, the avatar's "You" ≤ 26, via drei's
+            `zIndexRange`), below the app shell's bars (z 100), so a notice or
+            a control is never crossed by a label. */}
+        <div
+          className={`pointer-events-none absolute inset-x-0 bottom-0 top-[var(--navigation-header-height,7rem)] z-30 min-h-0 ${classes.overlay}`}
+        >
           {controls}
         </div>
       </Box>
@@ -284,12 +344,14 @@ function NavigationStage({
 }
 
 /**
- * The directions strip: the steps (or the status that replaces them) and the
- * voice assistant's button. It uses the remaining width; the button keeps its
- * intrinsic target size instead of reserving a fifth of a narrow screen, and
- * active guidance places the button beside its arrows at enlarged text, leaving
- * the entire footer width for the sentence. Voice guidance speaks each step
- * from here.
+ * The directions strip: the steps, or the status that replaces them (asking
+ * where the visitor starts from, a completed tour). Below md it is the
+ * bottom sheet, edge to edge; from md a card floating over the map
+ * (navigation-desktop.module.css). Voice guidance speaks each step from
+ * here, and the voice assistant is rendered here too, with the speech and
+ * context it shares with the strip, but portalled out of it: its button
+ * among the map's tools (`assistantSlot`), what it hears and answers above
+ * the controls (`voiceSlot`), so it never squeezes the directions.
  */
 function NavigationFooter({
   ref,
@@ -306,6 +368,9 @@ function NavigationFooter({
   action,
   voiceGuidance,
   positionPrompt,
+  startEntranceId,
+  assistantSlot,
+  voiceSlot,
 }: {
   ref: Ref<HTMLElement>
   museum: Museum
@@ -322,6 +387,10 @@ function NavigationFooter({
   action: ReactNode
   voiceGuidance: boolean
   positionPrompt: ComponentProps<typeof DirectionsBar>['positionPrompt']
+  /** The entrance the route is previewed from, offered first in "Where are you starting from?". */
+  startEntranceId: string | null | undefined
+  assistantSlot: HTMLElement | null
+  voiceSlot: HTMLElement | null
 }) {
   const { lng } = useParams<{ lng: string }>()
   const guest = useIsGroupGuest()
@@ -331,46 +400,44 @@ function NavigationFooter({
     destinationName,
     enabled: voiceGuidance,
   })
-  const assistant = (
-    <Group className="ml-auto shrink-0" justify="end">
-      <NavigationAssistant
-        enabled={settings.assistant}
-        onEnable={() => settings.setAssistant(true)}
-        commands={commands.map(({ id, label, description }) => ({ id, label, description }))}
-        context={assistantContext({
-          museum,
-          tour,
-          step,
-          destination: destination || null,
-          direction: currentStep ? sentence(currentStep, destinationName) : null,
-          notes,
-          guest,
-        })}
-        language={lng}
-        speech={speech}
-        onCommand={onCommand}
-      />
-    </Group>
-  )
   return (
-    <AppShellFooter ref={ref} className="h-auto rounded-t-md">
-      <Group className={`min-h-16 py-1 ${classes.footerRow}`} px="xs" gap="xs" align="center">
-        <Box className={`min-w-0 basis-64 grow ${classes.directions}`}>
-          <DirectionsBar
-            trailingControl={assistant}
-            steps={guidance.steps}
-            current={guidance.current}
-            onCurrentChange={guidance.setCurrent}
-            destination={destinationName}
-            status={status}
-            // Search lists the museum's objects; each one's modal offers
-            // "set as my position" and "go here".
-            onSearch={spotlight.open}
-            action={action}
-            positionPrompt={positionPrompt}
-          />
-        </Box>
-      </Group>
+    <AppShellFooter ref={ref} className={`h-auto rounded-t-md ${classes.footer}`}>
+      <div className={`px-(--mantine-spacing-xs) py-1 ${classes.card}`}>
+        <DirectionsBar
+          steps={guidance.steps}
+          current={guidance.current}
+          onCurrentChange={guidance.setCurrent}
+          destination={destinationName}
+          status={status}
+          // Search lists the museum's objects; each one's modal offers
+          // "set as my position" and "go here".
+          onSearch={spotlight.open}
+          action={action}
+          positionPrompt={positionPrompt && { ...positionPrompt, startEntranceId }}
+        />
+      </div>
+      {assistantSlot &&
+        createPortal(
+          <NavigationAssistant
+            enabled={settings.assistant}
+            onEnable={() => settings.setAssistant(true)}
+            commands={commands.map(({ id, label, description }) => ({ id, label, description }))}
+            context={assistantContext({
+              museum,
+              tour,
+              step,
+              destination: destination || null,
+              direction: currentStep ? sentence(currentStep, destinationName) : null,
+              notes,
+              guest,
+            })}
+            language={lng}
+            speech={speech}
+            onCommand={onCommand}
+            stripSlot={voiceSlot}
+          />,
+          assistantSlot,
+        )}
     </AppShellFooter>
   )
 }
