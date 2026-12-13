@@ -128,7 +128,9 @@ export function NavigationHeader({
           </Stack>
         ) : (
           // Free navigation: no progress to show, only where the visitor is.
-          // Same three columns as a tour's header, the language at the end.
+          // Same three columns as a tour's header, the language and the X at
+          // the end: the site header is hidden over the map, so this X is the
+          // only way out (see `leave`).
           <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs) pt-(--mantine-spacing-xs)">
             <span aria-hidden />
             <Stack gap={0} align="center" className="min-w-0">
@@ -139,9 +141,20 @@ export function NavigationHeader({
                 {t('Free visit')}
               </Text>
             </Stack>
-            <div className="justify-self-end">
+            <Group gap={6} wrap="nowrap" className="justify-self-end">
               <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
-            </div>
+              <ActionIcon
+                component={ProgressLink}
+                href={leaveHref}
+                onClick={leave}
+                variant="subtle"
+                color="gray"
+                size="lg"
+                aria-label={t('Leave the map')}
+              >
+                <X size={18} aria-hidden />
+              </ActionIcon>
+            </Group>
           </div>
         )}
       </div>
