@@ -63,7 +63,7 @@ test('shows and counts only the visitable stops of a tour with an unavailable on
 
 // A tour whose every stop is unavailable (seeded: two contents about no
 // object) is listed nowhere, and its own link still opens a page that offers
-// no "Start tour" (src/lib/visitable-stops.ts).
+// no "Start tour" (src/features/tour-navigation/lib/visitable-stops.ts).
 test('hides a tour with no visitable stop from the museum page and never offers to start it', async ({
   page,
 }) => {

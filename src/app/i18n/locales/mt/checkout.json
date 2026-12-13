@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Ma ttieħed l-ebda ħlas. Tista' tiftħu meta trid.",
   "Payment not confirmed yet": "Il-ħlas għadu mhux ikkonfermat",
   "Payment received": "Il-ħlas wasal",
-  "Payment reference {{id}}": "Referenza tal-ħlas {{id}}",
+  "Payment reference": "Referenza tal-ħlas",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Ix-xiri jiġi ssejvjat fil-kont li ħallas. Idħol b'dak il-kont biex issib ix-xiri tiegħek miftuħ.",
   "Sign in": "Idħol",
   "Sign in to see your purchase": "Idħol biex tara x-xiri tiegħek",

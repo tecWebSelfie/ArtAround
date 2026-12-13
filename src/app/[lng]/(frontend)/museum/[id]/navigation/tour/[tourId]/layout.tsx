@@ -1,11 +1,36 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { tourMuseumId } from '@/lib/tour-navigation'
-import { getNavigationTour } from '../../data'
-import { TranslationPending } from '@/components/TranslationPending'
-import { normalizeLocale, requestTourTranslations } from '@/lib/localized'
+import { asViewer } from '@/features/auth/lib/session'
+import { tourMuseumId } from '@/features/tour-navigation/lib/tour-navigation'
+import { getNavigationTour } from '@/features/tour-navigation/lib/data'
+import { TranslationPending } from '@/features/translation/components/TranslationPending'
+import { normalizeLocale, requestTourTranslations } from '@/features/translation/lib/localized'
 import config from '@/payload.config'
 import { getPayload } from 'payload'
-import { getTourStartAccess } from '@/lib/tour-start-access'
+import { getTourStartAccess } from '@/features/tour-navigation/lib/tour-start-access'
+
+/**
+ * The tab names the tour, in the visitor's language as the start page shows
+ * it. A tour the visitor can't read keeps the museum's title: the layout
+ * below answers it with its 404.
+ */
+export async function generateMetadata({
+  params,
+}: LayoutProps<'/[lng]/museum/[id]/navigation/tour/[tourId]'>): Promise<Metadata> {
+  const { lng, tourId } = await params
+  const payload = await getPayload({ config })
+  const tour = await payload
+    .findByID({
+      collection: 'tours',
+      id: tourId,
+      depth: 0,
+      locale: normalizeLocale(lng) ?? 'en',
+      select: { title: true },
+      ...(await asViewer()),
+    })
+    .catch(() => null)
+  return tour?.title ? { title: tour.title } : {}
+}
 
 /**
  * Guards the tour branch of the museum navigation: the tour must exist and

@@ -5,7 +5,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import type { QuizDraft } from '@/components/editing/forms/QuizEditor'
+import type { QuizDraft } from '@/features/quiz/components/QuizEditor'
 
 const writes: string[] = []
 let nextId = 0
@@ -26,10 +26,10 @@ const server = setupServer(
 )
 // The SDK keeps the `fetch` it finds when created: import it once MSW has
 // patched the global one.
-let saveQuizQuestions: typeof import('@/components/editing/forms/QuizEditor').saveQuizQuestions
+let saveQuizQuestions: typeof import('@/features/quiz/components/QuizEditor').saveQuizQuestions
 beforeAll(async () => {
   server.listen({ onUnhandledRequest: 'error' })
-  ;({ saveQuizQuestions } = await import('@/components/editing/forms/QuizEditor'))
+  ;({ saveQuizQuestions } = await import('@/features/quiz/components/QuizEditor'))
 })
 afterEach(() => {
   server.resetHandlers()

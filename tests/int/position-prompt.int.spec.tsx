@@ -3,9 +3,9 @@ import { must } from '@/lib/must'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import '@/mocks/i18n'
-import { ExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
-import { useNamedEntrances } from '@/hooks/use-named-entrances'
-import { usePositionPrompt } from '@/app/[lng]/(frontend)/museum/[id]/navigation/use-tour-navigation'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
+import { useNamedEntrances } from '@/features/museums/hooks/use-named-entrances'
+import { usePositionPrompt } from '@/features/tour-navigation/hooks/use-tour-navigation'
 
 /**
  * "Where are you?" (`usePositionPrompt`, `useNamedEntrances`): which

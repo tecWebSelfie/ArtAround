@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Mitään ei veloitettu. Voit avata sen milloin haluat.",
   "Payment not confirmed yet": "Maksua ei ole vielä vahvistettu",
   "Payment received": "Maksu vastaanotettu",
-  "Payment reference {{id}}": "Maksun viite {{id}}",
+  "Payment reference": "Maksun viite",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Ostokset tallennetaan tilille, jolta maksettiin. Kirjaudu sillä sisään, niin löydät ostoksesi avattuina.",
   "Sign in": "Kirjaudu sisään",
   "Sign in to see your purchase": "Kirjaudu sisään nähdäksesi ostoksesi",

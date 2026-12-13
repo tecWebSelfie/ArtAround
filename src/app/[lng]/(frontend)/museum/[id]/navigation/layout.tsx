@@ -1,6 +1,10 @@
-import { Suspense } from 'react'
-import { TourNavigationShell } from './TourNavigationShell'
-import { getMuseumNavigationTours, getNavigationCatalog, getNavigationMuseum } from './data'
+import type { Metadata } from 'next'
+import { TourNavigationShell } from '@/features/tour-navigation/components/TourNavigationShell'
+import {
+  getMuseumNavigationTours,
+  getNavigationCatalog,
+  getNavigationMuseum,
+} from '@/features/tour-navigation/lib/data'
 
 /**
  * The museum's navigation: ONE persistent map shell for free navigation
@@ -11,7 +15,22 @@ import { getMuseumNavigationTours, getNavigationCatalog, getNavigationMuseum } f
  * changes, including when the visitor starts a tour from the Spotlight.
  * A layout cannot read the `[tourId]` below it, so it hands the shell all of
  * the museum's tours and the shell picks the one in the URL.
+ *
+ * No Suspense boundary around the shell: one would flush the page with a 200
+ * before the segments below run, and their `notFound()` (a step that is no
+ * number, another museum's tour, a modal of a missing content) became a 404
+ * page sent as 200, a soft 404 (N53). The route is dynamic (it reads the
+ * session), so the shell's `useSearchParams` needs no boundary either.
  */
+/** The tab names the museum (its tours' branch names the tour instead). Same cached read as the layout. */
+export async function generateMetadata({
+  params,
+}: LayoutProps<'/[lng]/museum/[id]/navigation'>): Promise<Metadata> {
+  const { lng, id } = await params
+  const museum = await getNavigationMuseum(id, lng)
+  return { title: museum.name }
+}
+
 export default async function MuseumNavigationLayout({
   params,
   children,
@@ -24,11 +43,9 @@ export default async function MuseumNavigationLayout({
     getMuseumNavigationTours(museum, lng),
   ])
   return (
-    <Suspense>
-      <TourNavigationShell museum={museum} catalog={catalog} tours={tours} summaries={summaries}>
-        {children}
-        {modal}
-      </TourNavigationShell>
-    </Suspense>
+    <TourNavigationShell museum={museum} catalog={catalog} tours={tours} summaries={summaries}>
+      {children}
+      {modal}
+    </TourNavigationShell>
   )
 }

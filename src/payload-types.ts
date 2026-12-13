@@ -922,8 +922,6 @@ export interface User {
   resetPasswordExpiration?: string | null
   salt?: string | null
   hash?: string | null
-  loginAttempts?: number | null
-  lockUntil?: string | null
   sessions?:
     | {
         id: string
@@ -2172,6 +2170,10 @@ export interface Subject {
    * Wikidata item, e.g. Q5597 for Raphael.
    */
   wikidataId?: string | null
+  /**
+   * Wikimedia Commons file name, e.g. "Raffaello Sanzio.jpg". Filled from Wikidata (P18) on import.
+   */
+  image?: string | null
   contents?: (string | Content)[] | null
   importedFromWikidata?: boolean | null
   updatedAt: string
@@ -4051,8 +4053,6 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T
   salt?: T
   hash?: T
-  loginAttempts?: T
-  lockUntil?: T
   sessions?:
     | T
     | {
@@ -4348,6 +4348,7 @@ export interface SubjectsSelect<T extends boolean = true> {
   name?: T
   description?: T
   wikidataId?: T
+  image?: T
   contents?: T
   importedFromWikidata?: T
   updatedAt?: T

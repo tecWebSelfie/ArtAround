@@ -33,8 +33,8 @@ New integration specs in `tests/int/`, all green:
 | `teleport.int.spec.ts`                   | Teleport to a preset point next to each work                  |
 | `work-in-front.int.spec.ts`              | Advanced localization rule (position + compass → work)        |
 
-Code changes: `guestCommands()` moved into `src/lib/group.ts` (used by
-`navigation-commands.ts`); new pure rule `src/lib/work-in-front.ts`;
+Code changes: `guestCommands()` moved into `src/features/group-tours/lib/group.ts` (used by
+`navigation-commands.ts`); new pure rule `src/features/tour-navigation/lib/work-in-front.ts`;
 `vitest.int.config.mts` inlines `next-i18next` so `src/proxy.ts` loads.
 `content-translation` and `item-metadata` need MongoDB
 (`pnpm services:start`) and delete what they create.

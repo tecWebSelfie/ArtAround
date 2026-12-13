@@ -27,18 +27,21 @@ friends, a guided visit). Related: [tour navigation](tour-navigation.md),
   "Start the tour" whenever ready; people can still join afterwards and land where the
   group is.
 - **Private class visits:** a tour and its contents can be private
-  (`visibility`, `src/lib/visibility.ts`): only the author can read them. Joining a
+  (`visibility`, `src/features/permissions/lib/visibility.ts`): only the author can read them. Joining a
   room (`/api/rooms/token`) also sets the httpOnly `aa-group-tour` cookie, a JWT
   signed with `LIVEKIT_API_SECRET` naming the room's tour, valid 4 hours: the
   `tours`/`contents` read access lets its holder read that tour and its contents
-  (guests have no account). Reading a tour alone does not authorize starting its
-  paid stops: `/api/rooms` also checks purchase access as the host.
+  (guests have no account). It stays valid for those 4 hours after the host
+  ends the group: the guests have already read those contents, and revoking it
+  would cost a LiveKit lookup on every read (accepted, 2026-12-10). Reading a tour alone does not authorize starting its
+  paid stops: `/api/rooms` also checks purchase access as the host, and reads the tour
+  ignoring the cookie (`IGNORE_GROUP_COOKIE`): the cookie lets guests follow, never open a room.
 - **Who asked what:** a guest's reading requests at a stop ("Tell me more",
   curiosities, story, another wording level, shorter, for children) are read from
   their own modal URL by `GroupSync` and published in their `requests` attribute
-  (`src/lib/group-requests.ts`, once per kind and stop). The host's group panel
+  (`src/features/group-tours/lib/group-requests.ts`, once per kind and stop). The host's group panel
   lists them per guest and stop (`GroupRequests`); guests read a note that the
-  host sees what they ask for.
+  host sees what they ask for. Only the host receives them (see below).
 - **During the tour, guests follow the host.** Shared: the step, position (`at`),
   destination (`to`/`service`/`exit`) and the open modal. Personal: language,
   wheelchair route, reading options (`level`, `seconds`, `audience`, `age`), "Tell me more"
@@ -52,24 +55,36 @@ friends, a guided visit). Related: [tour navigation](tour-navigation.md),
   the host can invite and "End the group tour" (closes it for everyone), guests can leave.
 - **Quiz:** the host leads everyone into it. Guests take the normal quiz; the host
   instead sees each guest's progress, ends the quiz when ready (unfinished guests hand
-  in what they answered). **Scores are optional:** "See everyone's quiz results" in
+  in what they answered; one who answered nothing, or arrived after the end, hands in
+  nothing and reads "The quiz is over", so no empty attempt counts in the tour's
+  statistics). **Scores are optional:** "See everyone's quiz results" in
   "Start with a group" (off by default). When on, the join page tells guests and the
   host sees each score with a link to the answers; when off, guests never share their
   result and the board only says who has finished.
 - **Host drops out:** guests stay where they are and see that the host is not
   connected; reopening the app on the host's device makes it host again.
+- **Same group in two tabs:** both tabs of one browser are the same participant,
+  and LiveKit keeps only the newest connection. The older tab says "The group is
+  open in another tab" with "Use this tab", which takes the group back (and sends
+  the other tab the same notice). It never reconnects by itself: two tabs would
+  evict each other forever.
 
 ## How it works
 
-One LiveKit room per group; the code is the room name. Nothing about rooms is stored
+One LiveKit room per group, named `<code>-<random>`: the code is what people type,
+the suffix makes each group a room of its own. A token names its group's room, so
+once the group ends it can't join a later group that reuses the name (as a guest or
+as the host), and the room LiveKit revives for it on connect carries no metadata, so
+it holds no group and does not block the name (`findGroupRoom` lists rooms by the
+code's prefix and ignores rooms without our metadata). Nothing about rooms is stored
 in Payload.
 
 | Piece        | Where                                                                                               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Shared rules | `src/lib/group.ts`                                                                                  | Code format, name schema (zod, shared by forms and API), `groupLocation` (what the host shares), `followHref` (where a guest goes). Unit-tested in `tests/int/group.int.spec.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Server       | `src/lib/group-room.ts`                                                                             | `RoomServiceClient`: create (metadata: tour, host name, SHA-256 of the host key), find, delete; `AccessToken` per participant.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Shared rules | `src/features/group-tours/lib/group.ts`                                                             | Code format, name schema (zod, shared by forms and API), `groupLocation` (what the host shares), `followHref` (where a guest goes). Unit-tested in `tests/int/group.int.spec.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Server       | `src/features/group-tours/lib/group-room.ts`                                                        | `RoomServiceClient`: create (metadata: tour, host name, SHA-256 of the host key), find, delete; `AccessToken` per participant.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | API          | `src/app/api/rooms/`                                                                                | `POST /api/rooms` opens a room → `{ code, hostKey }`; `POST /api/rooms/token` is LiveKit's standard token endpoint (`TokenSource.endpoint`) with `X-Host-Key` / `X-Guest-Id` headers; `GET`/`DELETE /api/rooms/{code}` check and end.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Connection   | `src/components/group/GroupProvider.tsx`, `GroupConnection.tsx`, `GroupRoom.tsx`                    | `GroupProvider` is mounted once in the frontend layout and imports nothing from LiveKit: membership in localStorage (`aa-group`), the host's attributes and the room settings (`useGroupSettings`). Only once this device is in a group it loads `GroupConnection` (`next/dynamic`, beside the page so nothing remounts), which creates and connects the `Room` and runs `GroupSync` (publishes / follows the host's location). Components that use `@livekit/components-react` hooks (`useParticipants`, `useRemoteParticipant`, `useConnectionState`, …) wrap themselves in `GroupRoom`, which provides LiveKit's `RoomContext`. Keeps `livekit-client` out of every page's bundle for visitors touring alone. |
+| Connection   | `src/features/group-tours/components/GroupProvider.tsx`, `GroupConnection.tsx`, `GroupRoom.tsx`     | `GroupProvider` is mounted once in the frontend layout and imports nothing from LiveKit: membership in localStorage (`aa-group`), the host's attributes and the room settings (`useGroupSettings`). Only once this device is in a group it loads `GroupConnection` (`next/dynamic`, beside the page so nothing remounts), which creates and connects the `Room` and runs `GroupSync` (publishes / follows the host's location). Components that use `@livekit/components-react` hooks (`useParticipants`, `useRemoteParticipant`, `useConnectionState`, …) wrap themselves in `GroupRoom`, which provides LiveKit's `RoomContext`. Keeps `livekit-client` out of every page's bundle for visitors touring alone. |
 | UI           | `src/components/group/`                                                                             | `JoinGroupForm`, `StartGroupButton`, `GroupNameForm` (`@mantine/form` + the zod schema), `GroupMembers`, `ShareGroup` (QR via `@gfazioli/mantine-qr-code`), `GroupBadge` (lazy-loads `GroupBadgePanel` when in a group), `use-group-exit` (`@mantine/modals` confirms).                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Pages        | `room/[code]/`                                                                                      | Join form, waiting room, "group has ended".                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Guest limits | `NavigationModal`, `navigation-commands.ts`, `TourProgress`, `StepModal`, `NavigationObjectActions` | Each reads `useIsGroupGuest()`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -81,7 +96,14 @@ Live state is LiveKit **participant attributes**, delivered to late joiners too:
   `quiz` (`ended`); published only while it belongs to the group's tour
   (`isTourLocation`: the museum-owned map, the quiz, or an old `/tour/42/navigation/…`
   URL, which redirects 308 to the museum one, so a guest following it still lands right);
-- guest: `quizAnswered`, `quizTotal`, then `quizToken` (results shared) or `quizDone`.
+- guest: `quizAnswered`, `quizTotal`, then `quizDone`.
+
+Attributes reach every participant, so what only the host may see goes to the host
+alone (`HOST_ONLY_KEYS` in `src/features/group-tours/lib/group.ts`): a guest's quiz result token (results
+shared) and its reading requests. GroupSync sends them as a data message addressed to
+`host` on the `aa-host-only` topic, again whenever the host connects, and the host's
+device keeps them per sender (`src/features/group-tours/lib/host-inbox.ts`; LiveKit sets the
+sender, so a guest only fills its own entry).
 
 Room metadata (set by the server, readable by everyone in the room through
 `useRoomInfo`): tour id, host name, `showResults`, and a SHA-256 of the host key.
@@ -91,8 +113,10 @@ quiz progress and result) go through `publish` (GroupProvider): it keeps them in
 stored membership, and GroupSync sends them again on every connect.
 
 Guests trust only the participant whose identity is `host`, which only a token minted
-with the right host key gets. Tokens grant data/attribute updates only, never audio
-or video publishing.
+with the right host key gets. A guest's identity is a hash of its device's secret id
+(`X-Guest-Id`), never the id: everyone sees the identities, and the id is what asks
+for a token. Tokens grant attribute updates and data messages only, never audio or
+video publishing.
 
 ## Running it
 

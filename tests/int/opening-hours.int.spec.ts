@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { must } from '@/lib/must'
-import { museumClock, openingHoursRows, openingStatus, TIME_OF_DAY } from '@/lib/opening-hours'
+import {
+  museumClock,
+  openingHoursRows,
+  openingStatus,
+  TIME_OF_DAY,
+} from '@/features/museums/lib/opening-hours'
 
 // Museum opening hours are the museum's wall clock (`HH:mm`): shown in the
 // visitor's notation, never shifted by the visitor's or server's time zone.

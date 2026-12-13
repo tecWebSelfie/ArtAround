@@ -3,8 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MantineProvider } from '@mantine/core'
 import type { ComponentProps } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { NavigationProximity } from '@/app/[lng]/(frontend)/museum/[id]/navigation/NavigationProximity'
-import type { MuseumRooms } from '@/lib/museum-rooms'
+import { NavigationProximity } from '@/features/tour-navigation/components/NavigationProximity'
+import type { MuseumRooms } from '@/features/museums/lib/museum-rooms'
 
 /**
  * The live "which work is in front of you?" notice (`NavigationProximity`),

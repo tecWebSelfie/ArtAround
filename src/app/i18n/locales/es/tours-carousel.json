@@ -3,6 +3,7 @@
   "{{count}} stops_many": "{{count}} paradas",
   "{{count}} stops_other": "{{count}} paradas",
   "{{current}} of {{total}}": "{{current}} de {{total}}",
+  "No tours yet": "Todavía no hay tours",
   "Open the tour {{title}}": "Abrir el recorrido {{title}}",
   "Show next tour": "Mostrar el siguiente tour",
   "Show previous tour": "Mostrar el tour anterior",

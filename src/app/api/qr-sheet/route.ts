@@ -1,11 +1,17 @@
+/**
+ * `GET /api/qr-sheet`: printable QR codes (PDF/SVG/PNG) of a tour, object, content
+ * or museum, for that museum's staff only. Feature: QR, linked by `ShareButton`
+ * and the museum/my-museums pages. Printed URLs are built only here.
+ */
+
 import i18nConfig from '@/../i18n.config'
 import { getT } from '@/i18n.server'
 import { asId } from '@/access/museumRoles'
-import { normalizeLocale } from '@/lib/localized'
-import { OBJECT_ID } from '@/lib/museum-cookie'
-import { itemMuseums, printedCodeUrl, staffMuseumId } from '@/lib/qr-museum'
-import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/lib/qr-sheet'
-import { getSession } from '@/lib/session'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { OBJECT_ID } from '@/features/museums/lib/museum-cookie'
+import { itemMuseums, printedCodeUrl, staffMuseumId } from '@/features/qr/lib/qr-museum'
+import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/features/qr/lib/qr-sheet'
+import { getSession } from '@/features/auth/lib/session'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { NextResponse, type NextRequest } from 'next/server'
 import QRCode from 'qrcode'
@@ -101,7 +107,30 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const museums = await itemMuseums(kind, id, payload)
+    // Read the item as the viewer once, before any format: `itemMuseums` reads
+    // with overrideAccess, so on its own it would confirm (in svg/png, which
+    // read nothing else) that a private tour or content exists. What the
+    // viewer cannot read answers exactly like an unknown id (403), in every
+    // format; the title is reused by the PDF.
+    const read = { id, locale, depth: 0, ...viewer }
+    const [museums, title] = await Promise.all([
+      itemMuseums(kind, id, payload),
+      kind === 'object' || kind === 'museum'
+        ? payload
+            .findByID({
+              collection: kind === 'object' ? 'objects' : 'museums',
+              select: { name: true },
+              ...read,
+            })
+            .then((doc) => doc.name)
+        : payload
+            .findByID({
+              collection: kind === 'tour' ? 'tours' : 'contents',
+              select: { title: true },
+              ...read,
+            })
+            .then((doc) => doc.title),
+    ]).catch(() => [[], ''] as const)
     const museumId = await staffMuseumId(museums.map((museum) => museum.id))
     if (!museumId) return forbidden()
     const url = printedCodeUrl(origin, `${kind}/${id}`, museumId)
@@ -120,23 +149,6 @@ export async function GET(request: NextRequest) {
       return file(new Uint8Array(png), 'image/png', `${name}.png`)
     }
 
-    const read = { id, locale, depth: 0, ...viewer }
-    const title =
-      kind === 'object' || kind === 'museum'
-        ? (
-            await payload.findByID({
-              collection: kind === 'object' ? 'objects' : 'museums',
-              select: { name: true },
-              ...read,
-            })
-          ).name
-        : (
-            await payload.findByID({
-              collection: kind === 'tour' ? 'tours' : 'contents',
-              select: { title: true },
-              ...read,
-            })
-          ).title
     const sheet = await singleSheet({
       // A museum's own page: its name is the title, not repeated above the code.
       museum:

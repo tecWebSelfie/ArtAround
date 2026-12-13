@@ -1,3 +1,8 @@
+/**
+ * Shared UI: clock chip with a localized duration, used by link rows, search
+ * results and the tour progress bar. See `formatDuration` in `src/lib/duration.ts`.
+ */
+
 import { formatDuration } from '@/lib/duration'
 import { Badge, type BadgeProps } from '@mantine/core'
 import { Clock } from 'lucide-react'

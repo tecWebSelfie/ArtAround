@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * Dev/test only: starts the Mock Service Worker in the browser when
+ * `NEXT_PUBLIC_API_MOCKING=true`, and renders children as-is otherwise. Wraps the
+ * frontend in `app/[lng]/(frontend)/layout.tsx`; handlers live in the other `src/mocks` files.
+ */
+
 import { useEffect, useState } from 'react'
 
 // NOTE: env vars are always strings — Boolean("false") is true, so compare

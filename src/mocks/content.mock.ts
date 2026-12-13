@@ -1,3 +1,8 @@
+/**
+ * Storybook/test fixtures: typed `Content` documents (`createContent` plus a few
+ * ready-made ones). Used by stories and int specs, never by production code.
+ */
+
 import type { Content } from '@/payload-types'
 
 const TIMESTAMP = '2026-01-15T10:00:00.000Z'

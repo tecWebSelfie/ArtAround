@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Raha ei võetud. Saad selle avada millal iganes soovid.",
   "Payment not confirmed yet": "Makse pole veel kinnitatud",
   "Payment received": "Makse kätte saadud",
-  "Payment reference {{id}}": "Makse viide {{id}}",
+  "Payment reference": "Makse viide",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Ostud salvestatakse kontole, millega maksti. Logi sellega sisse ja leiad oma ostu avatuna.",
   "Sign in": "Logi sisse",
   "Sign in to see your purchase": "Logi sisse, et oma ostu näha",

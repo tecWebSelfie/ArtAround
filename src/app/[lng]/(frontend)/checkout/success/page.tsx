@@ -1,17 +1,23 @@
-import type { Route } from 'next'
+import type { Metadata, Route } from 'next'
 
 import type { Payload } from 'payload'
 
 import { getT } from '@/i18n.server'
-import { normalizeLocale } from '@/lib/localized'
-import { hasPurchased } from '@/lib/entitlements'
-import { reconcileCheckoutSession } from '@/lib/purchases'
-import { getSession } from '@/lib/session'
-import { getStripe } from '@/lib/stripe'
-import { CheckoutOutcome } from '../CheckoutOutcome'
-import { checkoutReturn } from '../return-path'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { hasPurchased } from '@/features/checkout/lib/entitlements'
+import { reconcileCheckoutSession } from '@/features/checkout/lib/purchases'
+import { getSession } from '@/features/auth/lib/session'
+import { getStripe } from '@/features/checkout/lib/stripe'
+import { CheckoutOutcome } from '@/features/checkout/components/CheckoutOutcome'
+import { checkoutReturn, checkoutSessionId } from '@/features/checkout/lib/return-path'
 
 export const dynamic = 'force-dynamic'
+
+// Named for the usual outcome; the page itself also covers an unconfirmed one.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('checkout')
+  return { title: t('Payment received') }
+}
 
 /**
  * Landing page after a successful Stripe Checkout redirect.
@@ -35,7 +41,7 @@ export default async function CheckoutSuccess(props: {
 }) {
   const { lng } = await props.params
   const search = await props.searchParams
-  const sessionId = typeof search.session_id === 'string' ? search.session_id : undefined
+  const sessionId = checkoutSessionId(search.session_id)
   const back = checkoutReturn(lng, search)
   // The request's cached session (only signed-in users, not MCP API keys),
   // read together with the translations.
@@ -44,7 +50,8 @@ export default async function CheckoutSuccess(props: {
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('checkout')
   const { payload, user } = await session
-  const reference = sessionId ? t('Payment reference {{id}}', { id: sessionId }) : undefined
+  // Label and id apart: CheckoutOutcome puts the long id on its own line.
+  const reference = sessionId ? { label: t('Payment reference'), value: sessionId } : undefined
 
   if (!user) {
     const here = `/${lng}/checkout/success?${new URLSearchParams(

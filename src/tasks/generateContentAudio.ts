@@ -1,3 +1,9 @@
+/**
+ * Contents: Payload task that generates the read-aloud MP3 of one content in one
+ * locale (reads only a real translation; skips when the text hash is unchanged).
+ * Queued by the `contents` hook and `api/content-audio/[id]`; registered in `payload.config.ts`.
+ */
+
 import {
   AUDIO_MODEL,
   AUDIO_VOICE,
@@ -6,8 +12,8 @@ import {
   contentAudioWhere,
   mp3DurationSeconds,
   splitForSpeech,
-} from '@/lib/content-audio'
-import { speechModel } from '@/lib/ai-models'
+} from '@/features/contents/lib/content-audio'
+import { speechModel } from '@/features/ai/lib/ai-models'
 import { generateSpeech } from 'ai'
 import type { PayloadRequest, TaskConfig } from 'payload'
 
@@ -16,7 +22,7 @@ const SOURCE_LOCALE = 'en'
 
 /**
  * Generates (or refreshes) the read-aloud MP3 of one content/version in one locale
- * and stores it in `contentAudio` (`src/lib/content-audio.ts`).
+ * and stores it in `contentAudio` (`src/features/contents/lib/content-audio.ts`).
  *
  * Queued by the `contents` hook when the source text changes, and by
  * `/api/content-audio/[id]` the first time someone asks to listen in another
@@ -84,7 +90,7 @@ export async function generateContentAudio(
   if (existing?.textHash === textHash) return { status: 'up-to-date' }
 
   // One speech request per chunk, in order; the MP3s are joined (see MAX_CHUNK_CHARS).
-  // Fish Audio, or the mock under AI_MOCK=true (src/lib/ai-models.ts).
+  // Fish Audio, or the mock under AI_MOCK=true (src/features/ai/lib/ai-models.ts).
   const model = await speechModel(AUDIO_MODEL)
   const parts: Uint8Array[] = []
   const chunks = splitForSpeech(text)

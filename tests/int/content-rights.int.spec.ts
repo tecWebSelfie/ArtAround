@@ -6,11 +6,11 @@ import {
   effectiveLicense,
   nonCommercialConflicts,
   PAID_LICENSE,
-} from '@/lib/content-rights'
+} from '@/features/contents/lib/content-rights'
 
 /**
  * Rights of a content (requirement 2 of `docs/plan/requisiti-18-33.md`): the
- * licence rules of `src/lib/content-rights.ts` and the `contents` and `tours`
+ * licence rules of `src/features/contents/lib/content-rights.ts` and the `contents` and `tours`
  * hooks that enforce them on save, run against an in-memory request.
  */
 const { Contents } = await import('@/collections/Contents')

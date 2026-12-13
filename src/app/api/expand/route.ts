@@ -1,13 +1,31 @@
+/**
+ * `POST /api/expand`: streams a longer/simpler/"tell me more" text for a content
+ * or object and saves it as a `contentVariants` document. Feature: Content
+ * expansion, called by `features/content-expansion` (`ContentVersion`,
+ * `ExpansionText`).
+ */
+
 import config from '@/payload.config'
-import { keepKnownLinks, LINKS_HEADER, type ExpansionLink } from '@/lib/expansion'
-import { askPrompt, expansionPrompt } from '@/lib/expansion-prompt'
-import { type MoreStep, previousStepsWhere, variantWhere } from '@/lib/expansion-variants'
-import { externalSources, type ExternalSource } from '@/lib/expansion-sources'
-import { normalizeLocale } from '@/lib/localized'
-import { lockedMuseumId } from '@/lib/museum-mode'
+import {
+  keepKnownLinks,
+  linksLine,
+  type ExpansionLink,
+} from '@/features/content-expansion/lib/expansion'
+import { askPrompt, expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
+import {
+  type MoreStep,
+  previousStepsWhere,
+  variantWhere,
+} from '@/features/content-expansion/lib/expansion-variants'
+import {
+  externalSources,
+  type ExternalSource,
+} from '@/features/content-expansion/lib/expansion-sources'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { allowRequest } from '@/lib/rate-limit'
-import { asViewer } from '@/lib/session'
-import { contentObjectId } from '@/lib/tour-navigation'
+import { asViewer } from '@/features/auth/lib/session'
+import { contentObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 import type { ContentVariant, Object as MuseumObject } from '@/payload-types'
 import {
   convertLexicalToMarkdown,
@@ -15,14 +33,14 @@ import {
   editorConfigFactory,
 } from '@payloadcms/richtext-lexical'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
-import { TEXT_MODEL, textModel } from '@/lib/ai-models'
+import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
 import { streamText } from 'ai'
 import IsoCodes from 'iso-639-1'
 import { NextResponse } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 import { extractID } from 'payload/shared'
 import { z } from 'zod'
-import { AskRequestSchema, ExpansionRequestSchema } from '@/lib/expansion-request'
+import { AskRequestSchema, ExpansionRequestSchema } from '@/features/content-expansion/lib/expansion-request'
 
 /**
  * Extra text for a content or object modal, streamed as plain text:
@@ -104,13 +122,12 @@ export async function POST(request: Request) {
   if (subject === 'locked') return NextResponse.json({ error: 'Locked' }, { status: 403 })
 
   // 2. Entities of the same museum the text may link to.
-  const links = await museumLinks(payload, subject.object, {
-    locale,
-    viewer,
-    locked: await locked,
-  })
+  const lockedMuseum = await locked
+  const links = await museumLinks(payload, subject.object, { locale, viewer, locked: lockedMuseum })
   const known = new Set(links.map((link) => link.id))
-  const headers = { [LINKS_HEADER]: encodeURIComponent(JSON.stringify(links)) }
+  // The links go first in the body (`linksLine`), never in a header: the
+  // list can outgrow a reverse proxy's header buffer (nginx: 502).
+  const headers = { 'Content-Type': 'text/plain; charset=utf-8' }
 
   // A question is answered now, from the museum's texts only, and not kept.
   if (ask.kind === 'ask') {
@@ -142,10 +159,20 @@ export async function POST(request: Request) {
   const editorConfig = await editorConfigFactory.default({ config: payload.config })
   if (existing?.body) {
     const markdown = convertLexicalToMarkdown({ data: existing.body, editorConfig })
-    return new Response(markdown, {
-      headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
-    })
+    return new Response(linksLine(links) + markdown, { headers })
   }
+
+  // The saved text (step 5) is served to every later visitor, so it may only
+  // be written from material every visitor may read. A visitor who sees more
+  // than the public (private contents, paid bodies they own, private titles
+  // and ids) still gets their own streamed text, but it is not saved. Checked
+  // only when a text is written, alongside the model call, and awaited before
+  // saving.
+  const shareable = viewer.user
+    ? sameAsPublic(payload, { target, id, locale, locked: lockedMuseum, subject, links }).catch(
+        () => false,
+      )
+    : Promise.resolve(true)
 
   // 4. Write it now: external facts first, then one streamed model call.
   // A further "Tell me more" continues the previous additions on the same
@@ -177,7 +204,8 @@ export async function POST(request: Request) {
     }),
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
-    onFinish: async ({ text }) => {
+    onEnd: async ({ text }) => {
+      if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return
       const body = convertMarkdownToLexical({ editorConfig, markdown }) as ContentVariant['body']
@@ -186,12 +214,53 @@ export async function POST(request: Request) {
       )
     },
   })
-  return result.toTextStreamResponse({ headers })
+  const body = result.textStream.pipeThrough(
+    new TransformStream<string, string>({
+      start: (controller) => controller.enqueue(linksLine(links)),
+    }),
+  )
+  return new Response(body.pipeThrough(new TextEncoderStream()), { headers })
 }
 
 type Viewer = Awaited<ReturnType<typeof asViewer>>
 type Locale = NonNullable<ReturnType<typeof normalizeLocale>>
 type Subject = { name: string; text: string; object: MuseumObject | null }
+
+/**
+ * Whether an anonymous visitor would feed the model exactly the same
+ * material (original text and linkable entities) as `viewer` did.
+ */
+async function sameAsPublic(
+  payload: Payload,
+  {
+    target,
+    id,
+    locale,
+    locked,
+    subject,
+    links,
+  }: {
+    target: 'contents' | 'objects'
+    id: string
+    locale: Locale
+    locked: string | null
+    subject: Subject
+    links: ExpansionLink[]
+  },
+) {
+  const viewer: Viewer = { user: null, overrideAccess: false }
+  const [publicLinks, publicSubject] = await Promise.all([
+    museumLinks(payload, subject.object, { locale, viewer, locked }).catch(() => null),
+    // A content's text is itself (whoever may read it may get its saved
+    // expansion past the locked check), only a work's text depends on the viewer.
+    target === 'objects'
+      ? readSubject(payload, { target, id, locale, viewer }).catch(() => null)
+      : subject,
+  ])
+  if (!publicLinks || !publicSubject || publicSubject === 'locked') return false
+  const ids = (list: ExpansionLink[]) => list.map((link) => link.id).join()
+  return ids(publicLinks) === ids(links) && publicSubject.text === subject.text
+}
 
 /**
  * What the text expands: a content (with its work, if any) or a work (with
@@ -231,7 +300,8 @@ async function readSubject(
     id,
     locale,
     depth: 1,
-    populate: { contents: { title: true, body: true } },
+    // `price` selected: the paid-body access rule then needs no extra read for a free one.
+    populate: { contents: { title: true, body: true, price: true } },
     ...viewer,
   })
   // Only the contents this visitor may read feed the text.

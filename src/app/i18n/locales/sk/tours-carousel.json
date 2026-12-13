@@ -4,6 +4,7 @@
   "{{count}} stops_many": "{{count}} zastávky",
   "{{count}} stops_other": "{{count}} zastávok",
   "{{current}} of {{total}}": "{{current}} z {{total}}",
+  "No tours yet": "Zatiaľ žiadne prehliadky",
   "Open the tour {{title}}": "Otvoriť prehliadku {{title}}",
   "Show next tour": "Zobraziť ďalšiu prehliadku",
   "Show previous tour": "Zobraziť predchádzajúcu prehliadku",

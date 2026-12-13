@@ -5,6 +5,7 @@
   "{{count}} stops_many": "{{count}} stad",
   "{{count}} stops_other": "{{count}} stad",
   "{{current}} of {{total}}": "{{current}} as {{total}}",
+  "No tours yet": "Níl aon turas ann fós",
   "Open the tour {{title}}": "Oscail an turas {{title}}",
   "Show next tour": "Taispeáin an chéad turas eile",
   "Show previous tour": "Taispeáin an turas roimhe seo",

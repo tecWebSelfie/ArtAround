@@ -1,5 +1,11 @@
-import type { CollectionConfig, Config } from 'payload'
-import { TEXT_MODEL } from '@/lib/ai-models'
+/**
+ * AI translation: wrapper over the pinned `@focus-reactive/payload-plugin-translator`
+ * that mounts the `/:id/localized` read endpoint on the registered collections.
+ * Only collections listed in `payload.config.ts` are translated. See docs/ai-translation.md.
+ */
+
+import type { CollectionConfig, CollectionSlug, Config, Endpoint, PayloadHandler } from 'payload'
+import { TEXT_MODEL } from '@/features/ai/lib/ai-models'
 import OpenAI from 'openai'
 import {
   collectionLevel,
@@ -10,7 +16,7 @@ import {
   translatorPlugin,
 } from '@focus-reactive/payload-plugin-translator'
 import { localizedReadEndpoint } from '@/endpoints/localized'
-import { languageName, type LocalizedSlug } from '@/lib/localized'
+import { languageName, type LocalizedSlug } from '@/features/translation/lib/localized'
 
 /**
  * Demo wrapper around `@focus-reactive/payload-plugin-translator` (exact pin
@@ -69,7 +75,7 @@ export function autoTranslatePlugin({
       ),
     }
 
-    return translatorPlugin({
+    const translated = await translatorPlugin({
       collections,
       translationProvider: createTranslationProvider({
         complete: openAIComplete({
@@ -81,7 +87,7 @@ export function autoTranslatePlugin({
             baseURL: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
             apiKey: process.env.GROQ_API_KEY || '',
           }),
-          // The same model as the AI routes (src/lib/ai-models.ts).
+          // The same model as the AI routes (src/features/ai/lib/ai-models.ts).
           model: TEXT_MODEL,
           sampling: { temperature: 0 },
           // json_schema has per-model property ceilings; json_object is safer
@@ -109,7 +115,7 @@ export function autoTranslatePlugin({
       // 50 documents at once every minute, exhausted it and made "Shorter" and
       // the voice assistant fail). The text a visitor is reading does not wait
       // for this schedule: `requestTranslations(..., { urgent: true })` runs
-      // its job at once (src/lib/localized.ts).
+      // its job at once (src/features/translation/lib/localized.ts).
       // `TRANSLATION_JOBS_PER_RUN` raises the pace where the provider's quota
       // allows it (a paid tier, or a bulk "translate all" from the admin
       // panel, which at one per run takes about 50 minutes for 300 documents).
@@ -125,12 +131,46 @@ export function autoTranslatePlugin({
       // No migration needed on MongoDB.
       provenance: true,
       targetSelection: 'single',
-      // Demo: public enqueue so unauthenticated app users trigger on-demand
-      // translation of the single requested locale. The /:id/localized endpoint
-      // gates (allowlist-by-mount, ISO validation, per-IP throttle); tighten
-      // `access` once that gate is no longer enough.
-      // access: { check: ({ req }) => Boolean(req.user) },
+      // Public enqueue, so visitors trigger the on-demand translation of the
+      // locale they read; `guardEnqueue` below limits it to documents the
+      // caller may read.
       experimental: { inlineMarks: true },
     })(next)
+    return { ...translated, endpoints: (translated.endpoints ?? []).map(guardEnqueue) }
   }
+}
+
+/**
+ * The plugin's `POST /translate/enqueue` stays open to visitors (pages ask
+ * for the missing translations in their language), but only for documents the
+ * caller may read (N46): anonymous callers queued paid AI translations of
+ * anyone's private contents. The check reads the documents as the caller
+ * (cookie, group cookie and all), then hands the same body to the plugin.
+ */
+function guardEnqueue(endpoint: Endpoint): Endpoint {
+  if (endpoint.path !== '/translate/enqueue' || endpoint.method !== 'post') return endpoint
+  const handler: PayloadHandler = async (req) => {
+    const body = (await req.json?.().catch(() => undefined)) as
+      { collection_slug?: unknown; collection_id?: unknown } | undefined
+    const ids = Array.isArray(body?.collection_id) ? body.collection_id : [body?.collection_id]
+    if (typeof body?.collection_slug === 'string' && ids.every((id) => typeof id === 'string')) {
+      const readable = await req.payload
+        .count({
+          collection: body.collection_slug as CollectionSlug,
+          where: { id: { in: ids } },
+          overrideAccess: false,
+          user: req.user,
+          req,
+        })
+        .then(({ totalDocs }) => totalDocs)
+        .catch(() => -1)
+      if (readable !== new Set(ids).size) {
+        return Response.json({ error: 'Not found' }, { status: 404 })
+      }
+    }
+    // The plugin reads the body itself: give it the one already read.
+    req.json = async () => body
+    return endpoint.handler(req)
+  }
+  return { ...endpoint, handler }
 }

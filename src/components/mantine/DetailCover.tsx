@@ -1,6 +1,12 @@
 'use client'
 
-import { pictureSrc, usablePictures, type Picture } from '@/lib/picture'
+/**
+ * Shared UI: the cover card at the top of object, content, tour and museum pages,
+ * with the photo lightbox and the lazy 3D model toggle. Loads `ModelViewer`
+ * and the lightbox lazily so three.js never ships with the page.
+ */
+
+import { pictureFocus, pictureSrc, usablePictures, type Picture } from '@/lib/picture'
 import { COVER_HEIGHT } from './detail-cover-height'
 import { PLACEHOLDER_IMAGE } from '@/lib/placeholder-image'
 import { Box, Button, Group, Image, Overlay, Paper, Skeleton, UnstyledButton } from '@mantine/core'
@@ -67,6 +73,8 @@ export function DetailCover({
    * The card's height, `COVER_HEIGHT` by default. The object page's desktop
    * media pane passes a taller, viewport-bound one: there the cover stands
    * beside the text instead of above it, so the fold rule doesn't apply.
+   * An ancestor's `--detail-cover-height` wins over it, so a page can change
+   * the height at a breakpoint without rendering a second cover.
    */
   height?: string
 }) {
@@ -109,13 +117,22 @@ export function DetailCover({
           h="100%"
           fit="cover"
           fetchPriority="high"
+          // The picture's focal point is data: inline.
+          style={{ objectPosition: pictureFocus(cover) }}
         />
       </UnstyledButton>
     )
   }
 
   return (
-    <Paper radius="lg" pos="relative" h={height} className="overflow-hidden">
+    // `--detail-cover-height`, set by an ancestor, overrides `height` (the
+    // content page sets it from md, where one cover moves into a side pane).
+    <Paper
+      radius="lg"
+      pos="relative"
+      h={`var(--detail-cover-height, ${height})`}
+      className="overflow-hidden"
+    >
       {media}
 
       {(modelUrl || showPhotosButton) && (

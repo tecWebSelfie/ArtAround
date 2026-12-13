@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Pour l’impression : le code téléchargé ouvre l’appli dans ce musée.",
   "Full screen": "Plein écran",
   "Go to photo {{current}}": "Aller à la photo {{current}}",
+  "Go to the navigator": "Aller au navigateur",
   "Hide thumbnails": "Masquer les miniatures",
   "Import a config file": "Importer un fichier de configuration",
   "Language: {{name}}": "Langue : {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Chargement de la carte…",
   "Loading page": "Chargement de la page",
   "Museum": "Musée",
+  "Museum navigation for everybody, everywhere.": "La navigation au musée pour tous, partout.",
   "Museum: {{name}}": "Musée : {{name}}",
   "navbar": {
     "Account": "Compte",
@@ -81,6 +83,7 @@
   "Open photos": "Ouvrir les photos",
   "or": "ou",
   "Page {{page}}": "Page {{page}}",
+  "Page not found": "Page introuvable",
   "Photo": "Photo",
   "Photo {{current}} of {{total}}": "Photo {{current}} sur {{total}}",
   "Photos": "Photos",
@@ -103,11 +106,13 @@
   "Share link": "Partager le lien",
   "Show thumbnails": "Afficher les miniatures",
   "Skip to main content": "Aller au contenu principal",
+  "Slide {{current}} of {{total}}": "Diapositive {{current}} sur {{total}}",
   "The 3D view is not available on this device.": "La vue 3D n’est pas disponible sur cet appareil.",
   "The link could not be shared. Copy it from the address bar.": "Impossible de partager le lien. Copie-le depuis la barre d’adresse.",
   "The map could not load. Reload the page to try again.": "La carte n’a pas pu se charger. Rechargez la page pour réessayer.",
   "This file is not a museum export.": "Ce fichier n’est pas un export de musée.",
   "This museum was not found here.": "Ce musée est introuvable ici.",
+  "This page does not exist, or it was moved or removed.": "Cette page n’existe pas, ou elle a été déplacée ou supprimée.",
   "Translating into your language…": "Traduction dans ta langue en cours…",
   "Use the museum's app": "Utiliser l’appli du musée"
 }

@@ -1,13 +1,15 @@
 /**
- * Records the Wikidata items the demo museum's seed needs into
+ * Records the Wikidata items the seeds need (the demo museum's and the
+ * catalog's works, `demo-museum-data.ts` and `catalog-data.ts`) into
  * `seed-assets/wikidata-entities.json`, so the seed links the demo works to
  * their authors, movements and events with no network (the deploy's boot
  * must work offline, like the works' photos in `seed-assets/objects/`).
  *
- * For each demo work: its own item, then the items its author (P170),
+ * For each work: its own item, then the items its author (P170),
  * movement (P135) and event (P793) statements point to; labels and
  * descriptions in the app's languages, and only the statements the import
- * follows. Run it again after adding a demo work or a language:
+ * reads (those links and the subjects' P18 image). Run it again after adding
+ * a demo work or a language:
  *
  *   pnpm exec tsx scripts/snapshot-wikidata.ts
  */
@@ -16,9 +18,12 @@ import i18nConfig from '../i18n.config'
 import {
   claimIds,
   getWikidataEntities,
+  IMAGE_PROPERTY,
+  imageFile,
   SUBJECT_PROPERTIES,
   type WikidataEntity,
-} from '../src/lib/wikidata'
+} from '../src/features/subjects/lib/wikidata'
+import { CATALOG_OBJECTS } from './catalog-data'
 import { OBJECTS } from './demo-museum-data'
 import { WIKIDATA_SNAPSHOT_PATH } from './offline-wikidata'
 
@@ -32,21 +37,26 @@ const texts = (values: WikidataEntity['labels']) =>
 
 /** The entity as the import reads it: no other statements, references or qualifiers. */
 function trim(entity: WikidataEntity & { redirects?: unknown }) {
-  const claims = Object.fromEntries(
+  const claims: NonNullable<WikidataEntity['claims']> = Object.fromEntries(
     PROPERTIES.flatMap((property) =>
       entity.claims?.[property]
         ? [
             [
               property,
-              entity.claims[property].map(({ mainsnak, rank }) => ({
-                mainsnak: { datavalue: { value: { id: mainsnak?.datavalue?.value?.id } } },
-                rank,
-              })),
+              // Item statements: their value is `{ id }`.
+              entity.claims[property].map(({ mainsnak, rank }) => {
+                const value = mainsnak?.datavalue?.value
+                const id = value && typeof value === 'object' ? value.id : undefined
+                return { mainsnak: { datavalue: { value: { id } } }, rank }
+              }),
             ],
           ]
         : [],
     ),
   )
+  // The subject's Commons image (P18), a file name: kept as the import reads it.
+  const image = imageFile(entity)
+  if (image) claims[IMAGE_PROPERTY] = [{ mainsnak: { datavalue: { value: image } } }]
   return {
     id: entity.id,
     labels: texts(entity.labels),
@@ -57,7 +67,9 @@ function trim(entity: WikidataEntity & { redirects?: unknown }) {
 }
 
 const works = await getWikidataEntities(
-  OBJECTS.flatMap((object) => (object.wikidataId ? [object.wikidataId] : [])),
+  [...OBJECTS, ...CATALOG_OBJECTS].flatMap((object) =>
+    object.wikidataId ? [object.wikidataId] : [],
+  ),
   LANGUAGES,
 )
 const subjectIds = [...works.values()].flatMap((work) =>

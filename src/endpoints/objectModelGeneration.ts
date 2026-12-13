@@ -1,18 +1,27 @@
+/**
+ * Payload endpoints on `objects`: `POST /create-for-model` and
+ * `POST /:id/generate-model`, which queue the 3D model job (Mint generation,
+ * revision, approval, or the flat-artwork build). Mounted by `src/collections/Objects.ts`,
+ * called by `features/object-models` (`model-generation-client.ts`). The paid-call
+ * rules (who may generate, one job at a time) live here. See docs/interactive-object-models.md.
+ */
+
 import {
   INTERACTIVE_MODEL_QUEUE,
   MODEL_WORKFLOWS,
   modelGenerationCommand,
   type ModelGenerationCommand,
   objectGenerationPrompt,
-} from '@/lib/model-generation'
-import { objectPhotoReference } from '@/lib/model-reference'
-import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
+} from '@/features/object-models/lib/model-generation'
+import { objectPhotoReference } from '@/features/object-models/lib/model-reference'
+import { zGenerateModelBody } from '@/features/object-models/mint/client/zod.gen'
 import type { Object as MuseumObject } from '@/payload-types'
-import { canUpdateDoc } from '@/lib/doc-access'
+import { canUpdateDoc } from '@/features/permissions/lib/doc-access'
 import type { Endpoint, Job, PayloadRequest } from 'payload'
 import { z } from 'zod'
-import { WIKIDATA_ID } from '@/lib/wikidata'
-import { flatArtworkOf } from '@/lib/flat-artwork'
+import { WIKIDATA_ID } from '@/features/subjects/lib/wikidata'
+import { flatArtworkOf } from '@/features/object-models/lib/flat-artwork'
+import { serializePerKey } from '@/lib/serialize-per-key'
 
 export const objectModelGenerationEndpoints: Endpoint[] = [
   {
@@ -28,7 +37,7 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
           // the author and movement, and the generation uses its picture.
           wikidataId: z.string().regex(WIKIDATA_ID).optional(),
           // A painting or other flat work, its size in cm, and its photo:
-          // its model is then built from the photo (`src/lib/flat-artwork.ts`).
+          // its model is then built from the photo (`src/features/object-models/lib/flat-artwork.ts`).
           flatWork: z
             .object({
               surface: z.enum(['framed', 'bare']),
@@ -38,8 +47,24 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
             .optional(),
           thumbnail: z.string().min(1).max(64).optional(),
         })
-        .safeParse(await req.json?.())
+        .safeParse(await req.json?.().catch(() => undefined))
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
+      // The thumbnail must exist (and be readable by the caller): a dangling
+      // id would be stored and later fail every flat-artwork job. A value that
+      // is not an id makes Mongo's cast throw: the catch turns it into a 400.
+      if (parsed.data.thumbnail) {
+        const thumbnail = await req.payload
+          .findByID({
+            collection: 'objectsThumbnails',
+            id: parsed.data.thumbnail,
+            depth: 0,
+            req,
+            overrideAccess: false,
+            disableErrors: true,
+          })
+          .catch(() => null)
+        if (!thumbnail) return Response.json({ error: 'Unknown thumbnail' }, { status: 400 })
+      }
       const object = await req.payload.create({
         collection: 'objects',
         data: parsed.data,
@@ -73,51 +98,71 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
       // object document already says, so a non-owner can't turn the object
       // into something else through prompts, reference images or revisions.
       const canSteer = await canUpdateDoc(req, 'objects', object.id)
-      const parsed = modelGenerationCommand.safeParse(await req.json?.())
+      const parsed = modelGenerationCommand.safeParse(await req.json?.().catch(() => undefined))
       if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 })
       const refused = canSteer ? null : nonOwnerRefusal(parsed.data.action, object)
       if (refused) return refused
       // Non-owners' client `generation` (prompt, reference images) is dropped;
       // it is rebuilt below from the object document once the job is new.
-      let command =
+      const command =
         !canSteer && parsed.data.action === 'start'
           ? { ...parsed.data, generation: undefined }
           : parsed.data
       const requestedBy = String(req.user.id)
-      const existing = await pendingJob(req, object.id, requestedBy, command.requestId)
-      if (existing) return Response.json(existing, { status: 202 })
-      const flat =
-        command.action === 'start' &&
-        (await queueFlatArtwork(req, object, requestedBy, command.requestId))
-      if (flat) return Response.json(flat, { status: 202 })
-      if (!canSteer && command.action === 'start') {
-        // Only after dedupe, so a repeated request never re-uploads to Mint.
-        command = { ...command, generation: await objectOnlyGeneration(req, object) }
-      }
-      let operationId: string | undefined
-      let prompt = command.action === 'start' ? command.generation?.prompt : undefined
-      if (command.action !== 'start') {
-        const preview = await previewOperation(req, object.id, command.previewJobId)
-        if (preview instanceof Response) return preview
-        ;({ operationId, prompt } = preview)
-      }
-      const common = { objectId: object.id, requestedBy, requestId: command.requestId, prompt }
-      const job =
-        command.action === 'approve'
-          ? await req.payload.jobs.queue({
-              workflow: 'finalizeObjectModel',
-              queue: INTERACTIVE_MODEL_QUEUE,
-              input: { ...common, previewJobId: command.previewJobId, operationId: operationId! },
-            })
-          : await req.payload.jobs.queue({
-              workflow: 'interactiveObjectModel',
-              queue: INTERACTIVE_MODEL_QUEUE,
-              input: { ...common, ...command, operationId },
-            })
-      return Response.json(job, { status: 202 })
+      // Serialized per (object, user): the dedupe below is check-then-act, so
+      // parallel requests would each queue their own (paid) job.
+      return serializePerKey(`${object.id}:${requestedBy}`, () =>
+        queueModelJob(req, object, command, canSteer, requestedBy),
+      )
     },
   },
 ]
+
+/**
+ * Dedupe, then queue the job for this request: the flat-work build, or the
+ * Mint generation / revision / approval. Runs inside `serializePerKey`, so a
+ * second request sees the job the first one queued.
+ */
+async function queueModelJob(
+  req: PayloadRequest,
+  object: MuseumObject,
+  parsedCommand: ModelGenerationCommand,
+  canSteer: boolean,
+  requestedBy: string,
+) {
+  let command = parsedCommand
+  const existing = await pendingJob(req, object.id, requestedBy, command.requestId)
+  if (existing) return Response.json(existing, { status: 202 })
+  const flat =
+    command.action === 'start' &&
+    (await queueFlatArtwork(req, object, requestedBy, command.requestId))
+  if (flat) return Response.json(flat, { status: 202 })
+  if (!canSteer && command.action === 'start') {
+    // Only after dedupe, so a repeated request never re-uploads to Mint.
+    command = { ...command, generation: await objectOnlyGeneration(req, object) }
+  }
+  let operationId: string | undefined
+  let prompt = command.action === 'start' ? command.generation?.prompt : undefined
+  if (command.action !== 'start') {
+    const preview = await previewOperation(req, object.id, command.previewJobId)
+    if (preview instanceof Response) return preview
+    ;({ operationId, prompt } = preview)
+  }
+  const common = { objectId: object.id, requestedBy, requestId: command.requestId, prompt }
+  const job =
+    command.action === 'approve'
+      ? await req.payload.jobs.queue({
+          workflow: 'finalizeObjectModel',
+          queue: INTERACTIVE_MODEL_QUEUE,
+          input: { ...common, previewJobId: command.previewJobId, operationId: operationId! },
+        })
+      : await req.payload.jobs.queue({
+          workflow: 'interactiveObjectModel',
+          queue: INTERACTIVE_MODEL_QUEUE,
+          input: { ...common, ...command, operationId },
+        })
+  return Response.json(job, { status: 202 })
+}
 
 /**
  * What a non-owner may not do: revise a preview, or replace an existing
@@ -199,7 +244,7 @@ async function previewOperation(req: PayloadRequest, objectId: string, previewJo
 
 /**
  * A flat work (a painting, a fresco…) is built from its own picture, not by
- * Mint, and has no preview to review (`src/lib/flat-artwork.ts`): its job,
+ * Mint, and has no preview to review (`src/features/object-models/lib/flat-artwork.ts`): its job,
  * queued when the object's chosen work is flat or its curator marked it
  * so, else null. Wikidata failing leaves an unmarked work to Mint (the
  * curator reviews a preview before anything is saved); a marked one is

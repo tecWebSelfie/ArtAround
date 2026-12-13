@@ -1,10 +1,16 @@
+/**
+ * Shared UI: easy/medium/hard chip used by cards, search results and link rows.
+ * `DIFFICULTY_LABEL_KEY` holds the English label keys (also read by `LinkRow`
+ * and the Storybook stories).
+ */
+
 import { type Difficulty } from '@/payload-types'
 import { Badge, type BadgeProps } from '@mantine/core'
 import { Flame, Gauge, Leaf } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 // Teal identity: tours are purple/orange, objects are plain, contents are teal.
-export const DIFFICULTY_META = {
+const DIFFICULTY_META = {
   easy: { icon: Leaf, color: 'green' },
   medium: { icon: Gauge, color: 'yellow' },
   hard: { icon: Flame, color: 'red.9' },

@@ -5,10 +5,12 @@ import {
   inlineParts,
   keepKnownLinks,
   linkedIds,
+  linksLine,
+  splitExpansionBody,
   speakableText,
-} from '@/lib/expansion'
+} from '@/features/content-expansion/lib/expansion'
 
-// "Tell me more" text rules (src/lib/expansion.ts), shared by /api/expand and
+// "Tell me more" text rules (src/features/content-expansion/lib/expansion.ts), shared by /api/expand and
 // the modal renderer.
 const text =
   'The **Long Neck** is a [Madonna](/object/abc123) and a [fake](/object/zzz).\n\nSecond paragraph.\n\nStill wri'
@@ -44,8 +46,9 @@ describe('expansion text', () => {
 // "Tell me more" goes on (requirement 6 of docs/plan/requisiti-18-33.md):
 // each step is saved on its own and written knowing the earlier ones.
 describe('progressive "Tell me more"', async () => {
-  const { expansionPrompt } = await import('@/lib/expansion-prompt')
-  const { previousStepsWhere, variantWhere } = await import('@/lib/expansion-variants')
+  const { expansionPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
+  const { previousStepsWhere, variantWhere } =
+    await import('@/features/content-expansion/lib/expansion-variants')
 
   it('looks up each step on its own, older additions counting as the first', () => {
     const first = variantWhere('contents', 'c1', { kind: 'more', angle: 'story' })
@@ -75,8 +78,8 @@ describe('progressive "Tell me more"', async () => {
 
 // "Ask about this work" (AskComposer → /api/expand with `kind: 'ask'`).
 describe('a visitor question', async () => {
-  const { askPrompt } = await import('@/lib/expansion-prompt')
-  const { AskRequestSchema } = await import('@/lib/expansion-request')
+  const { askPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
+  const { AskRequestSchema } = await import('@/features/content-expansion/lib/expansion-request')
 
   it('is answered from the museum text only, with the earlier turns as context', () => {
     const prompt = askPrompt({
@@ -116,5 +119,33 @@ describe('a visitor question', async () => {
         earlier: [turn, turn, turn, turn],
       }).success,
     ).toBe(false)
+  })
+})
+
+describe('/api/expand body: links line, then text', () => {
+  const links = [{ kind: 'object' as const, id: 'a1', title: 'A work', thumbnail: null }]
+
+  it('round-trips the links and keeps the text', () => {
+    const body = linksLine(links) + '[A work](/object/a1) is old.\n\nMore.'
+    expect(splitExpansionBody(body)).toEqual({
+      ready: true,
+      links,
+      text: '[A work](/object/a1) is old.\n\nMore.',
+    })
+  })
+
+  it('waits while the links line is still arriving', () => {
+    const line = linksLine(links)
+    expect(splitExpansionBody(line.slice(0, 3)).ready).toBe(false)
+    expect(splitExpansionBody(line.slice(0, -1)).ready).toBe(false)
+    expect(splitExpansionBody(line)).toEqual({ ready: true, links, text: '' })
+  })
+
+  it('reads a body without the marker as plain text', () => {
+    expect(splitExpansionBody('[A work](/object/a1)')).toEqual({
+      ready: true,
+      links: [],
+      text: '[A work](/object/a1)',
+    })
   })
 })

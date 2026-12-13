@@ -1,5 +1,11 @@
 'use client'
 
+/**
+ * App shell: timing rules and driver of the global navigation progress bar (delayed
+ * show, minimum visible time, overlapping navigations, safety timeout). Client-only;
+ * rendered by `NavigationProgressBar.tsx`, fed by `use-progress-router.ts` and `ProgressLink`.
+ */
+
 import { createNprogress } from '@mantine/nprogress'
 import { useEffect, useRef } from 'react'
 
@@ -31,7 +37,8 @@ export const SAFETY_TIMEOUT_MS = 12_000
 
 // An isolated store: nothing else in the app (or in a dependency) can move
 // this bar through Mantine's shared default `nprogress`.
-export const [navigationProgressStore, navigationProgressBar] = createNprogress()
+const [navigationProgressStore, navigationProgressBar] = createNprogress()
+export { navigationProgressStore }
 
 const open = new Set<() => void>()
 let showTimer: ReturnType<typeof setTimeout> | undefined

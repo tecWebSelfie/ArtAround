@@ -1,3 +1,8 @@
+/**
+ * Storybook/test fixtures: typed `User`, `Role` and museum membership documents for
+ * the profile, permissions and editing stories.
+ */
+
 import type { Museum, Role, User, UserMuseumMembership } from '@/payload-types'
 import type { MuseumRole } from '@/fields/MuseumFunction'
 
@@ -143,7 +148,6 @@ export const mockUserFull: User = createUser({
     height: 512,
   },
   parentPath: '/user-001',
-  loginAttempts: 0,
   authoredTours: {
     docs: [mockTourMinimal, { ...mockTourSecond, title: 'I segreti del Colosseo' }],
   },

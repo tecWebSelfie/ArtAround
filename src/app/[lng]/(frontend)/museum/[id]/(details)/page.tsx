@@ -1,12 +1,13 @@
 import { relationshipIds } from '@/lib/relationship-ids'
-import { TranslationPending } from '@/components/TranslationPending'
-import { normalizeLocale, requestTranslations } from '@/lib/localized'
+import { TranslationPending } from '@/features/translation/components/TranslationPending'
+import { normalizeLocale, requestTranslations } from '@/features/translation/lib/localized'
 import { lexicalToHTML } from '@/lib/richtext'
-import { museumNavigationEntry } from '@/lib/navigation-entry'
-import { asViewer, can, getSession } from '@/lib/session'
+import { TOUR_CARD_POPULATE } from '@/features/tours/lib/tour-summary'
+import { museumNavigationEntry } from '@/features/tour-navigation/lib/navigation-entry'
+import { asViewer, can, getSession } from '@/features/auth/lib/session'
 import { NotFound } from 'payload'
 import { notFound } from 'next/navigation'
-import MuseumPage from './MuseumPage'
+import MuseumPage from '@/features/museums/components/MuseumPage'
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
@@ -32,6 +33,9 @@ const readMuseum = cache(async (id: string, lng: string) => {
     collection: 'museums',
     id,
     depth: 2,
+    // The `tours` join's docs carry only what their cards show (with their
+    // covers populated): not each tour's museum, map included, nor author.
+    populate: { tours: TOUR_CARD_POPULATE },
     locale: normalizeLocale(lng) ?? 'en',
     ...viewer,
   })

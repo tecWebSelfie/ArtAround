@@ -1,8 +1,17 @@
+/**
+ * The Payload CMS configuration: collections, plugins (RBAC, auto translation, upload
+ * hardening, request guards), GraphQL limits, jobs/tasks/workflows and the `seed` bin.
+ * Imported by every server read (`getPayload({ config })`) and by the standalone seed and
+ * boot scripts, so it must build and import without a database (docs/standalone-deploy.md).
+ */
+
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { ensureContentAudioVariantIndex } from './lib/content-audio-index'
+import { upgradeIndexes } from './lib/index-upgrades'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
+import { hardenInternalCollections } from '@/access/internalCollections'
 import { buildConfig, LocalizationConfig } from 'payload'
+import { depthLimitRule } from '@/lib/graphql-limits'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
@@ -38,7 +47,7 @@ import { sv } from '@payloadcms/translations/languages/sv'
 import IsoCodes from 'iso-639-1'
 import { mintEndpoints } from './endpoints/mint'
 import { generateObjectModelWorkflow } from './jobs/generateObjectModelWorkflow'
-import { MODEL_WORKFLOWS } from './lib/model-generation'
+import { MODEL_WORKFLOWS } from './features/object-models/lib/model-generation'
 import {
   finalizeObjectModelWorkflow,
   flatArtworkModelWorkflow,
@@ -46,16 +55,17 @@ import {
 } from './jobs/interactiveObjectModelWorkflow'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
 import { uploadsDirPlugin } from './plugins/uploadsDir'
+import { requestGuardsPlugin } from './plugins/requestGuards'
 import { loadObjectGenerationContext } from './tasks/loadObjectGenerationContext'
 import { persistMintModelAssets } from './tasks/persistMintModelAssets'
 import { pollMintModelOperation } from './tasks/pollMintModelOperation'
 import { startMintModelGeneration } from './tasks/startMintModelGeneration'
 import { generateContentAudioTask } from './tasks/generateContentAudio'
 import { ContentAudio } from './collections/ContentAudio'
-import { AUDIO_QUEUE } from './lib/content-audio'
+import { AUDIO_QUEUE } from './features/contents/lib/content-audio'
 import { Subjects } from './collections/Subjects'
 import { importWikidataSubjectsTask } from './tasks/importWikidataSubjects'
-import { WIKIDATA_QUEUE } from './lib/wikidata'
+import { WIKIDATA_QUEUE } from './features/subjects/lib/wikidata'
 
 import { ContentImages, Contents } from './collections/Contents'
 import { ContentVariants } from './collections/ContentVariants'
@@ -85,8 +95,16 @@ const localizationConfig: LocalizationConfig = {
   fallback: true,
 }
 
-export default buildConfig({
-  onInit: ensureContentAudioVariantIndex,
+const config = buildConfig({
+  graphQL: { validationRules: () => [depthLimitRule] },
+  onInit: upgradeIndexes,
+  // Largest file an upload over HTTP may carry, for every collection alike
+  // (Payload has no per-collection cap): pictures are a few MB, models well
+  // under this. Bigger ones are cut off while streaming with a 413 (N12): the
+  // deploy folder's quota is small, and an uploader can't delete their files.
+  // Server-side writes (Mint models, read-aloud audio) use the Local API and
+  // are not limited here.
+  upload: { limits: { fileSize: 50 * 1024 * 1024 }, abortOnLimit: true },
   endpoints: mintEndpoints,
   localization: localizationConfig,
   admin: {
@@ -131,7 +149,7 @@ export default buildConfig({
     MuseumThumbnails,
     MuseumMaps,
     Objects,
-    // Authors, movements and events of the works (src/lib/wikidata.ts).
+    // Authors, movements and events of the works (src/features/subjects/lib/wikidata.ts).
     Subjects,
     ObjectsModels,
     ObjectsThumbnails,
@@ -139,13 +157,13 @@ export default buildConfig({
     ContentImages,
     // Generated or hand-written additions and versions of contents (/api/expand).
     ContentVariants,
-    // Read-aloud MP3 of each content's text, per locale (src/lib/content-audio.ts).
+    // Read-aloud MP3 of each content's text, per locale (src/features/contents/lib/content-audio.ts).
     ContentAudio,
     Tour,
     ToursThumbnails,
     QuizQuestions,
     QuizAttempts,
-    // Stripe receipts: who may read which paid content (src/lib/entitlements.ts).
+    // Stripe receipts: who may read which paid content (src/features/checkout/lib/entitlements.ts).
     Purchases,
   ],
   editor: lexicalEditor(),
@@ -180,7 +198,7 @@ export default buildConfig({
     // Stripe — sandbox only. The secret key must be a test key (`sk_test_…`).
     // Purchase/entitlement rows live in the `purchases` collection, written by
     // the `checkout.session.completed` webhook below (and reconciled on the
-    // success page). See `src/lib/purchases.ts` and `src/lib/entitlements.ts`.
+    // success page). See `src/features/checkout/lib/purchases.ts` and `src/features/checkout/lib/entitlements.ts`.
     stripePlugin({
       stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
       // Purely cosmetic: makes the admin "View in Stripe" links point at
@@ -315,6 +333,7 @@ export default buildConfig({
     // Last: places every upload collection's files, those added by the
     // plugins above included (`UPLOADS_DIR`, src/plugins/uploadsDir.ts).
     uploadsDirPlugin(),
+    requestGuardsPlugin,
   ],
   bin: [
     {
@@ -354,7 +373,7 @@ export default buildConfig({
       },
     ],
     tasks: [
-      generateContentAudioTask, // reads a content aloud (src/lib/content-audio.ts)
+      generateContentAudioTask, // reads a content aloud (src/features/contents/lib/content-audio.ts)
       importWikidataSubjectsTask, // links a work to its author, movement, events
       loadObjectGenerationContext, //this prepares the prompt and checks for model generation
       startMintModelGeneration, //this starts the model generation on Mint and returns the operation ID
@@ -371,3 +390,7 @@ export default buildConfig({
   // No email adapter: the project gave up on email (no verification or password
   // reset flows). Payload only logs a warning that emails go to the console.
 })
+
+// Payload's internal collections only exist once the config is sanitized, so
+// their access is tightened here (see the helper).
+export default hardenInternalCollections(config)

@@ -1,5 +1,12 @@
+/**
+ * `POST /api/transcribe`: speech-to-text for form fields (the "Plan my visit"
+ * interests). Feature: Planned visit / Voice assistant, called by
+ * `features/plan-visit/lib/plan-visit-state.ts`. Rate limited, model from
+ * `features/ai/lib/ai-models.ts`.
+ */
+
 import { allowRequest } from '@/lib/rate-limit'
-import { transcriptionModel } from '@/lib/ai-models'
+import { transcriptionModel } from '@/features/ai/lib/ai-models'
 import { transcribe } from 'ai'
 import { NextResponse } from 'next/server'
 
@@ -17,7 +24,9 @@ export async function POST(request: Request) {
   if (!allowRequest(request, 20)) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
   }
-  const form = await request.formData()
+  // Not multipart/form-data: formData() throws, answer 400 instead of a 500 (nightly N11).
+  const form = await request.formData().catch(() => null)
+  if (!form) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   const audio = form.get('audio')
   if (!(audio instanceof Blob) || audio.size > MAX_AUDIO_BYTES) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })

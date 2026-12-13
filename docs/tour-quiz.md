@@ -11,7 +11,7 @@ Related: [tour navigation](tour-navigation.md).
 | Quiz            | `Tours.quiz.questions` (named "Quiz" tab) | Ordered relationship to `quizQuestions`. Empty = no quiz. One quiz per tour by construction.                                              |
 | Question        | `src/collections/QuizQuestions.ts`        | `prompt`, optional `image` (`contentImages`), `correctAnswer`, `wrongAnswers` (exactly 3 rows), `explanation`, `difficulty`, `relatedTo`. |
 | Attempt         | `src/collections/QuizAttempts.ts`         | Server-graded run; addressed by random `token`, never by `id`.                                                                            |
-| Ownership rules | `src/lib/quiz-ownership.ts`               | Picker filter, validation, cleanup hooks.                                                                                                 |
+| Ownership rules | `src/features/quiz/lib/quiz-ownership.ts` | Picker filter, validation, cleanup hooks.                                                                                                 |
 
 Authors write their tour's quiz in the tour editor (`QuizEditor` in
 `src/components/editing/forms/`, shown by `TourForm` on `/tour/new` and
@@ -43,7 +43,7 @@ Invariants enforced by hooks and validation:
 - Removing a tour-owned question from its quiz, or deleting the tour, deletes it.
 - Deleting a content unlinks it; a question left with no content is deleted (an
   empty `relatedTo` would otherwise silently make it tour-owned). The content also
-  leaves the tours listing it (`src/lib/tour-stop-cleanup.ts`), which drops from
+  leaves the tours listing it (`src/features/tour-navigation/lib/tour-stop-cleanup.ts`), which drops from
   their quiz the questions that no longer concern any stop (a question about
   several contents stays while one of them is a stop); tour-owned ones stay.
 - Deleting a question removes it from every quiz.
@@ -65,16 +65,16 @@ Invariants enforced by hooks and validation:
 
 ## Visitor flow (implemented)
 
-| Route / file                 | Role                                                                                                   |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `tour/[id]/quiz/page.tsx`    | Server: reads the quiz, sends only `quizQuestionViews()` (reduced, shuffled) to the client.            |
-| `quiz/TourQuiz.tsx`          | Intro (`/quiz`) and one question per screen (`/quiz?q=n`), feedback, submit.                           |
-| `quiz/actions.ts`            | Server Functions `checkQuizAnswer` (feedback) and `submitQuizAttempt` (re-grade, store, expire stats). |
-| `quiz/quiz-session.ts`       | `sessionStorage` store (`useSyncExternalStore`) so reloads resume.                                     |
-| `quiz/QuizContentDrawer.tsx` | "Read the content again" without leaving the page.                                                     |
-| `quiz/result/[token]/`       | Result page and `QuizResult` client view.                                                              |
-| `src/lib/quiz-core.ts`       | Pure logic: HMAC option keys, shuffle, grading, score bands (unit-tested).                             |
-| `src/lib/quiz.server.ts`     | `server-only`: localized question reads, secret binding, cached statistics.                            |
+| Route / file                           | Role                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `tour/[id]/quiz/page.tsx`              | Server: reads the quiz, sends only `quizQuestionViews()` (reduced, shuffled) to the client.            |
+| `quiz/TourQuiz.tsx`                    | Intro (`/quiz`) and one question per screen (`/quiz?q=n`), feedback, submit.                           |
+| `quiz/actions.ts`                      | Server Functions `checkQuizAnswer` (feedback) and `submitQuizAttempt` (re-grade, store, expire stats). |
+| `quiz/quiz-session.ts`                 | `sessionStorage` store (`useSyncExternalStore`) so reloads resume.                                     |
+| `quiz/QuizContentDrawer.tsx`           | "Read the content again" without leaving the page.                                                     |
+| `quiz/result/[token]/`                 | Result page and `QuizResult` client view.                                                              |
+| `src/features/quiz/lib/quiz-core.ts`   | Pure logic: HMAC option keys, shuffle, grading, score bands (unit-tested).                             |
+| `src/features/quiz/lib/quiz.server.ts` | `server-only`: localized question reads, secret binding, cached statistics.                            |
 
 - Entry points: the last stop's action ("Complete and go to the quiz", `StepModal`
   `quizFrom`), the final "Quiz" step of `TourProgress` (selectable any time: early
@@ -110,6 +110,10 @@ orange and labelled "(you)"), per-answer review (your/right answer, explanation,
 rating (`LfrsRating`; anonymous visitors see "Sign in to rate"), Share
 (`navigator.share`, clipboard fallback), Retake, and **Back to the navigator** in the
 footer.
+
+The quiz, its answer actions and the result are gated on read access to the tour
+(`getTourQuizForResult` reads it as the viewer, so the group cookie counts): a tour the
+visitor can't read is "unknown" (404), however well the token or tour id is known.
 
 Statistics (`getQuizStats`) are plain indexed `count`s, cached per tour with
 `unstable_cache` and expired by `updateTag()` on each submit. Comparisons need

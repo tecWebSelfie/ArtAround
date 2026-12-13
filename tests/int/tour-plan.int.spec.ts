@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  clipText,
   fitTimeBudget,
   PlanRequest,
   planPrompt,
   planRequestKey,
   type PlanCandidate,
-} from '@/lib/tour-plan'
+} from '@/features/plan-visit/lib/tour-plan'
 
 /**
  * Tours built from the visitor's constraints (course brief, Navigator 18-33):
@@ -16,7 +17,7 @@ import {
  *   language and details fit for their age";
  * - "I am writing a thesis on Parmigianino and know he had ties with Bedoli".
  *
- * The seam is `src/lib/tour-plan.ts`, the rules `/api/plan-tour` applies
+ * The seam is `src/features/plan-visit/lib/tour-plan.ts`, the rules `/api/plan-tour` applies
  * around the model: the form's answers it accepts, what it tells the model,
  * and the time budget our own code enforces on the model's choice. The model
  * itself only picks content IDs; its answers are not under test here.
@@ -112,5 +113,25 @@ describe('what the planner is asked', () => {
 
     expect(a).toBe(b)
     expect(planRequestKey('m1', request({ minutes: 60 }))).not.toBe(b)
+  })
+})
+
+describe("the planned tour's title and description", () => {
+  // Regression: the description was cut with `slice(0, 70)`, and a plan on
+  // the deployed site read "…Bernini's sculpture, and classic wo".
+  it('are cut at a word, with an ellipsis, when the model overshoots', () => {
+    const text =
+      "See Caravaggio's fruit still life, Bernini's sculpture, and classic works of the gallery"
+    const clipped = clipText(text, 70)
+    expect(clipped.length).toBeLessThanOrEqual(70)
+    expect(clipped).toBe("See Caravaggio's fruit still life, Bernini's sculpture, and classic…")
+  })
+
+  it('stay as they are within the limit', () => {
+    expect(clipText('  Caravaggio and Bernini  ', 60)).toBe('Caravaggio and Bernini')
+  })
+
+  it('cut a single overlong word where they must', () => {
+    expect(clipText('a'.repeat(80), 10)).toBe(`${'a'.repeat(9)}…`)
   })
 })

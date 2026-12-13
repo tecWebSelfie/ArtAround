@@ -26,7 +26,7 @@ version, including age. Further explanations also retain the child's age.
 
 ## Rules and persistence
 
-- `src/lib/tour-plan.ts`: validated constraints, request hash and strict reading
+- `src/features/plan-visit/lib/tour-plan.ts`: validated constraints, request hash and strict reading
   plus estimated walking budget (two minutes per stop). An overlong first item
   is skipped; an entirely unsuitable selection returns a recoverable budget
   error rather than exceeding the visitor's time.

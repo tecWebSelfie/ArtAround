@@ -3,8 +3,8 @@ import { ItemNode, LevelNode } from '@pascal-app/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
 import { createMuseumMap } from '@/mocks/museum.mock'
-import { placedObjectIds } from '@/lib/tour-navigation'
-import { withoutObjectNodes } from '@/lib/pascal/object-assets'
+import { placedObjectIds } from '@/features/tour-navigation/lib/tour-navigation'
+import { withoutObjectNodes } from '@/features/object-models/lib/object-assets'
 import { requireMongoDB } from '../helpers/mongodb'
 
 /**

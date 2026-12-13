@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Nebola stiahnutá žiadna platba. Odomknúť si to môžeš, kedykoľvek budeš chcieť.",
   "Payment not confirmed yet": "Platba ešte nie je potvrdená",
   "Payment received": "Platba prijatá",
-  "Payment reference {{id}}": "Číslo platby {{id}}",
+  "Payment reference": "Číslo platby",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Nákupy sa ukladajú k účtu, z ktorého sa platilo. Prihlás sa doň a nájdeš ich odomknuté.",
   "Sign in": "Prihlásiť sa",
   "Sign in to see your purchase": "Prihlás sa a uvidíš svoj nákup",

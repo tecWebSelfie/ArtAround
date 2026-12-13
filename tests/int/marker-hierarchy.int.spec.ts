@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
-import { curatorForbiddenChanges } from '@/lib/pascal/map-permissions'
-import { groundLevelId, nestMarkersInLevel } from '@/lib/pascal/museum-plugin/marker-hierarchy'
+import { curatorForbiddenChanges } from '@/features/map-editor/lib/map-permissions'
+import {
+  groundLevelId,
+  nestMarkersInLevel,
+} from '@/features/map-editor/museum-plugin/marker-hierarchy'
 
 // Pascal's setScene keeps only the site root, so markers must be level
-// children (src/lib/pascal/museum-plugin/marker-hierarchy.ts).
+// children (src/features/map-editor/museum-plugin/marker-hierarchy.ts).
 const fixture = () => structuredClone(createRealisticMuseumMap('demo')) as unknown as Map
 type Map = { nodes: Record<string, Record<string, unknown>>; rootNodeIds: string[] }
 
@@ -63,7 +66,7 @@ describe('museum markers in the scene hierarchy', () => {
 
 describe('asset URLs saved with the fallback origin', () => {
   it('are rebased on the site origin, other URLs untouched', async () => {
-    const { rebaseAssetUrls } = await import('@/lib/pascal/object-assets')
+    const { rebaseAssetUrls } = await import('@/features/object-models/lib/object-assets')
     const map = {
       nodes: {
         standee: {

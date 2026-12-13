@@ -7,7 +7,7 @@
   "No payment was taken. You can unlock it whenever you like.": "Aucun paiement n’a été effectué. Tu peux le débloquer quand tu veux.",
   "Payment not confirmed yet": "Paiement pas encore confirmé",
   "Payment received": "Paiement reçu",
-  "Payment reference {{id}}": "Référence du paiement {{id}}",
+  "Payment reference": "Référence du paiement",
   "Purchases are saved to the account that paid. Sign in with it to find yours unlocked.": "Les achats sont enregistrés sur le compte qui a payé. Connecte-toi avec celui-ci pour retrouver les tiens débloqués.",
   "Sign in": "Se connecter",
   "Sign in to see your purchase": "Connecte-toi pour voir ton achat",

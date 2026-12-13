@@ -88,6 +88,23 @@ export class Sandbox {
     return this.adminToken
   }
 
+  /**
+   * A museum directed by `director`. Only super admins open museums (N15), so
+   * the seeded super admin creates it and appoints the director (which
+   * replaces the creator's own director seat). Answers the creation reply.
+   */
+  async createMuseum(director: Account, options: { body: Record<string, unknown> }) {
+    const token = await this.admin()
+    const created = await call('POST', '/api/museums', { token, body: options.body })
+    if (created.status !== 201) return created
+    const appointed = await call('POST', '/api/user-museum-memberships', {
+      token,
+      body: { user: director.id, museum: created.json.doc.id, role: 'director' },
+    })
+    if (appointed.status !== 201) throw new Error(`appointing the director: ${appointed.status}`)
+    return created
+  }
+
   track(collection: string, id: string) {
     this.created.push({ collection, id })
   }
@@ -110,6 +127,26 @@ export class Sandbox {
   async anchors() {
     const museum = (await call('GET', '/api/museums?limit=1&depth=0')).json.docs[0].id as string
     const object = (await call('GET', '/api/objects?limit=1&depth=0')).json.docs[0].id as string
+    return { museum, object }
+  }
+
+  /**
+   * A museum and an object PLACED on its map, taken from a seeded tour that has
+   * visitable stops. `anchors()` picks the first rows, whose object is usually
+   * not placed: a tour built on it has `visitableStops: 0`, which
+   * `POST /api/rooms` refuses with 422 (`hasNoStopsToVisit`), so group specs
+   * that need a tour a room can be opened for use this one.
+   */
+  async placedAnchors() {
+    const tour = (
+      await call('GET', '/api/tours?where[visitableStops][greater_than]=1&limit=1&depth=1')
+    ).json.docs[0]
+    const museum = (typeof tour.museum === 'string' ? tour.museum : tour.museum.id) as string
+    const stop = tour.contents[0]
+    const content = (
+      await call('GET', `/api/contents/${typeof stop === 'string' ? stop : stop.id}?depth=0`)
+    ).json
+    const object = (content.objects?.docs?.[0] ?? content.object) as string
     return { museum, object }
   }
 

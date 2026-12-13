@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { SearchDocument } from '@/lib/search/types'
+import type { SearchDocument } from '@/features/search/lib/types'
 
 /**
  * The search against a real Typesense node: the compose `typesense` of
@@ -15,10 +15,14 @@ import type { SearchDocument } from '@/lib/search/types'
 const collection = `artaround_spec_${process.pid}_${Date.now()}`
 const appCollection = process.env.TYPESENSE_COLLECTION
 process.env.TYPESENSE_COLLECTION = collection
+// The keyword-only search CI and the production cluster run, whatever the
+// developer's environment turns on.
+delete process.env.TYPESENSE_SEMANTIC
 
-const { isTypesenseConfigured, typesense } = await import('@/lib/search/client')
-const { ensureSearchCollection, dropSearchCollection } = await import('@/lib/search/schema')
-const { searchItems } = await import('@/lib/search/query')
+const { isTypesenseConfigured, typesense } = await import('@/features/search/lib/client')
+const { ensureSearchCollection, dropSearchCollection } =
+  await import('@/features/search/lib/schema')
+const { searchItems } = await import('@/features/search/lib/query')
 
 const documents: SearchDocument[] = [
   {
@@ -97,5 +101,15 @@ describe('search on the local Typesense node', () => {
   it('browses everything with an empty query', async () => {
     const { total } = await searchItems({ q: '', kinds: [] })
     expect(total).toBe(documents.length)
+  })
+
+  // Semantic search is opt-in (TYPESENSE_SEMANTIC, docs/search.md): its
+  // model needs ~1.2 GB of RAM and minutes to download, so a node without the
+  // flag (CI, a small cluster) must get the keyword-only schema. With the
+  // embedding always on, CI's first create downloaded the model while every
+  // Payload save waited on the index and timed out.
+  it('creates no embedding field unless semantic search is turned on', async () => {
+    const { fields } = await typesense().collections(collection).retrieve()
+    expect(fields.map((field) => field.name)).not.toContain('embedding')
   })
 })

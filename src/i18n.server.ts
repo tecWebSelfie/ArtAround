@@ -1,3 +1,9 @@
+/**
+ * i18n: server-side i18next instance (`getT`, `getResources`). In dev it reads locale
+ * files from disk so edits show without a restart. Keep `i18n.config.ts` free of `fs`:
+ * it is also imported by client code and `proxy.ts`. Server-only.
+ */
+
 import { createServerI18next } from 'next-i18next/server'
 import i18nConfig from '../i18n.config'
 

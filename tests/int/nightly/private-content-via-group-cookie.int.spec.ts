@@ -7,7 +7,7 @@ import { call, Sandbox } from './helpers'
 /**
  * Nightly QA 2026-11-14, flow A1 (area A: roles / tenant / IDOR).
  *
- * The group cookie (`aa-group-tour`, src/lib/visibility.ts) unlocks every
+ * The group cookie (`aa-group-tour`, src/features/permissions/lib/visibility.ts) unlocks every
  * content of the room's tour. A tour only refuses private stops when the tour
  * is public (`guardTourContents`, src/collections/Tours.ts): nothing checks
  * that a private stop belongs to the tour's author. So user X can put V's
@@ -59,7 +59,7 @@ describe("another user's private content through one's own tour and a group room
     const [victim, attacker, { museum, object }] = await Promise.all([
       sandbox.user('victim'),
       sandbox.user('attacker'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const secret = await sandbox.content(victim, object, { priv: true })
     const open = await sandbox.content(attacker, object)
@@ -74,7 +74,7 @@ describe("another user's private content through one's own tour and a group room
     const [victim, attacker, { museum, object }] = await Promise.all([
       sandbox.user('victim'),
       sandbox.user('attacker'),
-      sandbox.anchors(),
+      sandbox.placedAnchors(),
     ])
     const secret = await sandbox.content(victim, object, { priv: true })
     const open = await sandbox.content(attacker, object)
@@ -99,7 +99,7 @@ describe("another user's private content through one's own tour and a group room
       const [victim, attacker, { museum, object }] = await Promise.all([
         sandbox.user('victim'),
         sandbox.user('attacker'),
-        sandbox.anchors(),
+        sandbox.placedAnchors(),
       ])
       const secret = await sandbox.content(victim, object, { priv: true })
       const open = await sandbox.content(attacker, object)

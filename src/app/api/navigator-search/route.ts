@@ -1,12 +1,20 @@
+/**
+ * `GET /api/navigator-search`: the home (navigator) search, tours / contents /
+ * museums (or the museum's own scope in museum mode), read from Typesense and
+ * hydrated with the visitor's locale. Feature: Search (docs/search.md), called by
+ * `NavigatorSearch` and `ArtAroundGlobalSearch`.
+ */
+
 import config from '@/payload.config'
-import { isMuseumPoint, type MuseumPoint } from '@/lib/museum-location'
-import { museumAccent } from '@/lib/museum-color'
-import { museumSearchMuseumId } from '@/lib/museum-mode'
+import { isMuseumPoint, type MuseumPoint } from '@/features/museums/lib/museum-location'
+import { museumAccent } from '@/features/museums/lib/museum-color'
+import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import { PICTURE_SELECT, pictureSrc, type Picture } from '@/lib/picture'
-import { searchItems } from '@/lib/search/query'
-import type { SearchHit } from '@/lib/search/types'
-import { isEmptyTour } from '@/lib/tour-stops'
-import { withVisitableStops } from '@/lib/tour-summary'
+import { asViewer } from '@/features/auth/lib/session'
+import { searchItems } from '@/features/search/lib/query'
+import type { SearchHit } from '@/features/search/lib/types'
+import { isEmptyTour } from '@/features/tour-navigation/lib/tour-stops'
+import { withVisitableStops } from '@/features/tours/lib/tour-summary'
 import type { Content, Difficulty, Museum, Tour } from '@/payload-types'
 import { getPayload, type Payload, type TypedLocale } from 'payload'
 
@@ -134,10 +142,12 @@ async function hydrateNavigatorHits({
   payload,
   locale,
   hits,
+  viewer,
 }: {
   payload: Payload
   locale: TypedLocale
   hits: SearchHit[]
+  viewer: Awaited<ReturnType<typeof asViewer>>
 }): Promise<NavigatorSearchItem[]> {
   const idsOf = (collection: string) =>
     hits.filter((hit) => hit.collection === collection).map((hit) => hit.sourceId)
@@ -149,7 +159,7 @@ async function hydrateNavigatorHits({
           locale,
           depth: 0,
           pagination: false,
-          overrideAccess: true,
+          ...viewer,
         })
       : null
 
@@ -168,7 +178,7 @@ async function hydrateNavigatorHits({
           locale,
           depth: 0,
           pagination: false,
-          overrideAccess: true,
+          ...viewer,
         })
       : null,
   ])
@@ -320,7 +330,11 @@ export async function GET(request: Request) {
   try {
     // The museum-mode cookie does not need the search: resolve it together
     // with Payload.
-    const [payload, museumId] = await Promise.all([getPayload({ config }), museumSearchMuseumId()])
+    const [payload, museumId, viewer] = await Promise.all([
+      getPayload({ config }),
+      museumSearchMuseumId(),
+      asViewer(),
+    ])
 
     // A Typesense failure is not hidden: it reaches the catch below, which
     // answers 500 and lets the dropdown show its error state (no Payload
@@ -350,7 +364,7 @@ export async function GET(request: Request) {
     }
     const rankedHits = hits.toSorted((a, b) => score(b) - score(a)).slice(0, limit)
 
-    const items = await hydrateNavigatorHits({ payload, locale, hits: rankedHits })
+    const items = await hydrateNavigatorHits({ payload, locale, hits: rankedHits, viewer })
     return Response.json({ items })
   } catch (error) {
     console.error('[search] navigator search failed', error)

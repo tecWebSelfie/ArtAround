@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "För utskrift: den nedladdade koden öppnar appen i det här museet.",
   "Full screen": "Helskärm",
   "Go to photo {{current}}": "Gå till foto {{current}}",
+  "Go to the navigator": "Gå till navigatorn",
   "Hide thumbnails": "Dölj miniatyrer",
   "Import a config file": "Importera en konfigurationsfil",
   "Language: {{name}}": "Språk: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Läser in kartan…",
   "Loading page": "Läser in sidan",
   "Museum": "Museum",
+  "Museum navigation for everybody, everywhere.": "Museinavigering för alla, överallt.",
   "Museum: {{name}}": "Museum: {{name}}",
   "navbar": {
     "Account": "Konto",
@@ -81,6 +83,7 @@
   "Open photos": "Öppna foton",
   "or": "eller",
   "Page {{page}}": "Sida {{page}}",
+  "Page not found": "Sidan hittades inte",
   "Photo": "Foto",
   "Photo {{current}} of {{total}}": "Foto {{current}} av {{total}}",
   "Photos": "Foton",
@@ -103,11 +106,13 @@
   "Share link": "Dela länk",
   "Show thumbnails": "Visa miniatyrer",
   "Skip to main content": "Hoppa till huvudinnehållet",
+  "Slide {{current}} of {{total}}": "Bild {{current}} av {{total}}",
   "The 3D view is not available on this device.": "3D-vyn är inte tillgänglig på den här enheten.",
   "The link could not be shared. Copy it from the address bar.": "Länken kunde inte delas. Kopiera den från adressfältet.",
   "The map could not load. Reload the page to try again.": "Kartan kunde inte läsas in. Läs in sidan igen för att försöka på nytt.",
   "This file is not a museum export.": "Den här filen är inte en museiexport.",
   "This museum was not found here.": "Det här museet hittades inte här.",
+  "This page does not exist, or it was moved or removed.": "Den här sidan finns inte, eller så har den flyttats eller tagits bort.",
   "Translating into your language…": "Översätter till ditt språk…",
   "Use the museum's app": "Använd museets app"
 }

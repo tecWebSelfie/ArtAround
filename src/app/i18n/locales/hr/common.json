@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Za ispis: preuzeti kod otvara aplikaciju u ovom muzeju.",
   "Full screen": "Cijeli zaslon",
   "Go to photo {{current}}": "Idi na fotografiju {{current}}",
+  "Go to the navigator": "Idi na navigator",
   "Hide thumbnails": "Sakrij sličice",
   "Import a config file": "Uvezi konfiguracijsku datoteku",
   "Language: {{name}}": "Jezik: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Učitavanje karte…",
   "Loading page": "Učitavanje stranice",
   "Museum": "Muzej",
+  "Museum navigation for everybody, everywhere.": "Navigacija muzejima za sve, posvuda.",
   "Museum: {{name}}": "Muzej: {{name}}",
   "navbar": {
     "Account": "Račun",
@@ -81,6 +83,7 @@
   "Open photos": "Otvori fotografije",
   "or": "ili",
   "Page {{page}}": "Stranica {{page}}",
+  "Page not found": "Stranica nije pronađena",
   "Photo": "Fotografija",
   "Photo {{current}} of {{total}}": "Fotografija {{current}} od {{total}}",
   "Photos": "Fotografije",
@@ -103,11 +106,13 @@
   "Share link": "Podijeli poveznicu",
   "Show thumbnails": "Prikaži sličice",
   "Skip to main content": "Prijeđi na glavni sadržaj",
+  "Slide {{current}} of {{total}}": "Slajd {{current}} od {{total}}",
   "The 3D view is not available on this device.": "3D prikaz nije dostupan na ovom uređaju.",
   "The link could not be shared. Copy it from the address bar.": "Poveznicu nije bilo moguće podijeliti. Kopiraj je iz adresne trake.",
   "The map could not load. Reload the page to try again.": "Karta se nije mogla učitati. Ponovno učitajte stranicu i pokušajte opet.",
   "This file is not a museum export.": "Ova datoteka nije izvoz muzeja.",
   "This museum was not found here.": "Ovaj muzej ovdje nije pronađen.",
+  "This page does not exist, or it was moved or removed.": "Ova stranica ne postoji ili je premještena ili uklonjena.",
   "Translating into your language…": "Prevodimo na tvoj jezik…",
   "Use the museum's app": "Koristi aplikaciju muzeja"
 }

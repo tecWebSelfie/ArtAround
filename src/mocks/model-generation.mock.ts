@@ -1,5 +1,17 @@
-import { MINT_OUT_OF_CREDITS, type ObjectModelJob } from '@/lib/model-generation'
-import type { ModelAssets, ModelGenerationOperation } from '@/lib/pascal/mint/client/types.gen'
+/**
+ * Storybook fixtures: object model jobs per phase and MSW handlers that fake the
+ * model generation API (preview, finalize, flat artwork, out of credits).
+ * Used by the map editor and object model stories.
+ */
+
+import {
+  MINT_OUT_OF_CREDITS,
+  type ObjectModelJob,
+} from '@/features/object-models/lib/model-generation'
+import type {
+  ModelAssets,
+  ModelGenerationOperation,
+} from '@/features/object-models/mint/client/types.gen'
 import { http, HttpResponse } from 'msw'
 import { createObject } from './object.mock'
 

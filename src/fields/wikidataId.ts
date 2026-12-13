@@ -1,9 +1,15 @@
-import { WIKIDATA_ID } from '@/lib/wikidata'
+/**
+ * Subjects and Wikidata: the `wikidataId` field and a uniqueness hook (a hook, not an
+ * index, because most documents have no Q-id) shared by `Objects` and `Subjects`.
+ * See docs/subjects-and-wikidata.md.
+ */
+
+import { WIKIDATA_ID } from '@/features/subjects/lib/wikidata'
 import { APIError, type CollectionBeforeValidateHook, type TextField } from 'payload'
 
 /**
  * The universal identifier of a work or subject: its Wikidata item
- * (`src/lib/wikidata.ts`). Shared by `objects` and `subjects`.
+ * (`src/features/subjects/lib/wikidata.ts`). Shared by `objects` and `subjects`.
  */
 export const wikidataIdField = (description: string): TextField => ({
   name: 'wikidataId',

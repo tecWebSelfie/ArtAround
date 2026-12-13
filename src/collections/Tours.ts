@@ -1,3 +1,10 @@
+/**
+ * Payload collections `tours` (exported as `Tour`) and `toursThumbnails`. A tour is an
+ * ordered list of contents with visibility, route logistics and an optional quiz;
+ * hooks guard stops, rights and visibility and keep search and visitable stops in
+ * step. Feature: Tours / Tour navigation; see docs/permissions-and-editing.md.
+ */
+
 import {
   anyone,
   asId,
@@ -7,8 +14,8 @@ import {
   superAdminOnly,
 } from '@/access/museumRoles'
 import { MUSEUM_FUNCTION_DIRECTOR } from '@/fields/MuseumFunction'
-import { minStopsFor } from '@/lib/tour-stops'
-import { requestLanguage } from '@/lib/request-language'
+import { minStopsFor } from '@/features/tour-navigation/lib/tour-stops'
+import { requestLanguage } from '@/features/translation/lib/request-language'
 import { relationship } from 'payload/shared'
 import type { Tour as TourType } from '@/payload-types'
 import {
@@ -19,35 +26,40 @@ import {
   type RelationshipFieldValidation,
   type Where,
 } from 'payload'
-import { nonCommercialConflicts } from '@/lib/content-rights'
-import { readTours, VISIBILITY_OPTIONS } from '@/lib/visibility'
-import { keptDirections } from '@/lib/tour-logistics'
-import { isPlacedEntrance } from '@/lib/tour-entrance'
-import { mapNodes } from '@/lib/pascal/museum-plugin/markers-in-map'
-import { computeVisitableContentIds, visitableFields } from '@/lib/visitable-stops'
-import { searchSyncAfterChange, searchSyncAfterDelete } from '@/lib/search/sync'
+import { nonCommercialConflicts } from '@/features/contents/lib/content-rights'
+import { readTours, VISIBILITY_OPTIONS } from '@/features/permissions/lib/visibility'
+import { keptDirections } from '@/features/tour-navigation/lib/tour-logistics'
+import { isPlacedEntrance } from '@/features/tour-navigation/lib/tour-entrance'
+import { mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
 import {
+  computeVisitableContentIds,
+  visitableFields,
+} from '@/features/tour-navigation/lib/visitable-stops'
+import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/lib/sync'
+import {
+  deleteAttemptsOfDeletedTour,
   deleteQuestionsOfDeletedTour,
   deleteQuestionsRemovedFromQuiz,
   quizQuestionFilterOptions,
   validateQuizQuestions,
-} from '@/lib/quiz-ownership'
+} from '@/features/quiz/lib/quiz-ownership'
 
+import { docExists } from '@/features/permissions/lib/doc-exists'
 import { editorial } from '@/fields/editorial'
 import { imageUpload } from '../fields/imageUpload'
 
-export const TOURS_COLLECTION_SLUG = 'tours'
+const TOURS_COLLECTION_SLUG = 'tours'
 
 /**
  * Tours are user-generated like contents: any logged-in user builds one for a
  * museum, only the author edits it, and the museum's director may remove it.
  * Its price is not stored: it is the sum of the contents the viewer doesn't
- * own yet (`src/lib/price.ts`), so it is computed per viewer.
+ * own yet (`src/features/checkout/lib/price.ts`), so it is computed per viewer.
  */
 
 /**
  * A tour composed by hand needs `MIN_TOUR_STOPS` stops; a planned visit or a
- * visit copy may keep one (`minStopsFor`, `src/lib/tour-stops.ts`). Payload's
+ * visit copy may keep one (`minStopsFor`, `src/features/tour-navigation/lib/tour-stops.ts`). Payload's
  * own relationship checks (required, `minRows`, ids) run first. `data` is
  * the whole tour on update too, so its personal flags are always there.
  *
@@ -105,7 +117,7 @@ const assignAuthor: CollectionBeforeChangeHook<TourType> = ({ data, req, operati
 
 /**
  * What a tour may include, checked whenever its stops (or visibility) change,
- * with one read of the stops (`src/lib/content-rights.ts`, `visibility.ts`):
+ * with one read of the stops (`src/features/contents/lib/content-rights.ts`, `visibility.ts`):
  * - a tour that sells contents is commercial use of everything in it, so it
  *   can't include an NC-licensed content of another author;
  * - a public tour can't include private contents: its visitors couldn't read
@@ -196,6 +208,27 @@ const pruneDirections: CollectionBeforeChangeHook<TourType> = ({ data, originalD
 }
 
 /**
+ * `museum` is required but Payload only checks it is present: a malformed id
+ * made the hooks below throw a bare 500 (BSONError) and a nonexistent or
+ * deleted museum was saved, leaving a tour pointing at nothing (nothing ever
+ * cleans it up: `deleteToursOfDeletedMuseum` only runs on deletion). Refuse
+ * both with a 400, first in the chain so no later hook queries a bad id. Only
+ * when the museum is set or changed: an unchanged museum costs no read.
+ */
+const checkMuseumExists: CollectionBeforeChangeHook<TourType> = async ({
+  data,
+  req,
+  originalDoc,
+}) => {
+  if (data.museum === undefined || data.museum === null) return data
+  const museumId = asId(data.museum)
+  if (museumId && museumId === asId(originalDoc?.museum)) return data
+  if (!(await docExists(req, 'museums', museumId)))
+    throw new APIError("The tour's museum doesn't exist.", 400)
+  return data
+}
+
+/**
  * Keeps the stored visitable stops (`visitableStops`, `visitableContents`)
  * true to the tour's own data: recomputed when the tour is created or its
  * stops, museum or author change, or when it has none yet (saved before the
@@ -203,7 +236,7 @@ const pruneDirections: CollectionBeforeChangeHook<TourType> = ({ data, originalD
  * the server writes them (the fields also deny create/update access). The
  * other triggers (museum map, object contents, content visibility/deletion)
  * live in their collections and call `refreshVisitableStops`
- * (`src/lib/visitable-stops.ts`). Last in the chain, so it sees the stops
+ * (`src/features/tour-navigation/lib/visitable-stops.ts`). Last in the chain, so it sees the stops
  * `guardTourContents` accepted and the author `assignAuthor` set.
  */
 const syncVisitableStops: CollectionBeforeChangeHook<TourType> = async ({
@@ -288,6 +321,7 @@ export const Tour: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      checkMuseumExists,
       assignAuthor,
       keepVisitCopyPrivate,
       guardTourContents,
@@ -295,13 +329,17 @@ export const Tour: CollectionConfig = {
       pruneDirections,
       syncVisitableStops,
     ],
-    // Tour-owned quiz questions live and die with the tour (src/lib/quiz-ownership.ts).
+    // Tour-owned quiz questions live and die with the tour (src/features/quiz/lib/quiz-ownership.ts).
     afterChange: [
       deleteQuestionsRemovedFromQuiz,
       // Upserts the tour, or removes it when it became private/planned.
       searchSyncAfterChange('tours'),
     ],
-    afterDelete: [deleteQuestionsOfDeletedTour, searchSyncAfterDelete('tours')],
+    afterDelete: [
+      deleteQuestionsOfDeletedTour,
+      deleteAttemptsOfDeletedTour,
+      searchSyncAfterDelete('tours'),
+    ],
   },
   fields: [
     {
@@ -315,7 +353,7 @@ export const Tour: CollectionConfig = {
             editorial({ name: 'title', type: 'text', required: true }),
             {
               // Private: a class visit only its author and the group's guests see
-              // (`src/lib/visibility.ts`); never in search or the marketplace.
+              // (`src/features/permissions/lib/visibility.ts`); never in search or the marketplace.
               name: 'visibility',
               type: 'select',
               defaultValue: 'public',
@@ -333,7 +371,7 @@ export const Tour: CollectionConfig = {
             // not items and not part of any item, so they live on the tour. The
             // visit's practical information comes before the first stop; each
             // stop may say how to reach it from the previous one. Shown in the
-            // tour page and in navigation (`src/lib/tour-logistics.ts`).
+            // tour page and in navigation (`src/features/tour-navigation/lib/tour-logistics.ts`).
             editorial({
               name: 'logistics',
               type: 'textarea',
@@ -348,7 +386,7 @@ export const Tour: CollectionConfig = {
               // Where the tour starts: an entrance marker's node id on the
               // museum map (not translatable: an identifier). Optional: empty,
               // or no longer placed, means the entrance nearest the first stop
-              // (`src/lib/tour-entrance.ts`). It leads the navigation's
+              // (`src/features/tour-navigation/lib/tour-entrance.ts`). It leads the navigation's
               // progress bar and the route previewed before the visitor says
               // where they are (docs/tour-navigation.md).
               name: 'startEntrance',
@@ -393,7 +431,7 @@ export const Tour: CollectionConfig = {
               // derived and server-written only (`syncVisitableStops`,
               // `refreshVisitableStops`). A tour with none is never listed
               // (`LISTED_TOURS`) and every count outside the editor reads
-              // these (`withVisitableStops`). See src/lib/visitable-stops.ts.
+              // these (`withVisitableStops`). See src/features/tour-navigation/lib/visitable-stops.ts.
               name: 'visitableStops',
               type: 'number',
               min: 0,
@@ -465,10 +503,17 @@ export const Tour: CollectionConfig = {
               // Set only on tours planned from the visitor's form (`/api/plan-tour`).
               // Metadata only: a planned tour reads like any other tour and is
               // reused for later visitors with the same answers, but it is not
-              // listed or searched (`LISTED_TOURS`, src/lib/visibility.ts).
+              // listed or searched (`LISTED_TOURS`, src/features/permissions/lib/visibility.ts).
               name: 'generation',
               type: 'group',
-              access: { update: ({ req }) => isSuperAdmin(req) },
+              // `create` too: Payload's field `update` access doesn't apply on create, so
+              // without it any user could POST a tour carrying another visitor's
+              // `requestKey` and have `/api/plan-tour` serve it to them (N64). The server
+              // writes it through the Local API, which overrides access.
+              access: {
+                create: ({ req }) => isSuperAdmin(req),
+                update: ({ req }) => isSuperAdmin(req),
+              },
               fields: [
                 { name: 'generated', type: 'checkbox', defaultValue: false },
                 { name: 'model', type: 'text' },
@@ -525,7 +570,7 @@ export const Tour: CollectionConfig = {
         {
           // The tour's optional end-of-tour quiz lives inside the tour, so the
           // question picker sees unsaved `contents` and a tour has at most one quiz.
-          // An empty list means "no quiz". See `src/lib/quiz-ownership.ts`.
+          // An empty list means "no quiz". See `src/features/quiz/lib/quiz-ownership.ts`.
           name: 'quiz',
           label: 'Quiz',
           fields: [

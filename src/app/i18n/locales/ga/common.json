@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Le haghaidh priontála: osclaíonn an cód íoslódáilte an aip sa mhúsaem seo.",
   "Full screen": "Lánscáileán",
   "Go to photo {{current}}": "Téigh go grianghraf {{current}}",
+  "Go to the navigator": "Téigh chuig an loingseoir",
   "Hide thumbnails": "Folaigh mionsamhlacha",
   "Import a config file": "Iompórtáil comhad cumraíochta",
   "Language: {{name}}": "Teanga: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "An léarscáil á lódáil…",
   "Loading page": "Leathanach á lódáil",
   "Museum": "Músaem",
+  "Museum navigation for everybody, everywhere.": "Nascleanúint músaem do chách, i ngach áit.",
   "Museum: {{name}}": "Músaem: {{name}}",
   "navbar": {
     "Account": "Cuntas",
@@ -81,6 +83,7 @@
   "Open photos": "Oscail na grianghraif",
   "or": "nó",
   "Page {{page}}": "Leathanach {{page}}",
+  "Page not found": "Níor aimsíodh an leathanach",
   "Photo": "Grianghraf",
   "Photo {{current}} of {{total}}": "Grianghraf {{current}} as {{total}}",
   "Photos": "Grianghraif",
@@ -103,11 +106,13 @@
   "Share link": "Comhroinn an nasc",
   "Show thumbnails": "Taispeáin mionsamhlacha",
   "Skip to main content": "Léim go dtí an príomhábhar",
+  "Slide {{current}} of {{total}}": "Sleamhnán {{current}} as {{total}}",
   "The 3D view is not available on this device.": "Níl an t-amharc 3D ar fáil ar an ngléas seo.",
   "The link could not be shared. Copy it from the address bar.": "Níorbh fhéidir an nasc a chomhroinnt. Cóipeáil ón mbarra seoltaí é.",
   "The map could not load. Reload the page to try again.": "Níorbh fhéidir an léarscáil a lódáil. Athlódáil an leathanach chun triail eile a bhaint as.",
   "This file is not a museum export.": "Ní easpórtáil músaeim é an comhad seo.",
   "This museum was not found here.": "Níor aimsíodh an músaem seo anseo.",
+  "This page does not exist, or it was moved or removed.": "Níl an leathanach seo ann, nó bogadh nó baineadh é.",
   "Translating into your language…": "Á aistriú go do theanga…",
   "Use the museum's app": "Úsáid aip an mhúsaeim"
 }

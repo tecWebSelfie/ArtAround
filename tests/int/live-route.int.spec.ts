@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { followRoute, startRoute, walkOnNavMesh } from '@/lib/live-route'
+import { followRoute, startRoute, walkOnNavMesh } from '@/features/tour-navigation/lib/live-route'
 import { createRouteMuseum } from '@/mocks/tour-navigation.mock'
 import type { Vec3 } from 'navcat'
 
