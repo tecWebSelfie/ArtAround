@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { MIN_TOUR_STOPS, minStopsFor } from '@/lib/tour-stops'
+import { MIN_TOUR_STOPS, minStopsFor } from '@/features/tour-navigation/lib/tour-stops'
 
 // The stop minimum the tour editor and the `tours` collection share
-// (`src/lib/tour-stops.ts`): composed tours need two, personal ones one.
+// (`src/features/tour-navigation/lib/tour-stops.ts`): composed tours need two, personal ones one.
 describe('minStopsFor', () => {
   it('asks a composed tour for MIN_TOUR_STOPS stops', () => {
     expect(MIN_TOUR_STOPS).toBe(2)

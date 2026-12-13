@@ -1,8 +1,14 @@
 import { BoxGeometry, Group, Mesh, PlaneGeometry } from 'three'
 import { afterAll, describe, expect, it } from 'vitest'
-import { generateNavMeshFromSceneRegistry } from '@/lib/pascal/utils'
-import { museumNavigationPath, objectNavigationPoint } from '@/lib/pascal/navigation'
-import { tourNavigationPath, withNavigationValue } from '@/lib/tour-navigation'
+import { generateNavMeshFromSceneRegistry } from '@/features/map/lib/utils'
+import {
+  museumNavigationPath,
+  objectNavigationPoint,
+} from '@/features/tour-navigation/lib/navigation'
+import {
+  tourNavigationPath,
+  withNavigationValue,
+} from '@/features/tour-navigation/lib/tour-navigation'
 import { navScene, nodeOf } from './nav-scene'
 
 /**

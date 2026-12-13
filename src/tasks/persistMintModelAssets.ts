@@ -1,6 +1,12 @@
-import { mintServerClient } from '@/lib/mint'
-import { downloadMintArtifact } from '@/lib/mint/download'
-import { getModel } from '@/lib/pascal/mint/client'
+/**
+ * Object 3D models, step 4 of `generateObjectModel`: downloads the finished Mint
+ * model and thumbnail into our own uploads and links them to the object (Mint URLs are
+ * short-lived). Registered in `payload.config.ts`.
+ */
+
+import { mintServerClient } from '@/features/object-models/mint'
+import { downloadMintArtifact } from '@/features/object-models/mint/download'
+import { getModel } from '@/features/object-models/mint/client'
 import { TaskConfig } from 'payload'
 
 /**

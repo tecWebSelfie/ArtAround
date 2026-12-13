@@ -1,6 +1,12 @@
+/**
+ * Museums: the `openingHours` group field (a schedule per weekday plus notes) used by
+ * the `Museums` collection and rendered by `MuseumInfo.tsx`. Time format rules live in
+ * `features/museums/lib/opening-hours.ts`.
+ */
+
 import type { ArrayField, GroupField, TextField } from 'payload'
 import { editorial } from '@/fields/editorial'
-import { TIME_OF_DAY } from '@/lib/opening-hours'
+import { TIME_OF_DAY } from '@/features/museums/lib/opening-hours'
 
 export const OpeningHours: GroupField = {
   name: 'openingHours',

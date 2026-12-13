@@ -47,9 +47,9 @@ workflows for UI work.
   its own test module or API and use that (e.g. the AI SDK's `ai/test` mock
   models, Playwright's `page.route`, MSW handlers in `src/mocks/`).
   Hand-rolled fakes come last, when the library offers nothing.
-- `AI_MOCK=true` (`src/lib/ai-models.ts`, the only place routes and tasks
+- `AI_MOCK=true` (`src/features/ai/lib/ai-models.ts`, the only place routes and tasks
   get their AI models): the AI SDK's `ai/test` mock models answer instead of
-  Groq and Fish Audio (`src/lib/ai-mock.ts`). Set by CI and by Playwright on
+  Groq and Fish Audio (`src/features/ai/lib/ai-mock.ts`). Set by CI and by Playwright on
   the `pnpm start` server it launches; a `next dev` you start keeps the real
   providers unless you set it. Never in a deployment (the server logs a
   warning when it is on).
@@ -106,7 +106,7 @@ the sources (AST-aware, so the numbers match Istanbul's).
 - `@react-three/test-renderer` renders React Three Fiber in Node, without
   WebGL: a real scene graph, `advanceFrames` to step `useFrame` by hand,
   `fireEvent` for pointer handlers. Example: `tests/int/walk-to.int.spec.tsx`
-  (the avatar's walk, `src/components/pascal/use-walk-to.ts`). Keep the
+  (the avatar's walk, `src/features/tour-navigation/hooks/use-walk-to.ts`). Keep the
   logic under test in hooks or components that don't need the Pascal viewer
   or a loaded GLB (those need a browser: Storybook or e2e). Set
   `IS_REACT_ACT_ENVIRONMENT` in the spec, as that one does.
@@ -114,7 +114,7 @@ the sources (AST-aware, so the numbers match Istanbul's).
   draws its own panel (FPS, frame CPU/GPU ms, draw calls, triangles, memory,
   long tasks), for anyone who adds the flag: it is built into
   `@pascal-app/viewer`. On an object's 3D model (`ModelViewer`) our
-  `src/components/three/PerfStats.tsx` shows a `stats-gl` overlay (FPS, CPU
+  `src/components/mantine/PerfStats.tsx` shows a `stats-gl` overlay (FPS, CPU
   and GPU ms per frame), always on `next dev`, on the production build only
   for a signed-in super admin. GPU time needs the browser's timer queries
   (WebGPU `timestamp-query`, WebGL `EXT_disjoint_timer_query`); without them
@@ -168,7 +168,7 @@ run in the official Playwright Docker image on every host
 (`scripts/test-visual-docker.mjs`; Docker Desktop on Windows), so the Windows
 PC and Linux cloud sessions share one Linux reference set. Pass vitest
 filters after the command to run only some stories, e.g.
-`pnpm test:visual:update "src/app/[lng]/(frontend)/(tabs)/navigator/NavigatorPage.stories.tsx"`.
+`pnpm test:visual:update "src/features/navigator/components/NavigatorPage.stories.tsx"`.
 `pnpm test:visual:run` is the bare run the container executes.
 
 CI runs the suite in its own lane (`.github/workflows/visual.yml`):
@@ -236,7 +236,7 @@ src/payload-types.ts` before committing.
   exactly; ~4 s, src + scripts, node_modules not followed) with one
   forbidden rule — the browser/Typesense boundary: nothing under
   `src/components` or `src/stories` may reach
-  `src/lib/search/client.ts`, not even transitively (`reachable`). That
+  `src/features/search/lib/client.ts`, not even transitively (`reachable`). That
   module holds the admin key and is deliberately not `server-only`
   (the reindex script and the Payload hooks import it outside Next's
   React tree, its header comment says so), so the documented rule —
@@ -260,7 +260,7 @@ src/payload-types.ts` before committing.
 - `oxlint` **1.90.0**: 1.91.0 reports `react/immutability` on the
   effect-local `let cancelled` flags (oxc-project/oxc#28401, fixed after
   1.91.0); upgrade to the release after it.
-- `@adobe/leonardo-contrast-colors` **1.0.1** (`src/lib/museum-palette.ts`,
+- `@adobe/leonardo-contrast-colors` **1.0.1** (`src/features/museums/lib/museum-palette.ts`,
   each museum's color as primary in museum mode, DESIGN.md → The Museum
   Primary Rule): 1.1.0 ships an ambient `declare module 'chroma-js'` stub
   that replaces `@types/chroma-js` in the whole project, so `chroma.contrast`

@@ -1,9 +1,9 @@
-import { subjectsOfWork } from '@/lib/subjects'
-import { ObjectDetailsContent } from '@/components/mantine/ObjectDetailsModal'
-import { getLocalizedPageDocument } from '@/lib/localized-page'
-import { loadObjectRelated } from '@/lib/object-related'
+import { subjectsOfWork } from '@/features/subjects/lib/subjects'
+import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetailsModal'
+import { getLocalizedPageDocument } from '@/features/translation/lib/localized-page'
+import { loadObjectRelated } from '@/features/objects/lib/object-related'
 import { redirect } from 'next/navigation'
-import { navigationModalTarget } from '@/app/[lng]/(frontend)/museum/[id]/navigation/intercept'
+import { navigationModalTarget } from '@/features/tour-navigation/lib/intercept'
 import { ObjectModal as Modal } from './Modal'
 
 // NOTE: no generateStaticParams here. This is an INTERCEPTED route — its URL

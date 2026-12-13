@@ -6,7 +6,7 @@ import {
   screenToPlan,
   type JourneyViewInput,
   type Point3,
-} from '@/lib/pascal/journey-view'
+} from '@/features/tour-navigation/lib/journey-view'
 
 /**
  * The navigation map frames the visitor's journey (start, route, destination)

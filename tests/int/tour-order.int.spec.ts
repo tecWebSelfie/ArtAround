@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { orderStops } from '@/lib/tour-order'
-import type { Room } from '@/lib/museum-rooms'
+import { orderStops } from '@/features/tours/lib/tour-order'
+import type { Room } from '@/features/museums/lib/museum-rooms'
 
-// Planned-tour order (src/lib/tour-order.ts): three rooms in a row, west to east.
+// Planned-tour order (src/features/tours/lib/tour-order.ts): three rooms in a row, west to east.
 const square = (id: string, x: number): Room => ({
   id,
   name: id,

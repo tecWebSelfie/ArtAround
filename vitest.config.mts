@@ -49,7 +49,7 @@ export default defineConfig({
           // stories running beside them (.storybook/vitest.frame-throttle.ts).
           // Visual regression (`pnpm test:visual`): screenshots each story after
           // it renders; a no-op unless VISUAL_REGRESSION=1. See .storybook/vitest.visual.ts.
-          setupFiles: ['./.storybook/vitest.frame-throttle.ts', './.storybook/vitest.visual.ts'],
+          setupFiles: ['.storybook/vitest.frame-throttle.ts', '.storybook/vitest.visual.ts'],
           provide: { visualRegression: process.env.VISUAL_REGRESSION === '1' },
           browser: {
             enabled: true,

@@ -5,7 +5,7 @@ import {
   getWikidataEntities,
   recordedWikidataFetch,
   searchWikidata,
-} from '@/lib/wikidata'
+} from '@/features/subjects/lib/wikidata'
 import { backfillSubjectImages, importWikidataSubjects } from '@/tasks/importWikidataSubjects'
 import { commonsFilePage, commonsFileUrl } from '@/lib/commons'
 

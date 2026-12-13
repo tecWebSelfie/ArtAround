@@ -30,7 +30,7 @@ Code map:
   helpers, museum⇄object⇄content lookups.
 - `src/access/entitlements.ts` — **purchase seam** (`getOwnedContentIds`,
   `ownsContent`), backed by the Stripe `purchases` collection through
-  `src/lib/entitlements.ts` (memoized on `req.context`).
+  `src/features/checkout/lib/entitlements.ts` (memoized on `req.context`).
 - `user-museum-memberships` access (`src/collections/Users.ts`) — staff
   management is plain collection CRUD guarded by `canManage`, so the UI uses
   the SDK's typed `payloadSdk.create/update/delete`.
@@ -106,11 +106,11 @@ let any signed-in user clear another account's brute-force lockout.
   exhibited by several; removing it from a map only un-exhibits it, it is
   never deleted. The other way round, deleting an object takes its nodes off
   every map that placed it (`Objects` afterDelete, `withoutObjectNodes` in
-  `src/lib/pascal/object-assets.ts`), so no map keeps a node with nothing
+  `src/features/object-models/lib/object-assets.ts`), so no map keeps a node with nothing
   behind it. Exhibits were removed.
 - Map ownership: curators may only add, move or remove `museum-objects`
   items. `guardCuratorMapEdits` diffs the stored and incoming scenes
-  (`src/lib/pascal/map-permissions.ts`) and rejects any other node change
+  (`src/features/map-editor/lib/map-permissions.ts`) and rejects any other node change
   (including an item id turned into another node type) or top-level scene key
   change (`installedPlugins`, `materials`...) with a 403 listing them. The editor hides the structure and services
   tools for curators (`canManageStructure`).
@@ -124,14 +124,14 @@ let any signed-in user clear another account's brute-force lockout.
   editable by super admins only.
 - 3D model generation (`POST /api/objects/:id/generate-model`): any signed-in
   user may start it, but only the owner (same update rule, via
-  `canUpdateDoc` in `src/lib/doc-access.ts`) may **steer** it. For non-owners the endpoint drops the
+  `canUpdateDoc` in `src/features/permissions/lib/doc-access.ts`) may **steer** it. For non-owners the endpoint drops the
   client `generation` body (prompt, reference images) and rebuilds it from the
   object document: prompt from its name and description
   (`objectGenerationPrompt`), reference image from its stored thumbnail,
   uploaded to Mint as base64 through the generated SDK
   (`uploadReferenceImage`, best effort, text-only on failure). It rejects `revise`
   (feedback) with 403; `approve` is allowed. The editor mirrors this
-  (`canSteerObject` in `src/lib/pascal/editor-viewer.ts`).
+  (`canSteerObject` in `src/features/map-editor/lib/editor-viewer.ts`).
 
 ### Paid contents
 
@@ -141,7 +141,7 @@ let any signed-in user clear another account's brute-force lockout.
 - `body` read access (`canReadPaidBody`): free, or super admin, author,
   curator+ of one of its museums, or `ownsContent`.
 - Locked = `price > 0 && body == null` as returned to the viewer
-  (`src/lib/price.ts`). A tour's price = sum of its locked visitable contents.
+  (`src/features/checkout/lib/price.ts`). A tour's price = sum of its locked visitable contents.
 - Display: `formatPrice(cents, lng)` (`Intl.NumberFormat`, EUR). Choosing and
   converting a local currency needs region + exchange rates → payments work.
 
@@ -164,7 +164,7 @@ access (`overrideAccess` defaults to true). Spec:
 
 - `POST /api/checkout { collection: 'contents' | 'tours', id }` prices the
   purchase for the signed-in buyer with `quoteCheckout`
-  (`src/lib/checkout-quote.ts`), reading the document _as the buyer_: a
+  (`src/features/checkout/lib/checkout-quote.ts`), reading the document _as the buyer_: a
   content costs its `price` while locked; a tour costs the sum of its
   **visitable** contents locked for the buyer (the stored
   `tours.visitableContents` through `withVisitableStops`, the list the tour page
@@ -187,18 +187,18 @@ access (`overrideAccess` defaults to true). Spec:
 ### Reading on behalf of a visitor
 
 Local API bypasses access unless told otherwise. Server pages use
-`src/lib/session.ts`:
+`src/features/auth/lib/session.ts`:
 
 - `getSession()` — Payload + current user from request cookies.
 - `asViewer()` — spread into Local API calls (`user`, `overrideAccess: false`).
 - `can(collection, id, 'update' | 'delete', field?)` — Payload's own
-  `docAccessOperation` (through `docPermissions` in `src/lib/doc-access.ts`,
+  `docAccessOperation` (through `docPermissions` in `src/features/permissions/lib/doc-access.ts`,
   shared with custom endpoints), so edit buttons follow the exact server rules.
 
 `resolveLocalized()` takes `user` and always reads with access control.
 
 Lists of tours go through `findListedTours(payload, options)`
-(`src/lib/listed-tours.ts`) instead of `payload.find({ collection: 'tours' })`:
+(`src/features/tours/lib/listed-tours.ts`) instead of `payload.find({ collection: 'tours' })`:
 it ANDs the list rule (`LISTED_TOURS`: no planned visits, no visit copies)
 with the caller's `where` and reads as the visitor (`asViewer()`) unless the
 caller passes `overrideAccess` itself. The navigator rails, a work's and a
@@ -226,7 +226,7 @@ super-admin-only on `create` and `update`, so a client can't plant a tour as a c
 the planner writes it through the Local API.
 
 - **One definition.** `computeVisitableContentIds`
-  (`src/lib/visitable-stops.ts`) builds navigation's own inputs (placed objects
+  (`src/features/tour-navigation/lib/visitable-stops.ts`) builds navigation's own inputs (placed objects
   `museumPlacedObjects`, the objects that list each stop, readable stops) and
   calls `visitableTour`. Readable = public, or authored by the tour's author
   (the group-cookie rule of `readContents`; other authors' private stops can't
@@ -241,7 +241,7 @@ the planner writes it through the Local API.
   tours including it). A content's deletion removes it from its tours instead
   (next bullet), which recomputes them in the same write.
 - **A deleted content leaves its tours** (`removeContentsFromTours`,
-  `src/lib/tour-stop-cleanup.ts`, from `Contents.afterDelete` after
+  `src/features/tour-navigation/lib/tour-stop-cleanup.ts`, from `Contents.afterDelete` after
   `detachDeletedContentFromQuestions`, same transaction). Only a hard delete:
   an object leaving the map or a detached content stays derived and
   reversible. Per tour it drops the id from `contents`, the stop's `directions`
@@ -264,7 +264,7 @@ the planner writes it through the Local API.
 - **Lists.** `LISTED_TOURS` requires `visitableStops` missing (not backfilled
   yet: fail open, so a database that hasn't run the backfill doesn't empty
   every list) or greater than 0. Readers outside navigation read a tour through
-  `withVisitableStops` (`src/lib/tour-summary.ts`), which keeps only
+  `withVisitableStops` (`src/features/tours/lib/tour-summary.ts`), which keeps only
   `visitableContents`; `summarizeTour` does it itself.
 - **Backfill.** `pnpm tours:backfill-visitable`
   (`src/scripts/backfill-visitable-stops.ts`, idempotent) first drops ids of
@@ -277,7 +277,7 @@ the planner writes it through the Local API.
   the visitor back to the tour page. Its author keeps the editor, which lists
   every stop and flags the unavailable ones (it opens even with `contents: []`
   and asks for stops on save). Nothing else is offered either (`hasNoStopsToVisit`,
-  `src/lib/tour-stops.ts`): every page of the tour's navigation branch
+  `src/features/tour-navigation/lib/tour-stops.ts`): every page of the tour's navigation branch
   redirects to the tour page (its layout), the quiz and its results are a 404
   (`getTourQuiz`), `POST /api/rooms` answers 422 `empty`, a room whose tour
   emptied afterwards shows as ended, and checkout has nothing to unlock (409).
@@ -287,7 +287,7 @@ Tests: `tests/int/visitable-stops.int.spec.ts`, `tests/int/tour-stop-cleanup.int
 
 ## Private contents and tours
 
-`visibility` (`public` | `private`) on contents and tours (`src/lib/visibility.ts`,
+`visibility` (`public` | `private`) on contents and tours (`src/features/permissions/lib/visibility.ts`,
 `VisibilityInput` in the forms). Read access returns a query: public documents,
 the caller's own, and — for group-visit guests — the tour named by the signed
 `aa-group-tour` cookie and those of its contents that are public or authored by
@@ -324,7 +324,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    - content: title, difficulty, price, rights holder, licence and the body
      (rich text, TipTap loaded on demand) — author (`ContentEditForm`, fields
      shared with `ContentForm` through `ContentFields`). Rights
-     (`src/lib/content-rights.ts`, hooks `guardRights` on contents and
+     (`src/features/contents/lib/content-rights.ts`, hooks `guardRights` on contents and
      `guardNonCommercialContents` on tours): the holder is the author or a
      museum where the author is curator or director (`rightsMuseum`); a new
      content needs the author's declaration that the text is theirs
@@ -359,7 +359,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      alert offering to remove them all; they are never dropped on save. That
      is the author's own tour. A copy (`?from=`, customize or visit) starts
      with no such stops and no notice (`getNewTourEditorData`,
-     `src/lib/tour-copy.ts`): it drops stops that are unavailable, unreadable
+     `src/features/tours/lib/tour-copy.ts`): it drops stops that are unavailable, unreadable
      by the visitor or another author's private content (the copy's author is
      the visitor), and their directions. With none (or fewer than
      `minStopsFor`) left, the form just asks for more stops.
@@ -370,7 +370,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      (object limited to the museum's exhibited ones). Both come back to the
      editor with `?draft=1&add=<id>`; the unsaved draft waits in sessionStorage.
      URL helpers and `returnTo` validation (tour editors only, no open
-     redirect) live in `src/lib/tour-picker.ts`.
+     redirect) live in `src/features/tours/lib/tour-picker.ts`.
    - `/[lng]/museum/new` — a super admin creates a museum (and is its
      director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
@@ -385,7 +385,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      a new object" → `?create=1` opens the model-generation modal. Pascal's
      autosave (with an exit flush) keeps unsaved map edits across the trip;
      the editor drops the params with `history.replaceState` (a
-     `router.replace` would reload the scene). See `src/lib/museum-picker.ts`.
+     `router.replace` would reload the scene). See `src/features/museums/lib/museum-picker.ts`.
    - "Your museums" (`/[lng]/my-museums`): directors, curators and verified
      creators reach it from their own profile; one row per museum with the
      tools their role opens there (map, staff, QR labels; or a new tour or
@@ -419,7 +419,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
 
 Editorial fields are lazily AI-translated **from `en`**, so frontend forms
 always read and write the source locale (`SOURCE_LOCALE` in
-`src/components/editing/saving.ts`): editing changes the original text and
+`src/features/editing/lib/saving.ts`): editing changes the original text and
 the other translations go stale and refresh on their next read. Open
 decision: whether user-generated contents should record their original
 language (`sourceLocale`) and translate from it instead of `en`.

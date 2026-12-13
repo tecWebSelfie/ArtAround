@@ -13,7 +13,7 @@ export const coverage = {
   exclude: [
     // Generated code and type-only declarations.
     'src/payload-types.ts',
-    'src/lib/pascal/mint/client/**',
+    'src/features/object-models/mint/client/**',
     'src/@types/**',
     '**/*.d.ts',
     // Test scaffolding, not app code.

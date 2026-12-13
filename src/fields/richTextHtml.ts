@@ -1,3 +1,9 @@
+/**
+ * Editing forms: bridge between the frontend's HTML rich-text editor (Mantine/TipTap)
+ * and Payload's Lexical storage: a write-only `<field>HTML` virtual field plus the hook
+ * that converts it back. Used by `Museums` and `Contents`.
+ */
+
 import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import type { CollectionBeforeValidateHook, TextareaField } from 'payload'
 

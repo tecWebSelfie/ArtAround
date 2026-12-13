@@ -1,18 +1,26 @@
+/**
+ * Payload endpoints on `objects`: `POST /create-for-model` and
+ * `POST /:id/generate-model`, which queue the 3D model job (Mint generation,
+ * revision, approval, or the flat-artwork build). Mounted by `src/collections/Objects.ts`,
+ * called by `features/object-models` (`model-generation-client.ts`). The paid-call
+ * rules (who may generate, one job at a time) live here. See docs/interactive-object-models.md.
+ */
+
 import {
   INTERACTIVE_MODEL_QUEUE,
   MODEL_WORKFLOWS,
   modelGenerationCommand,
   type ModelGenerationCommand,
   objectGenerationPrompt,
-} from '@/lib/model-generation'
-import { objectPhotoReference } from '@/lib/model-reference'
-import { zGenerateModelBody } from '@/lib/pascal/mint/client/zod.gen'
+} from '@/features/object-models/lib/model-generation'
+import { objectPhotoReference } from '@/features/object-models/lib/model-reference'
+import { zGenerateModelBody } from '@/features/object-models/mint/client/zod.gen'
 import type { Object as MuseumObject } from '@/payload-types'
-import { canUpdateDoc } from '@/lib/doc-access'
+import { canUpdateDoc } from '@/features/permissions/lib/doc-access'
 import type { Endpoint, Job, PayloadRequest } from 'payload'
 import { z } from 'zod'
-import { WIKIDATA_ID } from '@/lib/wikidata'
-import { flatArtworkOf } from '@/lib/flat-artwork'
+import { WIKIDATA_ID } from '@/features/subjects/lib/wikidata'
+import { flatArtworkOf } from '@/features/object-models/lib/flat-artwork'
 import { serializePerKey } from '@/lib/serialize-per-key'
 
 export const objectModelGenerationEndpoints: Endpoint[] = [
@@ -29,7 +37,7 @@ export const objectModelGenerationEndpoints: Endpoint[] = [
           // the author and movement, and the generation uses its picture.
           wikidataId: z.string().regex(WIKIDATA_ID).optional(),
           // A painting or other flat work, its size in cm, and its photo:
-          // its model is then built from the photo (`src/lib/flat-artwork.ts`).
+          // its model is then built from the photo (`src/features/object-models/lib/flat-artwork.ts`).
           flatWork: z
             .object({
               surface: z.enum(['framed', 'bare']),
@@ -236,7 +244,7 @@ async function previewOperation(req: PayloadRequest, objectId: string, previewJo
 
 /**
  * A flat work (a painting, a fresco…) is built from its own picture, not by
- * Mint, and has no preview to review (`src/lib/flat-artwork.ts`): its job,
+ * Mint, and has no preview to review (`src/features/object-models/lib/flat-artwork.ts`): its job,
  * queued when the object's chosen work is flat or its curator marked it
  * so, else null. Wikidata failing leaves an unmarked work to Mint (the
  * curator reviews a preview before anything is saved); a marked one is

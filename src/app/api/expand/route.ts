@@ -1,13 +1,31 @@
+/**
+ * `POST /api/expand`: streams a longer/simpler/"tell me more" text for a content
+ * or object and saves it as a `contentVariants` document. Feature: Content
+ * expansion, called by `features/content-expansion` (`ContentVersion`,
+ * `ExpansionText`).
+ */
+
 import config from '@/payload.config'
-import { keepKnownLinks, linksLine, type ExpansionLink } from '@/lib/expansion'
-import { expansionPrompt } from '@/lib/expansion-prompt'
-import { type MoreStep, previousStepsWhere, variantWhere } from '@/lib/expansion-variants'
-import { externalSources, type ExternalSource } from '@/lib/expansion-sources'
-import { normalizeLocale } from '@/lib/localized'
-import { lockedMuseumId } from '@/lib/museum-mode'
+import {
+  keepKnownLinks,
+  linksLine,
+  type ExpansionLink,
+} from '@/features/content-expansion/lib/expansion'
+import { expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
+import {
+  type MoreStep,
+  previousStepsWhere,
+  variantWhere,
+} from '@/features/content-expansion/lib/expansion-variants'
+import {
+  externalSources,
+  type ExternalSource,
+} from '@/features/content-expansion/lib/expansion-sources'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { allowRequest } from '@/lib/rate-limit'
-import { asViewer } from '@/lib/session'
-import { contentObjectId } from '@/lib/tour-navigation'
+import { asViewer } from '@/features/auth/lib/session'
+import { contentObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 import type { ContentVariant, Object as MuseumObject } from '@/payload-types'
 import {
   convertLexicalToMarkdown,
@@ -15,14 +33,14 @@ import {
   editorConfigFactory,
 } from '@payloadcms/richtext-lexical'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
-import { TEXT_MODEL, textModel } from '@/lib/ai-models'
+import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
 import { streamText } from 'ai'
 import IsoCodes from 'iso-639-1'
 import { NextResponse } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 import { extractID } from 'payload/shared'
 import { z } from 'zod'
-import { ExpansionRequestSchema } from '@/lib/expansion-request'
+import { ExpansionRequestSchema } from '@/features/content-expansion/lib/expansion-request'
 
 /**
  * Extra text for a content or object modal, streamed as plain text:
@@ -165,7 +183,7 @@ export async function POST(request: Request) {
     }),
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
-    onFinish: async ({ text }) => {
+    onEnd: async ({ text }) => {
       if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return

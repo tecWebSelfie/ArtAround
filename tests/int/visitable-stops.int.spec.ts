@@ -3,17 +3,17 @@ import { ItemNode, LevelNode } from '@pascal-app/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
 import { createMuseumMap } from '@/mocks/museum.mock'
-import { isEmptyTour } from '@/lib/tour-stops'
-import { buildSearchDocument, isUnlistedInSearch } from '@/lib/search/documents'
-import { LISTED_TOURS } from '@/lib/visibility'
-import { withVisitableStops, summarizeTour } from '@/lib/tour-summary'
+import { isEmptyTour } from '@/features/tour-navigation/lib/tour-stops'
+import { buildSearchDocument, isUnlistedInSearch } from '@/features/search/lib/documents'
+import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
+import { withVisitableStops, summarizeTour } from '@/features/tours/lib/tour-summary'
 import type { Tour } from '@/payload-types'
 import { requireMongoDB } from '../helpers/mongodb'
-import { remapStep } from '@/app/[lng]/(frontend)/museum/[id]/navigation/RemovedStopsModal'
+import { remapStep } from '@/features/tour-navigation/components/RemovedStopsModal'
 
 /**
  * The stored visitable stops of a tour (`visitableStops`, `visitableContents`,
- * src/lib/visitable-stops.ts): a stop is visitable when its content is
+ * src/features/tour-navigation/lib/visitable-stops.ts): a stop is visitable when its content is
  * readable (public, or the tour author's own) and about an object placed on
  * the museum's map. Real MongoDB through the Local API: the recompute runs in
  * the hooks of tours, museums, objects and contents, which is what is tested.

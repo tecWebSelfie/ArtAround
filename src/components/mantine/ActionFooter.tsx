@@ -1,3 +1,9 @@
+/**
+ * Shared UI (not a feature): the fixed bottom action bar of detail and task pages
+ * (content/tour pages, quiz, checkout outcome). Hook-free so server pages can
+ * render it; the page must sit in `AppShellMain`, which reserves its height.
+ */
+
 import {
   AppShellFooter,
   Box,

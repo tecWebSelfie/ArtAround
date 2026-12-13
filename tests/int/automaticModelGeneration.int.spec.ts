@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { CollectionAfterChangeHook } from 'payload'
-import { queueAutomaticModelGeneration } from '@/lib/automatic-model-generation'
+import { queueAutomaticModelGeneration } from '@/features/object-models/lib/automatic-model-generation'
 import type { Object as MuseumObject } from '@/payload-types'
 
 // The automatic 3D model is generated once, silently: when an object is

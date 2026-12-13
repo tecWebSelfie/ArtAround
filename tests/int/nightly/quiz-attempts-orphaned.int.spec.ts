@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest'
-import { optionKey } from '@/lib/quiz-core'
+import { optionKey } from '@/features/quiz/lib/quiz-core'
 import { BASE, call, Sandbox } from './helpers'
 
 /**

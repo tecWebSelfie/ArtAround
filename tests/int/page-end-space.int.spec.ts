@@ -14,25 +14,26 @@ import { describe, expect, it } from 'vitest'
  * Static, like that spec: no runner renders these server pages with data, and
  * the measured gaps live in the session's screenshots.
  */
-const ROOT = path.resolve(__dirname, '../../src/app/[lng]/(frontend)')
+const ROOT = path.resolve(__dirname, '../../src')
+const ROUTES = 'app/[lng]/(frontend)/'
 const read = (file: string) => readFileSync(path.join(ROOT, file), 'utf8')
 
 const PAGES = [
-  'tour/[id]/TourPage.tsx',
-  'content/[id]/(overview)/page.tsx',
-  'object/[id]/page.tsx',
-  'museum/[id]/(details)/MuseumPage.tsx',
-  'user/[id]/UserPage.tsx',
-  'subject/[id]/SubjectLayout.tsx',
-  'my-museums/page.tsx',
-  'search/tours/page.tsx',
-  'search/objects/page.tsx',
-  'search/contents/page.tsx',
+  'features/tours/components/TourPage.tsx',
+  ROUTES + 'content/[id]/(overview)/page.tsx',
+  ROUTES + 'object/[id]/page.tsx',
+  'features/museums/components/MuseumPage.tsx',
+  'features/profile/components/UserPage.tsx',
+  'features/subjects/components/SubjectLayout.tsx',
+  ROUTES + 'my-museums/page.tsx',
+  ROUTES + 'search/tours/page.tsx',
+  ROUTES + 'search/objects/page.tsx',
+  ROUTES + 'search/contents/page.tsx',
 ]
 
 describe('page end space', () => {
   it('is one svh-scaled token, at least lg and at most 3rem', () => {
-    expect(read('globals.css')).toContain(
+    expect(read(ROUTES + 'globals.css')).toContain(
       '--page-end: clamp(var(--mantine-spacing-lg), 5svh, 3rem);',
     )
   })

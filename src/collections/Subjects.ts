@@ -1,8 +1,15 @@
+/**
+ * Payload collection `subjects`: people, movements and events a work relates to,
+ * usually imported from Wikidata by the `importWikidataSubjects` task. Changes
+ * refresh the search rows that use them. Feature: Subjects and Wikidata
+ * (docs/subjects-and-wikidata.md).
+ */
+
 import { anyMuseumStaff, superAdminOnly } from '@/access/museumRoles'
 import { editorial } from '@/fields/editorial'
 import { uniqueWikidataId, wikidataIdField } from '@/fields/wikidataId'
 import { relationshipIds } from '@/lib/relationship-ids'
-import { resyncSearchDocuments, resyncToursIncluding } from '@/lib/search/sync'
+import { resyncSearchDocuments, resyncToursIncluding } from '@/features/search/lib/sync'
 import type { Subject } from '@/payload-types'
 import type {
   CollectionAfterChangeHook,
@@ -27,7 +34,7 @@ import type {
 /**
  * Refreshes the search rows that depend on this relation.
  *
- * `subject_ids` in the index (`src/lib/search/documents.ts`) is read backwards
+ * `subject_ids` in the index (`src/features/search/lib/documents.ts`) is read backwards
  * from `subjects.contents`, so linking or unlinking a content must rebuild that
  * content's row and the tours that stop at it — otherwise `?subject=` would keep
  * listing a content the subject no longer mentions.

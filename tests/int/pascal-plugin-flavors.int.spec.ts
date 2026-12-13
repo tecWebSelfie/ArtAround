@@ -1,6 +1,6 @@
 /**
  * The visitor's map loads Pascal's render-only built-in plugin and the map
- * editor the full one (src/lib/pascal/plugins.ts). Pascal's registry takes
+ * editor the full one (src/features/map-editor/lib/plugins.ts). Pascal's registry takes
  * each node kind once in production, so the two flavors must never both be
  * loaded in one page: the editor after the viewer starts the page over, the
  * viewer after the editor reuses the editor's superset.
@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const loadPlugin = vi.fn(async (_plugin: { id: string }) => {})
 vi.mock('@pascal-app/core', () => ({ loadPlugin }))
 vi.mock('@pascal-app/nodes/render', () => ({ renderPlugin: { id: 'render' } }))
-vi.mock('@/lib/pascal/museum-plugin', () => ({ museumPlugin: { id: 'museum' } }))
+vi.mock('@/features/map-editor/museum-plugin', () => ({ museumPlugin: { id: 'museum' } }))
 
 const builtinPlugin: Plugin = { id: 'builtin', apiVersion: 1 }
 const reload = vi.fn()
@@ -19,7 +19,7 @@ const reload = vi.fn()
 /** A fresh copy of the loader: its once-per-page state lives in the module. */
 async function freshLoader() {
   vi.resetModules()
-  return import('@/lib/pascal/plugins')
+  return import('@/features/map-editor/lib/plugins')
 }
 
 describe('museum plugin flavors', () => {

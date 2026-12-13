@@ -1,8 +1,8 @@
 import { Stack } from '@mantine/core'
 import { Suspense } from 'react'
-import { DiscoverSections } from './DiscoverSections'
-import NavigatorHomePage from './NavigatorPage'
-import { RailPlaceholder } from './RotatingRail'
+import { DiscoverSections } from '@/features/navigator/components/DiscoverSections'
+import NavigatorHomePage from '@/features/navigator/components/NavigatorPage'
+import { RailPlaceholder } from '@/features/navigator/components/RotatingRail'
 
 /**
  * The navigator home. The ways in (search, start blocks, group form) are the

@@ -2,10 +2,10 @@
 import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Museum } from '@/payload-types'
-import { ExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
-import { ServiceNode } from '@/lib/pascal/museum-plugin/ServiceNode'
-import type { NavigationScope } from '@/lib/tour-navigation'
-import { useNavigationCommands } from '@/app/[lng]/(frontend)/museum/[id]/navigation/navigation-commands'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
+import { ServiceNode } from '@/features/map-editor/museum-plugin/service-node'
+import type { NavigationScope } from '@/features/tour-navigation/lib/tour-navigation'
+import { useNavigationCommands } from '@/features/tour-navigation/lib/navigation-commands'
 
 /**
  * The navigation commands follow the navigation state: a command that would

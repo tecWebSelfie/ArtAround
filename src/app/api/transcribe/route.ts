@@ -1,5 +1,12 @@
+/**
+ * `POST /api/transcribe`: speech-to-text for form fields (the "Plan my visit"
+ * interests). Feature: Planned visit / Voice assistant, called by
+ * `features/plan-visit/lib/plan-visit-state.ts`. Rate limited, model from
+ * `features/ai/lib/ai-models.ts`.
+ */
+
 import { allowRequest } from '@/lib/rate-limit'
-import { transcriptionModel } from '@/lib/ai-models'
+import { transcriptionModel } from '@/features/ai/lib/ai-models'
 import { transcribe } from 'ai'
 import { NextResponse } from 'next/server'
 

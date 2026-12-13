@@ -5,7 +5,7 @@ import { call, Sandbox, type Account } from './helpers'
  * Nightly QA 2026-11-24 (area A2): `guardCuratorMapEdits` lets a curator change
  * parts of the museum scene that belong to the director.
  *
- * `curatorForbiddenChanges` (src/lib/pascal/map-permissions.ts) ignores every
+ * `curatorForbiddenChanges` (src/features/map-editor/lib/map-permissions.ts) ignores every
  * node whose id is a `museum-objects` item in the STORED map or in the
  * incoming one (`objectNodes`, then `continue`), judging it only by the stored
  * side's shape. Nothing checks that the incoming node is still an item. So a

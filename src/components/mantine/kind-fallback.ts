@@ -1,3 +1,9 @@
+/**
+ * Shared UI: placeholder surface and icon per document kind (tour, content,
+ * user, object) used when there is no picture: `DetailCover`, marketplace cards,
+ * the tour start page. One definition so a missing picture looks the same everywhere.
+ */
+
 import { ImageOff, UserRound } from 'lucide-react'
 import type { CSSProperties } from 'react'
 

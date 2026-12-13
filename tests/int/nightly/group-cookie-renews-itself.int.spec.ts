@@ -7,7 +7,7 @@ import { call, Sandbox } from './helpers'
  * The group cookie (`aa-group-tour`, 4 h) lets a guest read the room's PRIVATE
  * tour and its private contents. `POST /api/rooms` reads the tour "as the
  * viewer", and the viewer's tour read access includes the group cookie
- * (src/lib/visibility.ts), so an anonymous guest holding the cookie can open
+ * (src/features/permissions/lib/visibility.ts), so an anonymous guest holding the cookie can open
  * THEIR OWN room for the author's private tour, get a host key, join it and
  * receive a fresh 4 h cookie, again and again after the real host ended the
  * group, and invite anyone with the new code.

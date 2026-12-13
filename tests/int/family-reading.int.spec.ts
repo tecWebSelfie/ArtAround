@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { expansionPrompt } from '@/lib/expansion-prompt'
-import { variantWhere, previousStepsWhere } from '@/lib/expansion-variants'
-import { groupLocation, followHref } from '@/lib/group'
-import { readingAge, setReadingProfile, plannedChildrenAges } from '@/lib/reading-profile'
-import { withNavigationPosition } from '@/lib/tour-navigation'
+import { expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
+import {
+  variantWhere,
+  previousStepsWhere,
+} from '@/features/content-expansion/lib/expansion-variants'
+import { groupLocation, followHref } from '@/features/group-tours/lib/group'
+import {
+  readingAge,
+  setReadingProfile,
+  plannedChildrenAges,
+} from '@/features/plan-visit/lib/reading-profile'
+import { withNavigationPosition } from '@/features/tour-navigation/lib/tour-navigation'
 
 /** Family readers share an artwork while their exact age stays device-local. */
 describe('synchronized family reading', () => {

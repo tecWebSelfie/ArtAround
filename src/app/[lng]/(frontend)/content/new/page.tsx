@@ -1,11 +1,11 @@
-import { backToTourHref } from '@/lib/tour-picker'
+import { backToTourHref } from '@/features/tours/lib/tour-picker'
 import type { Route } from 'next'
-import { BackButton } from '@/components/navigation/BackButton'
-import { ContentForm } from '@/components/editing/forms/ContentForm'
-import { lockedMuseumId } from '@/lib/museum-mode'
-import { isPopulated } from '@/lib/isPopulated'
-import { getSession, requireUser } from '@/lib/session'
-import { safeTourReturnTo } from '@/lib/tour-picker'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { ContentForm } from '@/features/contents/components/ContentForm'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
+import { isPopulated } from '@/lib/is-populated'
+import { getSession, requireUser } from '@/features/auth/lib/session'
+import { safeTourReturnTo } from '@/features/tours/lib/tour-picker'
 import { Container } from '@mantine/core'
 import { extractID } from 'payload/shared'
 
@@ -15,7 +15,7 @@ import { extractID } from 'payload/shared'
  * the artist, movement or event (a subject page's "Write about it").
  *
  * From the tour editor (`?museum=<id>&returnTo=<editor>`, see
- * `src/lib/tour-picker.ts`) it is a new stop: the object is chosen among that
+ * `src/features/tours/lib/tour-picker.ts`) it is a new stop: the object is chosen among that
  * museum's exhibited ones, and saving returns to the editor with it added.
  */
 export default async function NewContentPage({

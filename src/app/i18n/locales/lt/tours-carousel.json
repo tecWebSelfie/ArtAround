@@ -4,6 +4,7 @@
   "{{count}} stops_many": "{{count}} stotelės",
   "{{count}} stops_other": "{{count}} stotelių",
   "{{current}} of {{total}}": "{{current}} iš {{total}}",
+  "No tours yet": "Ekskursijų dar nėra",
   "Open the tour {{title}}": "Atidaryti turą {{title}}",
   "Show next tour": "Rodyti kitą turą",
   "Show previous tour": "Rodyti ankstesnį turą",

@@ -8,13 +8,13 @@
  * The Payload hooks keep the index up to date on normal saves, and the
  * collection is created automatically on first use, so a normal `pnpm seed`
  * fills it. A full rebuild is only needed after a schema or projection change
- * (`src/lib/search/documents.ts`), after a database restore (which does not fire
+ * (`src/features/search/lib/documents.ts`), after a database restore (which does not fire
  * the hooks), or to repair rows missed while Typesense was unreachable
  * (docs/search.md).
  */
 import { getPayload } from 'payload'
 import config from '../payload.config'
-import { reindexSearchIndex } from '../lib/search/reindex'
+import { reindexSearchIndex } from '../features/search/lib/reindex'
 
 async function reindex() {
   const payload = await getPayload({ config })

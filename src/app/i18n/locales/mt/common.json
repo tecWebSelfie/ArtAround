@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Għall-istampar: il-kodiċi mniżżel jiftaħ l-app f’dan il-mużew.",
   "Full screen": "Skrin sħiħ",
   "Go to photo {{current}}": "Mur għar-ritratt {{current}}",
+  "Go to the navigator": "Mur fin-navigatur",
   "Hide thumbnails": "Aħbi l-minjaturi",
   "Import a config file": "Importa fajl ta' konfigurazzjoni",
   "Language: {{name}}": "Lingwa: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Il-mappa qed titgħabba…",
   "Loading page": "Il-paġna qed titgħabba",
   "Museum": "Mużew",
+  "Museum navigation for everybody, everywhere.": "Navigazzjoni fil-mużewijiet għal kulħadd, kullimkien.",
   "Museum: {{name}}": "Mużew: {{name}}",
   "navbar": {
     "Account": "Kont",
@@ -81,6 +83,7 @@
   "Open photos": "Iftaħ ir-ritratti",
   "or": "jew",
   "Page {{page}}": "Paġna {{page}}",
+  "Page not found": "Il-paġna ma nstabitx",
   "Photo": "Ritratt",
   "Photo {{current}} of {{total}}": "Ritratt {{current}} minn {{total}}",
   "Photos": "Ritratti",
@@ -103,11 +106,13 @@
   "Share link": "Aqsam il-link",
   "Show thumbnails": "Uri l-minjaturi",
   "Skip to main content": "Aqbeż għall-kontenut ewlieni",
+  "Slide {{current}} of {{total}}": "Slajd {{current}} minn {{total}}",
   "The 3D view is not available on this device.": "Il-veduta 3D mhix disponibbli fuq dan it-tagħmir.",
   "The link could not be shared. Copy it from the address bar.": "Il-link ma setax jinqasam. Ikkupjah mill-bar tal-indirizz.",
   "The map could not load. Reload the page to try again.": "Il-mappa ma setgħetx titgħabba. Erġa’ għabbi l-paġna biex terġa’ tipprova.",
   "This file is not a museum export.": "Dan il-fajl mhuwiex esportazzjoni ta’ mużew.",
   "This museum was not found here.": "Dan il-mużew ma nstabx hawn.",
+  "This page does not exist, or it was moved or removed.": "Din il-paġna ma teżistix, jew ġiet imċaqalqa jew imneħħija.",
   "Translating into your language…": "Qed jiġi tradott fil-lingwa tiegħek…",
   "Use the museum's app": "Uża l-app tal-mużew"
 }

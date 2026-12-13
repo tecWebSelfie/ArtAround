@@ -1,3 +1,9 @@
+/**
+ * Auth: typed browser wrapper over Payload's cookie-based auth REST endpoints (login,
+ * logout, me, sign-up) with a same-origin SDK. No credential touches `localStorage`.
+ * Used by `AuthProvider.tsx`.
+ */
+
 import type { Config, User } from '@/payload-types'
 import { PayloadSDK } from '@payloadcms/sdk'
 
@@ -59,7 +65,7 @@ async function readErrorMessage(res: Response, fallback: string): Promise<string
 }
 
 /** Errors from the auth client carry the server message for the UI to render. */
-export class AuthError extends Error {
+class AuthError extends Error {
   constructor(message: string) {
     super(message)
     this.name = 'AuthError'

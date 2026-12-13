@@ -1,7 +1,7 @@
 import type { StripeWebhookHandler } from '@payloadcms/plugin-stripe/types'
 import type Stripe from 'stripe'
 
-import { recordPurchaseFromSession } from '@/lib/purchases'
+import { recordPurchaseFromSession } from '@/features/checkout/lib/purchases'
 
 /**
  * `checkout.session.completed` → write the `purchases` receipt.

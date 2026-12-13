@@ -3,15 +3,15 @@ import { ItemNode, LevelNode } from '@pascal-app/core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
 import { createMuseumMap } from '@/mocks/museum.mock'
-import { ExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
-import { isPlacedEntrance, tourStartEntrance } from '@/lib/tour-entrance'
-import { collectMuseumMarkers } from '@/lib/pascal/museum-plugin/markers-in-map'
-import { museumRooms } from '@/lib/museum-rooms'
-import { routeStart } from '@/lib/route-start'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
+import { isPlacedEntrance, tourStartEntrance } from '@/features/tour-navigation/lib/tour-entrance'
+import { collectMuseumMarkers } from '@/features/map-editor/museum-plugin/markers-in-map'
+import { museumRooms } from '@/features/museums/lib/museum-rooms'
+import { routeStart } from '@/features/tour-navigation/lib/route-start'
 import { requireMongoDB } from '../helpers/mongodb'
 
 /**
- * The tour's start entrance (`tours.startEntrance`, src/lib/tour-entrance.ts):
+ * The tour's start entrance (`tours.startEntrance`, src/features/tour-navigation/lib/tour-entrance.ts):
  * the author's choice when it is a placed entrance of the museum map, else the
  * entrance nearest the first stop; the server refuses a choice that isn't
  * one; and navigation previews the route from it at the start of the tour.

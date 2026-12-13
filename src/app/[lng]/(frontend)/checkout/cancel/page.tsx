@@ -1,8 +1,14 @@
+import type { Metadata } from 'next'
 import { getT } from '@/i18n.server'
-import { getSession } from '@/lib/session'
-import { CheckoutOutcome } from '../CheckoutOutcome'
-import { checkoutItem } from '../outcome-item'
-import { checkoutReturn } from '../return-path'
+import { getSession } from '@/features/auth/lib/session'
+import { CheckoutOutcome } from '@/features/checkout/components/CheckoutOutcome'
+import { checkoutItem } from '@/features/checkout/lib/outcome-item'
+import { checkoutReturn } from '@/features/checkout/lib/return-path'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('checkout')
+  return { title: t('Checkout cancelled') }
+}
 
 /**
  * Landing page when the buyer backs out of Stripe Checkout. Nothing was

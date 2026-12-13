@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Printimiseks: allalaaditud kood avab rakenduse selles muuseumis.",
   "Full screen": "Täisekraan",
   "Go to photo {{current}}": "Mine fotole {{current}}",
+  "Go to the navigator": "Mine navigaatorisse",
   "Hide thumbnails": "Peida pisipildid",
   "Import a config file": "Impordi seadistusfail",
   "Language: {{name}}": "Keel: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Kaardi laadimine…",
   "Loading page": "Lehe laadimine",
   "Museum": "Muuseum",
+  "Museum navigation for everybody, everywhere.": "Muuseuminavigatsioon kõigile, kõikjal.",
   "Museum: {{name}}": "Muuseum: {{name}}",
   "navbar": {
     "Account": "Konto",
@@ -81,6 +83,7 @@
   "Open photos": "Ava fotod",
   "or": "või",
   "Page {{page}}": "Leht {{page}}",
+  "Page not found": "Lehte ei leitud",
   "Photo": "Foto",
   "Photo {{current}} of {{total}}": "Foto {{current}}/{{total}}",
   "Photos": "Fotod",
@@ -103,11 +106,13 @@
   "Share link": "Jaga linki",
   "Show thumbnails": "Näita pisipilte",
   "Skip to main content": "Liigu põhisisu juurde",
+  "Slide {{current}} of {{total}}": "Slaid {{current}}/{{total}}",
   "The 3D view is not available on this device.": "3D-vaade pole selles seadmes saadaval.",
   "The link could not be shared. Copy it from the address bar.": "Linki ei õnnestunud jagada. Kopeeri see aadressiribalt.",
   "The map could not load. Reload the page to try again.": "Kaarti ei õnnestunud laadida. Proovi uuesti, laadides lehe uuesti.",
   "This file is not a museum export.": "See fail ei ole muuseumi eksport.",
   "This museum was not found here.": "Seda muuseumi siit ei leitud.",
+  "This page does not exist, or it was moved or removed.": "Seda lehte pole olemas või see on teisaldatud või eemaldatud.",
   "Translating into your language…": "Tõlgin sinu keelde…",
   "Use the museum's app": "Kasuta muuseumi rakendust"
 }

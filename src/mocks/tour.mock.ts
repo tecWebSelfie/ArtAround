@@ -1,3 +1,8 @@
+/**
+ * Storybook/test fixtures: typed `Tour` documents (full, minimal, no contents,
+ * no thumbnail). Used by stories only.
+ */
+
 import { mockContentsList } from '@/mocks/content.mock'
 import type { Tour, ToursThumbnail } from '@/payload-types'
 
