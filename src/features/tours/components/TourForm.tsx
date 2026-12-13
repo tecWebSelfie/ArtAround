@@ -200,7 +200,7 @@ export function TourForm({
           form={form}
           candidates={candidates}
           byId={byId}
-          museumId={museum.id}
+          museum={{ id: museum.id, name: museum.name }}
           entrances={museum.entrances}
           returnTo={editorUrl}
         />
