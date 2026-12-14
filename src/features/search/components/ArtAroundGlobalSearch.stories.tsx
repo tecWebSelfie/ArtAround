@@ -69,6 +69,15 @@ export const Default: Story = {
   args: {
     items,
   },
+  // The name lists what the search really finds: it promised "people",
+  // which the home search never returns (tours, contents, works, museums).
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('combobox', {
+        name: 'Search tours, contents, objects, museums and cities',
+      }),
+    ).toBeVisible()
+  },
 }
 
 /** Opens the list the way a visitor does, by focusing the field. */
