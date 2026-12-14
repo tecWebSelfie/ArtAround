@@ -23,6 +23,24 @@ function planCentre(object: Object3D): [number, number] {
   return [centre.x, centre.z]
 }
 
+/**
+ * The candidate `distance` says is closest, or null when there is none. When
+ * no route reaches any of them (every distance Infinity), the first: the
+ * button still leads somewhere and the route shows as unavailable.
+ */
+export function nearestPoint(candidates: Vec3[], distance: (candidate: Vec3) => number) {
+  let best: Vec3 | null = candidates[0] ?? null
+  let bestDistance = Number.POSITIVE_INFINITY
+  for (const candidate of candidates) {
+    const current = distance(candidate)
+    if (current < bestDistance) {
+      best = candidate
+      bestDistance = current
+    }
+  }
+  return best
+}
+
 /** The live scene object of the work with this Payload object ID, if mounted. */
 function workObject(id: string) {
   const node = Object.values(useScene.getState().nodes).find((node) => museumObjectId(node) === id)
@@ -66,20 +84,14 @@ export function resolveMuseumRoute(
     return object ? objectNavigationPoint(navMesh, object) : null
   }
   /** Closest of the given markers, measured from the visitor's position. */
-  const nearest = (ids: readonly string[], from: Vec3 | null) => {
-    let best: Vec3 | null = null
-    let bestDistance = Number.POSITIVE_INFINITY
-    for (const id of ids) {
-      const candidate = markerPoint(id)
-      if (!candidate) continue
-      const current = distance(from, candidate)
-      if (current < bestDistance) {
-        best = candidate
-        bestDistance = current
-      }
-    }
-    return best
-  }
+  const nearest = (ids: readonly string[], from: Vec3 | null) =>
+    nearestPoint(
+      ids.flatMap((id): Vec3[] => {
+        const candidate = markerPoint(id)
+        return candidate ? [candidate] : []
+      }),
+      (candidate) => distance(from, candidate),
+    )
 
   const placedServices = markers.services.filter((node) => node.placed)
   const placedExits = markers.exitEntrances.filter((node) => node.placed)

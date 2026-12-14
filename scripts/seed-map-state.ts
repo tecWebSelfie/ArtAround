@@ -67,15 +67,30 @@ function canonical(value: unknown): string {
 const nodesOf = (map: MapLike) => map?.nodes ?? null
 
 /**
- * Hash of the map's structure: every node but the works (`type: 'item'`),
+ * Hash of the map's structure: every node but the works (`type: 'item'`, also
+ * left out of their parents' `children`),
  * whose asset URLs are rewritten per deploy and whose item ids the old seed
  * generated at random. Null without a map.
  */
 export function structureHash(map: MapLike): string | null {
   const nodes = nodesOf(map)
   if (!nodes) return null
+  const isItem = (id: unknown) =>
+    (nodes[id as string] as { type?: string } | undefined)?.type === 'item'
+  // Works out, and out of their parents' `children` too: those list the item
+  // ids, random in an old seed's map and absent from a layout built bare.
   const structure = Object.fromEntries(
-    Object.entries(nodes).filter(([, node]) => (node as { type?: string } | null)?.type !== 'item'),
+    Object.entries(nodes)
+      .filter(([id]) => !isItem(id))
+      .map(([id, node]) => {
+        const children = (node as { children?: unknown } | null)?.children
+        return [
+          id,
+          Array.isArray(children)
+            ? { ...(node as object), children: children.filter((child) => !isItem(child)) }
+            : node,
+        ]
+      }),
   )
   return hash(canonical(structure))
 }
@@ -212,4 +227,40 @@ export async function saveSeedMapState(
       overrideAccess: true,
     })
   }
+}
+
+/**
+ * What a boot writes over a stored museum: the map (`replace`d by the
+ * builder's, else the stored one only `completed` with the works it lacks),
+ * the map its navmeshes are generated from (none: keep the stored ones), and
+ * whether the seed's marker is saved for it.
+ */
+export function storedMapWrite<M>({
+  existing,
+  replace,
+  fresh,
+  completed,
+  navMeshesMissing,
+  rewrite,
+}: {
+  /** The stored map, null when it does not parse. */
+  existing: M | null
+  replace: boolean
+  fresh: () => M
+  completed: () => M | undefined
+  navMeshesMissing: boolean
+  rewrite: boolean
+}) {
+  const map = replace ? fresh() : completed()
+  // Only a map the seed wrote whole is its own: marked, so a later version
+  // may replace it, and given the seed's navmeshes. A staff map that merely
+  // got a missing work keeps the navmeshes the editor saved for it, and stays
+  // unmarked (a marker would make the staff's work replaceable).
+  const whole = replace || existing == null
+  const navMap = whole
+    ? map
+    : navMeshesMissing && (map || rewrite)
+      ? (map ?? existing ?? undefined)
+      : undefined
+  return { map, navMap, mark: whole && map !== undefined }
 }

@@ -20,10 +20,16 @@ const PIN_Z_RANGE: [number, number] = [29, 27]
 /** Metres above an entrance's floor where its pin stands (about a door's height). */
 const PIN_HEIGHT = 2
 
-/** The ordinal of the Pascal level a node stands on (its `level`, 0 the ground floor). */
-function floorOrdinal(nodes: Readonly<Record<string, unknown>>, id: string) {
+/**
+ * The Pascal level a node stands on: its ordinal (`level`, 0 the ground
+ * floor) and the name the map gives it, if any.
+ */
+function floorOf(nodes: Readonly<Record<string, unknown>>, id: string) {
   const levelId = levelOf(nodes, id)
-  return (levelId ? (nodes[levelId] as { level?: number } | undefined)?.level : undefined) ?? 0
+  const level = levelId
+    ? (nodes[levelId] as { level?: number; name?: string } | undefined)
+    : undefined
+  return { ordinal: level?.level ?? 0, name: level?.name || null }
 }
 
 /**
@@ -41,16 +47,22 @@ export function entranceFloors(
   entrances: NamedEntrance[],
   guessedId?: string | null,
 ) {
-  const floored = entrances.map((entrance) => ({
-    ...entrance,
-    floor: floorOrdinal(nodes, entrance.id),
-  }))
+  const floored = entrances.map((entrance) => {
+    const { ordinal, name } = floorOf(nodes, entrance.id)
+    return { ...entrance, floor: ordinal, floorName: name }
+  })
   const pinnedFloor =
     floored.find((entrance) => entrance.id === guessedId)?.floor ??
     Math.min(...floored.map((entrance) => entrance.floor))
   const others: OtherFloorEntrance[] = floored
     .filter((entrance) => entrance.floor !== pinnedFloor)
-    .map(({ id, name, floor }) => ({ id, name, floor, above: floor > pinnedFloor }))
+    .map(({ id, name, floor, floorName }) => ({
+      id,
+      name,
+      floor,
+      floorName,
+      above: floor > pinnedFloor,
+    }))
   return { pinned: floored.filter((entrance) => entrance.floor === pinnedFloor), others }
 }
 
@@ -145,7 +157,11 @@ export function EntrancePins({
   })
 }
 
-type Pin = NamedEntrance & { floor: number; position: readonly [number, number, number] }
+type Pin = NamedEntrance & {
+  floor: number
+  floorName: string | null
+  position: readonly [number, number, number]
+}
 
 /** An entrance on another floor than the pinned one, for `FloorEntrances`. */
 export type OtherFloorEntrance = {
@@ -153,6 +169,8 @@ export type OtherFloorEntrance = {
   name: string
   /** Its Pascal level: 0 the ground floor, negative below it. */
   floor: number
+  /** The map's name for that floor, if it gives one. */
+  floorName: string | null
   /** Above the pinned floor (else below). */
   above: boolean
 }

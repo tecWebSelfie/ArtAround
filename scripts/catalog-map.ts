@@ -11,6 +11,7 @@ import {
 } from '@pascal-app/core'
 import { collectMuseumMarkers } from '../src/features/map-editor/museum-plugin/markers-in-map'
 import { museumRooms } from '../src/features/museums/lib/museum-rooms'
+import { levelOf } from '../src/features/map/lib/levels'
 import {
   placeableObjectAsset,
   withoutObjectNodes,
@@ -32,14 +33,29 @@ export function exhibitionRooms(nodes: Record<string, unknown>) {
   const { rooms } = museumRooms(nodes)
   const services = collectMuseumMarkers(nodes).services.flatMap((marker) =>
     marker.placed && marker.position
-      ? [[marker.position[0], marker.position[2]] as PolygonPoint2D]
+      ? [
+          {
+            point: [marker.position[0], marker.position[2]] as PolygonPoint2D,
+            levelId: levelOf(nodes, marker.id),
+          },
+        ]
       : [],
   )
+  // A marker makes a service room of its own floor only: on a stacked plan
+  // the gallery above the café shares its outline.
   const exhibition = rooms.filter(
-    (room) => !services.some((point) => pointInPolygon2D(point, room.polygon)),
+    (room) =>
+      !services.some(
+        ({ point, levelId }) =>
+          sameFloor(levelId, room.levelId) && pointInPolygon2D(point, room.polygon),
+      ),
   )
   return exhibition.length ? exhibition : rooms
 }
+
+/** Same floor, or no floor known on one side (a single-floor or older map). */
+const sameFloor = (a: string | null | undefined, b: string | null | undefined) =>
+  !a || !b || a === b
 
 const centroid = (polygon: PolygonPoint2D[]): PolygonPoint2D => [
   polygon.reduce((sum, [x]) => sum + x, 0) / polygon.length,
@@ -58,19 +74,25 @@ const WORK_SPACING = 1.5
  */
 export function placeObjects(map: ParsedBuildJson, objects: Work[]) {
   const nodes = map.nodes as Record<string, unknown>
-  const level = Object.values(nodes).find((node) => LevelNode.safeParse(node).success) as
+  const firstLevel = Object.values(nodes).find((node) => LevelNode.safeParse(node).success) as
     SceneLevel | undefined
   const rooms = exhibitionRooms(nodes)
-  if (!level || !rooms.length) return map
+  if (!firstLevel || !rooms.length) return map
   const placed = museumRooms(nodes).objects
   const counts = rooms.map(
-    (room) => placed.filter(({ point }) => pointInPolygon2D(point, room.polygon)).length,
+    (room) =>
+      placed.filter(
+        ({ point, levelId }) =>
+          sameFloor(levelId, room.levelId) && pointInPolygon2D(point, room.polygon),
+      ).length,
   )
   for (const object of objects) {
     const index = counts.indexOf(Math.min(...counts))
     const room = rooms[index]!
     const slot = counts[index]!
     counts[index] = slot + 1
+    // The work stands on its room's floor (room points are level-local).
+    const level = ((room.levelId && nodes[room.levelId]) as SceneLevel | undefined) ?? firstLevel
     const [cx, cz] = centroid(room.polygon)
     const xs = room.polygon.map(([x]) => x)
     const zs = room.polygon.map(([, z]) => z)
@@ -107,9 +129,10 @@ export function worksSeededInServiceRooms(map: ParsedBuildJson, workIds: Set<str
   const exhibition = new Set(exhibitionRooms(nodes).map((room) => room.id))
   const service = museumRooms(nodes).rooms.filter((room) => !exhibition.has(room.id))
   return museumRooms(nodes)
-    .objects.filter(({ objectId, point }) => {
+    .objects.filter(({ objectId, point, levelId }) => {
       if (!workIds.has(objectId)) return false
       return service.some((room) => {
+        if (!sameFloor(levelId, room.levelId)) return false
         const [cx, cz] = centroid(room.polygon)
         return Math.abs(point[0] - cx) < 0.01 && Math.abs(point[1] - cz) < 0.01
       })

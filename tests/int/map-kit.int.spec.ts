@@ -114,3 +114,21 @@ describe('the seed map kit', { timeout: 120_000 }, () => {
     for (const { position } of landings) expect(near(path!, position)).toBe(true)
   })
 })
+
+describe('lift landings of an older map', () => {
+  it('follow the building when the lift hangs under a level', () => {
+    const map = twoFloorMuseum().map()
+    // Older saves attach elevators to a level (Pascal's `getBuildingLevels`):
+    // the landings must still move with the building that level is in.
+    const moved = structuredClone(map)
+    const nodes = moved.nodes as Record<string, Record<string, unknown>>
+    const lift = Object.values(nodes).find((node) => node.type === 'elevator')!
+    const building = Object.values(nodes).find((node) => node.type === 'building')!
+    const level = Object.values(nodes).find((node) => node.type === 'level')!
+    lift.parentId = level.id
+    building.position = [10, 0, 0]
+    const [before] = liftLandings(map.nodes) as [ReturnType<typeof liftLandings>[number]]
+    const [after] = liftLandings(moved.nodes) as [ReturnType<typeof liftLandings>[number]]
+    expect(after.landings[0]!.position[0]).toBeCloseTo(before.landings[0]!.position[0] + 10)
+  })
+})

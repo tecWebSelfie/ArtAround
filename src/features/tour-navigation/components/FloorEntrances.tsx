@@ -26,7 +26,7 @@ export function FloorEntrances({
     <Stack gap="xs" align="flex-end" className="pointer-events-auto">
       {entrances.map((entrance) => {
         const Arrow = entrance.above ? ArrowUp : ArrowDown
-        const floor = floorLabel({ ordinal: entrance.floor })
+        const floor = floorLabel({ name: entrance.floorName, ordinal: entrance.floor })
         return (
           <Button
             key={entrance.id}

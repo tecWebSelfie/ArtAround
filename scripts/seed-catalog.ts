@@ -56,6 +56,7 @@ import {
 } from './seed-catalog-shared'
 import {
   mapMayBeReplaced,
+  storedMapWrite,
   mapState,
   readSeedMapState,
   saveSeedMapState,
@@ -350,14 +351,20 @@ async function seedMuseum(
       },
     })
   if (replace) console.log(`Museum "${museum.name}": its map is still the seed's, replacing it`)
-  const map = replace ? freshMap() : mapToWrite(found.map, works, freshMap)
-  if (rewrite || map) {
+  const { map, navMap, mark } = storedMapWrite({
+    existing: existingMap ?? null,
+    replace: Boolean(replace),
+    fresh: freshMap,
+    completed: () => mapToWrite(found.map, works, freshMap),
+    navMeshesMissing: !found.navMesh || !found.navMeshWheelchair,
+    rewrite,
+  })
+  if (rewrite || map || navMap) {
     // Through the Local API: its `syncMuseumObjects` hook derives
     // `museums.objects` from the map, which a raw write would leave stale.
-    // Navmeshes are generated only when a map is written (or the first run
-    // fills old ones), never on every boot: each costs seconds and memory.
-    const navMap =
-      map ?? (rewrite && (!found.navMesh || !found.navMeshWheelchair) ? existingMap : undefined)
+    // Navmeshes are generated only for a map the seed writes whole (or to
+    // fill missing ones), never on every boot: each costs seconds and memory,
+    // and a staff map keeps the ones the editor saved (`storedMapWrite`).
     await payload.update({
       collection: 'museums',
       id: found.id,
@@ -370,7 +377,7 @@ async function seedMuseum(
         ...(navMap ? navMeshesOf(museum, navMap) : {}),
       } as never,
     })
-    if (map) await saveSeedMapState(payload, museum.key, mapState(map))
+    if (mark && map) await saveSeedMapState(payload, museum.key, mapState(map))
     console.log(`Museum "${museum.name}" updated`)
   }
   return String(found.id)

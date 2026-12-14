@@ -334,7 +334,7 @@ export async function seedDemoMapIfIntact(payload: Payload): Promise<boolean> {
     id: museum.id,
     depth: 0,
     overrideAccess: true,
-    data: { map, navMesh, navMeshWheelchair } as never,
+    data: demoMapUpdate({ map, navMesh, navMeshWheelchair }) as never,
   })
   await saveSeedMapState(payload, MAP_KEY, mapState(map))
   // Lengths follow the new map; the tours' texts stay as the staff has them.
@@ -465,6 +465,33 @@ async function seedTour(ctx: TourContext, tour: (typeof TOURS)[number]) {
   return { id: String(doc.id), title: tour.title, url, metres: walking.metres }
 }
 
+/**
+ * The demo museum's accessibility: it follows the map (galleries upstairs and
+ * toilets downstairs, by lift), so it is written wherever the map is.
+ */
+const DEMO_ACCESSIBILITY = {
+  isAccessible: true,
+  stepFreeEntrance: true,
+  elevator: true,
+  accessibleBathrooms: true,
+  tactilePaths: false,
+  audioGuides: true,
+  signLanguage: false,
+  serviceAnimals: true,
+  notes:
+    'The main entrance has four steps; the step-free entrance is at Via Belle Arti 48, on the west side. The galleries are on the first floor, reached by stair or lift; the accessible toilets are in the basement, by lift. Wheelchairs are available at the ticket office.',
+}
+
+/** What replacing the demo's intact map writes (`seedDemoMapIfIntact`). */
+export function demoMapUpdate(built: {
+  map: ParsedBuildJson
+  navMesh: NavMesh
+  navMeshWheelchair: NavMesh
+}) {
+  const { map, navMesh, navMeshWheelchair } = built
+  return { map, navMesh, navMeshWheelchair, accessibility: DEMO_ACCESSIBILITY }
+}
+
 /** The demo museum record: description, accessibility, location, map and navmeshes. */
 function seedMuseumRecord(
   payload: Payload,
@@ -480,18 +507,7 @@ function seedMuseumRecord(
     categories: categoryIds(MUSEUM.categories),
     email: MUSEUM.email,
     phone: MUSEUM.phone,
-    accessibility: {
-      isAccessible: true,
-      stepFreeEntrance: true,
-      elevator: true,
-      accessibleBathrooms: true,
-      tactilePaths: false,
-      audioGuides: true,
-      signLanguage: false,
-      serviceAnimals: true,
-      notes:
-        'The main entrance has four steps; the step-free entrance is at Via Belle Arti 48, on the west side. The galleries are on the first floor, reached by stair or lift; the accessible toilets are in the basement, by lift. Wheelchairs are available at the ticket office.',
-    },
+    accessibility: DEMO_ACCESSIBILITY,
     location: {
       address: MUSEUM.address,
       city: MUSEUM.city,

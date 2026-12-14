@@ -8,6 +8,7 @@ import {
   mapState,
   readSeedMapState,
   saveSeedMapState,
+  storedMapWrite,
   workPlacements,
 } from '../../scripts/seed-map-state'
 import { requireMongoDB } from '../helpers/mongodb'
@@ -91,13 +92,75 @@ describe('the protected seed state', () => {
       if (node.type !== 'item') continue
       ;(node.asset as Record<string, unknown>).src = 'https://deploy/model.glb'
       delete legacy.nodes[node.id as keyof MutableMap['nodes']]
+      const oldId = node.id
       node.id = `item_random_${next++}`
       legacy.nodes[node.id as keyof MutableMap['nodes']] = node as never
+      // Its floor lists it under the random id too.
+      const level = nodesOf(legacy)[node.parentId as string]!
+      level.children = (level.children as string[]).map((id) => (id === oldId ? node.id : id))
     }
     expect(mapIsLegacySeed(legacy, { map, placements: workPlacements(map) })).toBe(true)
     const moved = item(legacy, 'object-1')
     moved.position = [4, 0, 3]
     expect(mapIsLegacySeed(legacy, { map, placements: workPlacements(map) })).toBe(false)
+  })
+
+  it('recognises an old seed map against a layout built without the works', () => {
+    // The demo's legacy layout is the bare fixture: its floor lists no items.
+    const bare = structuredClone(map)
+    for (const node of Object.values(nodesOf(bare))) {
+      if (node.type === 'item') delete bare.nodes[node.id as keyof MutableMap['nodes']]
+      else if (Array.isArray(node.children))
+        node.children = (node.children as string[]).filter((id) => !id.startsWith('item_'))
+    }
+    expect(mapIsLegacySeed(map, { map: bare, placements: workPlacements(map) })).toBe(true)
+  })
+})
+
+describe('what a boot writes over a stored museum', () => {
+  const stored = { name: 'stored' }
+  const builder = { name: 'builder' }
+  const completedStored = { name: 'stored plus a new work' }
+  type Map = { name: string }
+  const write = (options: Partial<Parameters<typeof storedMapWrite<Map>>[0]>) =>
+    storedMapWrite<Map>({
+      existing: stored,
+      replace: false,
+      fresh: () => builder,
+      completed: () => undefined,
+      navMeshesMissing: false,
+      rewrite: false,
+      ...options,
+    })
+
+  it('replaces an intact seed map whole: map, navmeshes and marker', () => {
+    expect(write({ replace: true })).toEqual({ map: builder, navMap: builder, mark: true })
+  })
+
+  it('writes the builder map, with its marker, over one that does not parse', () => {
+    expect(write({ existing: null, completed: () => builder })).toEqual({
+      map: builder,
+      navMap: builder,
+      mark: true,
+    })
+  })
+
+  it("adds a missing work to staff's map without claiming it or redoing its navmeshes", () => {
+    // Marking it would let the next map version overwrite the staff's work,
+    // and the editor's navmeshes are more faithful than the seed's.
+    expect(write({ completed: () => completedStored })).toEqual({
+      map: completedStored,
+      navMap: undefined,
+      mark: false,
+    })
+  })
+
+  it("fills staff's map's missing navmeshes from the map it writes", () => {
+    expect(write({ completed: () => completedStored, navMeshesMissing: true }).navMap).toBe(
+      completedStored,
+    )
+    expect(write({ navMeshesMissing: true, rewrite: true }).navMap).toBe(stored)
+    expect(write({ navMeshesMissing: true }).navMap).toBeUndefined()
   })
 })
 

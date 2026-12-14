@@ -59,9 +59,17 @@ const END_RADIUS = 0.5
 type Nodes = Readonly<Record<string, unknown>>
 type FloorStop = { levelId: string; position: Vec3 }
 
-/** A building-local [x, z] in world space (levels stack in y only). */
-function inBuilding(nodes: Nodes, buildingId: string | null | undefined, x: number, z: number) {
-  const building = buildingId ? (nodes[buildingId] as BuildingNode | undefined) : undefined
+/**
+ * A building-local [x, z] in world space (levels stack in y only). `parentId`
+ * is the building or, in older saves, a level of it (Pascal's
+ * `getBuildingLevels`): walked up to the building either way.
+ */
+function inBuilding(nodes: Nodes, parentId: string | null | undefined, x: number, z: number) {
+  let building = parentId ? (nodes[parentId] as BuildingNode | undefined) : undefined
+  while (building && building.type !== 'building')
+    building = building.parentId
+      ? (nodes[building.parentId] as BuildingNode | undefined)
+      : undefined
   const [bx, , bz] = building?.position ?? [0, 0, 0]
   const [wx, wz] = rotateXZ(x, z, building?.rotation?.[1] ?? 0)
   return [bx + wx, bz + wz] as const
