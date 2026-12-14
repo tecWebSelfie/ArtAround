@@ -2,6 +2,7 @@
   "{{count}} stops_one": "{{count}} stop",
   "{{count}} stops_other": "{{count}} stops",
   "{{current}} of {{total}}": "{{current}} van {{total}}",
+  "No tours yet": "Nog geen tours",
   "Open the tour {{title}}": "Tour {{title}} openen",
   "Show next tour": "Volgende tour tonen",
   "Show previous tour": "Vorige tour tonen",

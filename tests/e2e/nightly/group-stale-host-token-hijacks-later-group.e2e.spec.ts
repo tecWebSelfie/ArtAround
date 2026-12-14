@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 /**
  * Nightly QA 2026-12-04, group tours (C4): host variant of N54. The token of
  * `POST /api/rooms/token` is valid 6 h and only names the room by its CODE
- * (`groupToken`, src/lib/group-room.ts), not by the room instance. A group
+ * (`groupToken`, src/features/group-tours/lib/group-room.ts), not by the room instance. A group
  * with a chosen name ("Fenice rossa") can be opened again as soon as the
  * first one ended (same code). The HOST token (identity `host`) of the ended
  * group still joins the new group, so its holder is the new group's host in

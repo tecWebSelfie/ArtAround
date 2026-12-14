@@ -1,3 +1,9 @@
+/**
+ * Uploads plugin: places every upload collection under `UPLOADS_DIR` (needed in
+ * production, docs/standalone-deploy.md) and hardens them (inert headers, resized-name
+ * collision hook). Registered last in `payload.config.ts` so it covers plugin collections too.
+ */
+
 import { imageUpload, keepResizedNamesFree } from '@/fields/imageUpload'
 import { inertResponseHeaders } from '@/fields/inertUpload'
 import path from 'node:path'

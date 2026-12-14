@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type { WorkflowHandler, TaskHandler } from 'payload'
-import type { ModelGenerationOperation } from '@/lib/pascal/mint/client/types.gen'
+import type { ModelGenerationOperation } from '@/features/object-models/mint/client/types.gen'
 import {
   interactiveObjectModelWorkflow,
   finalizeObjectModelWorkflow,
@@ -11,13 +11,13 @@ import {
   MINT_OUT_OF_CREDITS,
   MINT_PROMPT_PREAMBLE,
   modelGenerationCommand,
-} from '@/lib/model-generation'
+} from '@/features/object-models/lib/model-generation'
 import {
   objectAsset,
   placeableObjectAsset,
   upgradeDefaultModelNode,
   usesDefaultModel,
-} from '@/lib/pascal/object-assets'
+} from '@/features/object-models/lib/object-assets'
 import { createObject } from '@/mocks/object.mock'
 
 const mint = vi.hoisted(() => ({
@@ -29,8 +29,8 @@ const mint = vi.hoisted(() => ({
   estimatePricing: vi.fn(),
   generateModel: vi.fn(),
 }))
-vi.mock('@/lib/mint/mint-server-client', () => ({ mintServerClient: {} }))
-vi.mock('@/lib/pascal/mint/client', () => mint)
+vi.mock('@/features/object-models/mint/mint-server-client', () => ({ mintServerClient: {} }))
+vi.mock('@/features/object-models/mint/client', () => mint)
 const operation = (status: ModelGenerationOperation['status']): ModelGenerationOperation => ({
   object: 'operation',
   id: 'mint-operation',

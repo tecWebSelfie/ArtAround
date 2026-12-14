@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Do druku: pobrany kod otwiera aplikację w tym muzeum.",
   "Full screen": "Pełny ekran",
   "Go to photo {{current}}": "Przejdź do zdjęcia {{current}}",
+  "Go to the navigator": "Przejdź do nawigatora",
   "Hide thumbnails": "Ukryj miniatury",
   "Import a config file": "Importuj plik konfiguracyjny",
   "Language: {{name}}": "Język: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Ładowanie mapy…",
   "Loading page": "Ładowanie strony",
   "Museum": "Muzeum",
+  "Museum navigation for everybody, everywhere.": "Nawigacja po muzeach dla wszystkich i wszędzie.",
   "Museum: {{name}}": "Muzeum: {{name}}",
   "navbar": {
     "Account": "Konto",
@@ -81,6 +83,7 @@
   "Open photos": "Otwórz zdjęcia",
   "or": "lub",
   "Page {{page}}": "Strona {{page}}",
+  "Page not found": "Nie znaleziono strony",
   "Photo": "Zdjęcie",
   "Photo {{current}} of {{total}}": "Zdjęcie {{current}} z {{total}}",
   "Photos": "Zdjęcia",
@@ -103,11 +106,13 @@
   "Share link": "Udostępnij link",
   "Show thumbnails": "Pokaż miniatury",
   "Skip to main content": "Przejdź do treści głównej",
+  "Slide {{current}} of {{total}}": "Slajd {{current}} z {{total}}",
   "The 3D view is not available on this device.": "Widok 3D nie jest dostępny na tym urządzeniu.",
   "The link could not be shared. Copy it from the address bar.": "Nie udało się udostępnić linku. Skopiuj go z paska adresu.",
   "The map could not load. Reload the page to try again.": "Nie udało się wczytać mapy. Odśwież stronę, aby spróbować ponownie.",
   "This file is not a museum export.": "Ten plik nie jest eksportem muzeum.",
   "This museum was not found here.": "Nie znaleziono tu tego muzeum.",
+  "This page does not exist, or it was moved or removed.": "Ta strona nie istnieje albo została przeniesiona lub usunięta.",
   "Translating into your language…": "Tłumaczenie na Twój język…",
   "Use the museum's app": "Użyj aplikacji muzeum"
 }

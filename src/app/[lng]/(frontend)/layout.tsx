@@ -3,27 +3,32 @@ import type { Metadata } from 'next'
 import { APP_NAME } from '@/lib/app-name'
 import './globals.css'
 
-import { museumTheme } from '@/lib/museum-theme'
+import { museumTheme } from '@/features/museums/lib/museum-theme'
 import { AppShell } from '@mantine/core'
-import { AppMantineProvider } from '@/components/mantine/AppMantineProvider'
+import { AppMantineProvider } from '@/features/shell/components/AppMantineProvider'
 
-import { AuthProvider } from '@/components/auth/AuthProvider'
+import { AuthProvider } from '@/features/auth/components/AuthProvider'
 import MswProvider from '@/mocks/MswProvider'
 import { ModalsProvider } from '@mantine/modals'
 import { Notifications } from '@mantine/notifications'
 
-import { GroupProvider } from '@/components/group/GroupProvider'
-import { SiteHeader } from '@/components/navigation/SiteHeader'
-import { NavigationProgressBar } from '@/components/navigation/NavigationProgressBar'
-import { getSiteChrome } from '@/lib/site-chrome'
+import { GroupProvider } from '@/features/group-tours/components/GroupProvider'
+import { SiteHeader } from '@/features/shell/components/SiteHeader'
+import { NavigationProgressBar } from '@/features/shell/components/NavigationProgressBar'
+import { getSiteChrome } from '@/features/shell/lib/site-chrome'
 import i18nConfig from '@/../i18n.config'
 import { getT } from '@/i18n.server'
 
 // Every page names itself in the browser tab ("Bologna Polyptych ·
 // Artaround"); pages without a title of their own show the app's name.
-export const metadata: Metadata = {
-  title: { template: `%s · ${APP_NAME}`, default: APP_NAME },
-  description: 'Museum navigation for everybody, everywhere.',
+// The description is in the page's language: it was English on every
+// `<html lang>`, so search results showed it untranslated.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return {
+    title: { template: `%s · ${APP_NAME}`, default: APP_NAME },
+    description: t('Museum navigation for everybody, everywhere.'),
+  }
 }
 
 // NOTE: this is a nested layout — the document (`<html>`/`<head>`/`<body>`,

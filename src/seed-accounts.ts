@@ -1,3 +1,8 @@
+/**
+ * Seed: the accounts the course specification requires (two authors, two visitors,
+ * password `12345678`). Shared by `src/seed.ts` and `scripts/seed-demo-museum.ts`.
+ */
+
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
 /**

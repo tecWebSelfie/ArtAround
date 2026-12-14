@@ -1,10 +1,11 @@
-import { backToTourHref } from '@/lib/tour-picker'
+import { backToTourHref } from '@/features/tours/lib/tour-picker'
 import type { Route } from 'next'
-import { BackButton } from '@/components/navigation/BackButton'
-import { ContentForm } from '@/components/editing/forms/ContentForm'
-import { lockedMuseumId } from '@/lib/museum-mode'
-import { getSession, requireUser } from '@/lib/session'
-import { safeTourReturnTo } from '@/lib/tour-picker'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { ContentForm } from '@/features/contents/components/ContentForm'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
+import { isPopulated } from '@/lib/is-populated'
+import { getSession, requireUser } from '@/features/auth/lib/session'
+import { safeTourReturnTo } from '@/features/tours/lib/tour-picker'
 import { Container } from '@mantine/core'
 import { extractID } from 'payload/shared'
 
@@ -14,7 +15,7 @@ import { extractID } from 'payload/shared'
  * the artist, movement or event (a subject page's "Write about it").
  *
  * From the tour editor (`?museum=<id>&returnTo=<editor>`, see
- * `src/lib/tour-picker.ts`) it is a new stop: the object is chosen among that
+ * `src/features/tours/lib/tour-picker.ts`) it is a new stop: the object is chosen among that
  * museum's exhibited ones, and saving returns to the editor with it added.
  */
 export default async function NewContentPage({
@@ -42,7 +43,7 @@ export default async function NewContentPage({
       returnTo: tourFlow ? returnTo : null,
     }).filter((entry): entry is [string, string] => Boolean(entry[1])),
   )
-  await requireUser(lng, `/${lng}/content/new${ownQuery.size ? `?${ownQuery}` : ''}`)
+  const user = await requireUser(lng, `/${lng}/content/new${ownQuery.size ? `?${ownQuery}` : ''}`)
 
   const { payload } = await getSession()
   // The object picker offers one museum's objects: the one the link names
@@ -75,11 +76,17 @@ export default async function NewContentPage({
   else if (subject) backHref = `/${lng}/subject/${subject.id}`
 
   return (
-    <Container size="md" py="md">
+    // A form reads best at a form's measure: the surveyor's md container left
+    // every field half-empty on a wide screen (DESIGN.md → Layout).
+    <Container size="sm" py="md">
       <BackButton href={backHref as Route} />
       <ContentForm
         // Cancel leaves for the same parent as the BackButton above.
         cancelHref={backHref as Route}
+        author={{
+          name: user.name?.fullName ?? user.email,
+          avatarUrl: isPopulated(user.avatar) ? user.avatar.url : null,
+        }}
         initialObject={object ? { id: object.id, name: object.name } : null}
         initialSubject={subject ? { id: subject.id, name: subject.name } : null}
         museum={

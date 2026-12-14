@@ -114,7 +114,7 @@ deliberately ordered to bail out of prerendering before any connection:
   they are `dynamic = 'force-dynamic'`: no prerendering happens at all, and a
   build without a database never connects for them (a route left SSG with no
   prerendered pages would fail its first request on `headers()`, see below);
-- `getSession` (`src/lib/session.ts`) reads the request headers _before_
+- `getSession` (`src/features/auth/lib/session.ts`) reads the request headers _before_
   opening the database connection: during the build's shell prerendering that
   bails the page out to dynamic rendering first.
 - the remaining database touches sit behind `searchParams` reads (which bail

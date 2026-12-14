@@ -1,3 +1,9 @@
+/**
+ * Deploy: MongoDB index changes Payload's adapter won't make (dropping obsolete
+ * indexes). Runs on every start from `onInit` in `payload.config.ts`, so the deployed
+ * database follows the config without a shell.
+ */
+
 import { must } from '@/lib/must'
 import type { Payload } from 'payload'
 

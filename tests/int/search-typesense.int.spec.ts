@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { SearchDocument } from '@/lib/search/types'
+import type { SearchDocument } from '@/features/search/lib/types'
 
 /**
  * The search against a real Typesense node: the compose `typesense` of
@@ -19,9 +19,10 @@ process.env.TYPESENSE_COLLECTION = collection
 // developer's environment turns on.
 delete process.env.TYPESENSE_SEMANTIC
 
-const { isTypesenseConfigured, typesense } = await import('@/lib/search/client')
-const { ensureSearchCollection, dropSearchCollection } = await import('@/lib/search/schema')
-const { searchItems } = await import('@/lib/search/query')
+const { isTypesenseConfigured, typesense } = await import('@/features/search/lib/client')
+const { ensureSearchCollection, dropSearchCollection } =
+  await import('@/features/search/lib/schema')
+const { searchItems } = await import('@/features/search/lib/query')
 
 const documents: SearchDocument[] = [
   {

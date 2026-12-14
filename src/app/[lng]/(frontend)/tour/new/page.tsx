@@ -1,16 +1,21 @@
 import type { Route } from 'next'
-import { BackButton } from '@/components/navigation/BackButton'
-import { TourForm } from '@/components/editing/forms/TourForm'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { TourForm } from '@/features/tours/components/TourForm'
 import { getT } from '@/i18n.server'
-import { coverImage } from '@/lib/cover-image'
-import { lockedMuseumId } from '@/lib/museum-mode'
-import { asViewer, getSession, requireUser } from '@/lib/session'
-import { tourCopyPath, tourEditPath, VISIT_COPY_PARAM } from '@/lib/tour-routes'
-import { Alert, Container } from '@mantine/core'
+import { coverImage } from '@/features/contents/lib/cover-image'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
+import { asViewer, getSession, requireUser } from '@/features/auth/lib/session'
+import {
+  tourCopyPath,
+  tourEditPath,
+  VISIT_COPY_PARAM,
+} from '@/features/tour-navigation/lib/tour-routes'
+import { Container, Stack, Title } from '@mantine/core'
 import { redirect } from 'next/navigation'
 import { extractID } from 'payload/shared'
-import { copiedDirections } from '@/lib/tour-copy'
-import { existingVisitCopy, getNewTourEditorData } from '../tour-editing'
+import { copiedDirections } from '@/features/tours/lib/tour-copy'
+import { existingVisitCopy, getNewTourEditorData } from '@/features/tours/lib/tour-editing'
+import { NewTourMuseumPicker } from './NewTourMuseumPicker'
 
 /**
  * Create a tour (any signed-in user). Entry points:
@@ -49,12 +54,19 @@ export default async function NewTourPage({ params, searchParams }: PageProps<'/
   const museumId = source ? extractID(source.museum) : (museumParam ?? (await lockedMuseumId()))
 
   if (!museumId) {
+    // No museum in the URL and none locked (global mode, e.g. the profile's
+    // "Create a tour"): the page itself asks which museum the tour runs in,
+    // instead of sending the author away to find an "Add tour" button.
     const { t } = await getT('editing')
     return (
       <Container size="md" py="md">
-        <Alert color="blue">
-          {t('Open a museum and choose “Add tour” to build a tour for it.')}
-        </Alert>
+        <BackButton withLanguage href={`/${lng}/navigator` as Route} />
+        <Stack gap="md">
+          {/* The same heading the form below carries: this is still the
+              new-tour page, one question in. */}
+          <Title order={2}>{t('New tour')}</Title>
+          <NewTourMuseumPicker />
+        </Stack>
       </Container>
     )
   }

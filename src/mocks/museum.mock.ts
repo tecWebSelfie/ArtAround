@@ -1,3 +1,9 @@
+/**
+ * Storybook/test fixtures: typed `Museum` documents and small Pascal map builders
+ * (`createMuseumMap`). Footgun: `src/seed.ts` imports `mockMuseumFull` from here, so
+ * this file (and the object and map mocks it uses) ships in the standalone seed bundle.
+ */
+
 import { mockObjectsList } from '@/mocks/object.mock'
 import type { Museum, MuseumThumbnail } from '@/payload-types'
 import { BuildingNode, LevelNode, SiteNode, WallNode, type ParsedBuildJson } from '@pascal-app/core'

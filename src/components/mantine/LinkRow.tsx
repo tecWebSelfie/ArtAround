@@ -1,12 +1,19 @@
+/**
+ * Shared UI (server components): the rows linking a tour, content or museum
+ * on object, content and museum-page modals (`ObjectDetailsModal`,
+ * `ContentDetails`, `object-related.ts`), so related documents look the same
+ * everywhere.
+ */
+
 import { getT } from '@/i18n.server'
-import { filterPopulated, isPopulated } from '@/lib/isPopulated'
+import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { pictureFocus, pictureSrc, type Picture } from '@/lib/picture'
 import type { Content, ContentImage, Tour } from '@/payload-types'
 import { Group, Image, Stack, Text, ThemeIcon } from '@mantine/core'
 import { BookOpen, ChevronRight, Route as RouteIcon } from 'lucide-react'
 import type { Route } from 'next'
 import type { ReactNode } from 'react'
-import { ProgressLink } from '@/components/navigation/ProgressLink'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { DifficultyBadge } from './DifficultyBadge'
 import { DurationBadge } from './DurationBadge'
 

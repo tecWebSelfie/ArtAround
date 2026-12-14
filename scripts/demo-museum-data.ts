@@ -839,7 +839,7 @@ banner painted during the plague of 1630 and the portrait of his mother.</p>`,
  * specification): an all-round visit, one for connoisseurs, one on the
  * seventeenth century and one for families. Each gives several items to some
  * works (consecutive stops on the same object), and each carries its logistic
- * directions (`logistics`, per-stop `directions`: `src/lib/tour-logistics.ts`).
+ * directions (`logistics`, per-stop `directions`: `src/features/tour-navigation/lib/tour-logistics.ts`).
  */
 const LOGISTICS = `The main entrance is at Via delle Belle Arti 56, up four steps; wheelchair visitors use the step-free entrance at Via Belle Arti 48, on the west side. Tickets are sold at the desk in the entrance hall (full €10, reduced €2 for 18–25, free under 18), where the cloakroom takes bags and umbrellas for free. The accessible toilets are in the basement, reached by the lift beside the stair. The first-floor galleries are step-free.`
 // Directions shared by several tours: the same walk, worded once.

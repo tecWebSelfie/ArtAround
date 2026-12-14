@@ -92,3 +92,4 @@ storybook-static
 
 # playwright-cli / playwright trace scratch (extracted traces, sessions)
 /.playwright-cli/
+projectStructure.cache.json

@@ -1,3 +1,8 @@
+/**
+ * Storybook/test fixtures: typed `Object` documents (with and without media, contents,
+ * models). Also reached by the seed through `museum.mock.ts`.
+ */
+
 import type { Object, ObjectsThumbnail } from '@/payload-types'
 
 const TIMESTAMP = '2026-01-15T10:00:00.000Z'

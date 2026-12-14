@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { addRequests, parseRequests, requestsInUrl, stopOfLocation } from '@/lib/group-requests'
+import {
+  addRequests,
+  parseRequests,
+  requestsInUrl,
+  stopOfLocation,
+} from '@/features/group-tours/lib/group-requests'
 
 /**
  * "Who asked what" (requirement 9 of `docs/plan/requisiti-18-33.md`): what a

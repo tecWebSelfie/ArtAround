@@ -1,11 +1,22 @@
+/**
+ * `GET /api/qr-sheet`: printable QR codes (PDF/SVG/PNG) of a tour, object, content
+ * or museum, for that museum's staff only. Feature: QR, linked by `ShareButton`
+ * and the museum/my-museums pages. Printed URLs are built only here.
+ */
+
 import i18nConfig from '@/../i18n.config'
 import { getT } from '@/i18n.server'
 import { asId } from '@/access/museumRoles'
-import { normalizeLocale } from '@/lib/localized'
-import { OBJECT_ID } from '@/lib/museum-cookie'
-import { itemMuseums, printedCodeUrl, staffMuseumId } from '@/lib/qr-museum'
-import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/lib/qr-sheet'
-import { getSession } from '@/lib/session'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { OBJECT_ID } from '@/features/museums/lib/museum-cookie'
+import {
+  itemMuseums,
+  printedCodeOrigin,
+  printedCodeUrl,
+  staffMuseumId,
+} from '@/features/qr/lib/qr-museum'
+import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/features/qr/lib/qr-sheet'
+import { getSession } from '@/features/auth/lib/session'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { NextResponse, type NextRequest } from 'next/server'
 import QRCode from 'qrcode'
@@ -59,7 +70,9 @@ export async function GET(request: NextRequest) {
   const { t } = await getT('common', { lng })
   const { payload, user } = await session
   const viewer = { user, overrideAccess: false } as const
-  const origin = request.nextUrl.origin
+  // The public origin, not the proxy-facing one a phone cannot open
+  // (`printedCodeOrigin`): the QR encodes it and must open from anywhere.
+  const origin = printedCodeOrigin(request.nextUrl.origin)
   const hint = t('Scan with your phone camera to open it in ArtAround.')
   const forbidden = () => NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 

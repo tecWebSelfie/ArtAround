@@ -3,8 +3,10 @@
   "Back to the content": "Torna al contenuto",
   "Back to the navigator": "Torna al navigatore",
   "Back to the tour": "Torna al tour",
+  "Check the status": "Controlla lo stato",
   "Checkout cancelled": "Pagamento annullato",
-  "No payment was taken. You can unlock it whenever you like.": "Non è stato addebitato nulla. Puoi sbloccarlo quando vuoi.",
+  "Content": "Contenuto",
+  "No payment was taken.": "Non è stato addebitato nulla.",
   "Payment not confirmed yet": "Pagamento non ancora confermato",
   "Payment received": "Pagamento ricevuto",
   "Payment reference": "Riferimento del pagamento",
@@ -14,5 +16,7 @@
   "Stripe has not confirmed this payment to us yet. It unlocks on your account as soon as it does; there is nothing else to do.": "Stripe non ci ha ancora confermato questo pagamento. Si sblocca sul tuo account appena lo fa: non devi fare altro.",
   "The paid contents of “{{title}}” are now unlocked on your account.": "I contenuti a pagamento di “{{title}}” sono ora sbloccati sul tuo account.",
   "The paid contents of this tour are now unlocked on your account.": "I contenuti a pagamento di questo tour sono ora sbloccati sul tuo account.",
+  "Tour": "Tour",
+  "You can unlock it whenever you like.": "Puoi sbloccarlo quando vuoi.",
   "Your purchase is now unlocked on your account.": "Il tuo acquisto è ora sbloccato sul tuo account."
 }

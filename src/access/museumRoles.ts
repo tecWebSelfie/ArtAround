@@ -1,3 +1,11 @@
+/**
+ * Per-museum role primitives (director / curator / verified) that every
+ * collection `access` block builds on: `isSuperAdmin`, `anyMuseumStaff`,
+ * `museumScoped`, `canManage`, the `asId` helper. Roles come from
+ * `user-museum-memberships`, not the RBAC plugin. Feature: Permissions,
+ * docs/permissions-and-editing.md.
+ */
+
 import {
   MUSEUM_FUNCTION_CURATOR,
   MUSEUM_FUNCTION_DIRECTOR,

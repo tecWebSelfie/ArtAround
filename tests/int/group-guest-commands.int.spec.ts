@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { guestCommands } from '@/lib/group'
+import { guestCommands } from '@/features/group-tours/lib/group'
 
 /**
  * What a student can do during a synchronized tour (course brief, Navigator

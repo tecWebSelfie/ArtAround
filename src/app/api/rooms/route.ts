@@ -1,12 +1,18 @@
+/**
+ * `POST /api/rooms`: opens a LiveKit group room for a tour and returns its code
+ * and host key. Feature: Group tours (docs/group-tours.md), called by
+ * `StartGroupButton`.
+ */
+
 import config from '@/payload.config'
-import { GroupName, GroupRoomName } from '@/lib/group'
-import { createGroupRoom, GroupNameTaken } from '@/lib/group-room'
-import { asViewer } from '@/lib/session'
-import { hasNoStopsToVisit } from '@/lib/tour-stops'
+import { GroupName, GroupRoomName } from '@/features/group-tours/lib/group'
+import { createGroupRoom, GroupNameTaken } from '@/features/group-tours/lib/group-room'
+import { asViewer } from '@/features/auth/lib/session'
+import { hasNoStopsToVisit } from '@/features/tour-navigation/lib/tour-stops'
 import { allowRequest } from '@/lib/rate-limit'
-import { getTourStartAccess } from '@/lib/tour-start-access'
-import { withVisitableStops } from '@/lib/tour-summary'
-import { IGNORE_GROUP_COOKIE } from '@/lib/visibility'
+import { getTourStartAccess } from '@/features/tour-navigation/lib/tour-start-access'
+import { withVisitableStops } from '@/features/tours/lib/tour-summary'
+import { IGNORE_GROUP_COOKIE } from '@/features/permissions/lib/visibility'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import { z } from 'zod'

@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Pentru tipărire: codul descărcat deschide aplicația în acest muzeu.",
   "Full screen": "Ecran complet",
   "Go to photo {{current}}": "Mergi la fotografia {{current}}",
+  "Go to the navigator": "Mergi la navigator",
   "Hide thumbnails": "Ascunde miniaturile",
   "Import a config file": "Importă un fișier de configurare",
   "Language: {{name}}": "Limbă: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Se încarcă harta…",
   "Loading page": "Se încarcă pagina",
   "Museum": "Muzeu",
+  "Museum navigation for everybody, everywhere.": "Navigare în muzee pentru toată lumea, oriunde.",
   "Museum: {{name}}": "Muzeu: {{name}}",
   "navbar": {
     "Account": "Cont",
@@ -81,6 +83,7 @@
   "Open photos": "Deschide fotografiile",
   "or": "sau",
   "Page {{page}}": "Pagina {{page}}",
+  "Page not found": "Pagina nu a fost găsită",
   "Photo": "Fotografie",
   "Photo {{current}} of {{total}}": "Fotografia {{current}} din {{total}}",
   "Photos": "Fotografii",
@@ -103,11 +106,13 @@
   "Share link": "Distribuie linkul",
   "Show thumbnails": "Afișează miniaturile",
   "Skip to main content": "Salt la conținutul principal",
+  "Slide {{current}} of {{total}}": "Diapozitivul {{current}} din {{total}}",
   "The 3D view is not available on this device.": "Vizualizarea 3D nu este disponibilă pe acest dispozitiv.",
   "The link could not be shared. Copy it from the address bar.": "Linkul nu a putut fi distribuit. Copiază-l din bara de adrese.",
   "The map could not load. Reload the page to try again.": "Harta nu s-a putut încărca. Reîncărcați pagina pentru a încerca din nou.",
   "This file is not a museum export.": "Acest fișier nu este un export de muzeu.",
   "This museum was not found here.": "Acest muzeu nu a fost găsit aici.",
+  "This page does not exist, or it was moved or removed.": "Această pagină nu există sau a fost mutată ori eliminată.",
   "Translating into your language…": "Se traduce în limba ta…",
   "Use the museum's app": "Folosește aplicația muzeului"
 }

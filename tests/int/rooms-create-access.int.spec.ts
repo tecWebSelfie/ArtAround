@@ -8,13 +8,13 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/payload.config', () => ({ default: {} }))
-vi.mock('@/lib/session', () => ({
+vi.mock('@/features/auth/lib/session', () => ({
   asViewer: async () => ({ user: { id: 'visitor' }, overrideAccess: false }),
 }))
-vi.mock('@/lib/tour-start-access', () => ({
+vi.mock('@/features/tour-navigation/lib/tour-start-access', () => ({
   getTourStartAccess: async () => ({ lockedPrice: 450, canStart: api.canStart }),
 }))
-vi.mock('@/lib/group-room', () => ({
+vi.mock('@/features/group-tours/lib/group-room', () => ({
   createGroupRoom: (...args: unknown[]) => api.createGroupRoom(...args),
   GroupNameTaken: class extends Error {},
 }))

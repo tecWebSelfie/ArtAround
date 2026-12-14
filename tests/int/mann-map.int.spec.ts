@@ -6,10 +6,10 @@ import {
   type Vec3,
 } from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { LIFT_FLAG } from '@/lib/pascal/floor-connections'
-import { levelElevations } from '@/lib/pascal/levels'
-import { museumNavigationPath } from '@/lib/pascal/navigation'
-import { ExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
+import { LIFT_FLAG } from '@/features/tour-navigation/lib/floor-connections'
+import { levelElevations } from '@/features/map/lib/levels'
+import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
 import { generateMapNavMeshes, placeWorkItems } from '../../scripts/map-kit'
 import { createMannMap } from '../../scripts/museum-maps/mann'
 

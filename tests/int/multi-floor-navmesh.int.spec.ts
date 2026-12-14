@@ -10,22 +10,25 @@ import {
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
-import { levelAtHeight, levelOf } from '@/lib/pascal/levels'
+import { levelAtHeight, levelOf } from '@/features/map/lib/levels'
 import {
   addFloorConnections,
   LIFT_FLAG,
   liftLandings,
   STAIR_FLAG,
   stairEnds,
-} from '@/lib/pascal/floor-connections'
-import { mapNavigationMeshes } from '@/lib/pascal/map-nav-geometry'
-import { museumNavigationPath, museumRouteLength } from '@/lib/pascal/navigation'
-import { museumNavMeshOptions, wheelchairNavMeshOptions } from '@/lib/pascal/navmesh-options'
+} from '@/features/tour-navigation/lib/floor-connections'
+import { mapNavigationMeshes } from '@/features/tour-navigation/lib/map-nav-geometry'
+import { museumNavigationPath, museumRouteLength } from '@/features/tour-navigation/lib/navigation'
+import {
+  museumNavMeshOptions,
+  wheelchairNavMeshOptions,
+} from '@/features/tour-navigation/lib/navmesh-options'
 import { createTwoFloorMuseumMap, TWO_FLOOR } from '@/mocks/two-floor-museum.mock'
-import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
-import { museumRooms, roomAt } from '@/lib/museum-rooms'
-import { buildDirections } from '@/lib/tour-directions'
-import { followRoute, nextRide, startRoute } from '@/lib/live-route'
+import { generateMuseumNavMeshesFromSceneRegistry } from '@/features/map/lib/utils'
+import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { buildDirections } from '@/features/tour-navigation/lib/tour-directions'
+import { followRoute, nextRide, startRoute } from '@/features/tour-navigation/lib/live-route'
 import { Group, Mesh, PlaneGeometry, type Object3D } from 'three'
 import { requireMongoDB } from '../helpers/mongodb'
 import { navScene, type NavEntry } from './nav-scene'

@@ -3,6 +3,7 @@
   "{{count}} stops_one": "{{count}} pietura",
   "{{count}} stops_other": "{{count}} pieturas",
   "{{current}} of {{total}}": "{{current}} no {{total}}",
+  "No tours yet": "Vēl nav ekskursiju",
   "Open the tour {{title}}": "Atvērt tūri {{title}}",
   "Show next tour": "Rādīt nākamo tūri",
   "Show previous tour": "Rādīt iepriekšējo tūri",

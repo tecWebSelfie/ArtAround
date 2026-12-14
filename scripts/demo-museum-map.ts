@@ -1,5 +1,5 @@
 import type { Vec3 } from 'navcat'
-import { levelElevations } from '../src/lib/pascal/levels'
+import { levelElevations } from '../src/features/map/lib/levels'
 import type { DemoLevel } from './demo-museum-data'
 import { createPinacotecaMap } from './museum-maps/pinacoteca'
 

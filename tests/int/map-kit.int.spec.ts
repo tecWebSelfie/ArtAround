@@ -6,9 +6,14 @@ import {
   type Vec3,
 } from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { levelOf } from '@/lib/pascal/levels'
-import { LIFT_FLAG, liftLandings, STAIR_FLAG, stairEnds } from '@/lib/pascal/floor-connections'
-import { museumNavigationPath } from '@/lib/pascal/navigation'
+import { levelOf } from '@/features/map/lib/levels'
+import {
+  LIFT_FLAG,
+  liftLandings,
+  STAIR_FLAG,
+  stairEnds,
+} from '@/features/tour-navigation/lib/floor-connections'
+import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
 import { generateMapNavMeshes, museumMapKit } from '../../scripts/map-kit'
 
 /**

@@ -1,3 +1,9 @@
+/**
+ * QR: `parseAppUrl` accepts only same-origin app paths from a scanned QR code, so
+ * scanning never becomes an open redirect. Browser-only (reads `window.location`);
+ * used by `Scanner.tsx` and `QrScanPage.tsx`.
+ */
+
 import i18nConfig from '@/../i18n.config'
 
 /**

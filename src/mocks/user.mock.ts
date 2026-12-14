@@ -1,3 +1,8 @@
+/**
+ * Storybook/test fixtures: typed `User`, `Role` and museum membership documents for
+ * the profile, permissions and editing stories.
+ */
+
 import type { Museum, Role, User, UserMuseumMembership } from '@/payload-types'
 import type { MuseumRole } from '@/fields/MuseumFunction'
 

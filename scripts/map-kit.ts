@@ -19,13 +19,19 @@ import {
 } from '@pascal-app/core'
 import { generateSoloNavMesh } from 'navcat/blocks'
 import { getPositionsAndIndices } from 'navcat/three'
-import { ExitEntranceNode } from '../src/lib/pascal/museum-plugin/ExitEntranceNode'
-import { ServiceNode, type ServiceType } from '../src/lib/pascal/museum-plugin/ServiceNode'
-import { addFloorConnections } from '../src/lib/pascal/floor-connections'
-import { levelElevations } from '../src/lib/pascal/levels'
-import { mapNavigationMeshes } from '../src/lib/pascal/map-nav-geometry'
-import { museumNavMeshOptions, wheelchairNavMeshOptions } from '../src/lib/pascal/navmesh-options'
-import { placeableObjectAsset } from '../src/lib/pascal/object-assets'
+import { ExitEntranceNode } from '../src/features/map-editor/museum-plugin/exit-entrance-node'
+import {
+  ServiceNode,
+  type ServiceType,
+} from '../src/features/map-editor/museum-plugin/service-node'
+import { addFloorConnections } from '../src/features/tour-navigation/lib/floor-connections'
+import { levelElevations } from '../src/features/map/lib/levels'
+import { mapNavigationMeshes } from '../src/features/tour-navigation/lib/map-nav-geometry'
+import {
+  museumNavMeshOptions,
+  wheelchairNavMeshOptions,
+} from '../src/features/tour-navigation/lib/navmesh-options'
+import { placeableObjectAsset } from '../src/features/object-models/lib/object-assets'
 
 /**
  * Kit for the seed's museum maps (`reports/Guida Fase 2 builder mappe.md`):

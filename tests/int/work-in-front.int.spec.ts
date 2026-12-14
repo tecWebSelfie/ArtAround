@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { workInFront } from '@/lib/work-in-front'
+import { workInFront } from '@/features/tour-navigation/lib/work-in-front'
 
 /**
  * Advanced localization (course brief, Navigator 18-33): "the app uses the
@@ -9,7 +9,7 @@ import { workInFront } from '@/lib/work-in-front'
  *
  * The seam is the decision rule `workInFront(position, heading, works)`:
  * a point on the north-up museum plan (north is −z, east is +x, as in
- * `src/lib/gps.ts`), the compass heading in degrees (0 = north, 90 = east;
+ * `src/features/tour-navigation/lib/gps.ts`), the compass heading in degrees (0 = north, 90 = east;
  * null when the device has no compass), and the placed works. It answers
  * `sure` with one work, `choose` with the candidates to show, or `none`.
  */

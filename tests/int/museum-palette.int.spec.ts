@@ -8,12 +8,12 @@ import {
   nearestAllowed,
   reservedHue,
   similarHue,
-} from '@/lib/museum-palette'
-import { PRIMARY_SHADE } from '@/lib/museum-color'
+} from '@/features/museums/lib/museum-palette'
+import { PRIMARY_SHADE } from '@/features/museums/lib/museum-color'
 import { DEFAULT_THEME } from '@mantine/core'
 import { DEFAULT_PRIMARY, lightVariantText } from '@/theme'
 
-// The per-museum theme (src/lib/museum-palette.ts): whatever color a director
+// The per-museum theme (src/features/museums/lib/museum-palette.ts): whatever color a director
 // types, the derived scale has to keep the contrast Mantine's primary roles
 // rely on (shade 6: filled button with white label, link, outline, focus ring;
 // shade 9: text of the light variant on shades 1 and 2).

@@ -1,8 +1,8 @@
 import type { NavMesh, Vec3 } from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { levelElevations } from '@/lib/pascal/levels'
-import { museumNavigationPath } from '@/lib/pascal/navigation'
-import { ExitEntranceNode } from '@/lib/pascal/museum-plugin/ExitEntranceNode'
+import { levelElevations } from '@/features/map/lib/levels'
+import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
 import { generateMapNavMeshes, placeWorkItems } from '../../scripts/map-kit'
 import { createBorgheseMap } from '../../scripts/museum-maps/borghese'
 

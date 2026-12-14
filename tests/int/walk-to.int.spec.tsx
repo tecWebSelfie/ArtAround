@@ -8,7 +8,7 @@ import {
   AVATAR_TELEPORT_METRES,
   AVATAR_WALK_SPEED,
   useWalkTo,
-} from '@/components/pascal/use-walk-to'
+} from '@/features/tour-navigation/hooks/use-walk-to'
 
 /**
  * The visitor's avatar walking on the museum map (`useWalkTo`, used by

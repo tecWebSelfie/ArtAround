@@ -1,3 +1,9 @@
+/**
+ * `createSessionStore`: a typed `sessionStorage` value as an external store (hydration
+ * safe, in-memory fallback). Used for state that survives a reload in the tab: quiz
+ * progress, Plan my visit answers, tour navigation, rails. Client-only.
+ */
+
 import { useSyncExternalStore } from 'react'
 
 /**

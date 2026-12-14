@@ -6,7 +6,7 @@ import { BASE } from './helpers'
  *
  * `/[lng]/search/contents?pick=tour&museum=<id>&returnTo=/en/tour/new` (the
  * tour editor's "Browse contents") calls `getTourEditorData(museum)`
- * (src/app/[lng]/(frontend)/tour/tour-editing.ts), whose
+ * (src/features/tours/lib/tour-editing.ts), whose
  * `payload.findByID('museums')` throws Payload's `NotFound` for an unknown or
  * malformed id. Next does not treat it as `notFound()`, so the page answers
  * 500 (error boundary, server error log), for anonymous visitors too. Same

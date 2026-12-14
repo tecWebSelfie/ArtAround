@@ -3,7 +3,7 @@ import { defineConfig } from '@hey-api/openapi-ts'
 export default defineConfig({
   input: 'https://api.mint.gg/openapi.json',
   output: {
-    path: 'src/lib/pascal/mint/client',
+    path: 'src/features/object-models/mint/client',
     postProcess: ['prettier'],
     source: true,
   },

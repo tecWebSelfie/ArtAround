@@ -1,15 +1,21 @@
+/**
+ * Payload collection `quizQuestions`: multiple-choice questions of a tour's quiz.
+ * Questions carry their answer, so reads are limited to the writer; quiz pages send a
+ * reduced payload instead. Feature: Tour quiz (docs/tour-quiz.md).
+ */
+
 import { DifficultyField } from '@/fields/DifficultyField'
 import { editorial } from '@/fields/editorial'
-import { detachDeletedQuestionFromTours } from '@/lib/quiz-ownership'
+import { detachDeletedQuestionFromTours } from '@/features/quiz/lib/quiz-ownership'
 import { asId, authenticated, isSuperAdmin } from '@/access/museumRoles'
 import type { Access, CollectionConfig, FieldAccess } from 'payload'
 
-export const QUIZ_QUESTIONS_COLLECTION_SLUG = 'quizQuestions'
+const QUIZ_QUESTIONS_COLLECTION_SLUG = 'quizQuestions'
 
 /**
  * Multiple-choice questions shown by a tour's end-of-tour quiz (`Tours.quiz`).
  *
- * Ownership is implicit (see `src/lib/quiz-ownership.ts`):
+ * Ownership is implicit (see `src/features/quiz/lib/quiz-ownership.ts`):
  * - `relatedTo` set   → a question about those contents, reusable by every tour
  *   that includes one of them;
  * - `relatedTo` empty → a tour-specific question, owned by the one tour whose

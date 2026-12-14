@@ -1,12 +1,12 @@
-import { BackButton } from '@/components/navigation/BackButton'
-import { MembersManager, type StaffMember } from '@/components/editing/MembersManager'
+import { BackButton } from '@/features/shell/components/BackButton'
+import { MembersManager, type StaffMember } from '@/features/editing/components/MembersManager'
 import {
   MUSEUM_FUNCTION_CURATOR,
   MUSEUM_FUNCTION_DIRECTOR,
   MUSEUM_FUNCTION_VERIFIED,
   type MuseumRole,
 } from '@/fields/MuseumFunction'
-import { getSession, requireUser } from '@/lib/session'
+import { getSession, requireUser } from '@/features/auth/lib/session'
 import { Container } from '@mantine/core'
 import type { Route } from 'next'
 import { redirect } from 'next/navigation'

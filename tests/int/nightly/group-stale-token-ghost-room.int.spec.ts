@@ -17,7 +17,7 @@ import { call, Sandbox } from './helpers'
  * `GET /api/rooms/{code}` says 404, until the ghost empties (minutes).
  *
  * Fixed (2026-12-10, maintainer's choice): each group has its own LiveKit
- * room, `<code>-<random>` (`src/lib/group-room.ts`). The old token can still
+ * room, `<code>-<random>` (`src/features/group-tours/lib/group-room.ts`). The old token can still
  * revive its own room, but without metadata it holds no group and no name.
  */
 const sandbox = new Sandbox()

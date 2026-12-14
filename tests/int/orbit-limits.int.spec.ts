@@ -3,7 +3,7 @@
 import { CameraControlsImpl as CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { keepCameraAboveFloor } from '@/lib/pascal/orbit-limits'
+import { keepCameraAboveFloor } from '@/features/map/lib/orbit-limits'
 
 /**
  * Regression: during a visit the visitor could orbit (or pan) the museum map's

@@ -33,9 +33,11 @@ const viewer = vi.hoisted(() => ({ id: null as string | null }))
 const payloadRef = vi.hoisted(() => ({ current: null as unknown }))
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/rate-limit', () => ({ allowRequest: () => true }))
-vi.mock('@/lib/museum-mode', () => ({ lockedMuseumId: async () => null }))
-vi.mock('@/lib/expansion-sources', () => ({ externalSources: async () => [] }))
-vi.mock('@/lib/session', () => ({
+vi.mock('@/features/museums/lib/museum-mode', () => ({ lockedMuseumId: async () => null }))
+vi.mock('@/features/content-expansion/lib/expansion-sources', () => ({
+  externalSources: async () => [],
+}))
+vi.mock('@/features/auth/lib/session', () => ({
   asViewer: async () => {
     if (!viewer.id) return { user: null, overrideAccess: false as const }
     const payload = payloadRef.current as Payload
@@ -50,8 +52,8 @@ vi.mock('@/lib/session', () => ({
 }))
 // A model that answers with the whole prompt it was given: the saved text then
 // shows exactly which material reached the model.
-vi.mock('@/lib/ai-models', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/ai-models')>()),
+vi.mock('@/features/ai/lib/ai-models', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/ai/lib/ai-models')>()),
   textModel: async () =>
     new MockLanguageModelV4({
       provider: 'mock',

@@ -2,6 +2,7 @@
   "{{count}} stops_one": "{{count}} stop",
   "{{count}} stops_other": "{{count}} stop",
   "{{current}} of {{total}}": "{{current}} af {{total}}",
+  "No tours yet": "Ingen ture endnu",
   "Open the tour {{title}}": "Åbn turen {{title}}",
   "Show next tour": "Vis næste tur",
   "Show previous tour": "Vis forrige tur",

@@ -9,7 +9,7 @@ import { requireTourFixture } from '../../helpers/tour-fixture'
  * hence the same host key / `aa-guest-id` and the same LiveKit identity).
  * LiveKit keeps the newest connection and disconnects the older one with
  * DUPLICATE_IDENTITY. `GroupConnection` only reacts to ROOM_DELETED on
- * `RoomEvent.Disconnected` (src/components/group/GroupConnection.tsx, the
+ * `RoomEvent.Disconnected` (src/features/group-tours/components/GroupConnection.tsx, the
  * `onDisconnected` listener) and its connect effect ran once, so the first
  * tab is never reconnected and never told: its group panel says "Connecting
  * to the group" forever, while "Start the tour" and every other host control

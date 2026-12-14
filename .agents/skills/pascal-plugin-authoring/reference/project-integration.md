@@ -2,24 +2,24 @@
 
 ## How This Repo Uses Pascal
 
-| Layer | Location | Role |
-| ----- | -------- | ---- |
-| Storage | `src/collections/Museums.ts:121` | `map: json` — the Pascal scene JSON per museum |
-| Validation | `TourNavigation.tsx:43` | `validateBuildJson()` on read |
-| Rendering | `src/components/pascal/MapViewer.tsx` | loads plugin, `setScene`, mounts `<Viewer>` |
-| Fixtures | `src/mocks/museum-map.mock.ts`, `museum.mock.ts` | typed `ParsedBuildJson` / node fixtures |
+| Layer      | Location                                         | Role                                           |
+| ---------- | ------------------------------------------------ | ---------------------------------------------- |
+| Storage    | `src/collections/Museums.ts:121`                 | `map: json` — the Pascal scene JSON per museum |
+| Validation | `TourNavigation.tsx:43`                          | `validateBuildJson()` on read                  |
+| Rendering  | `src/features/map/components/MapViewer.tsx`      | loads plugin, `setScene`, mounts `<Viewer>`    |
+| Fixtures   | `src/mocks/museum-map.mock.ts`, `museum.mock.ts` | typed `ParsedBuildJson` / node fixtures        |
 
 ## MapViewer Pattern
 
-`MapViewer` (`src/components/pascal/MapViewer.tsx`) is a `'use client'`
+`MapViewer` (`src/features/map/components/MapViewer.tsx`) is a `'use client'`
 component taking `{ map: ParsedBuildJson }`:
 
 1. `useEffect` → `await loadPlugin(builtinPlugin)` (bootstrap, once).
 2. Parse every entry with `AnyNode.parse(value)` into
    `Record<AnyNodeId, AnyNode>`.
 3. `setScene(nodes, map.rootNodeIds, { collections, materials,
-   installedPlugins, hasExplicitPluginInstallState:
-   map.installedPlugins !== undefined })`.
+installedPlugins, hasExplicitPluginInstallState:
+map.installedPlugins !== undefined })`.
 4. While loading show `Loading...`; on failure show `role="alert"` with the
    message.
 5. Mounts `<Viewer onSceneReadyChange>` + drei `<CameraControls>`. On ready it
@@ -48,7 +48,7 @@ Two changes, both required:
 
 Keep plugin code in one place (`src/pascal-plugins/<pack>/`: `index.ts`
 exporting the `Plugin`, one folder per kind mirroring upstream
-`packages/nodes/src/<kind>/`). Import node *schemas* from `@pascal-app/core`
+`packages/nodes/src/<kind>/`). Import node _schemas_ from `@pascal-app/core`
 when they exist there (e.g. `ShelfNode`); define new Zod schemas locally for
 new kinds.
 
@@ -59,7 +59,7 @@ new kinds.
   warns — without failing — on malformed `installedPlugins`.
 - Unknown node `type`s do **not** fail validation: they produce a
   `unknown_types` **warning** and the nodes are kept in `parsed`
-  (verified in `validate-build-json.js`). What *does* fail is schema
+  (verified in `validate-build-json.js`). What _does_ fail is schema
   mismatch on known types (`schema_failure` error) or zero valid roots.
   When tour navigation rejects a museum map, check `schema_failure`
   details first — a missing plugin kind alone only warns (the kind is

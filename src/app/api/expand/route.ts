@@ -1,13 +1,31 @@
+/**
+ * `POST /api/expand`: streams a longer/simpler/"tell me more" text for a content
+ * or object and saves it as a `contentVariants` document. Feature: Content
+ * expansion, called by `features/content-expansion` (`ContentVersion`,
+ * `ExpansionText`).
+ */
+
 import config from '@/payload.config'
-import { keepKnownLinks, linksLine, type ExpansionLink } from '@/lib/expansion'
-import { expansionPrompt } from '@/lib/expansion-prompt'
-import { type MoreStep, previousStepsWhere, variantWhere } from '@/lib/expansion-variants'
-import { externalSources, type ExternalSource } from '@/lib/expansion-sources'
-import { normalizeLocale } from '@/lib/localized'
-import { lockedMuseumId } from '@/lib/museum-mode'
+import {
+  keepKnownLinks,
+  linksLine,
+  type ExpansionLink,
+} from '@/features/content-expansion/lib/expansion'
+import { askPrompt, expansionPrompt } from '@/features/content-expansion/lib/expansion-prompt'
+import {
+  type MoreStep,
+  previousStepsWhere,
+  variantWhere,
+} from '@/features/content-expansion/lib/expansion-variants'
+import {
+  externalSources,
+  type ExternalSource,
+} from '@/features/content-expansion/lib/expansion-sources'
+import { normalizeLocale } from '@/features/translation/lib/localized'
+import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { allowRequest } from '@/lib/rate-limit'
-import { asViewer } from '@/lib/session'
-import { contentObjectId } from '@/lib/tour-navigation'
+import { asViewer } from '@/features/auth/lib/session'
+import { contentObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 import type { ContentVariant, Object as MuseumObject } from '@/payload-types'
 import {
   convertLexicalToMarkdown,
@@ -15,14 +33,17 @@ import {
   editorConfigFactory,
 } from '@payloadcms/richtext-lexical'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
-import { TEXT_MODEL, textModel } from '@/lib/ai-models'
+import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
 import { streamText } from 'ai'
 import IsoCodes from 'iso-639-1'
 import { NextResponse } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 import { extractID } from 'payload/shared'
 import { z } from 'zod'
-import { ExpansionRequestSchema } from '@/lib/expansion-request'
+import {
+  AskRequestSchema,
+  ExpansionRequestSchema,
+} from '@/features/content-expansion/lib/expansion-request'
 
 /**
  * Extra text for a content or object modal, streamed as plain text:
@@ -32,6 +53,10 @@ import { ExpansionRequestSchema } from '@/lib/expansion-request'
  *   here) → museum entities it may link to + Wikidata/Wikipedia facts →
  *   one model call, streamed to the browser → saved as a `contentVariants`
  *   document (Lexical rich text) for the next visitor
+ *
+ * A visitor's question (`kind: 'ask'`, the "Ask about this work" composer)
+ * skips the saved lookup, the external facts and the saving: it is answered
+ * from the museum's own texts and the linkable entities only.
  *
  * The response header `X-Expansion-Links` lists the entities the text may
  * link to, so the browser can turn `[name](/object/ID)` into a modal link with
@@ -46,7 +71,8 @@ const Body = z.object({
   target: z.enum(['contents', 'objects']),
   id: z.string().min(1).max(64),
   lng: z.string().min(2).max(10),
-  request: ExpansionRequestSchema,
+  // A saved kind of text, or a visitor's own question (answered, never saved).
+  request: z.union([ExpansionRequestSchema, AskRequestSchema]),
 })
 
 /**
@@ -105,6 +131,22 @@ export async function POST(request: Request) {
   // The links go first in the body (`linksLine`), never in a header: the
   // list can outgrow a reverse proxy's header buffer (nginx: 502).
   const headers = { 'Content-Type': 'text/plain; charset=utf-8' }
+
+  // A question is answered now, from the museum's texts only, and not kept.
+  if (ask.kind === 'ask') {
+    const answer = streamText({
+      model: await textModel(),
+      ...askPrompt({
+        request: ask,
+        language: IsoCodes.getName(locale) || 'English',
+        subject: subject.name,
+        text: subject.text,
+        links,
+      }),
+      onError: ({ error }) => console.error('Answering failed', error),
+    })
+    return answer.toTextStreamResponse({ headers })
+  }
 
   // 3. Already written for this request and language? Send it as is.
   const where = variantWhere(target, id, ask)
@@ -165,7 +207,7 @@ export async function POST(request: Request) {
     }),
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
-    onFinish: async ({ text }) => {
+    onEnd: async ({ text }) => {
       if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return

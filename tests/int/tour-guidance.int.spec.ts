@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { must } from '@/lib/must'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
-import { museumRooms } from '@/lib/museum-rooms'
-import { buildDirections, stepAtDistance, turnBetween } from '@/lib/tour-directions'
-import { distanceAlongPath, estimatePlanPoint, gpsOffsetMetres, moveFix } from '@/lib/gps'
-import { nearbySuggestions } from '@/lib/nearby-suggestions'
+import { museumRooms } from '@/features/museums/lib/museum-rooms'
+import {
+  buildDirections,
+  stepAtDistance,
+  turnBetween,
+} from '@/features/tour-navigation/lib/tour-directions'
+import {
+  distanceAlongPath,
+  estimatePlanPoint,
+  gpsOffsetMetres,
+  moveFix,
+} from '@/features/tour-navigation/lib/gps'
+import { nearbySuggestions } from '@/features/tour-navigation/lib/nearby-suggestions'
 
 // Route guidance on the realistic fixture museum (src/mocks/museum-map.mock.ts):
 // foyer (z 0–6) → distribution gallery (z 6–9) → archaeology (x 0–11, z 9–16).

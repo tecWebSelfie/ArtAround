@@ -6,10 +6,10 @@ import {
   type Vec3,
 } from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { LIFT_FLAG } from '@/lib/pascal/floor-connections'
-import { levelElevations, levelOf } from '@/lib/pascal/levels'
-import { museumNavigationPath } from '@/lib/pascal/navigation'
-import { museumRooms, roomAt } from '@/lib/museum-rooms'
+import { LIFT_FLAG } from '@/features/tour-navigation/lib/floor-connections'
+import { levelElevations, levelOf } from '@/features/map/lib/levels'
+import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
+import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
 import { generateMapNavMeshes } from '../../scripts/map-kit'
 import { createPinacotecaMap } from '../../scripts/museum-maps/pinacoteca'
 

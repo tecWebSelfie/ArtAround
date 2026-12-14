@@ -53,6 +53,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Zum Drucken: Der heruntergeladene Code öffnet die App in diesem Museum.",
   "Full screen": "Vollbild",
   "Go to photo {{current}}": "Zu Foto {{current}}",
+  "Go to the navigator": "Zum Navigator",
   "Hide thumbnails": "Miniaturen ausblenden",
   "Import a config file": "Konfigurationsdatei importieren",
   "Language: {{name}}": "Sprache: {{name}}",
@@ -61,6 +62,7 @@
   "Loading map…": "Karte wird geladen…",
   "Loading page": "Seite wird geladen",
   "Museum": "Museum",
+  "Museum navigation for everybody, everywhere.": "Museumsnavigation für alle, überall.",
   "Museum: {{name}}": "Museum: {{name}}",
   "navbar": {
     "Account": "Konto",
@@ -81,6 +83,7 @@
   "Open photos": "Fotos öffnen",
   "or": "oder",
   "Page {{page}}": "Seite {{page}}",
+  "Page not found": "Seite nicht gefunden",
   "Photo": "Foto",
   "Photo {{current}} of {{total}}": "Foto {{current}} von {{total}}",
   "Photos": "Fotos",
@@ -103,11 +106,13 @@
   "Share link": "Link teilen",
   "Show thumbnails": "Miniaturen anzeigen",
   "Skip to main content": "Zum Hauptinhalt springen",
+  "Slide {{current}} of {{total}}": "Folie {{current}} von {{total}}",
   "The 3D view is not available on this device.": "Die 3D-Ansicht ist auf diesem Gerät nicht verfügbar.",
   "The link could not be shared. Copy it from the address bar.": "Der Link konnte nicht geteilt werden. Kopiere ihn aus der Adressleiste.",
   "The map could not load. Reload the page to try again.": "Die Karte konnte nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
   "This file is not a museum export.": "Diese Datei ist kein Museumsexport.",
   "This museum was not found here.": "Dieses Museum wurde hier nicht gefunden.",
+  "This page does not exist, or it was moved or removed.": "Diese Seite existiert nicht oder wurde verschoben oder entfernt.",
   "Translating into your language…": "Wird in deine Sprache übersetzt…",
   "Use the museum's app": "App des Museums verwenden"
 }

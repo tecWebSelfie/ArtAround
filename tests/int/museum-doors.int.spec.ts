@@ -1,5 +1,5 @@
 /**
- * Doors: the stored door is the truth (src/lib/pascal/doors.ts). A director
+ * Doors: the stored door is the truth (src/features/tour-navigation/lib/doors.ts). A director
  * closes a door in the map editor to say visitors can't go through, so a
  * closed door blocks the saved navmeshes and an open one lets routes through.
  * Regression: the demo seed (Pinacoteca) cut a navmesh gap at every door,
@@ -16,9 +16,9 @@ import { routeLength } from '../../scripts/seed-demo-museum'
 import { generateMapNavMeshes } from '../../scripts/map-kit'
 import { OBJECTS, TOURS } from '../../scripts/demo-museum-data'
 import { demoMuseumMap } from '../../scripts/demo-museum-map'
-import { isDoorOpen } from '@/lib/pascal/doors'
-import { museumNavigationPath } from '@/lib/pascal/navigation'
-import { generateMuseumNavMeshesFromSceneRegistry } from '@/lib/pascal/utils'
+import { isDoorOpen } from '@/features/tour-navigation/lib/doors'
+import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
+import { generateMuseumNavMeshesFromSceneRegistry } from '@/features/map/lib/utils'
 import { navScene, nodeOf } from './nav-scene'
 
 afterEach(() => useInteractive.setState({ doors: {} }))
@@ -171,7 +171,7 @@ describe('a destination closed doors cut off', { timeout: 60_000 }, () => {
     // entrance reaches the destination, the strip said "Where are you?" and
     // the map drew nothing, as if the way were still to be found.
     const { directionsStatus } =
-      await import('@/app/[lng]/(frontend)/museum/[id]/navigation/use-tour-navigation')
+      await import('@/features/tour-navigation/hooks/use-tour-navigation')
     const state = { complete: false, atDestination: false, hasDestination: true, hasSteps: false }
     expect(directionsStatus({ ...state, positioned: false, routeUnavailable: true })).toBe(
       'unavailable',

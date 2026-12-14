@@ -1,3 +1,9 @@
+/**
+ * Permissions / hardening: `wrongTypedField` finds a write-body value whose type its
+ * field can't hold (N13, N80), so bad input gets a 400 instead of a 500. Used by
+ * `plugins/requestGuards.ts`.
+ */
+
 import type { Field } from 'payload'
 
 /**
@@ -16,34 +22,44 @@ export function wrongTypedField(fields: Field[], data: unknown, path = ''): stri
   if (!isObject(data)) return null
   for (const field of fields) {
     // Layout-only fields (row, collapsible, unnamed tabs) share the parent's level.
-    if (!('name' in field) || !field.name) {
-      const nested =
-        field.type === 'tabs'
-          ? // A named tab stores its fields under its name, like a group.
-            field.tabs.flatMap((tab) =>
-              'name' in tab && tab.name
-                ? [{ type: 'group', name: tab.name, fields: tab.fields } as Field]
-                : tab.fields,
-            )
-          : 'fields' in field
-            ? field.fields
-            : []
-      const found = wrongTypedField(nested, data, path)
-      if (found) return found
-      continue
-    }
-    const value = data[field.name]
-    if (value === undefined || value === null) continue
-    const at = path ? `${path}.${field.name}` : field.name
-    const localized = 'localized' in field && field.localized
-    const values =
-      localized && isObject(value) && !isLexical(value) ? Object.values(value) : [value]
-    for (const one of values) {
-      if (one === null || one === undefined) continue
-      if (!fits(field, one)) return at
-      const nested = nestedProblem(field, one, at)
-      if (nested) return nested
-    }
+    const found =
+      'name' in field && field.name
+        ? namedFieldProblem(field, data, path)
+        : wrongTypedField(layoutChildren(field), data, path)
+    if (found) return found
+  }
+  return null
+}
+
+/** The fields a layout-only field (no name of its own) lays out. */
+function layoutChildren(field: Field): Field[] {
+  if (field.type === 'tabs') {
+    // A named tab stores its fields under its name, like a group.
+    return field.tabs.flatMap((tab) =>
+      'name' in tab && tab.name
+        ? [{ type: 'group', name: tab.name, fields: tab.fields } as Field]
+        : tab.fields,
+    )
+  }
+  return 'fields' in field ? field.fields : []
+}
+
+/** The dotted path of the first wrongly typed value of one named field, or null. */
+function namedFieldProblem(
+  field: Field & { name: string },
+  data: Record<string, unknown>,
+  path: string,
+): string | null {
+  const value = data[field.name]
+  if (value === undefined || value === null) return null
+  const at = path ? `${path}.${field.name}` : field.name
+  const localized = 'localized' in field && field.localized
+  const values = localized && isObject(value) && !isLexical(value) ? Object.values(value) : [value]
+  for (const one of values) {
+    if (one === null || one === undefined) continue
+    if (!fits(field, one)) return at
+    const nested = nestedProblem(field, one, at)
+    if (nested) return nested
   }
   return null
 }

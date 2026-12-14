@@ -21,7 +21,7 @@ import { requireTourFixture } from '../../helpers/tour-fixture'
  *
  * Fixed (2026-12-10, maintainer's choice): the app sends the token and the
  * requests as a data message addressed to the host (`HOST_ONLY_TOPIC`,
- * `src/components/group/host-inbox.ts`), never as attributes. This spec
+ * `src/features/group-tours/lib/host-inbox.ts`), never as attributes. This spec
  * sends Alice's token the way the app does and checks who receives it.
  */
 test.setTimeout(180_000)

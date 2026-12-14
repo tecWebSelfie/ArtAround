@@ -1,7 +1,7 @@
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { resolveLocalized } from '@/lib/localized'
+import { resolveLocalized } from '@/features/translation/lib/localized'
 import type { Content } from '@/payload-types'
 import { requireMongoDB } from '../helpers/mongodb'
 
@@ -109,6 +109,21 @@ describe('contents in the visitor’s language', () => {
     if (state.kind !== 'miss') return
     expect(state.doc.title).toBe(TITLE)
     expect(plainBody(state.doc)).toContain('A Dominican friar seated at his desk.')
+  })
+
+  it('serves the original language as is, never as a translation to make', async () => {
+    // Regression: English (the source) had no receipt, so it read as a MISS
+    // and `/api/contents/:id/localized?locale=en` queued an en → en
+    // translation on every read ("miss-queue-failed" on the deployed site).
+    const state = await resolveLocalized(payload, {
+      collection: 'contents',
+      id: contentId,
+      locale: 'en',
+    })
+
+    expect(state.kind).toBe('hit')
+    if (state.kind !== 'hit') return
+    expect(state.doc.title).toBe(TITLE)
   })
 
   it('serves the stored translation once it exists, leaving other languages alone', async () => {
