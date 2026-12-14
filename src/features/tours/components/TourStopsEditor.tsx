@@ -205,6 +205,7 @@ function SortableStop({
             variant="subtle"
             color="red"
             aria-label={t('Remove {{title}}', { title: content.title })}
+            data-stop-remove
             onClick={onRemove}
           >
             <Trash2 size={16} />
@@ -350,6 +351,20 @@ function StopsTimeline({
   const { t } = useTranslation('editing')
   const { lng } = useParams<{ lng: string }>()
   const selected = form.values.contents
+  // A removed stop takes its focused Remove button with it, which dropped
+  // the keyboard focus to the page. After a removal, focus the Remove of the
+  // stop now in its place (or the one before), else the "Add a stop" picker.
+  const timelineRef = useRef<HTMLDivElement>(null)
+  const removedAt = useRef<number | null>(null)
+  useEffect(() => {
+    const index = removedAt.current
+    if (index === null) return
+    removedAt.current = null
+    const timeline = timelineRef.current
+    const removes = timeline?.querySelectorAll<HTMLElement>('[data-stop-remove]') ?? []
+    const target = removes[Math.min(index, removes.length - 1)]
+    ;(target ?? timeline?.querySelector<HTMLElement>('[data-stop-picker] input'))?.focus()
+  }, [selected.length])
   const move = (index: number, delta: number) => {
     const next = [...selected]
     const [item] = next.splice(index, 1)
@@ -368,7 +383,7 @@ function StopsTimeline({
     >
       {/* Every stop is active: `active` at or past the last stop index. The
           trailing add item stays inactive, a slot rather than a stop. */}
-      <Timeline bulletSize={28} lineWidth={2} active={selected.length}>
+      <Timeline ref={timelineRef} bulletSize={28} lineWidth={2} active={selected.length}>
         {/* Left out here, not inside the item: Timeline counts its
             children, even one that renders nothing. */}
         {entrances.length > 0 && (
@@ -400,16 +415,17 @@ function StopsTimeline({
                   [id]: value,
                 })
               }
-              onRemove={() =>
+              onRemove={() => {
+                removedAt.current = index
                 form.setFieldValue(
                   'contents',
                   selected.filter((other) => other !== id),
                 )
-              }
+              }}
             />
           )
         })}
-        <TimelineItem bullet={<Plus size={14} aria-hidden />}>
+        <TimelineItem bullet={<Plus size={14} aria-hidden />} data-stop-picker>
           <StopPicker
             candidates={candidates.filter(
               (candidate) => !candidate.unavailable && !selected.includes(candidate.id),

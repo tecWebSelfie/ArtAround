@@ -58,3 +58,27 @@ test('moving a stop keeps the focus on it', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: `Move ${title} down`, exact: true })).toBeFocused()
 })
+
+// Regression: removing a stop unmounted the focused Remove button, so the
+// focus fell back to the page. It now lands on the stop that took its place
+// (here the next one). Nothing is saved.
+test('removing a stop keeps the focus in the stops', async ({ page }) => {
+  test.setTimeout(600_000)
+  const login = await page.request.post(`${origin}/api/users/login`, {
+    data: { username: 'dev', password: 'test' },
+  })
+  expect(login.status()).toBe(200)
+  const tours = await page.request.get(`${origin}/api/tours?limit=1&depth=0`)
+  const tour = ((await tours.json()) as { docs: { id: string }[] }).docs[0]
+  await page.goto(`${origin}/en/tour/${tour!.id}/edit`, { timeout: 240_000 })
+  const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
+  await expect(remove.nth(1)).toBeVisible({ timeout: 120_000 })
+  const second = (await remove.nth(1).getAttribute('aria-label'))!
+
+  await remove.first().focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: second, exact: true })).toBeFocused()
+  // The last stop gone, focus goes to the picker that adds one.
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('combobox', { name: 'Add a stop' })).toBeFocused()
+})
