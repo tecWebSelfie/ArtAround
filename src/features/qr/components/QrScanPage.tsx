@@ -113,6 +113,10 @@ export function QrScanPage() {
         torch: true,
       }}
     >
+      {/* The page's h1, for screen readers: the camera is the page. */}
+      <Title order={1} className="sr-only">
+        {t('Scan a QR code')}
+      </Title>
       <Stack p="md" align="end">
         <CloseButton
           aria-label={t('Close the scanner')}

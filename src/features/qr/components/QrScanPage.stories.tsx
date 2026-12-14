@@ -14,7 +14,14 @@ export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = {}
+export const Default: Story = {
+  // The page's h1, visually hidden over the camera (there was none).
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { level: 1, name: 'Scan a QR code' }),
+    ).toBeInTheDocument()
+  },
+}
 
 /**
  * The camera refused (the visitor or the browser blocked it). Regression:
