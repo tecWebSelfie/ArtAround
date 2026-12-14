@@ -32,7 +32,11 @@ test('editor pages have a main landmark headed by an h1', async ({ page }) => {
       page.getByRole('main').getByRole('heading', { level: 1, name: heading }),
       path,
     ).toBeVisible({ timeout: 120_000 })
+    // The tab is named too (it read just "Artaround").
+    await expect(page, path).toHaveTitle(`${heading} · Artaround`)
   }
+  await page.goto(`${origin}/en/museum/${tour!.museum}/members`, { timeout: 240_000 })
+  await expect(page).toHaveTitle('Staff · Artaround', { timeout: 120_000 })
 })
 
 // The map editor (Pascal's chrome) had neither landmark nor h1 either: its
@@ -49,4 +53,5 @@ test('the map editor has a main landmark headed by an h1', async ({ page }) => {
   await expect(
     page.getByRole('main').getByRole('heading', { level: 1, name: 'Map editor' }),
   ).toBeAttached({ timeout: 180_000 })
+  await expect(page).toHaveTitle('Map editor · Artaround')
 })

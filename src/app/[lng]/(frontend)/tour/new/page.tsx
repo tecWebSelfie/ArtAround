@@ -16,6 +16,14 @@ import { extractID } from 'payload/shared'
 import { copiedDirections } from '@/features/tours/lib/tour-copy'
 import { existingVisitCopy, getNewTourEditorData } from '@/features/tours/lib/tour-editing'
 import { NewTourMuseumPicker } from './NewTourMuseumPicker'
+import type { Metadata } from 'next'
+
+// Names the browser tab, which read just "Artaround" (WCAG 2.4.2): a fixed
+// title, so the metadata needs no read of its own.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('editing')
+  return { title: t('New tour') }
+}
 
 /**
  * Create a tour (any signed-in user). Entry points:

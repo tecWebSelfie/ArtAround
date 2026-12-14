@@ -8,6 +8,15 @@ import { getSession, requireUser } from '@/features/auth/lib/session'
 import { safeTourReturnTo } from '@/features/tours/lib/tour-picker'
 import { Container } from '@mantine/core'
 import { extractID } from 'payload/shared'
+import { getT } from '@/i18n.server'
+import type { Metadata } from 'next'
+
+// Names the browser tab, which read just "Artaround" (WCAG 2.4.2): a fixed
+// title, so the metadata needs no read of its own.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('editing')
+  return { title: t('New content') }
+}
 
 /**
  * Write a new content. Any signed-in user may; `?object=<id>` preselects the

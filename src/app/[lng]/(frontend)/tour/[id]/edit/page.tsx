@@ -10,6 +10,15 @@ import { notFound, redirect } from 'next/navigation'
 import { directionsByStop } from '@/features/tour-navigation/lib/tour-logistics'
 import { tourCopyPath, tourEditPath } from '@/features/tour-navigation/lib/tour-routes'
 import { getTourEditorData, getTourQuizDrafts } from '@/features/tours/lib/tour-editing'
+import { getT } from '@/i18n.server'
+import type { Metadata } from 'next'
+
+// Names the browser tab, which read just "Artaround" (WCAG 2.4.2): a fixed
+// title, so the metadata needs no read of its own.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('editing')
+  return { title: t('Edit tour') }
+}
 
 /** Edit an own tour (author only); others customize a copy via `/tour/new?from=`. */
 export default async function EditTourPage({ params }: PageProps<'/[lng]/tour/[id]/edit'>) {
