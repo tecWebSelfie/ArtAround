@@ -57,8 +57,9 @@ import {
   type TextFieldSingleValidation,
   type Where,
 } from 'payload'
-import { text } from 'payload/shared'
+import { number, text } from 'payload/shared'
 import { relationshipIds } from '@/lib/relationship-ids'
+import { MAX_PRICE_CENTS, MIN_PRICE_CENTS, priceProblem } from '@/features/checkout/lib/price'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
 import { docExists } from '@/features/permissions/lib/doc-exists'
 import { operationOf } from '@/hooks/operationOf'
@@ -689,6 +690,15 @@ export const Contents: CollectionConfig = {
       type: 'number',
       min: 0,
       required: false,
+      // Only a price Stripe can charge (`priceProblem`): €0.01 or a
+      // fractional cent saved fine but made the content unbuyable.
+      validate: (value: number | null | undefined, args: Parameters<typeof number>[1]) => {
+        const problem = priceProblem(value)
+        if (problem === 'whole-cents') return 'The price must be a whole number of cents.'
+        if (problem === 'too-low') return `A price starts at ${MIN_PRICE_CENTS} cents (€0.50).`
+        if (problem === 'too-high') return `A price is at most ${MAX_PRICE_CENTS} cents.`
+        return number(value, args)
+      },
       admin: { description: 'Euro cents. Empty or 0 = free.', step: 1 },
     },
     {

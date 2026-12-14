@@ -2,7 +2,9 @@
 
 import { NumberInput } from '@mantine/core'
 import { Lock } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MAX_PRICE_CENTS } from '@/features/checkout/lib/price'
 
 /**
  * Price editor in euros for a value stored as integer euro cents
@@ -18,7 +20,7 @@ export function PriceInput({
 }: {
   cents: number | null | undefined
   onChange: (cents: number | null) => void
-  error?: string
+  error?: ReactNode
 }) {
   const { t } = useTranslation('editing')
   const paid = (cents ?? 0) > 0
@@ -38,6 +40,8 @@ export function PriceInput({
       fixedDecimalScale
       allowNegative={false}
       min={0}
+      // Stripe's ceiling for a tour of priced contents (`MAX_PRICE_CENTS`).
+      max={MAX_PRICE_CENTS / 100}
       value={cents ? cents / 100 : ''}
       onChange={(value) =>
         onChange(typeof value === 'number' && value > 0 ? Math.round(value * 100) : null)

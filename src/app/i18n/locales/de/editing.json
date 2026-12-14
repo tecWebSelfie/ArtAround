@@ -7,6 +7,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_one": "{{count}} Station hat noch keine Wegbeschreibung: Besucher sehen nur die Route auf der Karte",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} Stationen haben noch keine Wegbeschreibung: Besucher sehen nur die Route auf der Karte",
   "A content that no longer exists": "Ein Inhalt, den es nicht mehr gibt",
+  "A price is at most €9,999.99.": "Der Höchstpreis beträgt 9.999,99 €.",
+  "A price starts at €0.50.": "Der Mindestpreis beträgt 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Eine Tour braucht mindestens {{count}} Station",
   "A tour needs at least {{count}} stops_other": "Eine Tour braucht mindestens {{count}} Stationen",
   "A wide picture shows best": "",

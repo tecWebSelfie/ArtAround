@@ -9,6 +9,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_few": "{{count}} opriri nu au încă indicații: vizitatorii văd doar traseul pe hartă",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} de opriri nu au încă indicații: vizitatorii văd doar traseul pe hartă",
   "A content that no longer exists": "Un conținut care nu mai există",
+  "A price is at most €9,999.99.": "Prețul maxim este 9.999,99 €.",
+  "A price starts at €0.50.": "Prețul minim este 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Un tur are nevoie de cel puțin {{count}} oprire",
   "A tour needs at least {{count}} stops_few": "Un tur are nevoie de cel puțin {{count}} opriri",
   "A tour needs at least {{count}} stops_other": "Un tur are nevoie de cel puțin {{count}} de opriri",

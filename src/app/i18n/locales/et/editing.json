@@ -7,6 +7,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_one": "{{count}} peatusel pole veel juhiseid: külastajad näevad kaardil ainult marsruuti",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} peatusel pole veel juhiseid: külastajad näevad kaardil ainult marsruuti",
   "A content that no longer exists": "Sisu, mida enam pole",
+  "A price is at most €9,999.99.": "Kõrgeim hind on 9999,99 €.",
+  "A price starts at €0.50.": "Madalaim hind on 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Tuuril peab olema vähemalt {{count}} peatus",
   "A tour needs at least {{count}} stops_other": "Tuuril peab olema vähemalt {{count}} peatust",
   "A wide picture shows best": "",

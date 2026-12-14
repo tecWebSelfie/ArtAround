@@ -7,6 +7,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_one": "{{count}} спирка още няма указания: посетителите виждат само маршрута на картата",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} спирки още нямат указания: посетителите виждат само маршрута на картата",
   "A content that no longer exists": "Съдържание, което вече не съществува",
+  "A price is at most €9,999.99.": "Максималната цена е 9999,99 €.",
+  "A price starts at €0.50.": "Минималната цена е 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Обиколката трябва да има поне {{count}} спирка",
   "A tour needs at least {{count}} stops_other": "Обиколката трябва да има поне {{count}} спирки",
   "A wide picture shows best": "",

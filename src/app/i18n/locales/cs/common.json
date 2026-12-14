@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D model: {{title}}",
+  "A price is at most €9,999.99.": "Nejvyšší cena je 9 999,99 €.",
+  "A price starts at €0.50.": "Nejnižší cena je 0,50 €.",
   "All (museums)": "Všechna",
   "All museums": "Všechna muzea",
   "Are you at {{museum}}?": "Jste v {{museum}}?",

@@ -7,6 +7,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_one": "{{count}} stopp saknar vägbeskrivning ännu: besökarna ser bara rutten på kartan",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} stopp saknar vägbeskrivning ännu: besökarna ser bara rutten på kartan",
   "A content that no longer exists": "Innehåll som inte längre finns",
+  "A price is at most €9,999.99.": "Högsta pris är 9 999,99 €.",
+  "A price starts at €0.50.": "Lägsta pris är 0,50 €.",
   "A tour needs at least {{count}} stops_one": "En tur behöver minst {{count}} stopp",
   "A tour needs at least {{count}} stops_other": "En tur behöver minst {{count}} stopp",
   "A wide picture shows best": "",

@@ -7,6 +7,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_one": "{{count}} στάση δεν έχει ακόμη οδηγίες: οι επισκέπτες βλέπουν μόνο τη διαδρομή στον χάρτη",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} στάσεις δεν έχουν ακόμη οδηγίες: οι επισκέπτες βλέπουν μόνο τη διαδρομή στον χάρτη",
   "A content that no longer exists": "Περιεχόμενο που δεν υπάρχει πια",
+  "A price is at most €9,999.99.": "Η μέγιστη τιμή είναι 9.999,99 €.",
+  "A price starts at €0.50.": "Η ελάχιστη τιμή είναι 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Μια ξενάγηση χρειάζεται τουλάχιστον {{count}} στάση",
   "A tour needs at least {{count}} stops_other": "Μια ξενάγηση χρειάζεται τουλάχιστον {{count}} στάσεις",
   "A wide picture shows best": "",

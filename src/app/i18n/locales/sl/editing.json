@@ -11,6 +11,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_few": "{{count}} postanki še nimajo navodil: obiskovalci vidijo le pot na zemljevidu",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} postankov še nima navodil: obiskovalci vidijo le pot na zemljevidu",
   "A content that no longer exists": "Vsebina, ki ne obstaja več",
+  "A price is at most €9,999.99.": "Najvišja cena je 9.999,99 €.",
+  "A price starts at €0.50.": "Najnižja cena je 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Ogled potrebuje vsaj {{count}} postanek",
   "A tour needs at least {{count}} stops_two": "Ogled potrebuje vsaj {{count}} postanka",
   "A tour needs at least {{count}} stops_few": "Ogled potrebuje vsaj {{count}} postanke",

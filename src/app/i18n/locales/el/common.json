@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "Τρισδιάστατο μοντέλο: {{title}}",
+  "A price is at most €9,999.99.": "Η μέγιστη τιμή είναι 9.999,99 €.",
+  "A price starts at €0.50.": "Η ελάχιστη τιμή είναι 0,50 €.",
   "All (museums)": "Όλα",
   "All museums": "Όλα τα μουσεία",
   "Are you at {{museum}}?": "Βρίσκεστε στο {{museum}};",

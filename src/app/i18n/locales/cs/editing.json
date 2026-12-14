@@ -11,6 +11,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_many": "{{count}} zastávky zatím nemá pokyny: návštěvníci vidí jen trasu na mapě",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} zastávek zatím nemá pokyny: návštěvníci vidí jen trasu na mapě",
   "A content that no longer exists": "Obsah, který už neexistuje",
+  "A price is at most €9,999.99.": "Nejvyšší cena je 9 999,99 €.",
+  "A price starts at €0.50.": "Nejnižší cena je 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Prohlídka potřebuje aspoň {{count}} zastávku",
   "A tour needs at least {{count}} stops_few": "Prohlídka potřebuje aspoň {{count}} zastávky",
   "A tour needs at least {{count}} stops_many": "Prohlídka potřebuje aspoň {{count}} zastávky",

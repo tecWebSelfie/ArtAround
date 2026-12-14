@@ -9,6 +9,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_many": "{{count}} paragens ainda não têm indicações: os visitantes só veem o percurso no mapa",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} paragens ainda não têm indicações: os visitantes só veem o percurso no mapa",
   "A content that no longer exists": "Um conteúdo que já não existe",
+  "A price is at most €9,999.99.": "O preço máximo é 9999,99 €.",
+  "A price starts at €0.50.": "O preço mínimo é 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Um tour precisa de pelo menos {{count}} paragem",
   "A tour needs at least {{count}} stops_many": "Um tour precisa de pelo menos {{count}} paragens",
   "A tour needs at least {{count}} stops_other": "Um tour precisa de pelo menos {{count}} paragens",

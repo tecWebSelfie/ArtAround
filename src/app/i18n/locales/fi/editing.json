@@ -7,6 +7,8 @@
   "{{count}} stops have no directions yet: visitors only see the route on the map_one": "{{count}} kohteella ei ole vielä reittiohjeita: kävijät näkevät vain reitin kartalla",
   "{{count}} stops have no directions yet: visitors only see the route on the map_other": "{{count}} kohteella ei ole vielä reittiohjeita: kävijät näkevät vain reitin kartalla",
   "A content that no longer exists": "Sisältö, jota ei enää ole",
+  "A price is at most €9,999.99.": "Ylin hinta on 9 999,99 €.",
+  "A price starts at €0.50.": "Alin hinta on 0,50 €.",
   "A tour needs at least {{count}} stops_one": "Kierroksella on oltava vähintään {{count}} kohde",
   "A tour needs at least {{count}} stops_other": "Kierroksella on oltava vähintään {{count}} kohdetta",
   "A wide picture shows best": "",

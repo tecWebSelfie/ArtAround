@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D-modell: {{title}}",
+  "A price is at most €9,999.99.": "A legmagasabb ár 9999,99 €.",
+  "A price starts at €0.50.": "A legalacsonyabb ár 0,50 €.",
   "All (museums)": "Összes",
   "All museums": "Összes múzeum",
   "Are you at {{museum}}?": "A(z) {{museum}} múzeumban vagy?",
