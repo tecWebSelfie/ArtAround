@@ -28,6 +28,7 @@ import { useState } from 'react'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
+import { usernameProblem } from '@/features/auth/lib/username'
 
 type SignupFormValues = {
   firstName: string
@@ -39,7 +40,6 @@ type SignupFormValues = {
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/
 
 /**
  * Self-registration against `POST /api/users`.
@@ -75,8 +75,10 @@ export function SignupForm() {
       username: (value) => {
         const username = value.trim()
         if (!username) return t('errors.usernameRequired')
-        if (username.length < 3) return t('errors.usernameTooShort')
-        if (!USERNAME_PATTERN.test(username)) return t('errors.usernameInvalid')
+        // The same rule the collection enforces (`features/auth/lib/username`).
+        const problem = usernameProblem(username)
+        if (problem === 'too-short') return t('errors.usernameTooShort')
+        if (problem === 'invalid') return t('errors.usernameInvalid')
         return null
       },
       email: (value) => {

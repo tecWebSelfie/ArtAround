@@ -27,6 +27,8 @@ import { anonymiseAttemptsOfDeletedUser } from '@/features/quiz/lib/quiz-ownersh
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/lib/sync'
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import { allowSignIn } from '@/lib/rate-limit'
+import { USERNAME_MIN_LENGTH, usernameProblem } from '@/features/auth/lib/username'
+import { username } from 'payload/shared'
 import type {
   Access,
   CollectionAfterChangeHook,
@@ -254,6 +256,20 @@ export const Users: CollectionConfig = {
     afterDelete: [anonymiseAttemptsOfDeletedUser, searchSyncAfterDelete('users')],
   },
   fields: [
+    {
+      // The auth-injected `username`, redeclared (merged like `email` below)
+      // to enforce the rule the sign-up form only checked: the REST API took
+      // any username, one character, with spaces, or someone else's email.
+      // Payload's own check (required, max length) still runs after ours.
+      name: 'username',
+      type: 'text',
+      validate: (value: string | null | undefined, args: Parameters<typeof username>[1]) => {
+        const problem = typeof value === 'string' && value !== '' ? usernameProblem(value) : null
+        if (problem === 'too-short') return `Use at least ${USERNAME_MIN_LENGTH} characters.`
+        if (problem === 'invalid') return 'Use letters, numbers, dots, dashes or underscores only.'
+        return username(value, args)
+      },
+    },
     {
       // The auth-injected `email`, redeclared only to add field access: Payload
       // merges it with its base field (`mergeBaseFields`, a deep merge with
