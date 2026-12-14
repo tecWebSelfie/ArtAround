@@ -80,6 +80,10 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
     // stop at it and its museum, read as the visitor (src/features/objects/lib/object-related.ts).
     objectRead.then((doc) => loadObjectRelated(doc, lng)),
   ])
+  // Observed at once: a missing work rejects these reads (`notFound()`)
+  // while the page still awaits its translations below, which logged an
+  // unhandled rejection on every 404. `await reads` still throws it.
+  reads.catch(() => undefined)
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('editing')
