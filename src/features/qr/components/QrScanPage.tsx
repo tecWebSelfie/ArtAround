@@ -8,12 +8,22 @@
 
 import i18nConfig from '@/../i18n.config'
 import { QrScanner } from '@/features/qr/components/Scanner'
-import { Button, Center, CloseButton, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import {
+  Button,
+  Center,
+  CloseButton,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
 import type { ScannerErrorKind } from '@yudiel/react-qr-scanner'
 import { CameraOff } from 'lucide-react'
 import type { Route } from 'next'
 import { useParams, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inLanguage } from '@/lib/app-url'
 import {
@@ -45,6 +55,17 @@ export function QrScanPage() {
   // Why the camera didn't start, if it didn't. The page used to keep only
   // the empty viewfinder, with nothing saying no code would ever be read.
   const [cameraError, setCameraError] = useState<ScannerErrorKind | null>(null)
+  // A code that isn't ours (a shop's, a Wi-Fi one) was ignored without a
+  // word, so the visitor kept waiting: say so while the camera sees it, and
+  // for a few seconds after. The scanner reports it at every detection.
+  const [foreignCode, setForeignCode] = useState(false)
+  const foreignTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(foreignTimer.current), [])
+  const showForeignCode = () => {
+    setForeignCode(true)
+    clearTimeout(foreignTimer.current)
+    foreignTimer.current = setTimeout(() => setForeignCode(false), 4000)
+  }
   if (cameraError) {
     return <CameraProblem kind={cameraError} onRetry={() => setCameraError(null)} onClose={close} />
   }
@@ -80,7 +101,7 @@ export function QrScanPage() {
         )
       }}
       onClose={close}
-      onInvalid={(rawValue) => console.error('Unsupported QR code:', rawValue)}
+      onInvalid={showForeignCode}
       styles={{
         container: {
           position: 'fixed',
@@ -100,6 +121,20 @@ export function QrScanPage() {
           className="border solid rounded-full bg-(--mantine-color-white)"
         />
       </Stack>
+      {/* Always in the tree, so screen readers announce the change. */}
+      <div
+        role="status"
+        className="pointer-events-none absolute inset-x-0 top-[4.5rem] flex justify-center px-(--mantine-spacing-md)"
+      >
+        {foreignCode && (
+          <Paper shadow="md" radius="md" px="md" py="sm" maw={420}>
+            <Text fw={600}>{t("This code isn't an Artaround link")}</Text>
+            <Text size="sm" c="dimmed">
+              {t('Point the camera at a code by the entrance or next to a work.')}
+            </Text>
+          </Paper>
+        )}
+      </div>
     </QrScanner>
   )
 }
