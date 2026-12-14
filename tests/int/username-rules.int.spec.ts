@@ -53,3 +53,48 @@ describe('username rules', () => {
     })
   }
 })
+
+/**
+ * Regression: the password minimum (8 characters) also lived only in the
+ * form: Payload's own is 3, so a REST sign-up or password change took
+ * "abcd". Trusted server code (seeds, overrideAccess) is left alone.
+ */
+describe('password length', () => {
+  const signUpWith = (password: string) =>
+    payload
+      .create({
+        collection: 'users',
+        overrideAccess: false,
+        data: {
+          email: `pw-${created.length}-${suffix}@example.com`,
+          password,
+          username: `pw${created.length}${suffix}`,
+          name: { firstName: 'Pass', lastName: 'Spec' },
+        } as never,
+      })
+      .then((user) => {
+        created.push(String(user.id))
+        return user
+      })
+
+  it('refuses a password shorter than 8 characters', async () => {
+    await expect(signUpWith('abcd')).rejects.toThrow(/invalid: password/)
+  })
+
+  it('accepts 8 characters', async () => {
+    await expect(signUpWith('abcdefgh')).resolves.toBeTruthy()
+  })
+
+  it('refuses a short password on change', async () => {
+    const user = await signUpWith('abcdefgh')
+    await expect(
+      payload.update({
+        collection: 'users',
+        id: user.id,
+        data: { password: 'abc1' } as never,
+        overrideAccess: false,
+        user,
+      }),
+    ).rejects.toThrow(/invalid: password/)
+  })
+})

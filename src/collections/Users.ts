@@ -47,6 +47,7 @@ import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } fro
 
 import { operationOf } from '@/hooks/operationOf'
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
+import { enforcePasswordLength } from '@/hooks/enforcePasswordLength'
 
 const USERS_COLLECTION_SLUG = 'users'
 
@@ -245,7 +246,7 @@ export const Users: CollectionConfig = {
     unlock: superAdminOnly,
   },
   hooks: {
-    beforeOperation: [limitSignIns],
+    beforeOperation: [limitSignIns, enforcePasswordLength],
     beforeValidate: [sanitizePublicSignup, endOtherSessions],
     beforeChange: [protectPrivilegedFields],
     afterRead: [hidePrivateFields],

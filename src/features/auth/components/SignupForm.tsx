@@ -29,6 +29,7 @@ import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
 import { usernameProblem } from '@/features/auth/lib/username'
+import { PASSWORD_MIN_LENGTH } from '@/features/auth/lib/password'
 
 type SignupFormValues = {
   firstName: string
@@ -88,7 +89,7 @@ export function SignupForm() {
       },
       password: (value) => {
         if (!value) return t('errors.passwordRequired')
-        if (value.length < 8) return t('errors.passwordTooShort')
+        if (value.length < PASSWORD_MIN_LENGTH) return t('errors.passwordTooShort')
         return null
       },
       confirmPassword: (value, values) =>
