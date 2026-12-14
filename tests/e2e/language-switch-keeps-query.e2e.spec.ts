@@ -19,3 +19,15 @@ test('switching the language keeps the query string', async ({ page }) => {
   await expect(page).toHaveURL(`${origin}/en/search/tours?q=tour&page=1`, { timeout: 60_000 })
   await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible()
 })
+
+// Regression: the header's sign-in link sent `?next=` with the path only,
+// so after signing in a visitor came back to an empty search.
+test('signing in from a search comes back to that search', async ({ page }) => {
+  test.setTimeout(300_000)
+  await page.goto(`${origin}/en/search/tours?q=tour`, { timeout: 240_000 })
+  await page.getByRole('link', { name: 'Sign in' }).first().click()
+  await expect(page).toHaveURL(
+    `${origin}/en/login?next=${encodeURIComponent('/en/search/tours?q=tour')}`,
+    { timeout: 60_000 },
+  )
+})
