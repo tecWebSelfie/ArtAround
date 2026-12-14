@@ -1,4 +1,9 @@
-import { getLevelElevations, type AnyNode, type AnyNodeId } from '@pascal-app/core'
+import {
+  findLevelAncestorId,
+  getLevelElevations,
+  type AnyNode,
+  type AnyNodeId,
+} from '@pascal-app/core'
 
 /**
  * Floors of a stored museum map, read without mounting Pascal: the primitives
@@ -11,18 +16,10 @@ import { getLevelElevations, type AnyNode, type AnyNodeId } from '@pascal-app/co
  */
 
 type Nodes = Readonly<Record<string, unknown>>
-type ParentLink = { type?: string; parentId?: string | null }
 
-/** The id of the level a node stands on (itself for a level), or null. */
+/** The id of the level a node stands on (itself for a level), or null: Pascal's own walk. */
 export function levelOf(nodes: Nodes, id: string): string | null {
-  let node = nodes[id] as (ParentLink & { id?: string }) | undefined
-  let current = id
-  while (node && node.type !== 'level') {
-    if (!node.parentId) return null
-    current = node.parentId
-    node = nodes[current] as ParentLink | undefined
-  }
-  return node ? current : null
+  return findLevelAncestorId(id as AnyNodeId, nodes as Record<string, AnyNode>)
 }
 
 /** Each level's world floor height, `height` and ordinal (Pascal's stack). */
@@ -30,19 +27,13 @@ export function levelElevations(nodes: Nodes) {
   return getLevelElevations(nodes as Record<AnyNodeId, AnyNode>)
 }
 
+/** A slab's walking surface stands this far above its level (Pascal's default elevation). */
+export const SLAB_TOP = 0.05
+
 /**
- * The level whose storey holds world height `y`: the highest floor at or
- * below `y` plus a tolerance (a point on a slab top stands a few centimetres
- * above its level's plane; one in a stairwell belongs to the floor it left
- * until it reaches the next). Null on a map with no levels.
+ * How far above a floor's plane a point still counts as below it when telling
+ * floors by height (`floorAtHeight`): a point on a slab top stands a few
+ * centimetres up, and one in a stairwell belongs to the floor it left until
+ * it reaches the next.
  */
-export function levelAtHeight(nodes: Nodes, y: number, tolerance = 0.3): string | null {
-  let found: { id: string; baseY: number } | null = null
-  let lowest: { id: string; baseY: number } | null = null
-  for (const [id, { baseY }] of levelElevations(nodes)) {
-    if (!lowest || baseY < lowest.baseY) lowest = { id, baseY }
-    if (baseY <= y + tolerance && (!found || baseY > found.baseY)) found = { id, baseY }
-  }
-  // Below the lowest floor (a pit, a rounding error): the lowest floor.
-  return (found ?? lowest)?.id ?? null
-}
+export const FLOOR_TOLERANCE = 0.3

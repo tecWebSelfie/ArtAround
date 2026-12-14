@@ -23,19 +23,6 @@ export function createGalileoMap() {
   const first = kit.level('Primo piano', 1, 3.4)
   const second = kit.level('Secondo piano', 2, 3.4)
 
-  type DoorState = 'opening' | 'open' | 'closed'
-  const partition = (
-    level: ReturnType<typeof kit.level>,
-    name: string,
-    start: [number, number],
-    end: [number, number],
-    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
-  ) => {
-    const host = kit.wall(level, name, start, end)
-    for (const door of doors) kit.door(host, door.at, door.name, door.width, door.state)
-    return host
-  }
-
   const rooms = [
     { level: ground, prefix: 'G', names: ['Atrio', 'Corridoio', 'Servizi'] },
     { level: first, prefix: 'F', names: ['Sale I-IX', 'Corridoio superiore', 'Sala VII'] },
@@ -46,27 +33,27 @@ export function createGalileoMap() {
     kit.room(level, names[0]!, `${prefix}1`, [0, 0, 20, 8], kit.palette.ochre)
     kit.room(level, names[1]!, `${prefix}2`, [0, 8, 20, 4], kit.palette.stone)
     kit.room(level, names[2]!, `${prefix}3`, [0, 12, 20, 4], kit.palette.blue)
-    partition(
+    kit.partition(
       level,
       `Facciata sud ${label}`,
       [0, 0],
       [20, 0],
       level === ground
-        ? [{ at: 10, name: 'Ingresso principale', width: 2.4, state: 'open' as DoorState }]
+        ? [{ at: 10, name: 'Ingresso principale', width: 2.4, state: 'open' as const }]
         : [],
     )
-    partition(level, `Facciata ovest ${label}`, [0, 0], [0, 16])
-    partition(level, `Facciata nord ${label}`, [0, 16], [20, 16])
-    partition(
+    kit.partition(level, `Facciata ovest ${label}`, [0, 0], [0, 16])
+    kit.partition(level, `Facciata nord ${label}`, [0, 16], [20, 16])
+    kit.partition(
       level,
       `Facciata est ${label}`,
       [20, 0],
       [20, 16],
       level === ground
-        ? [{ at: 10, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as DoorState }]
+        ? [{ at: 10, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as const }]
         : [],
     )
-    partition(
+    kit.partition(
       level,
       `Parete corridoio ${label}`,
       [0, 8],
@@ -76,7 +63,7 @@ export function createGalileoMap() {
         { at: 17, name: `Passaggio est ${label}` },
       ],
     )
-    partition(
+    kit.partition(
       level,
       `Parete sala ${label}`,
       [0, 12],

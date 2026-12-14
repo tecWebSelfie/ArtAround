@@ -26,12 +26,12 @@
   }
 
   /*
-   * Stepper track (Mantine Scroller content, an inline-flex row): at least as
+   * Progress track (`TourProgress`'s Mantine Scroller content, an inline-flex row): at least as
    * wide as the card, centring a short tour's stops instead of stranding them
    * on the left. A long tour grows past 100% and scrolls as on the phone;
    * auto margins in a flex row never push content out of reach.
    */
-  .stepperTrack {
+  .progressTrack {
     min-width: 100%;
     justify-content: center;
   }

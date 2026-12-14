@@ -11,7 +11,7 @@ import {
 } from '@/features/tour-navigation/lib/navmesh-options'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
-import { addFloorConnections } from '@/features/tour-navigation/lib/floor-connections'
+import { visitorNavMeshes } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { collectNavGeometry, type NavScene } from '@/features/tour-navigation/lib/nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
@@ -65,13 +65,7 @@ export function sceneMounted(timeoutMs = 60_000) {
  */
 export function generateMuseumNavMeshesFromSceneRegistry(scene?: NavScene) {
   const nodes = scene?.nodes ?? useScene.getState().nodes
-  return fromNavScene(scene, (input) => {
-    const pedestrian = generateSoloNavMesh(input, museumNavMeshOptions).navMesh
-    const wheelchair = generateSoloNavMesh(input, wheelchairNavMeshOptions).navMesh
-    addFloorConnections(pedestrian, nodes)
-    addFloorConnections(wheelchair, nodes, { stairs: false })
-    return { pedestrian, wheelchair }
-  })
+  return fromNavScene(scene, (input) => visitorNavMeshes(input, nodes))
 }
 
 export function generateNavMeshFromSceneRegistry(

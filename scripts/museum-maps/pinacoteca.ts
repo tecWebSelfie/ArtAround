@@ -31,20 +31,6 @@ export function createPinacotecaMap() {
   const ground = kit.level('Piano terra', 0, 3.8)
   const first = kit.level('Primo piano', 1, 3.6)
 
-  type DoorState = 'opening' | 'open' | 'closed'
-  /** A wall and the doors in it, one call per partition. */
-  const partition = (
-    level: ReturnType<typeof kit.level>,
-    name: string,
-    start: [number, number],
-    end: [number, number],
-    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
-  ) => {
-    const host = kit.wall(level, name, start, end)
-    for (const door of doors) kit.door(host, door.at, door.name, door.width, door.state)
-    return host
-  }
-
   // Ground floor: the entrance hall, the ticket office, the bookshop (two
   // steps up), the corridor with the lift, the court and the two wings.
   kit.room(ground, 'Scalone', 'G1', [0, 0, 6, 10], kit.palette.stone)
@@ -67,21 +53,21 @@ export function createPinacotecaMap() {
   kit.room(ground, 'Cortile', 'G7', [12, 16, 16, 8], kit.palette.garden)
   kit.room(ground, 'Ala est', 'G8', [28, 16, 12, 8], kit.palette.blue)
 
-  partition(
+  kit.partition(
     ground,
     'Facciata sud',
     [0, 0],
     [40, 0],
     [{ at: 20, name: 'Ingresso principale', width: 2.4, state: 'open' }],
   )
-  partition(
+  kit.partition(
     ground,
     'Facciata ovest',
     [0, 0],
     [0, 24],
     [{ at: 12, name: 'Ingresso accessibile', width: 1.6, state: 'open' }],
   )
-  partition(
+  kit.partition(
     ground,
     'Facciata nord',
     [0, 24],
@@ -91,8 +77,8 @@ export function createPinacotecaMap() {
       { at: 30, name: 'Uscita di sicurezza est', width: 1.1, state: 'closed' },
     ],
   )
-  partition(ground, 'Facciata est', [40, 0], [40, 24])
-  partition(
+  kit.partition(ground, 'Facciata est', [40, 0], [40, 24])
+  kit.partition(
     ground,
     'Parete corridoio sud',
     [0, 10],
@@ -103,7 +89,7 @@ export function createPinacotecaMap() {
       { at: 28, name: 'Passaggio biglietteria' },
     ],
   )
-  partition(
+  kit.partition(
     ground,
     'Parete corridoio nord',
     [0, 16],
@@ -114,29 +100,35 @@ export function createPinacotecaMap() {
       { at: 34, name: 'Passaggio ala est' },
     ],
   )
-  partition(ground, 'Parete scalone', [6, 0], [6, 10], [{ at: 5, name: 'Atrio e scalone' }])
-  partition(
+  kit.partition(ground, 'Parete scalone', [6, 0], [6, 10], [{ at: 5, name: 'Atrio e scalone' }])
+  kit.partition(
     ground,
     'Parete biglietteria',
     [22, 0],
     [22, 10],
     [{ at: 5, name: 'Atrio e biglietteria' }],
   )
-  partition(
+  kit.partition(
     ground,
     'Parete bookshop',
     [34, 0],
     [34, 10],
     [{ at: 5, name: 'Biglietteria e bookshop' }],
   )
-  partition(
+  kit.partition(
     ground,
     'Parete ala ovest',
     [12, 16],
     [12, 24],
     [{ at: 4, name: 'Ala ovest e cortile' }],
   )
-  partition(ground, 'Parete ala est', [28, 16], [28, 24], [{ at: 4, name: 'Cortile e ala est' }])
+  kit.partition(
+    ground,
+    'Parete ala est',
+    [28, 16],
+    [28, 24],
+    [{ at: 4, name: 'Cortile e ala est' }],
+  )
 
   // The bookshop's two steps: a walker climbs them, a wheelchair stays out.
   kit.block(ground, 'Gradino bookshop 1', [34.5, 0, 5], [1, 0.15, 2], kit.palette.stone)
@@ -183,11 +175,11 @@ export function createPinacotecaMap() {
   kit.room(first, 'Sala 5', 'F6', [0, 16, 12, 8], kit.palette.rose)
   kit.room(first, 'Sala 6', 'F7', [28, 16, 12, 8], kit.palette.rose)
 
-  partition(first, 'Facciata sud primo piano', [0, 0], [40, 0])
-  partition(first, 'Facciata ovest primo piano', [0, 0], [0, 24])
-  partition(first, 'Facciata nord primo piano', [0, 24], [40, 24])
-  partition(first, 'Facciata est primo piano', [40, 0], [40, 24])
-  partition(
+  kit.partition(first, 'Facciata sud primo piano', [0, 0], [40, 0])
+  kit.partition(first, 'Facciata ovest primo piano', [0, 0], [0, 24])
+  kit.partition(first, 'Facciata nord primo piano', [0, 24], [40, 24])
+  kit.partition(first, 'Facciata est primo piano', [40, 0], [40, 24])
+  kit.partition(
     first,
     'Parete corridoio sud primo piano',
     [0, 10],
@@ -199,49 +191,49 @@ export function createPinacotecaMap() {
       { at: 35, name: 'Passaggio sala 4' },
     ],
   )
-  partition(
+  kit.partition(
     first,
     'Parete corridoio nord ovest',
     [0, 16],
     [12, 16],
     [{ at: 6, name: 'Passaggio sala 5' }],
   )
-  partition(first, 'Parete cortile', [12, 16], [28, 16])
-  partition(
+  kit.partition(first, 'Parete cortile', [12, 16], [28, 16])
+  kit.partition(
     first,
     'Parete corridoio nord est',
     [28, 16],
     [40, 16],
     [{ at: 6, name: 'Passaggio sala 6' }],
   )
-  partition(
+  kit.partition(
     first,
     'Parete sala 1 e 2',
     [10, 0],
     [10, 10],
     [{ at: 5, name: 'Sala 1 e 2', state: 'open' }],
   )
-  partition(
+  kit.partition(
     first,
     'Parete sala 2 e 3',
     [20, 0],
     [20, 10],
     [{ at: 5, name: 'Sala 2 e 3', state: 'closed' }],
   )
-  partition(first, 'Parete sala 3 e 4', [30, 0], [30, 10], [{ at: 5, name: 'Sala 3 e 4' }])
-  partition(first, 'Parete cortile ovest', [12, 16], [12, 24])
-  partition(first, 'Parete cortile est', [28, 16], [28, 24])
+  kit.partition(first, 'Parete sala 3 e 4', [30, 0], [30, 10], [{ at: 5, name: 'Sala 3 e 4' }])
+  kit.partition(first, 'Parete cortile ovest', [12, 16], [12, 24])
+  kit.partition(first, 'Parete cortile est', [28, 16], [28, 24])
 
   // Basement: services only, reached by lift (no stair goes down).
   kit.room(basement, 'Corridoio interrato', 'B1', [0, 10, 40, 6], kit.palette.stone)
   kit.room(basement, 'Bagni', 'B2', [8, 16, 10, 8], kit.palette.stone)
   kit.room(basement, 'Deposito', 'B3', [24, 16, 8, 8], kit.palette.dark)
-  partition(basement, 'Facciata sud interrato', [0, 0], [40, 0])
-  partition(basement, 'Facciata ovest interrato', [0, 0], [0, 24])
-  partition(basement, 'Facciata nord interrato', [0, 24], [40, 24])
-  partition(basement, 'Facciata est interrato', [40, 0], [40, 24])
-  partition(basement, 'Parete corridoio sud interrato', [0, 10], [40, 10])
-  partition(
+  kit.partition(basement, 'Facciata sud interrato', [0, 0], [40, 0])
+  kit.partition(basement, 'Facciata ovest interrato', [0, 0], [0, 24])
+  kit.partition(basement, 'Facciata nord interrato', [0, 24], [40, 24])
+  kit.partition(basement, 'Facciata est interrato', [40, 0], [40, 24])
+  kit.partition(basement, 'Parete corridoio sud interrato', [0, 10], [40, 10])
+  kit.partition(
     basement,
     'Parete corridoio nord interrato',
     [0, 16],
@@ -251,10 +243,10 @@ export function createPinacotecaMap() {
       { at: 28, name: 'Passaggio deposito', state: 'closed' },
     ],
   )
-  partition(basement, 'Parete bagni ovest', [8, 16], [8, 24])
-  partition(basement, 'Parete bagni est', [18, 16], [18, 24])
-  partition(basement, 'Parete deposito ovest', [24, 16], [24, 24])
-  partition(basement, 'Parete deposito est', [32, 16], [32, 24])
+  kit.partition(basement, 'Parete bagni ovest', [8, 16], [8, 24])
+  kit.partition(basement, 'Parete bagni est', [18, 16], [18, 24])
+  kit.partition(basement, 'Parete deposito ovest', [24, 16], [24, 24])
+  kit.partition(basement, 'Parete deposito est', [32, 16], [32, 24])
 
   // The only vertical circulation: the stair (walkers) and the lift (all).
   kit.stair({ from: ground, to: first, name: 'Scalone principale', position: [1.5, 0, 1] })

@@ -26,19 +26,6 @@ export function createMannMap() {
   const mezzanine = kit.level('Ammezzato', 1, 2.2)
   const first = kit.level('Primo piano', 2, 3.6)
 
-  type DoorState = 'opening' | 'open' | 'closed'
-  const partition = (
-    level: ReturnType<typeof kit.level>,
-    name: string,
-    start: [number, number],
-    end: [number, number],
-    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
-  ) => {
-    const host = kit.wall(level, name, start, end)
-    for (const door of doors) kit.door(host, door.at, door.name, door.width, door.state)
-    return host
-  }
-
   const rooms = [
     {
       level: basement,
@@ -62,27 +49,27 @@ export function createMannMap() {
     kit.room(level, names[0]!, `${prefix}1`, [0, 0, 26, 8], kit.palette.stone)
     kit.room(level, names[1]!, `${prefix}2`, [0, 8, 26, 4], kit.palette.stone)
     kit.room(level, names[2]!, `${prefix}3`, [0, 12, 26, 6], kit.palette.ochre)
-    partition(
+    kit.partition(
       level,
       `Facciata sud ${label}`,
       [0, 0],
       [26, 0],
       level === ground
-        ? [{ at: 13, name: 'Ingresso principale', width: 2.4, state: 'open' as DoorState }]
+        ? [{ at: 13, name: 'Ingresso principale', width: 2.4, state: 'open' as const }]
         : [],
     )
-    partition(level, `Facciata ovest ${label}`, [0, 0], [0, 18])
-    partition(level, `Facciata nord ${label}`, [0, 18], [26, 18])
-    partition(
+    kit.partition(level, `Facciata ovest ${label}`, [0, 0], [0, 18])
+    kit.partition(level, `Facciata nord ${label}`, [0, 18], [26, 18])
+    kit.partition(
       level,
       `Facciata est ${label}`,
       [26, 0],
       [26, 18],
       level === ground
-        ? [{ at: 10, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as DoorState }]
+        ? [{ at: 10, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as const }]
         : [],
     )
-    partition(
+    kit.partition(
       level,
       `Parete corridoio ${label}`,
       [0, 8],
@@ -92,7 +79,7 @@ export function createMannMap() {
         { at: 21, name: `Passaggio est ${label}` },
       ],
     )
-    partition(
+    kit.partition(
       level,
       `Parete sala ${label}`,
       [0, 12],

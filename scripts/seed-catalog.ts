@@ -333,19 +333,21 @@ async function seedMuseum(
   // builder; any other is staff work, only given the works it lacks
   // (`mapToWrite`).
   const existingMap = validateBuildJson(found.map).parsed
-  // The layout the previous seed built: the frozen fixture with its works.
-  const legacyMap = placeObjects(
-    createRealisticMuseumMap(`seed-${museum.key}`, {
-      gardenEntrance: museum.key === 'borghese',
-    }),
-    works,
-  )
   const replace =
     existingMap &&
     mapMayBeReplaced({
       map: existingMap,
       marker: await readSeedMapState(payload, museum.key),
-      legacy: { map: legacyMap, placements: workPlacements(legacyMap) },
+      // The layout the previous seed built: the frozen fixture with its works.
+      legacy: () => {
+        const legacyMap = placeObjects(
+          createRealisticMuseumMap(`seed-${museum.key}`, {
+            gardenEntrance: museum.key === 'borghese',
+          }),
+          works,
+        )
+        return { map: legacyMap, placements: workPlacements(legacyMap) }
+      },
     })
   if (replace) console.log(`Museum "${museum.name}": its map is still the seed's, replacing it`)
   const map = replace ? freshMap() : mapToWrite(found.map, works, freshMap)

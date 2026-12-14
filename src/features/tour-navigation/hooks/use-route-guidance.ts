@@ -24,8 +24,7 @@ import {
 import type { MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import {
   buildDirections,
-  sampleHeights,
-  samplePath,
+  sampleRoute,
   stepAtDistance,
 } from '@/features/tour-navigation/lib/tour-directions'
 import type { PolygonPoint2D } from '@pascal-app/core'
@@ -94,8 +93,8 @@ export function useRouteGuidance({
     () => buildDirections(path.full, rooms, route?.target),
     [path.full, rooms, route?.target],
   )
-  const samples = useMemo(() => (path.full ? samplePath(path.full) : []), [path.full])
-  const heights = useMemo(() => (path.full ? sampleHeights(path.full) : []), [path.full])
+  // One sampling for both: plan positions and the height (floor) of each.
+  const { plan: samples, heights } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
   // Only the visitor's floor: the route may pass under or over them.
   const progress =
     live && samples.length > 1 && (position || relayed)

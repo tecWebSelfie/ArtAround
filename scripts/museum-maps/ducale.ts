@@ -25,19 +25,6 @@ export function createDucaleMap() {
   const first = kit.level('Primo piano nobile', 1, 3.8)
   const second = kit.level('Secondo piano', 2, 3.6)
 
-  type DoorState = 'opening' | 'open' | 'closed'
-  const partition = (
-    level: ReturnType<typeof kit.level>,
-    name: string,
-    start: [number, number],
-    end: [number, number],
-    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
-  ) => {
-    const host = kit.wall(level, name, start, end)
-    for (const door of doors) kit.door(host, door.at, door.name, door.width, door.state)
-    return host
-  }
-
   const rooms = [
     { level: ground, prefix: 'G', names: ['Porta del Frumento', 'Cortile', 'Caffetteria'] },
     {
@@ -52,27 +39,27 @@ export function createDucaleMap() {
     kit.room(level, names[0]!, `${prefix}1`, [0, 0, 30, 8], kit.palette.stone)
     kit.room(level, names[1]!, `${prefix}2`, [0, 8, 30, 8], kit.palette.stone)
     kit.room(level, names[2]!, `${prefix}3`, [0, 16, 30, 6], kit.palette.rose)
-    partition(
+    kit.partition(
       level,
       `Facciata sud ${label}`,
       [0, 0],
       [30, 0],
       level === ground
-        ? [{ at: 15, name: 'Ingresso principale', width: 2.4, state: 'open' as DoorState }]
+        ? [{ at: 15, name: 'Ingresso principale', width: 2.4, state: 'open' as const }]
         : [],
     )
-    partition(level, `Facciata ovest ${label}`, [0, 0], [0, 22])
-    partition(level, `Facciata nord ${label}`, [0, 22], [30, 22])
-    partition(
+    kit.partition(level, `Facciata ovest ${label}`, [0, 0], [0, 22])
+    kit.partition(level, `Facciata nord ${label}`, [0, 22], [30, 22])
+    kit.partition(
       level,
       `Facciata est ${label}`,
       [30, 0],
       [30, 22],
       level === ground
-        ? [{ at: 12, name: 'Uscita del Museum Store', width: 2, state: 'open' as DoorState }]
+        ? [{ at: 12, name: 'Uscita del Museum Store', width: 2, state: 'open' as const }]
         : [],
     )
-    partition(
+    kit.partition(
       level,
       `Parete cortile ${label}`,
       [0, 8],
@@ -82,7 +69,7 @@ export function createDucaleMap() {
         { at: 22, name: `Passaggio est ${label}` },
       ],
     )
-    partition(
+    kit.partition(
       level,
       `Parete sala ${label}`,
       [0, 16],

@@ -15,8 +15,8 @@ import { createDucaleMap } from '../../scripts/museum-maps/ducale'
 
 /**
  * Palazzo Ducale's seed map (`scripts/museum-maps/ducale.ts`): three floors
- * joined by two Scala d'Oro flights for walkers and the lift for everyone,
- * every catalog work reachable from the Porta del Frumento.
+ * joined by two Scala d'Oro flights and no lift (the catalog declares none),
+ * every catalog work reachable on foot from the Porta del Frumento.
  */
 describe('the Palazzo Ducale map', { timeout: 300_000 }, () => {
   const { map, levels, spots } = createDucaleMap()

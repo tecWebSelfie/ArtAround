@@ -34,7 +34,13 @@ import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
 import { demoMuseumMap } from './demo-museum-map'
 import { routeLength } from './demo-museum-navigation'
 import { generateMapNavMeshes } from './map-kit'
-import { mapMayBeReplaced, mapState, readSeedMapState, saveSeedMapState } from './seed-map-state'
+import {
+  mapMayBeReplaced,
+  mapState,
+  readSeedMapState,
+  saveSeedMapState,
+  SEED_MAP_VERSION,
+} from './seed-map-state'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { MUSEUM, OBJECTS, SUBJECT_CONTENTS, TOURS, type DemoAuthor } from './demo-museum-data'
 import { backfillDemoPhotos, backfillThumbnails, objectThumbnail } from './seed-demo-museum-media'
@@ -278,23 +284,23 @@ export function buildDemoMuseumMap(objectIdByKey: Map<string, string>) {
  * older layout will not match and is left alone, as any staff edit would be.
  */
 export async function seedDemoMapIfIntact(payload: Payload): Promise<boolean> {
-  const found = await payload.find({
-    collection: 'museums',
-    where: { name: { equals: MUSEUM.name } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
+  const [found, marker] = await Promise.all([
+    payload.find({
+      collection: 'museums',
+      where: { name: { equals: MUSEUM.name } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    readSeedMapState(payload, MAP_KEY),
+  ])
+  // The usual boot: this seed version already wrote the map, nothing to judge.
+  if (marker && marker.mapVersion >= SEED_MAP_VERSION) return false
   const museum = found.docs[0]
   if (!museum) return false
   const existingMap = validateBuildJson(museum.map).parsed
   if (!existingMap) return false
-  const marker = await readSeedMapState(payload, MAP_KEY)
 
-  const legacyMap = createRealisticMuseumMap(MAP_KEY)
-  const legacyLevel = Object.values(legacyMap.nodes).find(
-    (node) => LevelNode.safeParse(node).success,
-  ) as { id: string }
   const objectDocs = await payload.find({
     collection: 'objects',
     where: { name: { in: OBJECTS.map((object) => object.name) } },
@@ -304,16 +310,22 @@ export async function seedDemoMapIfIntact(payload: Payload): Promise<boolean> {
     overrideAccess: true,
   })
   const idByName = new Map(objectDocs.docs.map((doc) => [doc.name, String(doc.id)]))
-  const placements = OBJECTS.flatMap((object) => {
-    const objectId = idByName.get(object.name)
-    const point = LEGACY_WORK_POINTS[object.key]
-    return objectId && point ? [{ objectId, levelId: legacyLevel.id, point }] : []
-  })
   // Not every work resolved: this database is not the demo's, leave it alone.
-  if (placements.length !== OBJECTS.length) return false
-  if (!mapMayBeReplaced({ map: existingMap, marker, legacy: { map: legacyMap, placements } })) {
-    return false
+  if (OBJECTS.some((object) => !idByName.has(object.name))) return false
+  const legacy = () => {
+    const legacyMap = createRealisticMuseumMap(MAP_KEY)
+    const legacyLevel = Object.values(legacyMap.nodes).find(
+      (node) => LevelNode.safeParse(node).success,
+    ) as { id: string }
+    const placements = OBJECTS.flatMap((object) => {
+      const objectId = idByName.get(object.name)
+      const point = LEGACY_WORK_POINTS[object.key]
+      return objectId && point ? [{ objectId, levelId: legacyLevel.id, point }] : []
+    })
+    // A work with no old point: not the layout the previous seed built.
+    return placements.length === OBJECTS.length ? { map: legacyMap, placements } : null
   }
+  if (!mapMayBeReplaced({ map: existingMap, marker, legacy })) return false
 
   const objectIdByKey = new Map(OBJECTS.map((object) => [object.key, idByName.get(object.name)!]))
   const { map, navMesh, navMeshWheelchair, at, entrance } = buildDemoMuseumMap(objectIdByKey)

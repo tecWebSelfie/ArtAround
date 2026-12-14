@@ -192,9 +192,6 @@ export function NavigationControls({
         <div ref={voiceSlot} className="pointer-events-none flex justify-center empty:hidden" />
         {/* `bottomRowRef`: the map frames the visitor's journey above this row
           (FrameJourney in MuseumMap), so the route never hides under it.
-          The grid takes no pointer events. */}
-        {/* `bottomRowRef`: the map frames the visitor's journey above this row
-          (FrameJourney in MuseumMap), so the route never hides under it.
           The row takes no pointer events. */}
         <div ref={bottomRowRef} className="flex items-end gap-2">
           {/* Services wait for a start: the landing asks one thing only. */}

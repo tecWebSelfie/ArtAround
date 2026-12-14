@@ -10,7 +10,7 @@ import {
   type StairSegmentNode,
 } from '@pascal-app/core'
 import { addOffMeshConnection, OffMeshConnectionDirection, type NavMesh, type Vec3 } from 'navcat'
-import { levelElevations, levelOf } from '@/features/map/lib/levels'
+import { levelElevations, levelOf, SLAB_TOP } from '@/features/map/lib/levels'
 
 /**
  * How the visitor navmeshes cross floors: every stair and every lift is a
@@ -40,8 +40,8 @@ import { levelElevations, levelOf } from '@/features/map/lib/levels'
 export const LIFT_FLAG = 4
 export const STAIR_FLAG = 8
 /** navcat areas of the two kinds (walkable polygons are area 0). */
-export const LIFT_AREA = 5
-export const STAIR_AREA = 6
+const LIFT_AREA = 5
+const STAIR_AREA = 6
 
 /**
  * How far out a connection's end stands from what it joins: in front of a
@@ -56,11 +56,8 @@ const PROBE = 0.5
  * clearance is taken off.
  */
 const END_RADIUS = 0.5
-/** A slab's walking surface stands this far above its level (Pascal's default). */
-const SLAB_TOP = 0.05
-
 type Nodes = Readonly<Record<string, unknown>>
-export type FloorStop = { levelId: string; position: Vec3 }
+type FloorStop = { levelId: string; position: Vec3 }
 
 /** A building-local [x, z] in world space (levels stack in y only). */
 function inBuilding(nodes: Nodes, buildingId: string | null | undefined, x: number, z: number) {
@@ -74,6 +71,8 @@ function inBuilding(nodes: Nodes, buildingId: string | null | undefined, x: numb
 export function liftLandings(nodes: Nodes) {
   const all = nodes as Record<string, AnyNode>
   return Object.values(all).flatMap((node) => {
+    // Type first: a zod parse of every node of the map is the costly part.
+    if (node.type !== 'elevator') return []
     const parsed = ElevatorNode.safeParse(node)
     if (!parsed.success) return []
     const lift = parsed.data
@@ -85,7 +84,7 @@ export function liftLandings(nodes: Nodes) {
       levelId: id,
       position: [x, baseY + SLAB_TOP, z],
     }))
-    return landings.length > 1 ? [{ liftId: lift.id, landings }] : []
+    return landings.length > 1 ? [{ landings }] : []
   })
 }
 
@@ -98,6 +97,7 @@ export function liftLandings(nodes: Nodes) {
 export function stairEnds(nodes: Nodes) {
   const elevations = levelElevations(nodes)
   return Object.values(nodes).flatMap((node) => {
+    if ((node as { type?: string }).type !== 'stair') return []
     const parsed = StairNode.safeParse(node)
     if (!parsed.success || (parsed.data.stairType ?? 'straight') !== 'straight') return []
     const stair = parsed.data
@@ -123,7 +123,7 @@ export function stairEnds(nodes: Nodes) {
     const [headX, headZ] = place(lastAt, last.length + PROBE)
     const foot: FloorStop = { levelId: from, position: [footX, bottom.baseY + SLAB_TOP, footZ] }
     const head: FloorStop = { levelId: to, position: [headX, top.baseY + SLAB_TOP, headZ] }
-    return [{ stairId: stair.id, foot, head }]
+    return [{ foot, head }]
   })
 }
 

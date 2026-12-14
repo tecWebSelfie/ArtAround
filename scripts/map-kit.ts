@@ -17,20 +17,15 @@ import {
   type AnyNodeId,
   type ParsedBuildJson,
 } from '@pascal-app/core'
-import { generateSoloNavMesh } from 'navcat/blocks'
 import { getPositionsAndIndices } from 'navcat/three'
 import { ExitEntranceNode } from '../src/features/map-editor/museum-plugin/exit-entrance-node'
 import {
   ServiceNode,
   type ServiceType,
 } from '../src/features/map-editor/museum-plugin/service-node'
-import { addFloorConnections } from '../src/features/tour-navigation/lib/floor-connections'
+import { visitorNavMeshes } from '../src/features/tour-navigation/lib/visitor-navmeshes'
 import { levelElevations } from '../src/features/map/lib/levels'
 import { mapNavigationMeshes } from '../src/features/tour-navigation/lib/map-nav-geometry'
-import {
-  museumNavMeshOptions,
-  wheelchairNavMeshOptions,
-} from '../src/features/tour-navigation/lib/navmesh-options'
 import { placeableObjectAsset } from '../src/features/object-models/lib/object-assets'
 
 /**
@@ -52,7 +47,12 @@ import { placeableObjectAsset } from '../src/features/object-models/lib/object-a
  */
 
 type Point = [number, number]
-type DoorState = 'opening' | 'open' | 'closed'
+export type DoorState = 'opening' | 'open' | 'closed'
+
+/** Appends child ids to a parent node, keeping its typed `children` list. */
+function attach<P extends { children: readonly unknown[] }>(parent: P, ...ids: string[]) {
+  parent.children = [...parent.children, ...ids] as unknown as P['children']
+}
 
 const slug = (name: string) =>
   name
@@ -158,7 +158,7 @@ export function museumMapKit(
       }),
     )
     levels.push(node)
-    building.children = [...building.children, node.id] as typeof building.children
+    attach(building, node.id)
     return node
   }
 
@@ -189,8 +189,21 @@ export function museumMapKit(
         slots: { interior: palette.wall, exterior: palette.wall },
       }),
     )
-    level.children = [...level.children, node.id] as typeof level.children
+    attach(level, node.id)
     return node
+  }
+
+  /** A wall and the doors in it, one call per partition of a builder's plan. */
+  function partition(
+    level: LevelNode,
+    name: string,
+    start: [number, number],
+    end: [number, number],
+    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
+  ) {
+    const host = wall(level, name, start, end)
+    for (const d of doors) door(host, d.at, d.name, d.width, d.state)
+    return host
   }
 
   /**
@@ -262,7 +275,7 @@ export function museumMapKit(
         slots: { body: finish },
       }),
     )
-    level.children = [...level.children, node.id] as typeof level.children
+    attach(level, node.id)
     return node
   }
 
@@ -308,7 +321,7 @@ export function museumMapKit(
         slots: { surface: finish },
       }),
     )
-    level.children = [...level.children, zone.id, slab.id] as typeof level.children
+    attach(level, zone.id, slab.id)
     return { zone, slab }
   }
 
@@ -330,7 +343,7 @@ export function museumMapKit(
         slots: { surface: finish },
       }),
     )
-    level.children = [...level.children, node.id] as typeof level.children
+    attach(level, node.id)
     return node
   }
 
@@ -350,7 +363,7 @@ export function museumMapKit(
         placed: true,
       }),
     )
-    level.children = [...level.children, node.id] as typeof level.children
+    attach(level, node.id)
     return node
   }
 
@@ -378,7 +391,7 @@ export function museumMapKit(
         placed: true,
       }),
     )
-    level.children = [...level.children, node.id] as typeof level.children
+    attach(level, node.id)
     return node
   }
 
@@ -439,7 +452,7 @@ export function museumMapKit(
         children: [flight.id],
       }),
     )
-    from.children = [...from.children, node.id] as typeof from.children
+    attach(from, node.id)
     return node
   }
 
@@ -472,7 +485,7 @@ export function museumMapKit(
         toLevelId: to.id,
       }),
     )
-    building.children = [...building.children, node.id] as typeof building.children
+    attach(building, node.id)
     return node
   }
 
@@ -500,6 +513,7 @@ export function museumMapKit(
     level,
     baseY,
     wall,
+    partition,
     door,
     window,
     block,
@@ -542,7 +556,7 @@ export function placeWorkItems(
       asset: placeableObjectAsset({ id: work.id, name: work.name }),
     })
     ;(map.nodes as Record<string, unknown>)[item.id] = item
-    level.children = [...level.children, item.id] as typeof level.children
+    attach(level, item.id)
   }
   return map
 }
@@ -557,14 +571,5 @@ export function generateMapNavMeshes(map: ParsedBuildJson) {
   const meshes = mapNavigationMeshes(map.nodes)
   const [positions, indices] = getPositionsAndIndices(meshes)
   for (const mesh of meshes) mesh.geometry.dispose()
-  const pedestrian = generateSoloNavMesh({ positions, indices }, museumNavMeshOptions).navMesh
-  const wheelchair = generateSoloNavMesh({ positions, indices }, wheelchairNavMeshOptions).navMesh
-  return {
-    pedestrian,
-    wheelchair,
-    connections: {
-      pedestrian: addFloorConnections(pedestrian, map.nodes),
-      wheelchair: addFloorConnections(wheelchair, map.nodes, { stairs: false }),
-    },
-  }
+  return visitorNavMeshes({ positions, indices }, map.nodes)
 }

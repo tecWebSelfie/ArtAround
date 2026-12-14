@@ -60,7 +60,7 @@ type Vec3 = [number, number, number]
  * floor it is on). A stair or lift ride is one straight segment between two
  * floors, sampled like any other.
  */
-function sampleRoute(path: Vec3[]) {
+export function sampleRoute(path: Vec3[]) {
   const plan: PolygonPoint2D[] = []
   const heights: number[] = []
   for (let index = 1; index < path.length; index++) {
@@ -83,16 +83,6 @@ function sampleRoute(path: Vec3[]) {
     heights.push(last[1])
   }
   return { plan, heights }
-}
-
-/** Plan position [x, z] of every half metre along the path, plus the end. */
-export function samplePath(path: Vec3[]): PolygonPoint2D[] {
-  return sampleRoute(path).plan
-}
-
-/** The world height of each of `samplePath`'s samples (which floor it is on). */
-export function sampleHeights(path: Vec3[]): number[] {
-  return sampleRoute(path).heights
 }
 
 /** Stairs or lift: the kind of connector with an end nearest `point` on floor `levelId`. */

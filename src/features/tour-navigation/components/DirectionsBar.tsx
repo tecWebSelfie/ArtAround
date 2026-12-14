@@ -31,6 +31,7 @@ import {
 import { useCallback, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PositionPrompt } from './PositionPrompt'
+import { useFloorLabel } from '../hooks/use-floor-label'
 
 /**
  * Localized sentence for one direction step. The UI shows it, and voice
@@ -39,6 +40,7 @@ import { PositionPrompt } from './PositionPrompt'
  */
 export function useStepSentence() {
   const { t } = useTranslation('tour-navigation')
+  const floorLabel = useFloorLabel()
   return useCallback(
     (step: DirectionStep, destination: string) => {
       switch (step.kind) {
@@ -60,13 +62,7 @@ export function useStepSentence() {
           })
         }
         case 'floor': {
-          // The map's own floor name, else "Ground floor" / "Floor N" by
-          // its place in the stack.
-          const floor =
-            step.to.name ??
-            (step.to.ordinal === 0
-              ? t('Ground floor')
-              : t('Floor {{number}}', { number: step.to.ordinal }))
+          const floor = floorLabel(step.to)
           if (step.via === 'lift') return t('Take the lift to {{floor}}', { floor })
           return step.direction === 'up'
             ? t('Take the stairs up to {{floor}}', { floor })
@@ -80,7 +76,7 @@ export function useStepSentence() {
           })
       }
     },
-    [t],
+    [t, floorLabel],
   )
 }
 

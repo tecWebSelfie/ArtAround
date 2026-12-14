@@ -8,7 +8,6 @@
 import {
   nodeRegistry,
   sceneRegistry,
-  stairFootprintAABB,
   useScene,
   type AnyNode,
   type AnyNodeId,
@@ -18,6 +17,7 @@ import {
 import { BoxGeometry, BufferGeometry, Material, Mesh, Object3D } from 'three'
 
 import { isDoorNode, isDoorOpen } from './doors'
+import { stairObstacleGeometry } from './map-nav-geometry'
 import { levelOf } from '@/features/map/lib/levels'
 
 /**
@@ -57,13 +57,6 @@ import { levelOf } from '@/features/map/lib/levels'
 const SKIPPED_MESH_NAMES = new Set(['cutout', 'collision-mesh'])
 const COLLIDER_NODE_CATEGORIES = new Set(['structure', 'furnish'])
 const DEDICATED_COLLIDER_NODE_TYPES = new Set<string>(['elevator', 'stair', 'stair-segment'])
-
-/**
- * How tall a stair's obstacle stands: enough to stop a walker, low enough
- * that its top is an island no stair end or floor reaches (as in
- * `map-nav-geometry.ts`).
- */
-const STAIR_OBSTACLE_HEIGHT = 1.2
 
 /** Pascal's `DOOR_LEAF_COLLIDER_DEPTH`: a closed leaf blocks as a slab 6 cm thick. */
 const DOOR_LEAF_COLLIDER_DEPTH = 0.06
@@ -158,14 +151,9 @@ function closedDoorLeaf(root: Object3D, node: DoorNode) {
 function stairObstacle(stair: StairNode, scene: NavScene) {
   const levelId = levelOf(scene.nodes, stair.id)
   const level = levelId ? scene.objects.get(levelId) : undefined
-  const box = stairFootprintAABB(stair, scene.nodes as Record<string, AnyNode>)
-  if (!level || !box) return null
+  const geometry = level ? stairObstacleGeometry(stair, scene.nodes) : null
+  if (!level || !geometry) return null
   level.updateWorldMatrix(true, false)
-  const geometry = new BoxGeometry(
-    box.maxX - box.minX,
-    STAIR_OBSTACLE_HEIGHT,
-    box.maxZ - box.minZ,
-  ).translate((box.minX + box.maxX) / 2, STAIR_OBSTACLE_HEIGHT / 2, (box.minZ + box.maxZ) / 2)
   geometry.applyMatrix4(level.matrixWorld)
   return new Mesh(geometry)
 }

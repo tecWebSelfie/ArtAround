@@ -10,7 +10,7 @@ import {
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import config from '@/payload.config'
-import { levelAtHeight, levelOf } from '@/features/map/lib/levels'
+import { levelOf } from '@/features/map/lib/levels'
 import {
   addFloorConnections,
   LIFT_FLAG,
@@ -26,7 +26,7 @@ import {
 } from '@/features/tour-navigation/lib/navmesh-options'
 import { createTwoFloorMuseumMap, TWO_FLOOR } from '@/mocks/two-floor-museum.mock'
 import { generateMuseumNavMeshesFromSceneRegistry } from '@/features/map/lib/utils'
-import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { floorAtHeight, museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
 import { buildDirections } from '@/features/tour-navigation/lib/tour-directions'
 import { followRoute, nextRide, startRoute } from '@/features/tour-navigation/lib/live-route'
 import { Group, Mesh, PlaneGeometry, type Object3D } from 'three'
@@ -79,10 +79,12 @@ describe('the two-floor prototype navmeshes', { timeout: 120_000 }, () => {
     expect(levelOf(map.nodes, 'wall_two_floor_upper_1')).toBe('level_two_floor_upper')
     expect(levelOf(map.nodes, 'level_two_floor_upper')).toBe('level_two_floor_upper')
     expect(levelOf(map.nodes, 'missing')).toBeNull()
-    expect(levelAtHeight(map.nodes, ground[1])).toBe('level_two_floor')
+    const { floors = [] } = museumRooms(map.nodes)
+    const floorAt = (y: number) => floorAtHeight(floors, y)?.id
+    expect(floorAt(ground[1])).toBe('level_two_floor')
     // Halfway up the stair still belongs to the floor the visitor left.
-    expect(levelAtHeight(map.nodes, 1.9)).toBe('level_two_floor')
-    expect(levelAtHeight(map.nodes, upper[1])).toBe('level_two_floor_upper')
+    expect(floorAt(1.9)).toBe('level_two_floor')
+    expect(floorAt(upper[1])).toBe('level_two_floor_upper')
   })
 
   it('places the stair and lift ends on the floors they join', () => {

@@ -8,7 +8,6 @@
 import { toMinutes } from '@/lib/duration'
 import config from '@/payload.config'
 import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
-import { levelOf } from '@/features/map/lib/levels'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import {
   collectMuseumMarkers,
@@ -209,7 +208,7 @@ export async function POST(request: Request) {
         })),
         rooms,
         entrance ? [entrance.position[0], entrance.position[2]] : null,
-        entrance ? levelOf(nodes ?? {}, entrance.id) : null,
+        entrance?.levelId ?? null,
       )
 
       // 6. Saved as an ordinary tour, marked as generated in its metadata only.

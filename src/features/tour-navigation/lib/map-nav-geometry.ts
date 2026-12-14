@@ -10,7 +10,7 @@ import {
 } from '@pascal-app/core'
 import { BoxGeometry, BufferGeometry, Mesh, Shape, ShapeGeometry, Vector2 } from 'three'
 import { isDoorOpen } from './doors'
-import { levelElevations, levelOf } from '@/features/map/lib/levels'
+import { levelElevations, levelOf, SLAB_TOP } from '@/features/map/lib/levels'
 
 /**
  * The navigation geometry of a stored map, computed from its nodes without
@@ -38,9 +38,6 @@ import { levelElevations, levelOf } from '@/features/map/lib/levels'
 
 type Nodes = Readonly<Record<string, unknown>>
 type Box = { minX: number; minZ: number; maxX: number; maxZ: number }
-
-/** A slab's walking surface stands this far above its level when unset (Pascal's default). */
-const DEFAULT_SLAB_ELEVATION = 0.05
 
 function nodesOfType<T>(nodes: Nodes, type: string) {
   return Object.values(nodes).filter((node) => (node as { type?: string }).type === type) as T[]
@@ -83,6 +80,21 @@ function shaftOutline(lift: ElevatorNode): [number, number][] {
  * that its top is an island no stair end or floor reaches.
  */
 const STAIR_OBSTACLE_HEIGHT = 1.2
+
+/**
+ * A box over a stair's plan footprint standing at `baseY`, in its level's
+ * frame: no flight is walkable geometry (`floor-connections.ts`), so both the
+ * saved-map and the mounted-scene pipelines (`nav-geometry.ts`) block it.
+ */
+export function stairObstacleGeometry(stair: StairNode, nodes: Nodes, baseY = 0) {
+  const box = stairFootprintAABB(stair, nodes as Record<string, AnyNode>)
+  if (!box) return null
+  return new BoxGeometry(box.maxX - box.minX, STAIR_OBSTACLE_HEIGHT, box.maxZ - box.minZ).translate(
+    (box.minX + box.maxX) / 2,
+    baseY + STAIR_OBSTACLE_HEIGHT / 2,
+    (box.minZ + box.maxZ) / 2,
+  )
+}
 
 /** Wall boxes, open where a door stands open. */
 function wallBoxes(nodes: Nodes, levelId: string, baseY: number, storey: number) {
@@ -130,15 +142,13 @@ function doorThresholds(nodes: Nodes, levelId: string, baseY: number) {
   // The level's own slab top (all slabs agree in our maps), so the patch is
   // flush with the floor it bridges, not a step a wheelchair refuses.
   const tops = nodesOfType<AnyNode>(nodes, 'slab').flatMap((slab) =>
-    slab.type === 'slab' && slab.parentId === levelId
-      ? [baseY + (slab.elevation ?? DEFAULT_SLAB_ELEVATION)]
-      : [],
+    slab.type === 'slab' && slab.parentId === levelId ? [baseY + (slab.elevation ?? SLAB_TOP)] : [],
   )
   const [first] = tops
   const top =
     first !== undefined && tops.every((value) => Math.abs(value - first) < 0.001)
       ? first
-      : baseY + DEFAULT_SLAB_ELEVATION
+      : baseY + SLAB_TOP
   // Enough to reach the slabs past their inset, small enough not to bridge a
   // hole (a stairwell) beyond the doorway.
   const halfDepth = 0.25
@@ -201,22 +211,15 @@ export function mapNavigationMeshes(nodes: Nodes): Mesh[] {
     const holes = holesOf(levelId)
     for (const slab of nodesOfType<AnyNode>(nodes, 'slab')) {
       if (slab.type !== 'slab' || slab.parentId !== levelId || slab.visible === false) continue
-      const top = baseY + (slab.elevation ?? DEFAULT_SLAB_ELEVATION)
+      const top = baseY + (slab.elevation ?? SLAB_TOP)
       local.push(surface(slab.polygon, [...slab.holes, ...holes], top))
     }
     local.push(...wallBoxes(nodes, levelId, baseY, height))
     local.push(...doorThresholds(nodes, levelId, baseY))
     for (const stair of stairs) {
       if (levelOf(nodes, stair.id) !== levelId) continue
-      const box = stairFootprintAABB(stair, nodes as Record<string, AnyNode>)
-      if (!box) continue
-      local.push(
-        new BoxGeometry(box.maxX - box.minX, STAIR_OBSTACLE_HEIGHT, box.maxZ - box.minZ).translate(
-          (box.minX + box.maxX) / 2,
-          baseY + STAIR_OBSTACLE_HEIGHT / 2,
-          (box.minZ + box.maxZ) / 2,
-        ),
-      )
+      const obstacle = stairObstacleGeometry(stair, nodes, baseY)
+      if (obstacle) local.push(obstacle)
     }
     for (const block of nodesOfType<AnyNode>(nodes, 'block')) {
       if (block.type !== 'block' || levelOf(nodes, block.id) !== levelId) continue

@@ -24,19 +24,6 @@ export function createNovecentoMap() {
   const first = kit.level('Primo piano', 1, 3.6)
   const second = kit.level('Secondo piano', 2, 3.6)
 
-  type DoorState = 'opening' | 'open' | 'closed'
-  const partition = (
-    level: ReturnType<typeof kit.level>,
-    name: string,
-    start: [number, number],
-    end: [number, number],
-    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
-  ) => {
-    const host = kit.wall(level, name, start, end)
-    for (const door of doors) kit.door(host, door.at, door.name, door.width, door.state)
-    return host
-  }
-
   const rooms = [
     { level: ground, prefix: 'G', names: ['Atrio', 'Corridoio', 'Sala Fontana'] },
     {
@@ -55,27 +42,27 @@ export function createNovecentoMap() {
     kit.room(level, names[0]!, `${prefix}1`, [0, 0, 24, 10], kit.palette.blue)
     kit.room(level, names[1]!, `${prefix}2`, [0, 10, 24, 4], kit.palette.stone)
     kit.room(level, names[2]!, `${prefix}3`, [0, 14, 24, 4], kit.palette.rose)
-    partition(
+    kit.partition(
       level,
       `Facciata sud ${label}`,
       [0, 0],
       [24, 0],
       level === ground
-        ? [{ at: 12, name: 'Ingresso principale', width: 2.4, state: 'open' as DoorState }]
+        ? [{ at: 12, name: 'Ingresso principale', width: 2.4, state: 'open' as const }]
         : [],
     )
-    partition(level, `Facciata ovest ${label}`, [0, 0], [0, 18])
-    partition(level, `Facciata nord ${label}`, [0, 18], [24, 18])
-    partition(
+    kit.partition(level, `Facciata ovest ${label}`, [0, 0], [0, 18])
+    kit.partition(level, `Facciata nord ${label}`, [0, 18], [24, 18])
+    kit.partition(
       level,
       `Facciata est ${label}`,
       [24, 0],
       [24, 18],
       level === ground
-        ? [{ at: 12, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as DoorState }]
+        ? [{ at: 12, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as const }]
         : [],
     )
-    partition(
+    kit.partition(
       level,
       `Parete corridoio ${label}`,
       [0, 10],
@@ -85,7 +72,7 @@ export function createNovecentoMap() {
         { at: 18, name: `Passaggio est ${label}` },
       ],
     )
-    partition(
+    kit.partition(
       level,
       `Parete sala ${label}`,
       [0, 14],

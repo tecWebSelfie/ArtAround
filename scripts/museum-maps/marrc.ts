@@ -26,19 +26,6 @@ export function createMarrcMap() {
   const levelB = kit.level('Livello B', 2, 3.6)
   const levelA = kit.level('Livello A', 3, 3.6)
 
-  type DoorState = 'opening' | 'open' | 'closed'
-  const partition = (
-    level: ReturnType<typeof kit.level>,
-    name: string,
-    start: [number, number],
-    end: [number, number],
-    doors: { at: number; name: string; width?: number; state?: DoorState }[] = [],
-  ) => {
-    const host = kit.wall(level, name, start, end)
-    for (const door of doors) kit.door(host, door.at, door.name, door.width, door.state)
-    return host
-  }
-
   const rooms = [
     { level: levelD, prefix: 'D', names: ['Atrio', 'Corridoio', 'Sala dei Bronzi'] },
     { level: levelC, prefix: 'C', names: ['Sala C', 'Corridoio C', 'Sala C est'] },
@@ -50,27 +37,27 @@ export function createMarrcMap() {
     kit.room(level, names[0]!, `${prefix}1`, [0, 0, 24, 8], kit.palette.ochre)
     kit.room(level, names[1]!, `${prefix}2`, [0, 8, 24, 4], kit.palette.stone)
     kit.room(level, names[2]!, `${prefix}3`, [0, 12, 24, 6], kit.palette.ochre)
-    partition(
+    kit.partition(
       level,
       `Facciata sud ${label}`,
       [0, 0],
       [24, 0],
       level === levelD
-        ? [{ at: 12, name: 'Ingresso principale', width: 2.4, state: 'open' as DoorState }]
+        ? [{ at: 12, name: 'Ingresso principale', width: 2.4, state: 'open' as const }]
         : [],
     )
-    partition(level, `Facciata ovest ${label}`, [0, 0], [0, 18])
-    partition(level, `Facciata nord ${label}`, [0, 18], [24, 18])
-    partition(
+    kit.partition(level, `Facciata ovest ${label}`, [0, 0], [0, 18])
+    kit.partition(level, `Facciata nord ${label}`, [0, 18], [24, 18])
+    kit.partition(
       level,
       `Facciata est ${label}`,
       [24, 0],
       [24, 18],
       level === levelD
-        ? [{ at: 10, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as DoorState }]
+        ? [{ at: 10, name: 'Uscita di sicurezza', width: 1.1, state: 'closed' as const }]
         : [],
     )
-    partition(
+    kit.partition(
       level,
       `Parete corridoio ${label}`,
       [0, 8],
@@ -80,7 +67,7 @@ export function createMarrcMap() {
         { at: 21, name: `Passaggio est ${label}` },
       ],
     )
-    partition(
+    kit.partition(
       level,
       `Parete sala ${label}`,
       [0, 12],

@@ -6,7 +6,7 @@
 
 import { pointInPolygon2D, type PolygonPoint2D } from '@pascal-app/core'
 import { liftLandings, stairEnds } from '@/features/tour-navigation/lib/floor-connections'
-import { levelElevations, levelOf } from '@/features/map/lib/levels'
+import { FLOOR_TOLERANCE, levelElevations, levelOf } from '@/features/map/lib/levels'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 
 /**
@@ -99,13 +99,14 @@ function connectorsOf(nodes: Record<string, unknown>): FloorConnector[] {
 }
 
 /**
- * The floor a world height `y` is on: the highest whose floor is at or below
- * it, give or take a slab's thickness (as `levelAtHeight` in `levels.ts`, on
- * the already sorted `floors`). Null on a map with no levels.
+ * The floor a world height `y` is on: the highest of the sorted `floors` whose
+ * plane is at or below it, give or take `FLOOR_TOLERANCE` (halfway up a stair
+ * is still the floor the visitor left); below the lowest floor, the lowest.
+ * Null on a map with no levels.
  */
 export function floorAtHeight(floors: Floor[], y: number): Floor | null {
   let found: Floor | null = floors[0] ?? null
-  for (const floor of floors) if (floor.baseY <= y + 0.3) found = floor
+  for (const floor of floors) if (floor.baseY <= y + FLOOR_TOLERANCE) found = floor
   return found
 }
 

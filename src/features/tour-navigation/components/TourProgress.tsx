@@ -25,6 +25,12 @@ import classes from './navigation-desktop.module.css'
 type StopState = 'done' | 'current' | 'todo'
 
 /**
+ * A segment leads to the stop after it: full once that stop is done, half
+ * while it is the one being walked to, empty beyond.
+ */
+const SEGMENT_FILL = { done: 'full', current: 'half', todo: 'none' } as const
+
+/**
  * The tour as a measured timeline (live Impeccable session, 2026-12): the
  * stops named in order, joined by segments as long as the stop they lead to
  * takes to read, filled up to the visitor (the leg in progress half way), so
@@ -97,16 +103,12 @@ export function TourProgress({
   const stopState = (index: number): StopState =>
     index < step ? 'done' : index === step ? 'current' : 'todo'
   const complete = step >= contents.length
-  // A segment leads to the item after it: full once that stop is done, half
-  // while it is the one being walked to, empty beyond.
-  const fill = (stopIndex: number) =>
-    stopIndex < step ? 'full' : stopIndex === step ? 'half' : 'none'
   // Its length: the stop's reading time (a short stop, a short segment),
   // between 1 and 5 shares of the row.
   const weight = (seconds: number | null | undefined) => 1 + Math.min((seconds ?? 0) / 120, 4)
 
   return (
-    <Scroller controlSize={44} classNames={{ content: classes.stepperTrack }}>
+    <Scroller controlSize={44} classNames={{ content: classes.progressTrack }}>
       <ol
         aria-label={t('Tour progress')}
         className="m-0 flex min-w-full list-none items-center gap-2 p-0"
@@ -124,7 +126,7 @@ export function TourProgress({
           const seconds = typeof content === 'object' ? content.durationSeconds : null
           return (
             <Fragment key={id}>
-              <Segment fill={fill(index)} weight={weight(seconds)} />
+              <Segment fill={SEGMENT_FILL[state]} weight={weight(seconds)} />
               <TimelineItem
                 ref={state === 'current' ? activeStep : undefined}
                 state={state}

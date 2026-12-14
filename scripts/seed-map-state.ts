@@ -40,15 +40,15 @@ export type WorkPlacement = {
 }
 
 type MapLike = { nodes?: Record<string, unknown> | null } | null | undefined
-export type { MapLike }
+type LegacySeed = { map: MapLike; placements: WorkPlacement[] }
 
 /** Metres to the tenth of a millimetre: the stored map is not bit-exact forever. */
 const round = (value: number) => Math.round(value * 10000) / 10000
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex')
 
-const sortedKeys = (object: Record<string, unknown>) =>
-  Object.keys(object).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+// Default sort: UTF-16 code-unit order, independent of the locale.
+const sortedKeys = (object: Record<string, unknown>) => Object.keys(object).sort()
 
 /** JSON with sorted keys and rounded numbers: equal scenes give equal text. */
 function canonical(value: unknown): string {
@@ -135,10 +135,7 @@ export function mapIsAsSeeded(map: MapLike, state: SeedMapState): boolean {
  * id). `legacy` is the map that seed would build today and `works` its
  * expected placements.
  */
-export function mapIsLegacySeed(
-  map: MapLike,
-  legacy: { map: MapLike; placements: WorkPlacement[] },
-): boolean {
+export function mapIsLegacySeed(map: MapLike, legacy: LegacySeed): boolean {
   return (
     structureHash(map) === structureHash(legacy.map) &&
     placementsHash(workPlacements(map)) === placementsHash(legacy.placements)
@@ -149,7 +146,8 @@ export function mapIsLegacySeed(
  * Whether a stored map may be replaced by the current builder's: the marker
  * says it is an older version still exactly as the seed wrote it, or -- first
  * adoption, no marker yet -- it is still the previous seed's untouched
- * layout. Anything else is staff work and stays.
+ * layout. Anything else is staff work and stays. `legacy` is called only
+ * without a marker: building the old layout is wasted work on every later boot.
  */
 export function mapMayBeReplaced({
   map,
@@ -158,17 +156,15 @@ export function mapMayBeReplaced({
 }: {
   map: MapLike
   marker: SeedMapState | null
-  legacy: { map: MapLike; placements: WorkPlacement[] }
+  legacy: () => LegacySeed | null
 }): boolean {
   if (marker) return marker.mapVersion < SEED_MAP_VERSION && mapIsAsSeeded(map, marker)
-  return mapIsLegacySeed(map, legacy)
+  const previous = legacy()
+  return previous !== null && mapIsLegacySeed(map, previous)
 }
 
-/** The marker of a museum, if the seed ever wrote one. */
-export async function readSeedMapState(
-  payload: Payload,
-  museumKey: string,
-): Promise<SeedMapState | null> {
+/** A museum's `seedState` document, if the seed ever wrote one. */
+async function findSeedState(payload: Payload, museumKey: string) {
   const found = await payload.find({
     collection: 'seedState',
     where: { museumKey: { equals: museumKey } },
@@ -176,7 +172,15 @@ export async function readSeedMapState(
     depth: 0,
     overrideAccess: true,
   })
-  const doc = found.docs[0]
+  return found.docs[0]
+}
+
+/** The marker of a museum, if the seed ever wrote one. */
+export async function readSeedMapState(
+  payload: Payload,
+  museumKey: string,
+): Promise<SeedMapState | null> {
+  const doc = await findSeedState(payload, museumKey)
   if (!doc || typeof doc.mapVersion !== 'number' || !doc.structureHash || !doc.placementsHash) {
     return null
   }
@@ -193,14 +197,7 @@ export async function saveSeedMapState(
   museumKey: string,
   state: SeedMapState,
 ): Promise<void> {
-  const found = await payload.find({
-    collection: 'seedState',
-    where: { museumKey: { equals: museumKey } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-  const doc = found.docs[0]
+  const doc = await findSeedState(payload, museumKey)
   if (doc) {
     await payload.update({
       collection: 'seedState',

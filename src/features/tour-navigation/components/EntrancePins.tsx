@@ -7,6 +7,7 @@ import { LogIn } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box3, Vector3 } from 'three'
+import { levelOf } from '@/features/map/lib/levels'
 import classes from './navigation-desktop.module.css'
 
 /**
@@ -19,15 +20,10 @@ const PIN_Z_RANGE: [number, number] = [29, 27]
 /** Metres above an entrance's floor where its pin stands (about a door's height). */
 const PIN_HEIGHT = 2
 
-/** What `levelOf` reads of a Pascal scene node. */
-type SceneNode = { type?: string; parentId?: string | null; level?: number }
-
-/** The Pascal level a node stands on (its `level`, 0 the ground floor). */
-function levelOf(nodes: Readonly<Record<string, unknown>>, id: string) {
-  let node = nodes[id] as SceneNode | undefined
-  while (node && node.type !== 'level')
-    node = node.parentId ? (nodes[node.parentId] as SceneNode | undefined) : undefined
-  return node?.level ?? 0
+/** The ordinal of the Pascal level a node stands on (its `level`, 0 the ground floor). */
+function floorOrdinal(nodes: Readonly<Record<string, unknown>>, id: string) {
+  const levelId = levelOf(nodes, id)
+  return (levelId ? (nodes[levelId] as { level?: number } | undefined)?.level : undefined) ?? 0
 }
 
 /**
@@ -47,7 +43,7 @@ export function entranceFloors(
 ) {
   const floored = entrances.map((entrance) => ({
     ...entrance,
-    floor: levelOf(nodes, entrance.id),
+    floor: floorOrdinal(nodes, entrance.id),
   }))
   const pinnedFloor =
     floored.find((entrance) => entrance.id === guessedId)?.floor ??
@@ -94,37 +90,35 @@ export function EntrancePins({
   // each floor into place afterwards. A timer, not `useFrame`: the viewer
   // draws frames on its own schedule, which can leave the pins waiting.
   const nodes = useScene((state) => state.nodes)
-  const { pinned } = entranceFloors(nodes, entrances, guessedId)
-  const [built, setBuilt] = useState('')
+  const { pinned } = useMemo(
+    () => entranceFloors(nodes, entrances, guessedId),
+    [nodes, entrances, guessedId],
+  )
+  // One reading per tick, of the pinned entrances only, kept as the pins
+  // themselves; the centimetre key skips re-renders while nothing moves.
+  const [pins, setPins] = useState<Pin[]>([])
   useEffect(() => {
-    const measure = () =>
-      entrances
-        .map((entrance) => {
-          const object = sceneRegistry.nodes.get(entrance.id)
-          if (!object) return '-'
-          const { min, max } = new Box3().setFromObject(object)
-          return [min.y, (min.x + max.x) / 2, (min.z + max.z) / 2].map(Math.round).join(':')
-        })
-        .join()
-    // An unchanged reading is the same string: no re-render.
-    const timer = setInterval(() => setBuilt(measure()), 250)
-    return () => clearInterval(timer)
-  }, [entrances])
-  const pinnedKey = pinned.map((entrance) => entrance.id).join()
-  const pins = useMemo(
-    () =>
-      pinned.flatMap((entrance) => {
+    let key: string | null = null
+    const measure = () => {
+      const next = pinned.flatMap((entrance) => {
         const object = sceneRegistry.nodes.get(entrance.id)
         if (!object) return []
         const box = new Box3().setFromObject(object)
         const centre = box.getCenter(new Vector3())
         return [{ ...entrance, position: [centre.x, box.min.y, centre.z] as const }]
-      }),
-    // `pinnedKey` stands for `pinned`; `nodes` and `built` only invalidate:
-    // the registry holds the live meshes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pinnedKey, nodes, built],
-  )
+      })
+      const nextKey = next
+        .map((pin) => [pin.id, ...pin.position.map((value) => value.toFixed(2))].join(':'))
+        .join()
+      if (nextKey !== key) {
+        key = nextKey
+        setPins(next)
+      }
+    }
+    measure()
+    const timer = setInterval(measure, 250)
+    return () => clearInterval(timer)
+  }, [pinned])
 
   return pins.map((pin) => {
     const guessed = pin.id === guessedId
@@ -150,6 +144,8 @@ export function EntrancePins({
     )
   })
 }
+
+type Pin = NamedEntrance & { floor: number; position: readonly [number, number, number] }
 
 /** An entrance on another floor than the pinned one, for `FloorEntrances`. */
 export type OtherFloorEntrance = {

@@ -2,7 +2,7 @@
 
 import { Button, Stack } from '@mantine/core'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { useFloorLabel } from '../hooks/use-floor-label'
 import type { OtherFloorEntrance } from './EntrancePins'
 
 /**
@@ -20,16 +20,13 @@ export function FloorEntrances({
   entrances: OtherFloorEntrance[]
   onPick: (id: string) => void
 }) {
-  const { t } = useTranslation('tour-navigation')
+  const floorLabel = useFloorLabel()
   if (entrances.length === 0) return null
   return (
     <Stack gap="xs" align="flex-end" className="pointer-events-auto">
       {entrances.map((entrance) => {
         const Arrow = entrance.above ? ArrowUp : ArrowDown
-        const floor =
-          entrance.floor === 0
-            ? t('Ground floor')
-            : t('Floor {{number}}', { number: entrance.floor })
+        const floor = floorLabel({ ordinal: entrance.floor })
         return (
           <Button
             key={entrance.id}
