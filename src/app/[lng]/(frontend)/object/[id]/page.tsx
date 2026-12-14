@@ -7,6 +7,7 @@ import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetail
 import { getT } from '@/i18n.server'
 import { isPopulated } from '@/lib/is-populated'
 import { pictureSrc } from '@/lib/picture'
+import { shareMetadata } from '@/lib/share-metadata'
 import { getLocalizedPageDocument } from '@/features/translation/lib/localized-page'
 import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
 import { museumAffordances } from '@/features/qr/lib/qr-museum'
@@ -28,7 +29,13 @@ export async function generateMetadata({
 }: PageProps<'/[lng]/object/[id]'>): Promise<Metadata> {
   const { lng, id } = await params
   const object = await getLocalizedPageDocument('objects', id, lng)
-  return { title: object.name, description: object.description ?? undefined }
+  // A shared link previews with the work's description and photo.
+  const photo = isPopulated(object.thumbnail) ? object.thumbnail : null
+  return shareMetadata({
+    title: object.name,
+    description: object.description,
+    image: pictureSrc(photo, 'cover'),
+  })
 }
 
 /**

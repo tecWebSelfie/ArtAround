@@ -52,3 +52,25 @@ test('a shared museum previews with its summary and photo', async ({ request }) 
   expect(decode(meta('og:description'))).toBe(museum!.shortDescription)
   expect(meta('og:image')).toMatch(new RegExp(`^${origin}/api/museumThumbnails/file/`))
 })
+
+test('a shared work and a content preview with a photo', async ({ request }) => {
+  test.setTimeout(300_000)
+  const objects = await request.get(`${origin}/api/objects?limit=50&depth=0&locale=en`)
+  const object = (
+    (await objects.json()) as { docs: { id: string; thumbnail?: string }[] }
+  ).docs.find((doc) => doc.thumbnail)
+  expect(object, 'a work with a photo').toBeTruthy()
+  const contents = await request.get(
+    `${origin}/api/contents?limit=50&depth=0&locale=en&where[images][exists]=true`,
+  )
+  const content = ((await contents.json()) as { docs: { id: string }[] }).docs[0]
+  expect(content, 'a content with a picture').toBeTruthy()
+
+  for (const path of [`/en/object/${object!.id}`, `/en/content/${content!.id}`]) {
+    const html = await (await request.get(`${origin}${path}`, { timeout: 240_000 })).text()
+    const image = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1]
+    expect(image, path).toMatch(
+      new RegExp(`^${origin}/api/(objectsThumbnails|contentImages)/file/`),
+    )
+  }
+})
