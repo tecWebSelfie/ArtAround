@@ -30,6 +30,7 @@
   "Question {{current}} of {{total}}": "{{current}}. jautājums no {{total}}",
   "Question {{n}} is no longer available.": "{{n}}. jautājums vairs nav pieejams.",
   "Quiz progress": "Viktorīnas progress",
+  "Quiz results": "Viktorīnas rezultāti",
   "Read content {{n}} again": "Izlasīt {{n}}. saturu vēlreiz",
   "Read the content again": "Izlasīt saturu vēlreiz",
   "Reload the page to get the current questions.": "Pārlādē lapu, lai saņemtu aktuālos jautājumus.",

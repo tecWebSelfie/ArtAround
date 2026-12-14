@@ -29,6 +29,7 @@
   "Question {{current}} of {{total}}": "{{current}}/{{total}}. kérdés",
   "Question {{n}} is no longer available.": "A(z) {{n}}. kérdés már nem érhető el.",
   "Quiz progress": "Kvízhaladás",
+  "Quiz results": "Kvízeredmények",
   "Read content {{n}} again": "A(z) {{n}}. tartalom újraolvasása",
   "Read the content again": "Olvasd el újra a tartalmat",
   "Reload the page to get the current questions.": "Töltsd újra az oldalt az aktuális kérdésekért.",

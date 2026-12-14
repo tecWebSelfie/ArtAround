@@ -29,6 +29,7 @@
   "Question {{current}} of {{total}}": "Küsimus {{current}}/{{total}}",
   "Question {{n}} is no longer available.": "Küsimus {{n}} pole enam saadaval.",
   "Quiz progress": "Viktoriini edenemine",
+  "Quiz results": "Viktoriini tulemused",
   "Read content {{n}} again": "Loe sisu {{n}} uuesti",
   "Read the content again": "Loe sisu uuesti",
   "Reload the page to get the current questions.": "Laadi leht uuesti, et saada praegused küsimused.",

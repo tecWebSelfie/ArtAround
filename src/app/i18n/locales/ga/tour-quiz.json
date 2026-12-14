@@ -32,6 +32,7 @@
   "Question {{current}} of {{total}}": "Ceist {{current}} as {{total}}",
   "Question {{n}} is no longer available.": "Níl ceist {{n}} ar fáil a thuilleadh.",
   "Quiz progress": "Dul chun cinn i dtráth na gceist",
+  "Quiz results": "Torthaí thráth na gceist",
   "Read content {{n}} again": "Léigh ábhar {{n}} arís",
   "Read the content again": "Léigh an t-ábhar arís",
   "Reload the page to get the current questions.": "Athlódáil an leathanach chun na ceisteanna reatha a fháil.",

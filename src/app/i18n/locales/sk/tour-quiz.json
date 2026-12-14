@@ -31,6 +31,7 @@
   "Question {{current}} of {{total}}": "Otázka {{current}} z {{total}}",
   "Question {{n}} is no longer available.": "Otázka {{n}} už nie je k dispozícii.",
   "Quiz progress": "Postup v kvíze",
+  "Quiz results": "Výsledky kvízu",
   "Read content {{n}} again": "Prečítať znova obsah {{n}}",
   "Read the content again": "Prečítať obsah znova",
   "Reload the page to get the current questions.": "Načítaj stránku znova a získaj aktuálne otázky.",

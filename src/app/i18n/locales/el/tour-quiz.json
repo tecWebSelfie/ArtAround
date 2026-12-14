@@ -29,6 +29,7 @@
   "Question {{current}} of {{total}}": "Ερώτηση {{current}} από {{total}}",
   "Question {{n}} is no longer available.": "Η ερώτηση {{n}} δεν είναι πλέον διαθέσιμη.",
   "Quiz progress": "Πρόοδος κουίζ",
+  "Quiz results": "Αποτελέσματα κουίζ",
   "Read content {{n}} again": "Διάβασε ξανά το περιεχόμενο {{n}}",
   "Read the content again": "Διάβασε ξανά το περιεχόμενο",
   "Reload the page to get the current questions.": "Φόρτωσε ξανά τη σελίδα για να δεις τις τρέχουσες ερωτήσεις.",

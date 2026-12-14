@@ -29,6 +29,7 @@
   "Question {{current}} of {{total}}": "Kysymys {{current}}/{{total}}",
   "Question {{n}} is no longer available.": "Kysymys {{n}} ei ole enää saatavilla.",
   "Quiz progress": "Tietovisan eteneminen",
+  "Quiz results": "Tietovisan tulokset",
   "Read content {{n}} again": "Lue sisältö {{n}} uudelleen",
   "Read the content again": "Lue sisältö uudelleen",
   "Reload the page to get the current questions.": "Lataa sivu uudelleen saadaksesi ajantasaiset kysymykset.",

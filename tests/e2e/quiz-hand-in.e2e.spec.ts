@@ -46,4 +46,6 @@ test('handing the quiz in never shows the first question again', async ({ page }
     await page.waitForTimeout(100)
   }
   await expect(page).toHaveURL(/\/quiz\/result\//, { timeout: 60_000 })
+  // The result names its tab after the tour (it read just "Artaround").
+  await expect(page).toHaveTitle(/^Quiz results · .+ · Artaround$/, { timeout: 60_000 })
 })

@@ -30,6 +30,7 @@
   "Question {{current}} of {{total}}": "Pregunta {{current}} de {{total}}",
   "Question {{n}} is no longer available.": "La pregunta {{n}} ya no está disponible.",
   "Quiz progress": "Progreso del quiz",
+  "Quiz results": "Resultados del quiz",
   "Read content {{n}} again": "Volver a leer el contenido {{n}}",
   "Read the content again": "Volver a leer el contenido",
   "Reload the page to get the current questions.": "Recarga la página para ver las preguntas actualizadas.",

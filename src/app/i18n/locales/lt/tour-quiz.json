@@ -31,6 +31,7 @@
   "Question {{current}} of {{total}}": "{{current}} klausimas iš {{total}}",
   "Question {{n}} is no longer available.": "{{n}} klausimas nebepasiekiamas.",
   "Quiz progress": "Viktorinos pažanga",
+  "Quiz results": "Viktorinos rezultatai",
   "Read content {{n}} again": "Dar kartą perskaityti {{n}} turinį",
   "Read the content again": "Dar kartą perskaityti turinį",
   "Reload the page to get the current questions.": "Perkrauk puslapį, kad gautum dabartinius klausimus.",

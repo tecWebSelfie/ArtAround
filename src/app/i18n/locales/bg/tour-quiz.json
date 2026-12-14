@@ -29,6 +29,7 @@
   "Question {{current}} of {{total}}": "Въпрос {{current}} от {{total}}",
   "Question {{n}} is no longer available.": "Въпрос {{n}} вече не е наличен.",
   "Quiz progress": "Напредък в куиза",
+  "Quiz results": "Резултати от куиза",
   "Read content {{n}} again": "Прочети отново съдържание {{n}}",
   "Read the content again": "Прочети съдържанието отново",
   "Reload the page to get the current questions.": "Презареди страницата, за да получиш актуалните въпроси.",
