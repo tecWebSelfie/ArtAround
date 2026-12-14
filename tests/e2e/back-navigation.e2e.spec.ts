@@ -152,8 +152,9 @@ test.describe('Back navigation', () => {
     // shared page has filled with the earlier tests' pages.
     const page = await context.newPage()
     await page.goto(`${origin}/en/museum/${museumId}/navigation`, { timeout: 120_000 })
+    // The header is a named landmark (it was a group, outside every landmark).
     await page
-      .getByRole('group', { name: 'Museum navigation' })
+      .getByRole('region', { name: 'Museum navigation' })
       .getByRole('link', { name: 'Leave the map' })
       .click()
     await expect(page).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })

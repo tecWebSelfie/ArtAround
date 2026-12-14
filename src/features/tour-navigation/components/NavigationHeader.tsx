@@ -63,10 +63,11 @@ export function NavigationHeader({
   return (
     // Top padding (and the notch's inset): the title no longer touches the
     // screen's edge, which made the bar read cramped. A named region, not a
-    // second page banner beside a dialog title.
+    // second page banner beside a dialog title: `region`, since a `group` is
+    // no landmark and left the bar outside every one (axe: region).
     <AppShellHeader
       ref={ref}
-      role="group"
+      role="region"
       aria-label={t('Museum navigation')}
       // Tailwind, not Mantine's px/pb props (inline styles): from md the
       // desktop stylesheet replaces this padding.
