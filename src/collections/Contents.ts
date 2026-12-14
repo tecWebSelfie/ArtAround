@@ -5,6 +5,7 @@
  * sync the search index. Feature: Contents; see docs/permissions-and-editing.md.
  */
 
+import { trimText } from '@/fields/trimmed'
 import { ownsContent } from '@/access/entitlements'
 import {
   anyone,
@@ -657,7 +658,13 @@ export const Contents: CollectionConfig = {
         { label: 'Children', value: 'children' },
       ],
     },
-    editorial({ name: 'title', type: 'text', required: true, validate: titleUniquePerAuthor }),
+    editorial({
+      name: 'title',
+      type: 'text',
+      required: true,
+      validate: titleUniquePerAuthor,
+      hooks: { beforeValidate: [trimText] },
+    }),
     {
       ...editorial({ name: 'body', type: 'richText', required: true }),
       access: { read: canReadPaidBody },

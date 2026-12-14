@@ -5,6 +5,7 @@
  * step. Feature: Tours / Tour navigation; see docs/permissions-and-editing.md.
  */
 
+import { trimText } from '@/fields/trimmed'
 import {
   anyone,
   asId,
@@ -350,7 +351,12 @@ export const Tour: CollectionConfig = {
           label: 'Tour',
           fields: [
             // Localized (and machine-translated, `autoTranslatePlugin`) like contents.
-            editorial({ name: 'title', type: 'text', required: true }),
+            editorial({
+              name: 'title',
+              type: 'text',
+              required: true,
+              hooks: { beforeValidate: [trimText] },
+            }),
             {
               // Private: a class visit only its author and the group's guests see
               // (`src/features/permissions/lib/visibility.ts`); never in search or the marketplace.
