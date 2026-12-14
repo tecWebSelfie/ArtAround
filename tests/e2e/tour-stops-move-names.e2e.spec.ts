@@ -33,3 +33,28 @@ test('the stop arrows name the stop they move', async ({ page }) => {
     )
   }
 })
+
+// Regression: moving a stop with its arrow dropped the keyboard focus to the
+// page: at the route's end the pressed arrow becomes disabled, which blurs
+// it. Focus now stays on the moved stop, on the arrow that can still act.
+// Nothing is saved: the form is left without submitting.
+test('moving a stop keeps the focus on it', async ({ page }) => {
+  test.setTimeout(600_000)
+  const login = await page.request.post(`${origin}/api/users/login`, {
+    data: { username: 'dev', password: 'test' },
+  })
+  expect(login.status()).toBe(200)
+  const tours = await page.request.get(`${origin}/api/tours?limit=1&depth=0`)
+  const tour = ((await tours.json()) as { docs: { id: string }[] }).docs[0]
+  await page.goto(`${origin}/en/tour/${tour!.id}/edit`, { timeout: 240_000 })
+  const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
+  await expect(remove.first()).toBeVisible({ timeout: 120_000 })
+  const title = (await remove.first().getAttribute('aria-label'))!.replace(/^Remove /, '')
+
+  await page.getByRole('button', { name: `Move ${title} down`, exact: true }).focus()
+  await page.keyboard.press('Enter')
+  // Now last: its "down" arrow is disabled, so the focus moves to "up".
+  await expect(page.getByRole('button', { name: `Move ${title} up`, exact: true })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: `Move ${title} down`, exact: true })).toBeFocused()
+})

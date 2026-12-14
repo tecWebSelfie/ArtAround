@@ -40,6 +40,7 @@ import {
 } from 'lucide-react'
 import type { Route } from 'next'
 import { useParams } from 'next/navigation'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
@@ -92,6 +93,24 @@ function SortableStop({
   // (DIFFICULTY_LABEL_KEY is dynamic).
   const difficultyLabel = { easy: t('Easy'), medium: t('Medium'), hard: t('Hard') }
   const { ref, handleRef, isDragging } = useSortable({ id, index })
+  // Keyboard focus follows the moved stop. At the route's ends the pressed
+  // arrow turns disabled, which blurs it and dropped the focus to the page:
+  // after a move, focus the arrow pointing the same way, or the other one
+  // when that is disabled. The row keeps its key, so these refs survive.
+  const upRef = useRef<HTMLButtonElement>(null)
+  const downRef = useRef<HTMLButtonElement>(null)
+  const movedBy = useRef<number | null>(null)
+  useEffect(() => {
+    const delta = movedBy.current
+    if (delta === null) return
+    movedBy.current = null
+    const [same, other] = delta < 0 ? [upRef, downRef] : [downRef, upRef]
+    ;(same.current && !same.current.disabled ? same.current : other.current)?.focus()
+  }, [index])
+  const moveBy = (delta: number) => {
+    movedBy.current = delta
+    onMove(delta)
+  }
   // The stop's look, as on the tour page's rows: the content's image, else
   // the work's thumbnail, else the content's teal book mark.
   return (
@@ -166,17 +185,19 @@ function SortableStop({
               screen reader's button list read a column of bare "Move up". */}
           <ActionIcon
             variant="subtle"
+            ref={upRef}
             aria-label={t('Move {{title}} up', { title: content.title })}
             disabled={first}
-            onClick={() => onMove(-1)}
+            onClick={() => moveBy(-1)}
           >
             <ArrowUp size={16} />
           </ActionIcon>
           <ActionIcon
             variant="subtle"
+            ref={downRef}
             aria-label={t('Move {{title}} down', { title: content.title })}
             disabled={last}
-            onClick={() => onMove(1)}
+            onClick={() => moveBy(1)}
           >
             <ArrowDown size={16} />
           </ActionIcon>
