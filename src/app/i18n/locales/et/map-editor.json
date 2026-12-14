@@ -64,6 +64,7 @@
   "Loading objects…": "Laadin objekte…",
   "Loading preview…": "Laadin eelvaadet…",
   "Loading saved model…": "Laadin salvestatud mudelit…",
+  "Map editor": "Kaardiredaktor",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mintil on 3D-mudelite krediidid otsas. Palu administraatoril neid juurde lisada ja proovi siis uuesti.",
   "Model generation failed: {{name}}": "Mudeli loomine ebaõnnestus: {{name}}",
   "Model preview": "Mudeli eelvaade",

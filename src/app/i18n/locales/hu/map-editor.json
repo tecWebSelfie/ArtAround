@@ -64,6 +64,7 @@
   "Loading objects…": "Tárgyak betöltése…",
   "Loading preview…": "Előnézet betöltése…",
   "Loading saved model…": "Mentett modell betöltése…",
+  "Map editor": "Térképszerkesztő",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "A Mintnek elfogytak a 3D-modellekhez szükséges kreditjei. Kérj egy adminisztrátort, hogy töltse fel, aztán próbáld újra.",
   "Model generation failed: {{name}}": "Nem sikerült létrehozni a modellt: {{name}}",
   "Model preview": "Modell előnézete",

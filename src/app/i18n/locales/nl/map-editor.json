@@ -64,6 +64,7 @@
   "Loading objects…": "Objecten laden…",
   "Loading preview…": "Voorbeeld laden…",
   "Loading saved model…": "Opgeslagen model laden…",
+  "Map editor": "Kaarteditor",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint heeft geen credits meer voor 3D-modellen. Vraag een beheerder om er bij te zetten en probeer het opnieuw.",
   "Model generation failed: {{name}}": "Model genereren mislukt: {{name}}",
   "Model preview": "Modelvoorbeeld",

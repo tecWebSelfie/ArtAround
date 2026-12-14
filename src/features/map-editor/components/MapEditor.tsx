@@ -31,7 +31,7 @@ import {
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { generateMuseumNavMeshesFromSceneRegistry, sceneMounted } from '@/features/map/lib/utils'
 import { payloadSdk } from '@/payload-sdk'
-import { Box, useComputedColorScheme } from '@mantine/core'
+import { Box, Title, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
@@ -196,7 +196,13 @@ export function MapEditor({
         {/* `map-editor` scopes the globals.css rule hiding Pascal's Plugins entry. */}
         {/* Generations go on after their modal closes: this tells the user when one is ready. */}
         <ModelGenerationNotifier onOpen={openGeneration} />
-        <Box className="map-editor h-dvh">
+        {/* The page's main landmark and h1 (hidden: Pascal's own chrome titles
+            the screen), which the editor page lacked (axe: landmark-one-main,
+            page-has-heading-one). */}
+        <Box component="main" className="map-editor h-dvh">
+          <Title order={1} className="sr-only">
+            {t('Map editor')}
+          </Title>
           <Editor
             sidebarTabs={[
               {

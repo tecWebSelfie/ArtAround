@@ -34,3 +34,19 @@ test('editor pages have a main landmark headed by an h1', async ({ page }) => {
     ).toBeVisible({ timeout: 120_000 })
   }
 })
+
+// The map editor (Pascal's chrome) had neither landmark nor h1 either: its
+// h1 is visually hidden, so it is checked as attached, not visible.
+test('the map editor has a main landmark headed by an h1', async ({ page }) => {
+  test.setTimeout(600_000)
+  const login = await page.request.post(`${origin}/api/users/login`, {
+    data: { username: 'dev', password: 'test' },
+  })
+  expect(login.status()).toBe(200)
+  const tours = await page.request.get(`${origin}/api/tours?limit=1&depth=0`)
+  const tour = ((await tours.json()) as { docs: { museum: string }[] }).docs[0]
+  await page.goto(`${origin}/en/museum/${tour!.museum}/edit/mapeditor`, { timeout: 240_000 })
+  await expect(
+    page.getByRole('main').getByRole('heading', { level: 1, name: 'Map editor' }),
+  ).toBeAttached({ timeout: 180_000 })
+})

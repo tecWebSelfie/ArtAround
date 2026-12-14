@@ -64,6 +64,7 @@
   "Loading objects…": "Зареждане на обектите…",
   "Loading preview…": "Зареждане на прегледа…",
   "Loading saved model…": "Зареждане на запазения модел…",
+  "Map editor": "Редактор на картата",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint изчерпа кредитите за 3D модели. Помоли администратор да добави още, после опитай отново.",
   "Model generation failed: {{name}}": "Генерирането на модела не успя: {{name}}",
   "Model preview": "Преглед на модела",

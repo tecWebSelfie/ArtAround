@@ -64,6 +64,7 @@
   "Loading objects…": "Chargement des objets…",
   "Loading preview…": "Chargement de l’aperçu…",
   "Loading saved model…": "Chargement du modèle enregistré…",
+  "Map editor": "Éditeur de carte",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint n’a plus de crédits pour les modèles 3D. Demande à un administrateur d’en ajouter, puis réessaie.",
   "Model generation failed: {{name}}": "La génération du modèle a échoué : {{name}}",
   "Model preview": "Aperçu du modèle",
