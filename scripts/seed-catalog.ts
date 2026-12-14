@@ -453,6 +453,9 @@ export async function seedCatalog(
   }
   if (dropped) console.log(`Catalog: ${dropped} translations of old titles dropped`)
 
+  const bios = await dropPlaceholderBios(payload)
+  if (bios) console.log(`Users: ${bios} placeholder bios dropped`)
+
   await backfillCatalogMedia(payload, {
     objectIdByKey,
     contentIdByTitle,
@@ -460,6 +463,30 @@ export async function seedCatalog(
     museumIdByKey,
   })
   return { userIdByEmail, contentIdByTitle, tourIdByTitle, museumIdByKey }
+}
+
+/** The default every account used to store as its bio (`users.bio`). */
+const PLACEHOLDER_BIO = 'This user has not added a bio yet.'
+
+/**
+ * Drops the placeholder bio every account used to get: `users.bio` defaulted
+ * to an English sentence, so each new account stored it and every profile
+ * showed it (in English on every language) as if the person had written it,
+ * and the edit form came pre-filled with it. A bio someone wrote is kept.
+ * Runs at every seed, so the deployed accounts are repaired at the next boot.
+ * Returns how many locale values were dropped.
+ */
+export async function dropPlaceholderBios(payload: Payload) {
+  const model = must(payload.db.collections.users, 'the users model')
+  let dropped = 0
+  for (const locale of payload.config.localization ? payload.config.localization.localeCodes : []) {
+    const result = await model.updateMany(
+      { [`bio.${locale}`]: PLACEHOLDER_BIO },
+      { $unset: { [`bio.${locale}`]: '' } },
+    )
+    dropped += result.modifiedCount
+  }
+  return dropped
 }
 
 /**

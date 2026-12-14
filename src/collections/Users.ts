@@ -313,7 +313,9 @@ export const Users: CollectionConfig = {
     {
       name: 'bio',
       type: 'textarea',
-      defaultValue: 'This user has not added a bio yet.',
+      // No default: an English placeholder was stored as every new account's
+      // bio, shown on every language and pre-filled in the edit form. The
+      // profile says "No bio yet" itself (`UserPage`).
       localized: true,
     },
     {
