@@ -8,9 +8,12 @@
 
 import i18nConfig from '@/../i18n.config'
 import { QrScanner } from '@/features/qr/components/Scanner'
-import { CloseButton, Stack } from '@mantine/core'
+import { Button, Center, CloseButton, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import type { ScannerErrorKind } from '@yudiel/react-qr-scanner'
+import { CameraOff } from 'lucide-react'
 import type { Route } from 'next'
 import { useParams, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inLanguage } from '@/lib/app-url'
 import {
@@ -39,8 +42,15 @@ export function QrScanPage() {
   const close = () => {
     router.replace(navigation?.href ?? (`/${currentLng}/navigator` as Route))
   }
+  // Why the camera didn't start, if it didn't. The page used to keep only
+  // the empty viewfinder, with nothing saying no code would ever be read.
+  const [cameraError, setCameraError] = useState<ScannerErrorKind | null>(null)
+  if (cameraError) {
+    return <CameraProblem kind={cameraError} onRetry={() => setCameraError(null)} onClose={close} />
+  }
   return (
     <QrScanner
+      onError={(error) => setCameraError(error.kind)}
       // Codes may be language-free (`/tour/42`): match and open them in the
       // app's current language (inLanguage).
       isAllowedPath={(pathname) =>
@@ -91,6 +101,60 @@ export function QrScanPage() {
         />
       </Stack>
     </QrScanner>
+  )
+}
+
+/**
+ * What to do when the camera can't start: blocked by the visitor or the
+ * browser, missing, busy in another app, or not available on this page.
+ * "Try again" mounts the scanner anew (after allowing the camera, say);
+ * closing goes back as the scanner's own close button does.
+ */
+function CameraProblem({
+  kind,
+  onRetry,
+  onClose,
+}: {
+  kind: ScannerErrorKind
+  onRetry: () => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation('tour-navigation')
+  const [title, description] =
+    kind === 'permission-denied' || kind === 'security'
+      ? [
+          t('The camera is blocked'),
+          t("Allow this site to use the camera in your browser's settings, then try again."),
+        ]
+      : kind === 'no-camera' || kind === 'overconstrained'
+        ? [t('No camera found'), t('This device has no camera the scanner can use.')]
+        : kind === 'in-use'
+          ? [
+              t('The camera is busy'),
+              t('Another app is using the camera: close it, then try again.'),
+            ]
+          : [
+              t('The camera could not start'),
+              t("Try again, or scan the code with your phone's camera app."),
+            ]
+  return (
+    <Center mih="100dvh" p="md">
+      <Stack align="center" gap="sm" ta="center" maw={420}>
+        <ThemeIcon size={56} radius="xl" variant="light" color="gray">
+          <CameraOff size={28} aria-hidden />
+        </ThemeIcon>
+        <Title order={1} size="h3">
+          {title}
+        </Title>
+        <Text c="dimmed">{description}</Text>
+        <Group justify="center" mt="xs">
+          <Button variant="default" onClick={onClose} aria-label={t('Close the scanner')}>
+            {t('Close')}
+          </Button>
+          <Button onClick={onRetry}>{t('Try again')}</Button>
+        </Group>
+      </Stack>
+    </Center>
   )
 }
 
