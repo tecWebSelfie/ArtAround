@@ -1,5 +1,15 @@
 # Checkpoint: multipiano, Fase 1 (logica) fatta
 
+> **Aggiornamento 2026-12-14 (fine sessione)**: #57 è mergiata nel suo branch
+> (`9f60b25b`) e quel branch è stato mergiato su `multifloor` (`3bbd8281`); la
+> CI del merge è verde (run 49151284350: static, stories, tests). Il seed
+> protetto è fatto (`seedState` + `scripts/seed-map-state.ts`, impronta e
+> marker) e tutti e sette i musei hanno il loro builder
+> (`scripts/museum-maps/`, kit in `scripts/map-kit.ts`, misure in
+> `reports/Misure navmesh del seed.md`). Prossimo passo: la parte visiva della
+> Fase 1 (pulsante del passo `floor` nel dock, piano in 3D e 2D), ora non più
+> bloccata.
+
 Handoff per continuare in un'altra sessione (opencode). Stato al 2026-12-11.
 Sostituisce lo stato di `reports/Checkpoint mappe multipiano seed.md`, che
 resta la fonte per la **richiesta del maintainer**, il **piano delle Fasi 2 e 3 e del seed protetto**
