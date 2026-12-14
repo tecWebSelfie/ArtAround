@@ -78,7 +78,7 @@ export default async function NewContentPage({
   return (
     // A form reads best at a form's measure: the surveyor's md container left
     // every field half-empty on a wide screen (DESIGN.md → Layout).
-    <Container size="sm" py="md">
+    <Container component="main" size="sm" py="md">
       <BackButton href={backHref as Route} />
       <ContentForm
         // Cancel leaves for the same parent as the BackButton above.

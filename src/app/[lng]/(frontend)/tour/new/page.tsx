@@ -5,7 +5,11 @@ import { getT } from '@/i18n.server'
 import { coverImage } from '@/features/contents/lib/cover-image'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { asViewer, getSession, requireUser } from '@/features/auth/lib/session'
-import { tourCopyPath, tourEditPath, VISIT_COPY_PARAM } from '@/features/tour-navigation/lib/tour-routes'
+import {
+  tourCopyPath,
+  tourEditPath,
+  VISIT_COPY_PARAM,
+} from '@/features/tour-navigation/lib/tour-routes'
 import { Container, Stack, Title } from '@mantine/core'
 import { redirect } from 'next/navigation'
 import { extractID } from 'payload/shared'
@@ -55,12 +59,15 @@ export default async function NewTourPage({ params, searchParams }: PageProps<'/
     // instead of sending the author away to find an "Add tour" button.
     const { t } = await getT('editing')
     return (
-      <Container size="md" py="md">
+      <Container component="main" size="md" py="md">
         <BackButton withLanguage href={`/${lng}/navigator` as Route} />
         <Stack gap="md">
           {/* The same heading the form below carries: this is still the
               new-tour page, one question in. */}
-          <Title order={2}>{t('New tour')}</Title>
+          {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
+          <Title order={1} size="h2">
+            {t('New tour')}
+          </Title>
           <NewTourMuseumPicker />
         </Stack>
       </Container>
@@ -82,7 +89,7 @@ export default async function NewTourPage({ params, searchParams }: PageProps<'/
   // copies or the museum it is for. Cancel leaves for the same place.
   const upHref = (source ? `/${lng}/tour/${source.id}` : `/${lng}/museum/${museumId}`) as Route
   return (
-    <Container size="md" py="md">
+    <Container component="main" size="md" py="md">
       <BackButton href={upHref} />
       <TourForm
         museum={museum}

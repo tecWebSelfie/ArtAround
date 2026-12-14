@@ -44,7 +44,7 @@ export default async function EditTourPage({ params }: PageProps<'/[lng]/tour/[i
   // Cancel leaves for the same place.
   const upHref = `/${lng}/tour/${tour.id}` as Route
   return (
-    <Container size="md" py="md">
+    <Container component="main" size="md" py="md">
       <BackButton href={upHref} />
       <TourForm
         tourId={tour.id}

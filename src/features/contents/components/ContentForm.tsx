@@ -124,7 +124,10 @@ export function ContentForm({
       })}
     >
       <Stack gap="md">
-        <Title order={2}>{t('New content')}</Title>
+        {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
+        <Title order={1} size="h2">
+          {t('New content')}
+        </Title>
         {/* A tour stop needs a work on the map: no choice in the tour flow.
             Labelled like `VisibilityInput`, the other choice of this form. */}
         {!returnTo && (

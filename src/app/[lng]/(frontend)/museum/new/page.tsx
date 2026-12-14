@@ -18,7 +18,7 @@ export default async function NewMuseumPage({ params }: PageProps<'/[lng]/museum
   // Cancel leaves for the same place.
   const upHref = `/${lng}/navigator` as Route
   return (
-    <Container size="md" py="md">
+    <Container component="main" size="md" py="md">
       <BackButton href={upHref} />
       <MuseumCreateForm cancelHref={upHref} />
     </Container>

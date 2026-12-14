@@ -165,7 +165,10 @@ export function TourForm({
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
       <Stack gap="md">
-        <Title order={2}>{heading}</Title>
+        {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
+        <Title order={1} size="h2">
+          {heading}
+        </Title>
         <Text c="dimmed" size="sm">
           {t('Museum: {{name}}', { name: museum.name })}
         </Text>
