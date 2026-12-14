@@ -43,9 +43,13 @@ export function PriceInput({
       // Stripe's ceiling for a tour of priced contents (`MAX_PRICE_CENTS`).
       max={MAX_PRICE_CENTS / 100}
       value={cents ? cents / 100 : ''}
-      onChange={(value) =>
-        onChange(typeof value === 'number' && value > 0 ? Math.round(value * 100) : null)
-      }
+      // With the fixed two decimals Mantine passes a string ("5.00",
+      // "4.50"), not a number: read both, or every typed price was dropped
+      // and the content saved as free.
+      onChange={(value) => {
+        const euros = typeof value === 'number' ? value : Number.parseFloat(value)
+        onChange(Number.isFinite(euros) && euros > 0 ? Math.round(euros * 100) : null)
+      }}
       error={error}
     />
   )
