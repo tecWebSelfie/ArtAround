@@ -98,3 +98,36 @@ describe('password length', () => {
     ).rejects.toThrow(/invalid: password/)
   })
 })
+
+/**
+ * Regression: a name of only spaces passed the server's `required` (the form
+ * trims, the REST API didn't), so a profile could be titled "   ".
+ */
+describe('names', () => {
+  const signUpNamed = (firstName: string, lastName: string) =>
+    payload
+      .create({
+        collection: 'users',
+        overrideAccess: false,
+        data: {
+          email: `nm-${created.length}-${suffix}@example.com`,
+          password: 'abcdefgh',
+          username: `nm${created.length}${suffix}`,
+          name: { firstName, lastName },
+        } as never,
+      })
+      .then((user) => {
+        created.push(String(user.id))
+        return user
+      })
+
+  it('refuses a blank first or last name', async () => {
+    await expect(signUpNamed('   ', 'Spec')).rejects.toThrow(/First Name/)
+    await expect(signUpNamed('Name', ' ')).rejects.toThrow(/Last Name/)
+  })
+
+  it('stores names without their surrounding spaces', async () => {
+    const user = await signUpNamed('  Ada ', ' Lovelace  ')
+    expect(user.name).toMatchObject({ firstName: 'Ada', lastName: 'Lovelace' })
+  })
+})

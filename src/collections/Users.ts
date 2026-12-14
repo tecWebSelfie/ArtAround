@@ -58,6 +58,13 @@ interface WithNameFields extends TypeWithID {
 
 type NameFieldHook<R> = FieldHook<WithNameFields, R, WithNameFields>
 
+/**
+ * Trims a name before `required` checks it: the form trimmed, the REST API
+ * didn't, so a name of only spaces passed and a profile read "   ".
+ */
+const trimName: NameFieldHook<unknown> = ({ value }) =>
+  typeof value === 'string' ? value.trim() : value
+
 const nameFieldsGroup: GroupField = {
   name: 'name',
   type: 'group',
@@ -67,11 +74,13 @@ const nameFieldsGroup: GroupField = {
       name: 'firstName',
       type: 'text',
       required: true,
+      hooks: { beforeValidate: [trimName] },
     },
     {
       name: 'lastName',
       type: 'text',
       required: true,
+      hooks: { beforeValidate: [trimName] },
     },
     {
       name: 'fullName',
