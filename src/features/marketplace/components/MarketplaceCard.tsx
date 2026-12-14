@@ -5,6 +5,7 @@
  * (`(tabs)/marketplace/page.tsx`). See docs/search.md.
  */
 
+import { RIGHT_TEXT_COLOR } from '@/theme'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import type { Difficulty } from '@/payload-types'
 import { Badge, Box, Card, CardSection, Group, Image, Stack, Text, Title } from '@mantine/core'
@@ -347,14 +348,8 @@ export function MarketplaceCard({
             ) : (
               <Text
                 fw={700}
-                // Mantine's green.8 is only 3.4:1 on the white card and green.9
-                // 4.4:1 (axe: color-contrast), so the light card takes green.9
-                // darkened by 15% (about 5.7:1); green.4 on the dark one.
-                c={
-                  isPaid
-                    ? undefined
-                    : 'light-dark(color-mix(in srgb, var(--mantine-color-green-9) 85%, black), var(--mantine-color-green-4))'
-                }
+                // The theme's readable green (Mantine's green.8 is 3.4:1 here).
+                c={isPaid ? undefined : RIGHT_TEXT_COLOR}
               >
                 {priceLabel}
               </Text>

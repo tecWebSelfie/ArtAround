@@ -2,6 +2,7 @@ import { AppShell } from '@mantine/core'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect } from 'storybook/test'
 import { QuizResult, type QuizReviewItem } from './QuizResult'
+import { contrastRatio } from '@/mocks/contrast'
 
 /**
  * Quiz result states: with visitor comparisons (≥ 10 attempts) and the
@@ -105,3 +106,20 @@ export const FirstVisitors: Story = {
     ).toBeVisible()
   },
 }
+
+/**
+ * The review's verdict labels ("Right answer:", "Your answer:") keep AA
+ * contrast: Mantine's green.8 was 3.4:1 on the light card and red.8 3.4:1 on
+ * the dark one.
+ */
+const reviewLabelsReadable: Story['play'] = async ({ canvas }) => {
+  const labels = [...canvas.getAllByText('Right answer:'), ...canvas.getAllByText('Your answer:')]
+  await expect(labels.length).toBeGreaterThanOrEqual(3)
+  for (const label of labels) {
+    await expect(contrastRatio(label)).toBeGreaterThanOrEqual(4.5)
+  }
+}
+
+export const ReviewLight: Story = { globals: { theme: 'light' }, play: reviewLabelsReadable }
+
+export const ReviewDark: Story = { globals: { theme: 'dark' }, play: reviewLabelsReadable }

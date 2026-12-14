@@ -5,6 +5,7 @@
  * answer review, rate/share/retake). Rendered by `tour/[id]/quiz/result/[token]/page.tsx`.
  */
 
+import { RIGHT_TEXT_COLOR, WRONG_TEXT_COLOR } from '@/theme'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { tourQuizPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { BarChart } from '@mantine/charts'
@@ -320,7 +321,7 @@ function ReviewEntry({
           <X size={18} color="var(--mantine-color-red-7)" aria-hidden />
         )}
         <Text size="sm">
-          <Text span fw={600} c={item.correct ? 'green.8' : 'red.8'}>
+          <Text span fw={600} c={item.correct ? RIGHT_TEXT_COLOR : WRONG_TEXT_COLOR}>
             {item.correct ? t('Right answer:') : t('Your answer:')}
           </Text>{' '}
           {item.yourAnswer ?? t('no answer')}
@@ -330,11 +331,7 @@ function ReviewEntry({
         <Group gap={6} wrap="nowrap" align="flex-start">
           <Check size={18} color="var(--mantine-color-green-7)" aria-hidden />
           <Text size="sm">
-            <Text
-              span
-              fw={600}
-              c="light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4))"
-            >
+            <Text span fw={600} c={RIGHT_TEXT_COLOR}>
               {t('Right answer:')}
             </Text>{' '}
             {item.correctAnswer}
