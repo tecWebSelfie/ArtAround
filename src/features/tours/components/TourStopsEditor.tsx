@@ -162,9 +162,11 @@ function SortableStop({
           >
             <GripVertical size={16} />
           </ActionIcon>
+          {/* The arrows name their stop, as the handle and Remove do: a
+              screen reader's button list read a column of bare "Move up". */}
           <ActionIcon
             variant="subtle"
-            aria-label={t('Move up')}
+            aria-label={t('Move {{title}} up', { title: content.title })}
             disabled={first}
             onClick={() => onMove(-1)}
           >
@@ -172,7 +174,7 @@ function SortableStop({
           </ActionIcon>
           <ActionIcon
             variant="subtle"
-            aria-label={t('Move down')}
+            aria-label={t('Move {{title}} down', { title: content.title })}
             disabled={last}
             onClick={() => onMove(1)}
           >
