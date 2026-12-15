@@ -13,6 +13,7 @@ import {
   MantineProvider,
   Modal,
   Notification,
+  SegmentedControl,
   Textarea,
   type MantineProviderProps,
   type MantineThemeOverride,
@@ -35,7 +36,8 @@ import { useTranslation } from 'react-i18next'
  * Text areas keep a fixed height and scroll inside: one that grows while the
  * visitor types pushes the rest of the form (and its save button) down. No
  * `autosize` in the app; a field sets its own `rows` when four lines don't
- * suit its text. Set here, not in `src/theme.ts`: `Component.extend` is not
+ * suit its text. Segmented controls' labels wrap, so none is wider than the
+ * screen. Set here, not in `src/theme.ts`: `Component.extend` is not
  * available in server components, which import that file.
  */
 export function AppMantineProvider({
@@ -55,6 +57,12 @@ export function AppMantineProvider({
         // The same unnamed icon button closes every `notifications.show`.
         Notification: Notification.extend({ defaultProps: { closeButtonProps } }),
         Textarea: Textarea.extend({ defaultProps: { rows: 4 } }),
+        // A segment's label wraps instead of widening the control: with
+        // Mantine's `nowrap` a longer language pushed a 320px phone's page
+        // sideways (Greek content choice, Maltese visit durations).
+        SegmentedControl: SegmentedControl.extend({
+          classNames: { root: 'max-w-full', label: 'whitespace-normal' },
+        }),
       },
     }
   }, [theme, close])
