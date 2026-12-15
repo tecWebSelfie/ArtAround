@@ -160,6 +160,8 @@ export function SignupForm() {
         />
 
         <PasswordInput
+          // Mantine names the button in English on every page.
+          visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }}
           autoComplete="new-password"
           description={t('passwordHint')}
           label={t('password')}
@@ -168,6 +170,8 @@ export function SignupForm() {
         />
 
         <PasswordInput
+          // Mantine names the button in English on every page.
+          visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }}
           autoComplete="new-password"
           label={t('confirmPassword')}
           required

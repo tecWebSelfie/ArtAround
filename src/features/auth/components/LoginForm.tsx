@@ -93,6 +93,8 @@ export function LoginForm() {
         />
 
         <PasswordInput
+          // Mantine names the button in English on every page.
+          visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }}
           autoComplete="current-password"
           label={t('password')}
           required
