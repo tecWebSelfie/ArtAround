@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Vul een geldig e-mailadres in.",
       "emailRequired": "Vul je e-mailadres in.",
+      "emailTaken": "Er bestaat al een account met dit e-mailadres.",
       "firstNameRequired": "Vul je voornaam in.",
       "generic": "Er ging iets mis. Probeer het opnieuw.",
       "identifierRequired": "Vul je e-mailadres of gebruikersnaam in.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Te veel aanmeldpogingen. Probeer het over een minuut opnieuw.",
       "usernameInvalid": "Gebruik alleen letters, cijfers, punten, streepjes of underscores.",
       "usernameRequired": "Kies een gebruikersnaam.",
+      "usernameTaken": "Deze gebruikersnaam is al in gebruik.",
       "usernameTooShort": "Gebruik minstens 3 tekens.",
       "wrongCredentials": "De gebruikersnaam, het e-mailadres of het wachtwoord is onjuist."
     },

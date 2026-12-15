@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Podaj prawidłowy adres e-mail.",
       "emailRequired": "Podaj swój adres e-mail.",
+      "emailTaken": "Konto z tym adresem e-mail już istnieje.",
       "firstNameRequired": "Podaj swoje imię.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
       "identifierRequired": "Podaj e-mail lub nazwę użytkownika.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Zbyt wiele prób logowania. Spróbuj ponownie za minutę.",
       "usernameInvalid": "Używaj tylko liter, cyfr, kropek, myślników i podkreśleń.",
       "usernameRequired": "Wybierz nazwę użytkownika.",
+      "usernameTaken": "Ta nazwa użytkownika jest już zajęta.",
       "usernameTooShort": "Użyj co najmniej 3 znaków.",
       "wrongCredentials": "Nazwa użytkownika, e-mail lub hasło są nieprawidłowe."
     },

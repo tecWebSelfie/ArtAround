@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Indtast en gyldig e-mailadresse.",
       "emailRequired": "Indtast din e-mailadresse.",
+      "emailTaken": "Der findes allerede en konto med denne e-mail.",
       "firstNameRequired": "Indtast dit fornavn.",
       "generic": "Noget gik galt. Prøv igen.",
       "identifierRequired": "Indtast din e-mail eller dit brugernavn.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "For mange loginforsøg. Prøv igen om et minut.",
       "usernameInvalid": "Brug kun bogstaver, tal, punktummer, bindestreger eller understregninger.",
       "usernameRequired": "Vælg et brugernavn.",
+      "usernameTaken": "Dette brugernavn er allerede taget.",
       "usernameTooShort": "Brug mindst 3 tegn.",
       "wrongCredentials": "Brugernavnet, e-mailen eller adgangskoden er forkert."
     },

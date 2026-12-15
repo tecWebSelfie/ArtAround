@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Unesi valjanu adresu e-pošte.",
       "emailRequired": "Unesi svoju adresu e-pošte.",
+      "emailTaken": "Račun s ovom e-poštom već postoji.",
       "firstNameRequired": "Unesi svoje ime.",
       "generic": "Nešto je pošlo po zlu. Pokušaj ponovno.",
       "identifierRequired": "Unesi e-poštu ili korisničko ime.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Previše pokušaja prijave. Pokušajte ponovno za minutu.",
       "usernameInvalid": "Koristi samo slova, brojke, točke, crtice ili podvlake.",
       "usernameRequired": "Odaberi korisničko ime.",
+      "usernameTaken": "Ovo korisničko ime je već zauzeto.",
       "usernameTooShort": "Upotrijebi najmanje 3 znaka.",
       "wrongCredentials": "Korisničko ime, e-pošta ili lozinka nisu točni."
     },

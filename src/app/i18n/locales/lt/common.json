@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Įvesk galiojantį el. pašto adresą.",
       "emailRequired": "Įvesk savo el. pašto adresą.",
+      "emailTaken": "Paskyra su šiuo el. paštu jau yra.",
       "firstNameRequired": "Įvesk savo vardą.",
       "generic": "Kažkas nepavyko. Bandyk dar kartą.",
       "identifierRequired": "Įvesk savo el. paštą arba naudotojo vardą.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Per daug bandymų prisijungti. Bandykite dar kartą po minutės.",
       "usernameInvalid": "Naudok tik raides, skaičius, taškus, brūkšnelius arba pabraukimus.",
       "usernameRequired": "Pasirink naudotojo vardą.",
+      "usernameTaken": "Šis naudotojo vardas jau užimtas.",
       "usernameTooShort": "Naudok bent 3 simbolius.",
       "wrongCredentials": "Neteisingas naudotojo vardas, el. paštas arba slaptažodis."
     },

@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Saisis une adresse e-mail valide.",
       "emailRequired": "Saisis ton adresse e-mail.",
+      "emailTaken": "Un compte existe déjà avec cet e-mail.",
       "firstNameRequired": "Saisis ton prénom.",
       "generic": "Une erreur s’est produite. Réessaie.",
       "identifierRequired": "Saisis ton e-mail ou ton nom d’utilisateur.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Trop de tentatives de connexion. Réessayez dans une minute.",
       "usernameInvalid": "Utilise uniquement des lettres, des chiffres, des points, des tirets ou des tirets bas.",
       "usernameRequired": "Choisis un nom d’utilisateur.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris.",
       "usernameTooShort": "Utilise au moins 3 caractères.",
       "wrongCredentials": "Le nom d'utilisateur, l'e-mail ou le mot de passe est incorrect."
     },

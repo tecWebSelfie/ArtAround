@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
       "emailRequired": "Gib deine E-Mail-Adresse ein.",
+      "emailTaken": "Mit dieser E-Mail gibt es bereits ein Konto.",
       "firstNameRequired": "Gib deinen Vornamen ein.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
       "identifierRequired": "Gib deine E-Mail-Adresse oder deinen Benutzernamen ein.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Zu viele Anmeldeversuche. Versuche es in einer Minute erneut.",
       "usernameInvalid": "Verwende nur Buchstaben, Zahlen, Punkte, Bindestriche oder Unterstriche.",
       "usernameRequired": "Wähle einen Benutzernamen.",
+      "usernameTaken": "Dieser Benutzername ist bereits vergeben.",
       "usernameTooShort": "Verwende mindestens 3 Zeichen.",
       "wrongCredentials": "Benutzername, E-Mail oder Passwort ist falsch."
     },

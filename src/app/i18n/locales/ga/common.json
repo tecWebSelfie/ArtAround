@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Cuir isteach seoladh ríomhphoist bailí.",
       "emailRequired": "Cuir isteach do sheoladh ríomhphoist.",
+      "emailTaken": "Tá cuntas ann cheana leis an ríomhphost seo.",
       "firstNameRequired": "Cuir isteach do chéad ainm.",
       "generic": "Chuaigh rud éigin amú. Bain triail eile as.",
       "identifierRequired": "Cuir isteach do ríomhphost nó d'ainm úsáideora.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "An iomarca iarrachtaí logála isteach. Bain triail eile as i gceann nóiméid.",
       "usernameInvalid": "Ná húsáid ach litreacha, uimhreacha, poncanna, daiseanna nó fostríocanna.",
       "usernameRequired": "Roghnaigh ainm úsáideora.",
+      "usernameTaken": "Tá an t-ainm úsáideora seo in úsáid cheana.",
       "usernameTooShort": "Úsáid 3 charachtar ar a laghad.",
       "wrongCredentials": "Tá an t-ainm úsáideora, an ríomhphost nó an pasfhocal mícheart."
     },

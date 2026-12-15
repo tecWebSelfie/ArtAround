@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Zadaj platnú e-mailovú adresu.",
       "emailRequired": "Zadaj svoju e-mailovú adresu.",
+      "emailTaken": "Účet s týmto e-mailom už existuje.",
       "firstNameRequired": "Zadaj svoje meno.",
       "generic": "Niečo sa pokazilo. Skús to znova.",
       "identifierRequired": "Zadaj e-mail alebo používateľské meno.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Príliš veľa pokusov o prihlásenie. Skúste to znova o minútu.",
       "usernameInvalid": "Používaj len písmená, číslice, bodky, pomlčky alebo podčiarkovníky.",
       "usernameRequired": "Vyber si používateľské meno.",
+      "usernameTaken": "Toto používateľské meno je už obsadené.",
       "usernameTooShort": "Použi aspoň 3 znaky.",
       "wrongCredentials": "Používateľské meno, e-mail alebo heslo nie sú správne."
     },

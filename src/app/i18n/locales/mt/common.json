@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Daħħal indirizz tal-email validu.",
       "emailRequired": "Daħħal l-indirizz tal-email tiegħek.",
+      "emailTaken": "Diġà hemm kont b’din l-email.",
       "firstNameRequired": "Daħħal l-ewwel isem tiegħek.",
       "generic": "Inqala' xi problema. Erġa' pprova.",
       "identifierRequired": "Daħħal l-email jew l-isem tal-utent tiegħek.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Wisq tentattivi biex tidħol. Erġa’ pprova f’minuta.",
       "usernameInvalid": "Uża biss ittri, numri, punti, lineetti jew linji ta' taħt.",
       "usernameRequired": "Agħżel isem tal-utent.",
+      "usernameTaken": "Dan l-isem tal-utent diġà meħud.",
       "usernameTooShort": "Uża mill-inqas 3 karattri.",
       "wrongCredentials": "L-isem tal-utent, l-email jew il-password mhumiex korretti."
     },

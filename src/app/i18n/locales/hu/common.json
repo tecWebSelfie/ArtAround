@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Adj meg egy érvényes e-mail-címet.",
       "emailRequired": "Add meg az e-mail-címed.",
+      "emailTaken": "Ezzel az e-mail-címmel már van fiók.",
       "firstNameRequired": "Add meg a keresztneved.",
       "generic": "Hiba történt. Próbáld újra.",
       "identifierRequired": "Add meg az e-mail-címed vagy a felhasználóneved.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Túl sok bejelentkezési kísérlet. Próbáld újra egy perc múlva.",
       "usernameInvalid": "Csak betűket, számokat, pontot, kötőjelet vagy aláhúzást használj.",
       "usernameRequired": "Válassz felhasználónevet.",
+      "usernameTaken": "Ez a felhasználónév már foglalt.",
       "usernameTooShort": "Legalább 3 karaktert használj.",
       "wrongCredentials": "A felhasználónév, az e-mail-cím vagy a jelszó hibás."
     },

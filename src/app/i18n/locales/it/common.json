@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Inserisci un indirizzo email valido.",
       "emailRequired": "Inserisci la tua email.",
+      "emailTaken": "Esiste già un account con questa email.",
       "firstNameRequired": "Inserisci il tuo nome.",
       "generic": "Qualcosa è andato storto. Riprova.",
       "identifierRequired": "Inserisci la tua email o il tuo nome utente.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Troppi tentativi di accesso. Riprova tra un minuto.",
       "usernameInvalid": "Usa solo lettere, numeri, punti, trattini o underscore.",
       "usernameRequired": "Scegli un nome utente.",
+      "usernameTaken": "Questo nome utente è già in uso.",
       "usernameTooShort": "Usa almeno 3 caratteri.",
       "wrongCredentials": "Nome utente, email o password non corretti."
     },

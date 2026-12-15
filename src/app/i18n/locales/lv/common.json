@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Ievadi derīgu e-pasta adresi.",
       "emailRequired": "Ievadi savu e-pasta adresi.",
+      "emailTaken": "Konts ar šo e-pastu jau pastāv.",
       "firstNameRequired": "Ievadi savu vārdu.",
       "generic": "Kaut kas nogāja greizi. Lūdzu, mēģini vēlreiz.",
       "identifierRequired": "Ievadi savu e-pastu vai lietotājvārdu.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Pārāk daudz pieteikšanās mēģinājumu. Mēģiniet vēlreiz pēc minūtes.",
       "usernameInvalid": "Izmanto tikai burtus, ciparus, punktus, domuzīmes vai pasvītras.",
       "usernameRequired": "Izvēlies lietotājvārdu.",
+      "usernameTaken": "Šis lietotājvārds jau ir aizņemts.",
       "usernameTooShort": "Izmanto vismaz 3 rakstzīmes.",
       "wrongCredentials": "Lietotājvārds, e-pasts vai parole nav pareiza."
     },

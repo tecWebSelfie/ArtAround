@@ -25,6 +25,7 @@ import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
+import { AuthError } from '@/lib/auth-client'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
@@ -112,7 +113,13 @@ export function SignupForm() {
       router.push(returnTo)
       router.refresh()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('errors.generic'))
+      // A taken username or email goes on its own field, in the page's
+      // language: Payload's message ("The following field is invalid:
+      // username") is English and doesn't say why.
+      const fields = cause instanceof AuthError && cause.status === 400 ? cause.fields : []
+      if (fields.includes('username')) form.setFieldError('username', t('errors.usernameTaken'))
+      if (fields.includes('email')) form.setFieldError('email', t('errors.emailTaken'))
+      if (!fields.includes('username') && !fields.includes('email')) setError(t('errors.generic'))
     } finally {
       setLoading(false)
     }

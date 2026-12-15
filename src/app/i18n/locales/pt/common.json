@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Introduz um endereço de e-mail válido.",
       "emailRequired": "Introduz o teu endereço de e-mail.",
+      "emailTaken": "Já existe uma conta com este e-mail.",
       "firstNameRequired": "Introduz o teu nome próprio.",
       "generic": "Algo correu mal. Tenta novamente.",
       "identifierRequired": "Introduz o teu e-mail ou nome de utilizador.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Demasiadas tentativas de início de sessão. Tente novamente dentro de um minuto.",
       "usernameInvalid": "Usa apenas letras, números, pontos, hífenes ou sublinhados.",
       "usernameRequired": "Escolhe um nome de utilizador.",
+      "usernameTaken": "Este nome de utilizador já está a ser usado.",
       "usernameTooShort": "Usa pelo menos 3 caracteres.",
       "wrongCredentials": "O nome de utilizador, o e-mail ou a palavra-passe estão incorretos."
     },

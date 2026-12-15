@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Enter a valid email address.",
       "emailRequired": "Enter your email address.",
+      "emailTaken": "An account with this email already exists.",
       "firstNameRequired": "Enter your first name.",
       "generic": "Something went wrong. Please try again.",
       "identifierRequired": "Enter your email or username.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "Too many sign-in attempts. Try again in a minute.",
       "usernameInvalid": "Use letters, numbers, dots, dashes or underscores only.",
       "usernameRequired": "Choose a username.",
+      "usernameTaken": "This username is already taken.",
       "usernameTooShort": "Use at least 3 characters.",
       "wrongCredentials": "The username, email or password is incorrect."
     },

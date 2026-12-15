@@ -11,6 +11,7 @@
     "errors": {
       "emailInvalid": "Ange en giltig e-postadress.",
       "emailRequired": "Ange din e-postadress.",
+      "emailTaken": "Det finns redan ett konto med den här e-postadressen.",
       "firstNameRequired": "Ange ditt förnamn.",
       "generic": "Något gick fel. Försök igen.",
       "identifierRequired": "Ange din e-post eller ditt användarnamn.",
@@ -21,6 +22,7 @@
       "tooManyAttempts": "För många inloggningsförsök. Försök igen om en minut.",
       "usernameInvalid": "Använd bara bokstäver, siffror, punkter, bindestreck eller understreck.",
       "usernameRequired": "Välj ett användarnamn.",
+      "usernameTaken": "Användarnamnet är redan upptaget.",
       "usernameTooShort": "Använd minst 3 tecken.",
       "wrongCredentials": "Användarnamnet, e-postadressen eller lösenordet är fel."
     },
