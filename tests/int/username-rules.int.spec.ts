@@ -130,4 +130,25 @@ describe('names', () => {
     const user = await signUpNamed('  Ada ', ' Lovelace  ')
     expect(user.name).toMatchObject({ firstName: 'Ada', lastName: 'Lovelace' })
   })
+
+  // Regression: names and bio had no length cap anywhere, so a REST call
+  // could store a megabyte "name" shown on every card and profile.
+  it('refuses a name longer than 60 characters', async () => {
+    await expect(signUpNamed('A'.repeat(61), 'Spec')).rejects.toThrow(/First Name/)
+    await expect(signUpNamed('A'.repeat(60), 'Spec')).resolves.toBeTruthy()
+  })
+
+  it('refuses a bio longer than 500 characters', async () => {
+    const user = await signUpNamed('Bio', 'Spec')
+    const setBio = (bio: string) =>
+      payload.update({
+        collection: 'users',
+        id: user.id,
+        data: { bio } as never,
+        overrideAccess: false,
+        user,
+      })
+    await expect(setBio('b'.repeat(501))).rejects.toThrow(/Bio/)
+    await expect(setBio('b'.repeat(500))).resolves.toBeTruthy()
+  })
 })

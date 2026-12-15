@@ -28,6 +28,7 @@ import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import { allowSignIn } from '@/lib/rate-limit'
 import { USERNAME_MIN_LENGTH, usernameProblem } from '@/features/auth/lib/username'
+import { BIO_MAX_LENGTH, NAME_MAX_LENGTH } from '@/features/auth/lib/profile-limits'
 import { username } from 'payload/shared'
 import type {
   Access,
@@ -74,12 +75,14 @@ const nameFieldsGroup: GroupField = {
       name: 'firstName',
       type: 'text',
       required: true,
+      maxLength: NAME_MAX_LENGTH,
       hooks: { beforeValidate: [trimName] },
     },
     {
       name: 'lastName',
       type: 'text',
       required: true,
+      maxLength: NAME_MAX_LENGTH,
       hooks: { beforeValidate: [trimName] },
     },
     {
@@ -339,6 +342,7 @@ export const Users: CollectionConfig = {
     {
       name: 'bio',
       type: 'textarea',
+      maxLength: BIO_MAX_LENGTH,
       // No default: an English placeholder was stored as every new account's
       // bio, shown on every language and pre-filled in the edit form. The
       // profile says "No bio yet" itself (`UserPage`).

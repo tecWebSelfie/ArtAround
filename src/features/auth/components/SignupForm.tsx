@@ -26,6 +26,7 @@ import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
 import { AuthError } from '@/lib/auth-client'
+import { NAME_MAX_LENGTH } from '../lib/profile-limits'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
@@ -138,12 +139,14 @@ export function SignupForm() {
         <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md">
           <TextInput
             autoComplete="given-name"
+            maxLength={NAME_MAX_LENGTH}
             label={t('firstName')}
             required
             {...form.getInputProps('firstName')}
           />
           <TextInput
             autoComplete="family-name"
+            maxLength={NAME_MAX_LENGTH}
             label={t('lastName')}
             required
             {...form.getInputProps('lastName')}
