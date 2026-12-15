@@ -6,7 +6,7 @@ import { useForm } from '@mantine/form'
 import type { Route } from 'next'
 import { useParams } from 'next/navigation'
 import type { RequiredDataFromCollectionSlug } from 'payload'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { backToTourHref } from '@/features/tours/lib/tour-picker'
 import { saveCover, type CoverChange } from '@/features/editing/components/CoverImageInput'
@@ -64,6 +64,8 @@ export function ContentForm({
   const { lng } = useParams<{ lng: string }>()
   // What the content is about. Outside the form values, which `ContentFields`
   // shares with the edit form; checked on submit instead.
+  // Names the about choice: a wrapper's <label for> can't point at a radio group.
+  const aboutId = useId()
   const [about, setAbout] = useState<'object' | 'subject'>(
     initialSubject && !returnTo ? 'subject' : 'object',
   )
@@ -131,9 +133,10 @@ export function ContentForm({
         {/* A tour stop needs a work on the map: no choice in the tour flow.
             Labelled like `VisibilityInput`, the other choice of this form. */}
         {!returnTo && (
-          <Input.Wrapper label={t('What is it about?')}>
+          <Input.Wrapper id={aboutId} label={t('What is it about?')} labelElement="div">
             {/* Its own row under the label: the control is inline-flex. */}
             <SegmentedControl
+              aria-labelledby={`${aboutId}-label`}
               mt={4}
               className="flex w-fit"
               value={about}

@@ -162,8 +162,10 @@ export function ContentFields({
         /* Only the author can hold the rights: no dropdown for one option,
             the value stands as read-only text (a disabled control would read
             as broken instead). The person's own avatar and name say who,
-            like the account entries elsewhere in the app. */
+            like the account entries elsewhere in the app. A div label: there
+            is no control for a <label for> to point at. */
         <Input.Wrapper
+          labelElement="div"
           label={t('Rights holder')}
           description={t('The rights stay with you as the author.')}
         >
