@@ -28,10 +28,10 @@ import { ArrowRight, BookOpen, Check, RotateCcw, Share2, X } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
-import { LfrsRating } from 'payload-lfrs/client'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QuizContentDrawer } from './QuizContentDrawer'
+import { TourRating } from './TourRating'
 
 export type QuizReviewItem =
   | { id: string; missing: true; correct: boolean }
@@ -155,12 +155,7 @@ export function QuizResult({
               <Title order={2} size="h4" id="quiz-rate">
                 {t('How was the tour?')}
               </Title>
-              <LfrsRating
-                targetCollection="tours"
-                targetDoc={tour.id}
-                max={5}
-                onAuthError={() => setNeedsLogin(true)}
-              />
+              <TourRating tourId={tour.id} onAuthError={() => setNeedsLogin(true)} />
               {needsLogin && (
                 <Text size="sm" c="dimmed">
                   {t('Sign in to rate this tour.')}
