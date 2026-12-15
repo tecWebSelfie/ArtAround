@@ -103,6 +103,21 @@
   --tour-text-to: var(--tour-strong-to);
 }
 
+/* Titles have no length cap: a long word in one (a name, a pasted link)
+   breaks instead of running off a phone screen, which made the browser zoom
+   the whole page out. `anywhere`, not `break-word`, so flex and grid items
+   shrink around it too. Base layer: any component may still override it. */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Mantine's scheme attribute, not light-dark(): the compiled light-dark()
    fallback resolves on :root before the scheme is known. */
 [data-mantine-color-scheme='dark'] {
