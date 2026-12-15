@@ -7,7 +7,8 @@
 
 import { toMinutes } from '@/lib/duration'
 import config from '@/payload.config'
-import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { ambiguousRoomFloor, museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { getT } from '@/i18n.server'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import {
   collectMuseumMarkers,
@@ -132,7 +133,8 @@ export async function POST(request: Request) {
       ])
       if (!museum) return NextResponse.json({ error: 'museum' }, { status: 422 })
       const nodes = mapNodes(museum.map)
-      const { rooms, objects: placed } = museumRooms(nodes)
+      const map = museumRooms(nodes)
+      const { rooms, objects: placed } = map
       const pointOf = new Map(placed.map((entry) => [entry.objectId, entry.point]))
       const levelOfObject = new Map(placed.map((entry) => [entry.objectId, entry.levelId]))
 
@@ -160,9 +162,22 @@ export async function POST(request: Request) {
         select: { name: true, contents: true },
         ...viewer,
       })
+      const { t } = await getT('tour-navigation', { lng: locale })
+      // A stop's room, with its floor only when another floor has a room of
+      // the same name ("Room 1 · First floor"): the preview, the voice
+      // assistant and the model then tell the two apart.
       const candidates = freeCandidates(objects, (objectId) => {
         const point = pointOf.get(objectId)
-        return point ? (roomAt(rooms, point, levelOfObject.get(objectId))?.name ?? null) : null
+        const room = point ? roomAt(rooms, point, levelOfObject.get(objectId)) : null
+        if (!room) return null
+        const floor = ambiguousRoomFloor(map, room)
+        if (!floor) return room.name
+        const floorName =
+          floor.name ??
+          (floor.ordinal === 0
+            ? t('Ground floor')
+            : t('Floor {{number}}', { number: floor.ordinal }))
+        return `${room.name} · ${floorName}`
       })
       if (!candidates.length) return NextResponse.json({ error: 'empty' }, { status: 422 })
       const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]))

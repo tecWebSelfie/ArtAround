@@ -194,3 +194,14 @@ export function roomAt(rooms: Room[], point: PolygonPoint2D, levelId?: string | 
     ) ?? null
   )
 }
+
+/**
+ * The floor to name beside a room, only when its name alone is ambiguous:
+ * another room of the same name lies on a different floor (a "Room 1" on
+ * each level). Rooms with a unique name stay as they are, so single-floor
+ * maps and well-named ones read unchanged.
+ */
+export function ambiguousRoomFloor(map: MuseumRooms, room: Room): Floor | null {
+  const twin = map.rooms.some((other) => other.name === room.name && other.levelId !== room.levelId)
+  return twin ? (map.floors?.find(({ id }) => id === room.levelId) ?? null) : null
+}
