@@ -66,6 +66,21 @@ const localeAllForSuperAdmins: CollectionBeforeOperationHook = (hookArgs) => {
   return args
 }
 
+/**
+ * `?page=-5`, `?page=abc` or `?page=1e400` became a negative, NaN or infinite
+ * `$skip` that MongoDB refuses: a 500 logged as a server error, open to
+ * anyone. A page is a whole number (0 and 1 both mean the first), else 400.
+ */
+const wholePageOnly: CollectionBeforeOperationHook = (hookArgs) => {
+  const { args, req } = hookArgs
+  if (operationOf(hookArgs) !== 'read' || req.payloadAPI === 'local') return args
+  const page = (args as { page?: unknown }).page
+  if (page !== undefined && !(Number.isSafeInteger(page) && (page as number) >= 0)) {
+    throw new APIError('The page must be a whole number.', 400)
+  }
+  return args
+}
+
 export const requestGuardsPlugin = (config: Config): Config => ({
   ...config,
   collections: config.collections?.map((collection) => ({
@@ -76,6 +91,7 @@ export const requestGuardsPlugin = (config: Config): Config => ({
         objectBodyOnly,
         typedValuesOnly,
         localeAllForSuperAdmins,
+        wholePageOnly,
         ...(collection.hooks?.beforeOperation ?? []),
       ],
       beforeValidate: [serverOwnedFields, ...(collection.hooks?.beforeValidate ?? [])],
