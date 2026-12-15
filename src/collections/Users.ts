@@ -27,7 +27,11 @@ import { anonymiseAttemptsOfDeletedUser } from '@/features/quiz/lib/quiz-ownersh
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/lib/sync'
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import { allowSignIn } from '@/lib/rate-limit'
-import { USERNAME_MIN_LENGTH, usernameProblem } from '@/features/auth/lib/username'
+import {
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  usernameProblem,
+} from '@/features/auth/lib/username'
 import { BIO_MAX_LENGTH, NAME_MAX_LENGTH } from '@/features/auth/lib/profile-limits'
 import { username } from 'payload/shared'
 import type {
@@ -279,6 +283,7 @@ export const Users: CollectionConfig = {
       validate: (value: string | null | undefined, args: Parameters<typeof username>[1]) => {
         const problem = typeof value === 'string' && value !== '' ? usernameProblem(value) : null
         if (problem === 'too-short') return `Use at least ${USERNAME_MIN_LENGTH} characters.`
+        if (problem === 'too-long') return `Use at most ${USERNAME_MAX_LENGTH} characters.`
         if (problem === 'invalid') return 'Use letters, numbers, dots, dashes or underscores only.'
         return username(value, args)
       },

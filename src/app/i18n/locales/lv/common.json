@@ -23,6 +23,7 @@
       "usernameInvalid": "Izmanto tikai burtus, ciparus, punktus, domuzīmes vai pasvītras.",
       "usernameRequired": "Izvēlies lietotājvārdu.",
       "usernameTaken": "Šis lietotājvārds jau ir aizņemts.",
+      "usernameTooLong": "Izmanto ne vairāk kā 30 rakstzīmes.",
       "usernameTooShort": "Izmanto vismaz 3 rakstzīmes.",
       "wrongCredentials": "Lietotājvārds, e-pasts vai parole nav pareiza."
     },

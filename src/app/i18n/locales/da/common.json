@@ -23,6 +23,7 @@
       "usernameInvalid": "Brug kun bogstaver, tal, punktummer, bindestreger eller understregninger.",
       "usernameRequired": "Vælg et brugernavn.",
       "usernameTaken": "Dette brugernavn er allerede taget.",
+      "usernameTooLong": "Brug højst 30 tegn.",
       "usernameTooShort": "Brug mindst 3 tegn.",
       "wrongCredentials": "Brugernavnet, e-mailen eller adgangskoden er forkert."
     },

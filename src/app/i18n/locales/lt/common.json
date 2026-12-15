@@ -23,6 +23,7 @@
       "usernameInvalid": "Naudok tik raides, skaičius, taškus, brūkšnelius arba pabraukimus.",
       "usernameRequired": "Pasirink naudotojo vardą.",
       "usernameTaken": "Šis naudotojo vardas jau užimtas.",
+      "usernameTooLong": "Naudokite ne daugiau kaip 30 simbolių.",
       "usernameTooShort": "Naudok bent 3 simbolius.",
       "wrongCredentials": "Neteisingas naudotojo vardas, el. paštas arba slaptažodis."
     },

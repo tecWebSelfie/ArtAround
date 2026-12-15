@@ -23,6 +23,7 @@
       "usernameInvalid": "Gebruik alleen letters, cijfers, punten, streepjes of underscores.",
       "usernameRequired": "Kies een gebruikersnaam.",
       "usernameTaken": "Deze gebruikersnaam is al in gebruik.",
+      "usernameTooLong": "Gebruik maximaal 30 tekens.",
       "usernameTooShort": "Gebruik minstens 3 tekens.",
       "wrongCredentials": "De gebruikersnaam, het e-mailadres of het wachtwoord is onjuist."
     },

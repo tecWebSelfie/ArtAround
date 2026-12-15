@@ -23,6 +23,7 @@
       "usernameInvalid": "Usa apenas letras, números, pontos, hífenes ou sublinhados.",
       "usernameRequired": "Escolhe um nome de utilizador.",
       "usernameTaken": "Este nome de utilizador já está a ser usado.",
+      "usernameTooLong": "Use no máximo 30 caracteres.",
       "usernameTooShort": "Usa pelo menos 3 caracteres.",
       "wrongCredentials": "O nome de utilizador, o e-mail ou a palavra-passe estão incorretos."
     },

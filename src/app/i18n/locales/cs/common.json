@@ -23,6 +23,7 @@
       "usernameInvalid": "Používej jen písmena, číslice, tečky, pomlčky nebo podtržítka.",
       "usernameRequired": "Vyber si uživatelské jméno.",
       "usernameTaken": "Toto uživatelské jméno je už obsazené.",
+      "usernameTooLong": "Použijte nejvýše 30 znaků.",
       "usernameTooShort": "Použij alespoň 3 znaky.",
       "wrongCredentials": "Uživatelské jméno, e-mail nebo heslo nejsou správné."
     },

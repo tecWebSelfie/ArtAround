@@ -23,6 +23,7 @@
       "usernameInvalid": "Koristi samo slova, brojke, točke, crtice ili podvlake.",
       "usernameRequired": "Odaberi korisničko ime.",
       "usernameTaken": "Ovo korisničko ime je već zauzeto.",
+      "usernameTooLong": "Upotrijebite najviše 30 znakova.",
       "usernameTooShort": "Upotrijebi najmanje 3 znaka.",
       "wrongCredentials": "Korisničko ime, e-pošta ili lozinka nisu točni."
     },

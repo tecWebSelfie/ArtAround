@@ -23,6 +23,7 @@
       "usernameInvalid": "Ná húsáid ach litreacha, uimhreacha, poncanna, daiseanna nó fostríocanna.",
       "usernameRequired": "Roghnaigh ainm úsáideora.",
       "usernameTaken": "Tá an t-ainm úsáideora seo in úsáid cheana.",
+      "usernameTooLong": "Úsáid 30 carachtar ar a mhéad.",
       "usernameTooShort": "Úsáid 3 charachtar ar a laghad.",
       "wrongCredentials": "Tá an t-ainm úsáideora, an ríomhphost nó an pasfhocal mícheart."
     },

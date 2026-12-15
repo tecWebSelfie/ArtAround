@@ -23,6 +23,7 @@
       "usernameInvalid": "Käytä vain kirjaimia, numeroita, pisteitä, väliviivoja tai alaviivoja.",
       "usernameRequired": "Valitse käyttäjänimi.",
       "usernameTaken": "Tämä käyttäjänimi on jo käytössä.",
+      "usernameTooLong": "Käytä enintään 30 merkkiä.",
       "usernameTooShort": "Käytä vähintään 3 merkkiä.",
       "wrongCredentials": "Käyttäjänimi, sähköposti tai salasana on väärin."
     },

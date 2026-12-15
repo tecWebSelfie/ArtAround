@@ -23,6 +23,7 @@
       "usernameInvalid": "Usa solo lettere, numeri, punti, trattini o underscore.",
       "usernameRequired": "Scegli un nome utente.",
       "usernameTaken": "Questo nome utente è già in uso.",
+      "usernameTooLong": "Usa al massimo 30 caratteri.",
       "usernameTooShort": "Usa almeno 3 caratteri.",
       "wrongCredentials": "Nome utente, email o password non corretti."
     },

@@ -23,6 +23,7 @@
       "usernameInvalid": "Verwende nur Buchstaben, Zahlen, Punkte, Bindestriche oder Unterstriche.",
       "usernameRequired": "Wähle einen Benutzernamen.",
       "usernameTaken": "Dieser Benutzername ist bereits vergeben.",
+      "usernameTooLong": "Verwende höchstens 30 Zeichen.",
       "usernameTooShort": "Verwende mindestens 3 Zeichen.",
       "wrongCredentials": "Benutzername, E-Mail oder Passwort ist falsch."
     },

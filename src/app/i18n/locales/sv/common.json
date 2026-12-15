@@ -23,6 +23,7 @@
       "usernameInvalid": "Använd bara bokstäver, siffror, punkter, bindestreck eller understreck.",
       "usernameRequired": "Välj ett användarnamn.",
       "usernameTaken": "Användarnamnet är redan upptaget.",
+      "usernameTooLong": "Använd högst 30 tecken.",
       "usernameTooShort": "Använd minst 3 tecken.",
       "wrongCredentials": "Användarnamnet, e-postadressen eller lösenordet är fel."
     },

@@ -23,6 +23,7 @@
       "usernameInvalid": "Use letters, numbers, dots, dashes or underscores only.",
       "usernameRequired": "Choose a username.",
       "usernameTaken": "This username is already taken.",
+      "usernameTooLong": "Use at most 30 characters.",
       "usernameTooShort": "Use at least 3 characters.",
       "wrongCredentials": "The username, email or password is incorrect."
     },

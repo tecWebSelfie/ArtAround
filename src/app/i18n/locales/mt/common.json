@@ -23,6 +23,7 @@
       "usernameInvalid": "Uża biss ittri, numri, punti, lineetti jew linji ta' taħt.",
       "usernameRequired": "Agħżel isem tal-utent.",
       "usernameTaken": "Dan l-isem tal-utent diġà meħud.",
+      "usernameTooLong": "Uża mhux aktar minn 30 karattru.",
       "usernameTooShort": "Uża mill-inqas 3 karattri.",
       "wrongCredentials": "L-isem tal-utent, l-email jew il-password mhumiex korretti."
     },

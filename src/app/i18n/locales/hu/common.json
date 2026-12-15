@@ -23,6 +23,7 @@
       "usernameInvalid": "Csak betűket, számokat, pontot, kötőjelet vagy aláhúzást használj.",
       "usernameRequired": "Válassz felhasználónevet.",
       "usernameTaken": "Ez a felhasználónév már foglalt.",
+      "usernameTooLong": "Legfeljebb 30 karaktert használj.",
       "usernameTooShort": "Legalább 3 karaktert használj.",
       "wrongCredentials": "A felhasználónév, az e-mail-cím vagy a jelszó hibás."
     },

@@ -23,6 +23,7 @@
       "usernameInvalid": "Kasuta ainult tähti, numbreid, punkte, sidekriipse või alakriipse.",
       "usernameRequired": "Vali kasutajanimi.",
       "usernameTaken": "See kasutajanimi on juba võetud.",
+      "usernameTooLong": "Kasuta kõige rohkem 30 märki.",
       "usernameTooShort": "Kasuta vähemalt 3 märki.",
       "wrongCredentials": "Kasutajanimi, e-post või parool on vale."
     },

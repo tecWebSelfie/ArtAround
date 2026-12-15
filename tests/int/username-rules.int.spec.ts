@@ -47,7 +47,16 @@ describe('username rules', () => {
     await expect(signUp(`ok.user_${suffix}`)).resolves.toBeTruthy()
   })
 
-  for (const username of ['ab', 'has space', `someone-${suffix}@example.com`, 'slash/name']) {
+  // Regression: no maximum but Payload's 40,000 characters, so a username of
+  // thousands of letters (one unbreakable word) reached every card and profile.
+  const tooLong = `u${suffix}${'x'.repeat(30)}`
+  for (const username of [
+    'ab',
+    'has space',
+    `someone-${suffix}@example.com`,
+    'slash/name',
+    tooLong,
+  ]) {
     it(`refuses "${username}"`, async () => {
       await expect(signUp(username)).rejects.toThrow(/invalid: Username/)
     })

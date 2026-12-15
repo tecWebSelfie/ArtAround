@@ -30,7 +30,7 @@ import { NAME_MAX_LENGTH } from '../lib/profile-limits'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
-import { usernameProblem } from '@/features/auth/lib/username'
+import { USERNAME_MAX_LENGTH, usernameProblem } from '@/features/auth/lib/username'
 import { PASSWORD_MIN_LENGTH } from '@/features/auth/lib/password'
 
 type SignupFormValues = {
@@ -81,6 +81,7 @@ export function SignupForm() {
         // The same rule the collection enforces (`features/auth/lib/username`).
         const problem = usernameProblem(username)
         if (problem === 'too-short') return t('errors.usernameTooShort')
+        if (problem === 'too-long') return t('errors.usernameTooLong')
         if (problem === 'invalid') return t('errors.usernameInvalid')
         return null
       },
@@ -158,6 +159,7 @@ export function SignupForm() {
           description={t('usernameHint')}
           label={t('username')}
           required
+          maxLength={USERNAME_MAX_LENGTH}
           {...form.getInputProps('username')}
         />
 
