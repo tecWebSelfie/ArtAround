@@ -47,8 +47,8 @@ import { useViewer } from '@pascal-app/viewer'
 import { usePathname } from 'next/navigation'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
 import { EntrancePins } from './EntrancePins'
-import { floorAtHeight, type Floor } from '@/features/museums/lib/museum-rooms'
-import { pathOnFloor } from '../hooks/use-shown-floor'
+import { floorAtHeight, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
+import { pathOnFloor, shownFloorFocus } from '../hooks/use-shown-floor'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -143,6 +143,7 @@ export function MuseumMap({
   renderPaused,
   levelId,
   floors,
+  rooms,
   ...props
 }: ComponentProps<typeof MapViewer> & {
   navMesh?: NavMesh | null
@@ -188,6 +189,8 @@ export function MuseumMap({
   levelId?: string | null
   /** The map's floors (`useShownFloor`), to tell which floor a point is on. */
   floors?: readonly Floor[]
+  /** The map's rooms: a floor the journey never reaches is framed by its rooms. */
+  rooms?: readonly Room[]
 }) {
   const [ready, setReady] = useState(false)
   const { t } = useTranslation('tour-navigation')
@@ -273,7 +276,16 @@ export function MuseumMap({
       )}
       {/* The camera follows the route, not every GPS step: re-centring on
           each fix would fight the visitor's own panning. */}
-      {route && <FrameJourney route={route} overlays={overlays} framing={framing} />}
+      {route && (
+        <FrameJourney
+          route={route}
+          overlays={overlays}
+          framing={framing}
+          floors={floors}
+          levelId={multiFloor ? levelId : null}
+          rooms={rooms}
+        />
+      )}
       <ReportCameraAzimuth paused={Boolean(renderPaused)} />
       {/* Room names over the plan, once the scene (and its zones) is ready. */}
       {ready && <RoomLabels levelId={levelId} />}
@@ -521,10 +533,17 @@ function FrameJourney({
   route,
   overlays,
   framing,
+  floors,
+  levelId,
+  rooms,
 }: {
   route: { start: Vec3 | null; end: Vec3 | null; path: Vec3[] | null }
   overlays?: MapOverlays
   framing: JourneyFraming
+  /** The map's floors and the one shown, on a multi-floor map. */
+  floors?: readonly Floor[]
+  levelId?: string | null
+  rooms?: readonly Room[]
 }) {
   const controls = useThree((state) => state.controls) as CameraControlsImpl | null
   const camera = useThree((state) => state.camera) as PerspectiveCamera
@@ -533,7 +552,11 @@ function FrameJourney({
   // Whether the visitor moved the camera since the journey was framed
   // (camera-controls' `controlstart` fires on their input only).
   const touched = useRef(false)
-  const framed = useRef<{ route: typeof route; framing: JourneyFraming } | null>(null)
+  const framed = useRef<{
+    route: typeof route
+    framing: JourneyFraming
+    levelId: string | null | undefined
+  } | null>(null)
   useEffect(() => {
     if (!controls) return
     const touch = () => {
@@ -548,15 +571,28 @@ function FrameJourney({
     // growing or shrinking, a phone turned) frames it again only while the
     // visitor has not moved the camera: the vertical field of view is fixed,
     // so a taller canvas sees less to the sides and would cut the journey.
-    const same = framed.current?.route === route && framed.current.framing === framing
+    // Showing another floor (the floor switch) frames that floor, and
+    // showing the start's floor again frames the journey as usual.
+    const same =
+      framed.current?.route === route &&
+      framed.current.framing === framing &&
+      framed.current.levelId === levelId
     if (same && touched.current) return
+    const focus = shownFloorFocus(route, floors ?? [], levelId ?? null, rooms)
     const frameJourney = () => {
       const ends = [route.start, route.end].filter((point): point is Vec3 => Boolean(point))
       let points = route.path && route.path.length > 1 ? route.path : ends
       let minDistance = MIN_VIEW_DISTANCE
-      // The start framing: the avatar and its room, with the route's first
-      // metres to show which way it leaves.
-      if (framing.mode === 'start' && route.start) {
+      // Read now, not through a hook whose first value is a default: the very
+      // first framing must already respect the setting.
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // Another floor (the floor switch): the journey's stretch and
+      // destination there, or the whole floor (`shownFloorFocus`).
+      if (focus) {
+        points = focus
+      } else if (framing.mode === 'start' && route.start) {
+        // The start framing: the avatar and its room, with the route's first
+        // metres to show which way it leaves.
         points = [route.start, ...pathHead(route.path ?? [], START_ROUTE_METRES)]
         minDistance = START_VIEW_DISTANCE
       }
@@ -580,14 +616,11 @@ function FrameJourney({
         minDistance,
       })
       if (!view) return
-      // Read now, not through a hook whose first value is a default: the very
-      // first framing must already respect the setting.
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       void controls?.setLookAt(...view.position, ...view.target, smooth)
     }
     const resized = same
     const frame = () => {
-      framed.current = { route, framing }
+      framed.current = { route, framing, levelId }
       touched.current = false
       frameJourney()
     }
@@ -596,7 +629,7 @@ function FrameJourney({
     if (!resized) return frame()
     const settle = window.setTimeout(frame, RESIZE_SETTLE_MS)
     return () => window.clearTimeout(settle)
-  }, [controls, camera, canvas, route, overlays, framing, width, height])
+  }, [controls, camera, canvas, route, overlays, framing, width, height, floors, levelId, rooms])
   return null
 }
 

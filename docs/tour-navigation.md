@@ -512,7 +512,11 @@ maintainer, 2026-12-11:
   above (`ShownLevel`, Pascal's level display) and draws only what stands on
   the floor shown: room names (`RoomLabels levelId`), the avatar, the
   destination's flag and label, the route's stretch (`pathOnFloor`), as the
-  2D plan does (story `RoomLabelsOfTheShownFloor`). A floor step's "I'm on
+  2D plan does (story `RoomLabelsOfTheShownFloor`). The camera follows the
+  floor shown (`shownFloorFocus`, `FrameJourney`): another floor the
+  journey crosses frames its stretch and destination there; one it never
+  reaches is framed whole (its Pascal level's extent); the start's
+  floor frames the journey as usual. A floor step's "I'm on
   floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) floats
   over the map, bottom centre, in the lead's stead, on whichever floor step
   is shown, so a visitor whose position is stale can still confirm it.

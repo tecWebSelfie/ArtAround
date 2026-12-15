@@ -1,6 +1,6 @@
 'use client'
 
-import { floorAtHeight, type Floor } from '@/features/museums/lib/museum-rooms'
+import { floorAtHeight, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
 import type { Vec3 } from 'navcat'
 import { useState } from 'react'
 
@@ -52,4 +52,35 @@ export function pathOnFloor(
     else if (run.length) break
   }
   return run.length > 1 ? run : null
+}
+
+/**
+ * What the 3D camera frames while the visitor looks at a floor other than
+ * the journey's start (the floor switch): the route's stretch and the
+ * destination on that floor (`points`), or, with nothing of the journey
+ * there, the corners of that floor's rooms at its height: the whole floor,
+ * in front of the camera instead of above or below it. Null on the start's own floor or a map without
+ * levels: the journey's usual framing.
+ */
+export function shownFloorFocus(
+  route: { start: Vec3 | null; end: Vec3 | null; path: Vec3[] | null },
+  floors: readonly Floor[],
+  levelId: string | null,
+  rooms: readonly Room[] = [],
+): Vec3[] | null {
+  if (!route.start || !levelId || floors.length < 2) return null
+  const startFloor = floorAtHeight([...floors], route.start[1])
+  if (!startFloor || startFloor.id === levelId) return null
+  const shown = floors.find(({ id }) => id === levelId)
+  if (!shown) return null
+  const endHere = route.end && floorAtHeight([...floors], route.end[1])?.id === levelId
+  const points = [
+    ...(pathOnFloor(route.path, floors, levelId) ?? []),
+    ...(endHere && route.end ? [route.end] : []),
+  ]
+  if (points.length) return points
+  const corners = rooms
+    .filter((room) => room.levelId === levelId)
+    .flatMap(({ polygon }) => polygon.map(([x, z]): Vec3 => [x, shown.baseY, z]))
+  return corners.length ? corners : null
 }
