@@ -3,7 +3,9 @@
 import type { Tour } from '@/payload-types'
 import { ActionIcon, AppShellHeader, Group, Stack, Text, Title } from '@mantine/core'
 import { formatUnit } from '@/lib/duration'
-import { roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import type { MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { stopPlace } from '@/features/tour-navigation/lib/stop-place'
+import { useFloorLabel } from '@/features/tour-navigation/hooks/use-floor-label'
 import { readingMinutes } from '@/features/tours/lib/tour-summary'
 import { tourHasQuiz as hasQuiz } from '@/features/tour-navigation/lib/tour-navigation'
 import { GroupBadge } from '@/features/group-tours/components/GroupBadge'
@@ -163,8 +165,9 @@ export function NavigationHeader({
   )
 }
 
-// "Stop 3 of 14 · Room 6 · 25 min left": where the visitor is in the tour,
-// where the next work hangs and how long the rest takes (the remaining
+// "Stop 3 of 14 · Room 6 · First floor · 25 min left": where the visitor is
+// in the tour, where the next work hangs (its floor only on a multi-floor
+// map, `stopPlace`) and how long the rest takes (the remaining
 // stops' lengths, the only duration the data carries). Parts the data
 // can't support are left out.
 function useTourPosition(
@@ -175,16 +178,17 @@ function useTourPosition(
 ) {
   const { t } = useTranslation('tour-navigation')
   const { lng } = useParams<{ lng: string }>()
+  const floorLabel = useFloorLabel()
   return useMemo(() => {
     if (!tour) return ''
     if (step >= tour.contents.length)
       return t('All {{count}} stops visited', { count: tour.contents.length })
-    const point = rooms.objects.find(({ objectId }) => objectId === stopObjectId)?.point
-    const room = point ? roomAt(rooms.rooms, point)?.name : null
+    const { room, floor } = stopPlace(rooms, stopObjectId)
     const minutesLeft = readingMinutes(tour.contents.slice(step))
     return [
       t('Stop {{number}} of {{count}}', { number: step + 1, count: tour.contents.length }),
       room,
+      floor ? floorLabel(floor) : null,
       minutesLeft
         ? t('{{duration}} of reading left', {
             duration: formatUnit(minutesLeft, 'minute', lng),
@@ -193,5 +197,5 @@ function useTourPosition(
     ]
       .filter(Boolean)
       .join(' · ')
-  }, [tour, step, rooms, stopObjectId, t, lng])
+  }, [tour, step, rooms, stopObjectId, t, lng, floorLabel])
 }
