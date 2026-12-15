@@ -106,14 +106,16 @@
 /* Titles have no length cap: a long word in one (a name, a pasted link)
    breaks instead of running off a phone screen, which made the browser zoom
    the whole page out. `anywhere`, not `break-word`, so flex and grid items
-   shrink around it too. Base layer: any component may still override it. */
+   shrink around it too. Base layer: any component may still override it.
+   Mantine's Timeline titles (a tour's stops, in the editor too) are divs. */
 @layer base {
   h1,
   h2,
   h3,
   h4,
   h5,
-  h6 {
+  h6,
+  .mantine-Timeline-itemTitle {
     overflow-wrap: anywhere;
   }
 }

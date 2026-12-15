@@ -24,3 +24,22 @@ test('a heading with a long word wraps inside a phone screen', async ({ page, re
   const box = await heading.boundingBox()
   expect(box!.x + box!.width).toBeLessThanOrEqual(320)
 })
+
+// The tour editor lists stops by their content's title in a Mantine Timeline.
+test("a stop's long title wraps in the tour editor", async ({ page }) => {
+  test.setTimeout(300_000)
+  // Local e2e fixture account.
+  await page.request.post(`${origin}/api/users/login`, {
+    data: { username: 'dev', password: 'test' },
+  })
+  const tours = await page.request.get(
+    `${origin}/api/tours?limit=1&depth=0&where[visibility][equals]=public`,
+  )
+  const [tour] = ((await tours.json()) as { docs: { id: string }[] }).docs
+  await page.goto(`${origin}/en/tour/${tour!.id}/edit`, { timeout: 240_000 })
+  const title = page.locator('.mantine-Timeline-itemTitle').first()
+  await title.evaluate((node) => {
+    node.textContent = 'Superlongunbrokenwordtitlethatnobodywouldbreakanywhere'.repeat(2)
+  })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
