@@ -8,6 +8,7 @@
 import { formatPrice } from '@/features/checkout/lib/price'
 import { newStopHref, tourPickerHref } from '@/features/tours/lib/tour-picker'
 import type { TourCandidate, TourValues } from '@/features/tours/lib/tour-form-values'
+import { Accessibility } from '@dnd-kit/dom'
 import { DragDropProvider } from '@dnd-kit/react'
 import { isSortable, useSortable } from '@dnd-kit/react/sortable'
 import {
@@ -40,7 +41,7 @@ import {
 } from 'lucide-react'
 import type { Route } from 'next'
 import { useParams } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { type ComponentProps, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
@@ -177,6 +178,8 @@ function SortableStop({
             variant="subtle"
             color="gray"
             aria-label={t('Drag to reorder {{title}}', { title: content.title })}
+            // Set here, dnd-kit keeps it: its own default is the English "draggable".
+            aria-roledescription={t('draggable')}
             style={{ cursor: 'grab', touchAction: 'none' }}
           >
             <GripVertical size={16} />
@@ -337,6 +340,12 @@ export function TourStopsEditor({
  * as growing the route at its end — the tour's own visiting order — instead
  * of a detached field the timeline happens to sit above.
  */
+/** dnd-kit's plugin list, as the provider hands its defaults to `plugins`. */
+type PluginList = Extract<
+  NonNullable<ComponentProps<typeof DragDropProvider>['plugins']>,
+  unknown[]
+>
+
 function StopsTimeline({
   form,
   candidates,
@@ -356,6 +365,58 @@ function StopsTimeline({
   // stop now in its place (or the one before), else the "Add a stop" picker.
   const timelineRef = useRef<HTMLDivElement>(null)
   const removedAt = useRef<number | null>(null)
+  // dnd-kit's own screen reader texts are English and name a stop by its id
+  // ("Picked up draggable item 6b20…"): its Accessibility plugin gets ours,
+  // in the page's language and naming the stop by its title. The plugin
+  // reads the current stops through this ref, so it is configured once.
+  const live = useRef({ byId, count: selected.length })
+  useEffect(() => {
+    live.current = { byId, count: selected.length }
+  })
+  const plugins = useCallback(
+    (defaults: PluginList): PluginList => {
+      const title = (id: unknown) =>
+        live.current.byId.get(String(id))?.title || t('A content that no longer exists')
+      // A sortable stop carries its current index (the drop's, once dropped).
+      const place = (source: object) => ({
+        position: ('index' in source && typeof source.index === 'number' ? source.index : 0) + 1,
+        total: live.current.count,
+      })
+      // `configure` takes untyped options: type them as the plugin's own.
+      const options: ConstructorParameters<typeof Accessibility>[1] = {
+        screenReaderInstructions: {
+          draggable: t(
+            'To pick up a stop, press the space bar. While dragging, use the arrow keys to move it. Press space again to drop it in its new place, or press escape to cancel.',
+          ),
+        },
+        announcements: {
+          dragstart: ({ operation: { source } }) =>
+            source ? t('Picked up {{title}}.', { title: title(source.id) }) : undefined,
+          dragover: ({ operation: { source } }) =>
+            source
+              ? t('{{title}} is now at position {{position}} of {{total}}.', {
+                  title: title(source.id),
+                  ...place(source),
+                })
+              : undefined,
+          dragend: ({ operation: { source }, canceled }) => {
+            if (!source) return undefined
+            return canceled
+              ? t('Moving {{title}} was cancelled.', { title: title(source.id) })
+              : t('{{title}} dropped at position {{position}} of {{total}}.', {
+                  title: title(source.id),
+                  ...place(source),
+                })
+          },
+        },
+      }
+      const accessibility = Accessibility.configure(options!)
+      return defaults.map((plugin) =>
+        (plugin as unknown) === Accessibility ? accessibility : plugin,
+      )
+    },
+    [t],
+  )
   useEffect(() => {
     const index = removedAt.current
     if (index === null) return
@@ -373,6 +434,7 @@ function StopsTimeline({
   }
   return (
     <DragDropProvider
+      plugins={plugins}
       onDragEnd={(event) => {
         // dnd-kit reorders the DOM optimistically while dragging; commit
         // the move to form state once the drop is final.
