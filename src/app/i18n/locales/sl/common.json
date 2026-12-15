@@ -18,9 +18,11 @@
       "passwordMismatch": "Gesli se ne ujemata.",
       "passwordRequired": "Vnesi geslo.",
       "passwordTooShort": "Uporabi vsaj 8 znakov.",
+      "tooManyAttempts": "Preveč poskusov prijave. Poskusite znova čez minuto.",
       "usernameInvalid": "Uporabljaj samo črke, številke, pike, vezaje ali podčrtaje.",
       "usernameRequired": "Izberi uporabniško ime.",
-      "usernameTooShort": "Uporabi vsaj 3 znake."
+      "usernameTooShort": "Uporabi vsaj 3 znake.",
+      "wrongCredentials": "Uporabniško ime, e-pošta ali geslo ni pravilno."
     },
     "firstName": "Ime",
     "haveAccount": "Že imaš račun?",

@@ -18,9 +18,11 @@
       "passwordMismatch": "Parolele nu se potrivesc.",
       "passwordRequired": "Introdu parola.",
       "passwordTooShort": "Folosește cel puțin 8 caractere.",
+      "tooManyAttempts": "Prea multe încercări de conectare. Încearcă din nou peste un minut.",
       "usernameInvalid": "Folosește doar litere, cifre, puncte, cratime sau liniuțe de subliniere.",
       "usernameRequired": "Alege un nume de utilizator.",
-      "usernameTooShort": "Folosește cel puțin 3 caractere."
+      "usernameTooShort": "Folosește cel puțin 3 caractere.",
+      "wrongCredentials": "Numele de utilizator, e-mailul sau parola sunt incorecte."
     },
     "firstName": "Prenume",
     "haveAccount": "Ai deja un cont?",

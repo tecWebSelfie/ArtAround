@@ -18,9 +18,11 @@
       "passwordMismatch": "Hasła nie są takie same.",
       "passwordRequired": "Podaj hasło.",
       "passwordTooShort": "Użyj co najmniej 8 znaków.",
+      "tooManyAttempts": "Zbyt wiele prób logowania. Spróbuj ponownie za minutę.",
       "usernameInvalid": "Używaj tylko liter, cyfr, kropek, myślników i podkreśleń.",
       "usernameRequired": "Wybierz nazwę użytkownika.",
-      "usernameTooShort": "Użyj co najmniej 3 znaków."
+      "usernameTooShort": "Użyj co najmniej 3 znaków.",
+      "wrongCredentials": "Nazwa użytkownika, e-mail lub hasło są nieprawidłowe."
     },
     "firstName": "Imię",
     "haveAccount": "Masz już konto?",

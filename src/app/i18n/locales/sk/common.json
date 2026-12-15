@@ -18,9 +18,11 @@
       "passwordMismatch": "Heslá sa nezhodujú.",
       "passwordRequired": "Zadaj heslo.",
       "passwordTooShort": "Použi aspoň 8 znakov.",
+      "tooManyAttempts": "Príliš veľa pokusov o prihlásenie. Skúste to znova o minútu.",
       "usernameInvalid": "Používaj len písmená, číslice, bodky, pomlčky alebo podčiarkovníky.",
       "usernameRequired": "Vyber si používateľské meno.",
-      "usernameTooShort": "Použi aspoň 3 znaky."
+      "usernameTooShort": "Použi aspoň 3 znaky.",
+      "wrongCredentials": "Používateľské meno, e-mail alebo heslo nie sú správne."
     },
     "firstName": "Meno",
     "haveAccount": "Už máš účet?",

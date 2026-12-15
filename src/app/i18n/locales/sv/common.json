@@ -18,9 +18,11 @@
       "passwordMismatch": "Lösenorden matchar inte.",
       "passwordRequired": "Ange ditt lösenord.",
       "passwordTooShort": "Använd minst 8 tecken.",
+      "tooManyAttempts": "För många inloggningsförsök. Försök igen om en minut.",
       "usernameInvalid": "Använd bara bokstäver, siffror, punkter, bindestreck eller understreck.",
       "usernameRequired": "Välj ett användarnamn.",
-      "usernameTooShort": "Använd minst 3 tecken."
+      "usernameTooShort": "Använd minst 3 tecken.",
+      "wrongCredentials": "Användarnamnet, e-postadressen eller lösenordet är fel."
     },
     "firstName": "Förnamn",
     "haveAccount": "Har du redan ett konto?",

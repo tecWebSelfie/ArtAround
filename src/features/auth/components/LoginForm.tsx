@@ -23,6 +23,7 @@ import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
+import { AuthError } from '@/lib/auth-client'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
@@ -67,7 +68,15 @@ export function LoginForm() {
       router.push(returnTo)
       router.refresh()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('errors.generic'))
+      // In the page's language: Payload's own messages are English only.
+      const status = cause instanceof AuthError ? cause.status : 0
+      setError(
+        status === 401
+          ? t('errors.wrongCredentials')
+          : status === 429
+            ? t('errors.tooManyAttempts')
+            : t('errors.generic'),
+      )
     } finally {
       setLoading(false)
     }

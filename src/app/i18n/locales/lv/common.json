@@ -18,9 +18,11 @@
       "passwordMismatch": "Paroles nesakrīt.",
       "passwordRequired": "Ievadi savu paroli.",
       "passwordTooShort": "Izmanto vismaz 8 rakstzīmes.",
+      "tooManyAttempts": "Pārāk daudz pieteikšanās mēģinājumu. Mēģiniet vēlreiz pēc minūtes.",
       "usernameInvalid": "Izmanto tikai burtus, ciparus, punktus, domuzīmes vai pasvītras.",
       "usernameRequired": "Izvēlies lietotājvārdu.",
-      "usernameTooShort": "Izmanto vismaz 3 rakstzīmes."
+      "usernameTooShort": "Izmanto vismaz 3 rakstzīmes.",
+      "wrongCredentials": "Lietotājvārds, e-pasts vai parole nav pareiza."
     },
     "firstName": "Vārds",
     "haveAccount": "Tev jau ir konts?",

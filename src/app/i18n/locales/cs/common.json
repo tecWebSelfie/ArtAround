@@ -18,9 +18,11 @@
       "passwordMismatch": "Hesla se neshodují.",
       "passwordRequired": "Zadej heslo.",
       "passwordTooShort": "Použij alespoň 8 znaků.",
+      "tooManyAttempts": "Příliš mnoho pokusů o přihlášení. Zkuste to znovu za minutu.",
       "usernameInvalid": "Používej jen písmena, číslice, tečky, pomlčky nebo podtržítka.",
       "usernameRequired": "Vyber si uživatelské jméno.",
-      "usernameTooShort": "Použij alespoň 3 znaky."
+      "usernameTooShort": "Použij alespoň 3 znaky.",
+      "wrongCredentials": "Uživatelské jméno, e-mail nebo heslo nejsou správné."
     },
     "firstName": "Jméno",
     "haveAccount": "Už máš účet?",

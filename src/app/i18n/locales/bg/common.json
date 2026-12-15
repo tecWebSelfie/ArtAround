@@ -18,9 +18,11 @@
       "passwordMismatch": "Паролите не съвпадат.",
       "passwordRequired": "Въведи паролата си.",
       "passwordTooShort": "Използвай поне 8 знака.",
+      "tooManyAttempts": "Твърде много опити за вход. Опитайте отново след минута.",
       "usernameInvalid": "Използвай само букви, цифри, точки, тирета или долни черти.",
       "usernameRequired": "Избери потребителско име.",
-      "usernameTooShort": "Използвай поне 3 знака."
+      "usernameTooShort": "Използвай поне 3 знака.",
+      "wrongCredentials": "Потребителското име, имейлът или паролата са грешни."
     },
     "firstName": "Име",
     "haveAccount": "Вече имаш профил?",

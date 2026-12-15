@@ -64,9 +64,16 @@ async function readErrorMessage(res: Response, fallback: string): Promise<string
   return fallback
 }
 
-/** Errors from the auth client carry the server message for the UI to render. */
-class AuthError extends Error {
-  constructor(message: string) {
+/**
+ * Errors from the auth client. `message` is the server's (English) text;
+ * `status` lets a form answer in the page's language instead, since Payload's
+ * messages are never translated.
+ */
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
     super(message)
     this.name = 'AuthError'
   }
@@ -94,7 +101,10 @@ export async function loginRequest(input: LoginInput): Promise<AuthUser> {
   })
 
   if (!res.ok) {
-    throw new AuthError(await readErrorMessage(res, 'Unable to sign in. Please try again.'))
+    throw new AuthError(
+      await readErrorMessage(res, 'Unable to sign in. Please try again.'),
+      res.status,
+    )
   }
 
   const data = (await res.json()) as { user: AuthUser }
@@ -120,7 +130,7 @@ export async function registerRequest(input: RegisterInput): Promise<AuthUser> {
   })
 
   if (!res.ok) {
-    throw new AuthError(await readErrorMessage(res, 'Unable to create your account.'))
+    throw new AuthError(await readErrorMessage(res, 'Unable to create your account.'), res.status)
   }
 
   const data = (await res.json()) as { doc: AuthUser }
@@ -135,6 +145,9 @@ export async function logoutRequest(): Promise<void> {
   })
 
   if (!res.ok) {
-    throw new AuthError(await readErrorMessage(res, 'Unable to sign out. Please try again.'))
+    throw new AuthError(
+      await readErrorMessage(res, 'Unable to sign out. Please try again.'),
+      res.status,
+    )
   }
 }

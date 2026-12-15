@@ -18,9 +18,11 @@
       "passwordMismatch": "De wachtwoorden komen niet overeen.",
       "passwordRequired": "Vul je wachtwoord in.",
       "passwordTooShort": "Gebruik minstens 8 tekens.",
+      "tooManyAttempts": "Te veel aanmeldpogingen. Probeer het over een minuut opnieuw.",
       "usernameInvalid": "Gebruik alleen letters, cijfers, punten, streepjes of underscores.",
       "usernameRequired": "Kies een gebruikersnaam.",
-      "usernameTooShort": "Gebruik minstens 3 tekens."
+      "usernameTooShort": "Gebruik minstens 3 tekens.",
+      "wrongCredentials": "De gebruikersnaam, het e-mailadres of het wachtwoord is onjuist."
     },
     "firstName": "Voornaam",
     "haveAccount": "Heb je al een account?",

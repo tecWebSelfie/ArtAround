@@ -18,9 +18,11 @@
       "passwordMismatch": "Adgangskoderne er ikke ens.",
       "passwordRequired": "Indtast din adgangskode.",
       "passwordTooShort": "Brug mindst 8 tegn.",
+      "tooManyAttempts": "For mange loginforsøg. Prøv igen om et minut.",
       "usernameInvalid": "Brug kun bogstaver, tal, punktummer, bindestreger eller understregninger.",
       "usernameRequired": "Vælg et brugernavn.",
-      "usernameTooShort": "Brug mindst 3 tegn."
+      "usernameTooShort": "Brug mindst 3 tegn.",
+      "wrongCredentials": "Brugernavnet, e-mailen eller adgangskoden er forkert."
     },
     "firstName": "Fornavn",
     "haveAccount": "Har du allerede en konto?",

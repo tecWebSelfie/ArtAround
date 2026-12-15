@@ -18,9 +18,11 @@
       "passwordMismatch": "Die Passwörter stimmen nicht überein.",
       "passwordRequired": "Gib dein Passwort ein.",
       "passwordTooShort": "Verwende mindestens 8 Zeichen.",
+      "tooManyAttempts": "Zu viele Anmeldeversuche. Versuche es in einer Minute erneut.",
       "usernameInvalid": "Verwende nur Buchstaben, Zahlen, Punkte, Bindestriche oder Unterstriche.",
       "usernameRequired": "Wähle einen Benutzernamen.",
-      "usernameTooShort": "Verwende mindestens 3 Zeichen."
+      "usernameTooShort": "Verwende mindestens 3 Zeichen.",
+      "wrongCredentials": "Benutzername, E-Mail oder Passwort ist falsch."
     },
     "firstName": "Vorname",
     "haveAccount": "Du hast schon ein Konto?",

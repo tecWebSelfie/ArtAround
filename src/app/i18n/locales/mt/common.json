@@ -18,9 +18,11 @@
       "passwordMismatch": "Il-passwords ma jaqblux.",
       "passwordRequired": "Daħħal il-password tiegħek.",
       "passwordTooShort": "Uża mill-inqas 8 karattri.",
+      "tooManyAttempts": "Wisq tentattivi biex tidħol. Erġa’ pprova f’minuta.",
       "usernameInvalid": "Uża biss ittri, numri, punti, lineetti jew linji ta' taħt.",
       "usernameRequired": "Agħżel isem tal-utent.",
-      "usernameTooShort": "Uża mill-inqas 3 karattri."
+      "usernameTooShort": "Uża mill-inqas 3 karattri.",
+      "wrongCredentials": "L-isem tal-utent, l-email jew il-password mhumiex korretti."
     },
     "firstName": "L-ewwel isem",
     "haveAccount": "Diġà għandek kont?",

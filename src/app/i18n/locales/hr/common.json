@@ -18,9 +18,11 @@
       "passwordMismatch": "Lozinke se ne podudaraju.",
       "passwordRequired": "Unesi lozinku.",
       "passwordTooShort": "Upotrijebi najmanje 8 znakova.",
+      "tooManyAttempts": "Previše pokušaja prijave. Pokušajte ponovno za minutu.",
       "usernameInvalid": "Koristi samo slova, brojke, točke, crtice ili podvlake.",
       "usernameRequired": "Odaberi korisničko ime.",
-      "usernameTooShort": "Upotrijebi najmanje 3 znaka."
+      "usernameTooShort": "Upotrijebi najmanje 3 znaka.",
+      "wrongCredentials": "Korisničko ime, e-pošta ili lozinka nisu točni."
     },
     "firstName": "Ime",
     "haveAccount": "Već imaš račun?",

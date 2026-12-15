@@ -18,9 +18,11 @@
       "passwordMismatch": "Paroolid ei ühti.",
       "passwordRequired": "Sisesta oma parool.",
       "passwordTooShort": "Kasuta vähemalt 8 märki.",
+      "tooManyAttempts": "Liiga palju sisselogimiskatseid. Proovi minuti pärast uuesti.",
       "usernameInvalid": "Kasuta ainult tähti, numbreid, punkte, sidekriipse või alakriipse.",
       "usernameRequired": "Vali kasutajanimi.",
-      "usernameTooShort": "Kasuta vähemalt 3 märki."
+      "usernameTooShort": "Kasuta vähemalt 3 märki.",
+      "wrongCredentials": "Kasutajanimi, e-post või parool on vale."
     },
     "firstName": "Eesnimi",
     "haveAccount": "Sul on juba konto?",

@@ -18,9 +18,11 @@
       "passwordMismatch": "Ní hionann na pasfhocail.",
       "passwordRequired": "Cuir isteach do phasfhocal.",
       "passwordTooShort": "Úsáid 8 gcarachtar ar a laghad.",
+      "tooManyAttempts": "An iomarca iarrachtaí logála isteach. Bain triail eile as i gceann nóiméid.",
       "usernameInvalid": "Ná húsáid ach litreacha, uimhreacha, poncanna, daiseanna nó fostríocanna.",
       "usernameRequired": "Roghnaigh ainm úsáideora.",
-      "usernameTooShort": "Úsáid 3 charachtar ar a laghad."
+      "usernameTooShort": "Úsáid 3 charachtar ar a laghad.",
+      "wrongCredentials": "Tá an t-ainm úsáideora, an ríomhphost nó an pasfhocal mícheart."
     },
     "firstName": "Céad ainm",
     "haveAccount": "An bhfuil cuntas agat cheana?",

@@ -18,9 +18,11 @@
       "passwordMismatch": "Slaptažodžiai nesutampa.",
       "passwordRequired": "Įvesk savo slaptažodį.",
       "passwordTooShort": "Naudok bent 8 simbolius.",
+      "tooManyAttempts": "Per daug bandymų prisijungti. Bandykite dar kartą po minutės.",
       "usernameInvalid": "Naudok tik raides, skaičius, taškus, brūkšnelius arba pabraukimus.",
       "usernameRequired": "Pasirink naudotojo vardą.",
-      "usernameTooShort": "Naudok bent 3 simbolius."
+      "usernameTooShort": "Naudok bent 3 simbolius.",
+      "wrongCredentials": "Neteisingas naudotojo vardas, el. paštas arba slaptažodis."
     },
     "firstName": "Vardas",
     "haveAccount": "Jau turi paskyrą?",
