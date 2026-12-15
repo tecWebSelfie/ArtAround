@@ -1,5 +1,6 @@
 'use client'
 
+import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import {
   DIFFICULTY_LABEL_KEY,
   DIFFICULTY_MARK_COLOR,
@@ -133,7 +134,12 @@ export function ContentFields({
   const DifficultyIcon = DIFFICULTY_META[form.values.difficulty].icon
   return (
     <>
-      <TextInput label={t('Title')} required {...form.getInputProps('title')} />
+      <TextInput
+        label={t('Title')}
+        required
+        maxLength={TITLE_MAX_LENGTH}
+        {...form.getInputProps('title')}
+      />
       <CoverImageInput {...cover} />
       <Select
         label={t('Difficulty')}

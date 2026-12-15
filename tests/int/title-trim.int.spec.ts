@@ -84,3 +84,28 @@ describe('tour titles', () => {
     expect(value).toBe('A tour')
   })
 })
+
+/**
+ * Regression: titles and museum names had no length cap (forms or server):
+ * a REST call could store a megabyte title, shown on every card, and a
+ * paid one over 500 characters couldn't even be checked out.
+ */
+describe('title lengths', () => {
+  const maxLength = (collection: 'contents' | 'tours' | 'museums' | 'objects', name: string) => {
+    const field = payload.collections[collection].config.flattenedFields.find(
+      (candidate) => candidate.name === name,
+    )
+    return field && 'maxLength' in field ? field.maxLength : undefined
+  }
+
+  it('caps titles at 120 characters, museum names at 100, work names at 200', () => {
+    expect(maxLength('contents', 'title')).toBe(120)
+    expect(maxLength('tours', 'title')).toBe(120)
+    expect(maxLength('museums', 'name')).toBe(100)
+    expect(maxLength('objects', 'name')).toBe(200)
+  })
+
+  it('refuses a longer content title', async () => {
+    await expect(createTitled('T'.repeat(121))).rejects.toThrow(/invalid: Title/)
+  })
+})

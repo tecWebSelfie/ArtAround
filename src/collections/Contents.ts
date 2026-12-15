@@ -5,6 +5,7 @@
  * sync the search index. Feature: Contents; see docs/permissions-and-editing.md.
  */
 
+import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import { trimText } from '@/fields/trimmed'
 import { ownsContent } from '@/access/entitlements'
 import {
@@ -662,6 +663,7 @@ export const Contents: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
+      maxLength: TITLE_MAX_LENGTH,
       validate: titleUniquePerAuthor,
       hooks: { beforeValidate: [trimText] },
     }),

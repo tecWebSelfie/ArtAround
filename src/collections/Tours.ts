@@ -5,6 +5,7 @@
  * step. Feature: Tours / Tour navigation; see docs/permissions-and-editing.md.
  */
 
+import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import { trimText } from '@/fields/trimmed'
 import {
   anyone,
@@ -355,6 +356,7 @@ export const Tour: CollectionConfig = {
               name: 'title',
               type: 'text',
               required: true,
+              maxLength: TITLE_MAX_LENGTH,
               hooks: { beforeValidate: [trimText] },
             }),
             {
