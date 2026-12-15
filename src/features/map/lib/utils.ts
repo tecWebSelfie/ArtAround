@@ -17,7 +17,7 @@ import { visitorNavMeshes } from '@/features/tour-navigation/lib/visitor-navmesh
 import { collectNavGeometry, type NavScene } from '@/features/tour-navigation/lib/nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
-import { encodeNavGeometry } from '@/features/tour-navigation/lib/nav-geometry-codec'
+import type { NavGeometry } from '@/features/tour-navigation/lib/nav-geometry-codec'
 
 /**
  * Extracts the navigation geometry of the mounted scene (`nav-geometry.ts`:
@@ -61,19 +61,23 @@ export function sceneMounted(timeoutMs = 60_000) {
 }
 
 /**
- * Generate both visitor profiles from one extraction of Pascal navigation
- * geometry, then join their floors: stairs and lifts for walkers, lifts only
- * for wheelchairs (`floor-connections.ts`; each floor is an island until
- * then). This is what the editor saves.
+ * The walkable triangles of the mounted scene, which the map editor sends
+ * with a save (`encodeNavGeometry`); none for a scene with nothing to walk on.
  */
-/**
- * The walkable triangles of the mounted scene in the compact form the map
- * editor sends with a save, or null for a scene with nothing to walk on.
- */
-export function museumNavGeometry(scene?: NavScene) {
-  return fromNavScene(scene, encodeNavGeometry)
+export function museumNavGeometry(scene?: NavScene): NavGeometry {
+  return (
+    fromNavScene(scene, ({ positions, indices }) => ({
+      positions: Float32Array.from(positions),
+      indices: Uint32Array.from(indices),
+    })) ?? { positions: new Float32Array(), indices: new Uint32Array() }
+  )
 }
 
+/**
+ * Both visitor profiles built in place from one extraction, floors joined
+ * (`visitorNavMeshes`): what the server's job builds from the triangles the
+ * editor sends, for the specs that drive a scene directly.
+ */
 export function generateMuseumNavMeshesFromSceneRegistry(scene?: NavScene) {
   const nodes = scene?.nodes ?? useScene.getState().nodes
   return fromNavScene(scene, (input) => visitorNavMeshes(input, nodes))

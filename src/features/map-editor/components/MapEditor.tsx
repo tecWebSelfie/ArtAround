@@ -33,7 +33,7 @@ import {
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry, sceneMounted } from '@/features/map/lib/utils'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
-import { navGeometryHash } from '@/features/tour-navigation/lib/nav-geometry-codec'
+import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
 import { Box, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
@@ -109,9 +109,9 @@ export function MapEditor({
       }),
   })
 
-  // The geometry (`navGeometryHash`) last sent to the server, starting from the
-  // one the stored navmeshes were built from: a save whose walkable triangles
-  // match it sends only the map, and queues no navmesh build.
+  // The build key (`navBuildKey`) last sent to the server, starting from the
+  // one the stored navmeshes come from: a save that matches it (no walkable
+  // surface, stair or lift changed) sends only the map.
   const sentGeometry = useRef<string | null | undefined>(undefined)
   // The geometry whose navmeshes visitors are waiting for (the notifier).
   const [awaitedGeometry, setAwaitedGeometry] = useState<string | null>(null)
@@ -122,16 +122,17 @@ export function MapEditor({
       // wait for the loader, then for every node's meshes (sceneMounted).
       await sceneReady.current.promise
       await sceneMounted()
-      const navGeometry = buildingNavGeometry()
+      const geometry = buildingNavGeometry()
       sentGeometry.current ??= museum?.navMeshSource ?? null
-      const hash = navGeometry ? await navGeometryHash(navGeometry) : null
-      const changed = navGeometry && hash !== sentGeometry.current
+      // Encoded only when the build key changed: most autosaves send the map alone.
+      const hash = await navBuildKey(geometry, scene.nodes as Record<string, unknown>)
+      const changed = hash !== sentGeometry.current
       await payloadSdk.update({
         collection: 'museums',
         id: museumId,
         // Doors are saved as stored (the director sets them with the door
         // panel's "Open" slider), and the navmesh reads those same fields.
-        data: { map: scene, ...(changed ? { navGeometry } : {}) },
+        data: { map: scene, ...(changed ? { navGeometry: encodeNavGeometry(geometry) } : {}) },
       })
       if (changed) {
         sentGeometry.current = hash

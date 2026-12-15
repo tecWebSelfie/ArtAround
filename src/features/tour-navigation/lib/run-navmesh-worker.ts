@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url'
 import { Worker } from 'node:worker_threads'
 
 import type { NavMesh } from 'navcat'
-import type { SoloNavMeshInput } from 'navcat/blocks'
+import type { NavGeometry } from './nav-geometry-codec'
 
 /**
  * The worker's heap ceiling: a three-floor map peaked at about 1.6 GB, and
@@ -51,8 +51,9 @@ function startWorker() {
   })
 }
 
+/** Builds both navmeshes; `positions` and `indices` are transferred (emptied here). */
 export function runNavMeshWorker(
-  { positions, indices }: SoloNavMeshInput,
+  { positions, indices }: NavGeometry,
   nodes: Record<string, unknown>,
 ): Promise<VisitorNavMeshes> {
   const worker = startWorker()
@@ -76,10 +77,9 @@ export function runNavMeshWorker(
       // (out of memory, a crash) and the job fails with that.
       reject(new Error(`The navmesh worker stopped with code ${code}`))
     })
-    worker.postMessage({
-      positions: Float32Array.from(positions),
-      indices: Uint32Array.from(indices),
-      nodes,
-    })
+    worker.postMessage({ positions, indices, nodes }, [
+      positions.buffer as ArrayBuffer,
+      indices.buffer as ArrayBuffer,
+    ])
   }).finally(() => void worker.terminate())
 }

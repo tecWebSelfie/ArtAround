@@ -2622,8 +2622,8 @@ export interface MuseumMap {
 export interface MuseumNavGeometry {
   id: string;
   museum: string | Museum;
-  positions: string;
-  indices: string;
+  positions?: string | null;
+  indices?: string | null;
   hash: string;
   updatedAt: string;
   createdAt: string;

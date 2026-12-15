@@ -37,6 +37,7 @@ import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '@/fields/Muse
 import { richTextFromHtml, richTextHtmlInput } from '@/fields/richTextHtml'
 import { SocialLinks } from '@/fields/SocialLinks'
 import { curatorForbiddenChanges } from '@/features/map-editor/lib/map-permissions'
+import { mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
 import {
   hangsOnWall,
   upgradeDefaultModelNode,
@@ -61,7 +62,8 @@ import navMeshSchema from '@/features/tour-navigation/lib/navmesh.schema.json' w
 import { museumObjectId, museumPlacedObjects } from '@/features/tour-navigation/lib/tour-navigation'
 import {
   decodeNavGeometry,
-  navGeometryHash,
+  isEncodedNavGeometry,
+  navBuildKey,
 } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { NAVMESH_QUEUE } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { validateBuildJson } from '@pascal-app/core'
@@ -417,6 +419,20 @@ const refreshSearchAfterDelete: CollectionAfterDeleteHook<Museum> = async ({ doc
   return doc
 }
 
+/** An afterDelete hook that deletes the deleted museum's rows of `collection`. */
+const deleteRowsOfDeletedMuseum =
+  (
+    collection: 'tours' | 'user-museum-memberships' | 'museum-nav-geometries',
+  ): CollectionAfterDeleteHook<Museum> =>
+  async ({ id, req }) => {
+    await req.payload.delete({
+      collection,
+      where: { museum: { equals: String(id) } },
+      req,
+      overrideAccess: true,
+    })
+  }
+
 /**
  * A tour belongs to one museum (`tours.museum`, required) and only makes
  * sense inside it: its stops are that museum's works, its route that
@@ -424,14 +440,7 @@ const refreshSearchAfterDelete: CollectionAfterDeleteHook<Museum> = async ({ doc
  * request (their own `afterDelete` removes their quiz questions), so no
  * tour is left pointing at nothing, which broke its page.
  */
-const deleteToursOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
-  await req.payload.delete({
-    collection: 'tours',
-    where: { museum: { equals: String(id) } },
-    req,
-    overrideAccess: true,
-  })
-}
+const deleteToursOfDeletedMuseum = deleteRowsOfDeletedMuseum('tours')
 
 /**
  * Staff rows (`user-museum-memberships`) only make sense inside their museum:
@@ -441,14 +450,7 @@ const deleteToursOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ i
  * same request; the membership collection's own `afterDelete` drops the cached
  * roles. Rows orphaned by earlier deletes are not cleaned up here.
  */
-const deleteMembershipsOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
-  await req.payload.delete({
-    collection: 'user-museum-memberships',
-    where: { museum: { equals: String(id) } },
-    req,
-    overrideAccess: true,
-  })
-}
+const deleteMembershipsOfDeletedMuseum = deleteRowsOfDeletedMuseum('user-museum-memberships')
 
 /**
  * Encoded walkable triangles past this many characters are refused: their
@@ -459,63 +461,65 @@ const MAX_NAV_GEOMETRY_CHARS = 12_000_000
 
 /**
  * The map editor sends the walkable triangles of the map it saves
- * (`navGeometry`, virtual: never stored on the museum). New ones are kept in
+ * (`navGeometry`, virtual: never stored on the museum). They are kept in
  * `museum-nav-geometries` and a `buildMuseumNavMeshes` job is queued, in the
- * same transaction as the map; the same ones (an autosave that moved a
- * label) change nothing. Runs after `guardCuratorMapEdits`: a curator may
- * send them with an object placement, as the editor always does.
+ * same transaction as the map, unless nothing is to be built: the museum's
+ * navmeshes already come from this build key (`navMeshSource`), or a build
+ * of it is still waiting or running. A failed build is queued again by the
+ * next save. Runs after `guardCuratorMapEdits`: a curator may send them with
+ * an object placement, as the editor always does.
  */
 const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
   data,
   originalDoc,
   req,
 }) => {
-  const geometry = (data as { navGeometry?: unknown }).navGeometry
+  const encoded = (data as { navGeometry?: unknown }).navGeometry
   delete (data as { navGeometry?: unknown }).navGeometry
-  if (geometry === undefined || geometry === null || !originalDoc) return data
-  const encoded = geometry as { positions?: unknown; indices?: unknown }
-  const size =
-    (typeof encoded.positions === 'string' ? encoded.positions.length : 0) +
-    (typeof encoded.indices === 'string' ? encoded.indices.length : 0)
-  if (size > MAX_NAV_GEOMETRY_CHARS) {
-    throw new APIError('The map is too large to build its visitor routes.', 413)
-  }
-  if (!decodeNavGeometry(geometry)) {
+  if (encoded === undefined || encoded === null || !originalDoc) return data
+  if (!isEncodedNavGeometry(encoded)) {
     throw new APIError('The navigation geometry sent with the map is malformed.', 400)
   }
-  const { positions, indices } = geometry as { positions: string; indices: string }
-  const hash = await navGeometryHash({ positions, indices })
-  const museum = String(originalDoc.id)
-  const { docs } = await req.payload.find({
-    collection: 'museum-nav-geometries',
-    where: { museum: { equals: museum } },
-    limit: 1,
-    depth: 0,
-    select: { hash: true },
-    overrideAccess: true,
-    req,
-  })
-  const stored = docs[0]
-  if (stored?.hash === hash) return data
-  const next = { museum, positions, indices, hash }
-  if (stored) {
-    await req.payload.update({
-      collection: 'museum-nav-geometries',
-      id: stored.id,
-      data: next,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
-  } else {
-    await req.payload.create({
-      collection: 'museum-nav-geometries',
-      data: next,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })
+  if (encoded.positions.length + encoded.indices.length > MAX_NAV_GEOMETRY_CHARS) {
+    throw new APIError('The map is too large to build its visitor routes.', 413)
   }
+  const geometry = decodeNavGeometry(encoded)
+  if (!geometry) {
+    throw new APIError('The navigation geometry sent with the map is malformed.', 400)
+  }
+  // The stairs and lifts the build joins floors with: the map being saved.
+  const hash = await navBuildKey(geometry, mapNodes(data.map ?? originalDoc.map) ?? {})
+  if (originalDoc.navMeshSource === hash) return data
+  const museum = String(originalDoc.id)
+  const [{ docs: stored }, { totalDocs: waiting }] = await Promise.all([
+    req.payload.find({
+      collection: 'museum-nav-geometries',
+      where: { museum: { equals: museum } },
+      limit: 1,
+      depth: 0,
+      select: { hash: true },
+      overrideAccess: true,
+      req,
+    }),
+    req.payload.count({
+      collection: 'payload-jobs',
+      where: {
+        and: [
+          { taskSlug: { equals: 'buildMuseumNavMeshes' } },
+          { 'input.museumId': { equals: museum } },
+          { completedAt: { exists: false } },
+          { hasError: { not_equals: true } },
+        ],
+      },
+      overrideAccess: true,
+      req,
+    }),
+  ])
+  if (stored[0]?.hash === hash && waiting > 0) return data
+  const write = { data: { museum, ...encoded, hash }, depth: 0, overrideAccess: true, req }
+  await (stored[0]
+    ? req.payload.update({ collection: 'museum-nav-geometries', id: stored[0].id, ...write })
+    : req.payload.create({ collection: 'museum-nav-geometries', ...write }))
   await req.payload.jobs.queue({
     task: 'buildMuseumNavMeshes',
     input: { museumId: museum },
@@ -532,14 +536,7 @@ const unlessNavMeshBuild =
     args.req.context.navMeshBuild ? args.doc : hook(args)
 
 /** A deleted museum's walkable triangles go with it. */
-const deleteNavGeometryOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
-  await req.payload.delete({
-    collection: 'museum-nav-geometries',
-    where: { museum: { equals: String(id) } },
-    overrideAccess: true,
-    req,
-  })
-}
+const deleteNavGeometryOfDeletedMuseum = deleteRowsOfDeletedMuseum('museum-nav-geometries')
 
 export const Museums: CollectionConfig = {
   slug: 'museums',
@@ -782,7 +779,7 @@ export const Museums: CollectionConfig = {
       access: { read: () => false },
     },
     {
-      // The geometry (`navGeometryHash`) the stored navmeshes were built from,
+      // The build key (`navBuildKey`) the stored navmeshes come from,
       // written by the `buildMuseumNavMeshes` job; the editor compares it
       // with what it sent to show whether visitors' routes are up to date.
       name: 'navMeshSource',

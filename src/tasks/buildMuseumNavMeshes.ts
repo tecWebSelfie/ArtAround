@@ -10,31 +10,21 @@
  * the latest save counts: a newer save deletes the builds still waiting
  * (`supersedes`). The work itself runs in a worker thread
  * (`runNavMeshWorker`). Until it is done visitors keep the stored navmeshes;
- * `navMeshSource` then names the geometry they were built from, which is how
+ * `navMeshSource` then names the build key (`navBuildKey`) they come from, which is how
  * the editor shows that the visitors' routes are up to date.
  */
 
+import { createNavMesh } from 'navcat'
 import type { PayloadRequest, TaskConfig } from 'payload'
 
+import { mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
 import { decodeNavGeometry } from '@/features/tour-navigation/lib/nav-geometry-codec'
-import {
-  runNavMeshWorker,
-  type VisitorNavMeshes,
-} from '@/features/tour-navigation/lib/run-navmesh-worker'
+import { runNavMeshWorker } from '@/features/tour-navigation/lib/run-navmesh-worker'
 
-type BuildRunner = (
-  input: NonNullable<ReturnType<typeof decodeNavGeometry>>,
-  nodes: Record<string, unknown>,
-) => Promise<VisitorNavMeshes>
-
-/**
- * Builds and stores the navmeshes of `museumId`. `run` builds them (a worker
- * thread; the specs pass the in-process builder).
- */
+/** Builds and stores the navmeshes of `museumId` from its stored triangles. */
 export async function buildMuseumNavMeshes(
   req: PayloadRequest,
   museumId: string,
-  run: BuildRunner = runNavMeshWorker,
 ): Promise<{ status: 'no-geometry' | 'malformed' | 'built' }> {
   const { payload } = req
   const [{ docs }, museum] = await Promise.all([
@@ -61,20 +51,25 @@ export async function buildMuseumNavMeshes(
   if (!geometry || !museum) return { status: 'no-geometry' }
   // Checked again on save; a stored geometry that no longer decodes is never
   // built (nor retried) rather than failing the worker.
-  const input = decodeNavGeometry(geometry)
+  const input = decodeNavGeometry({
+    positions: geometry.positions ?? '',
+    indices: geometry.indices ?? '',
+  })
   if (!input) return { status: 'malformed' }
-  // The stairs and lifts that join the floors come from the stored map,
-  // saved in the same request as these triangles.
-  const nodes = ((museum.map as { nodes?: Record<string, unknown> } | null)?.nodes ?? {}) as Record<
-    string,
-    unknown
-  >
-  const { pedestrian, wheelchair } = await run(input, nodes)
+  // A map with nothing to walk on gets empty navmeshes: no route at all
+  // rather than the removed floors' ones. Otherwise the stairs and lifts that
+  // join the floors come from the stored map, saved with these triangles.
+  const { pedestrian, wheelchair } =
+    input.indices.length === 0
+      ? { pedestrian: createNavMesh(), wheelchair: createNavMesh() }
+      : await runNavMeshWorker(input, mapNodes(museum.map) ?? {})
   await payload.update({
     collection: 'museums',
     id: museumId,
     data: { navMesh: pedestrian, navMeshWheelchair: wheelchair, navMeshSource: geometry.hash },
     depth: 0,
+    // Nothing to read back: the stored museum is megabytes.
+    select: { navMeshSource: true },
     overrideAccess: true,
     // Only the navmeshes changed: no search or tour refresh (see Museums).
     context: { navMeshBuild: true },

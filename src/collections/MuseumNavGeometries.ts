@@ -28,10 +28,13 @@ export const MuseumNavGeometries: CollectionConfig = {
       unique: true,
       index: true,
     },
-    // Base64 float32 x, y, z per vertex and uint32 triangle indices.
-    { name: 'positions', type: 'textarea', required: true },
-    { name: 'indices', type: 'textarea', required: true },
-    // `navGeometryHash` of the two: the museum's `navMeshSource` once built.
+    // Base64 float32 x, y, z per vertex and uint32 triangle indices. Not
+    // required: a map with nothing to walk on stores empty strings, which
+    // Payload's required check would refuse.
+    { name: 'positions', type: 'textarea' },
+    { name: 'indices', type: 'textarea' },
+    // `navBuildKey` of these triangles and the map's stairs and lifts: the
+    // museum's `navMeshSource` once built.
     { name: 'hash', type: 'text', required: true },
   ],
 }

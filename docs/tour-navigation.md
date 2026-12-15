@@ -380,24 +380,30 @@ Other shared files:
   triangles of the mounted scene (`museumNavGeometry` in
   `src/features/map/lib/utils.ts`, levels snapped to their true heights) and
   sends them with the map as `navGeometry`, compact float32/uint32 base64
-  (`nav-geometry-codec.ts`), only when their hash differs from the last
-  geometry sent: a label or a service moved sends the map alone. The museum's
+  (`nav-geometry-codec.ts`), only when their build key differs from the last
+  one sent: a label or a service moved sends the map alone. The build key
+  (`navBuildKey`) hashes the triangles together with the map's lift landings
+  and stair ends, since the floor connections come from those: a moved lift
+  rebuilds with the same triangles. The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
   (well-formed, at most 12 M characters), stores them in the hidden
   `museum-nav-geometries` collection (one document per museum, apart from
   the museum's own 16 MB document) and queues `buildMuseumNavMeshes`
   (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue. That queue
   runs one job at a time on the whole server, and a newer save of the same
-  museum deletes its builds still waiting (`supersedes`). The job builds
+  museum deletes its builds still waiting (`supersedes`). A save whose key
+  is already built queues nothing; one whose key is stored but whose build
+  failed queues it again. The job builds
   both meshes and their floor connections (`visitorNavMeshes`) in a worker
   thread (`run-navmesh-worker.ts`, `src/scripts/navmesh-worker.ts`, bundled
   for the standalone as `scripts/standalone-navmesh-worker.mjs`; 4 GB heap),
   so the server keeps answering and a build that runs out of memory fails
-  alone. Then it stores the meshes with `navMeshSource`, the hash of the
-  geometry they come from, without a search refresh (`navMeshBuild`
+  alone. A map with nothing to walk on gets empty meshes,
+  without the worker, so its old routes go away. Then it stores the meshes
+  with `navMeshSource`, the build key they come from, without a search refresh (`navMeshBuild`
   context). Visitors keep the previous meshes until then. The editor shows
   the build as one notification (`NavMeshBuildNotifier`, polling
-  `navMeshSource`). `navMesh`, `navMeshWheelchair` and `navMeshSource` are
+  `navMeshSource`, every 30 s once the build is slow). `navMesh`, `navMeshWheelchair` and `navMeshSource` are
   written by the job only. A `next dev` started before a new `autoRun`
   queue was added needs a restart to run it (`/api/payload-jobs/run?queue=navmesh`
   runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts` and
