@@ -73,6 +73,7 @@ export function NavigationControls({
   framing,
   onFramingChange,
   bottomRowRef,
+  servicesColumnRef,
   topRowRef,
   voiceSlot,
   floorSwitch,
@@ -101,6 +102,8 @@ export function NavigationControls({
   onFramingChange?: (framing: MapFraming) => void
   /** The bottom row of controls, which the map keeps the journey clear of. */
   bottomRowRef?: React.Ref<HTMLDivElement>
+  /** The services column in that row, which covers only the map's left side. */
+  servicesColumnRef?: React.Ref<HTMLDivElement>
   /** The top row (map view), which the map keeps the journey clear of too. */
   topRowRef?: React.Ref<HTMLDivElement>
   /** Where the assistant shows what it heard and answers, above the bottom row. */
@@ -201,21 +204,26 @@ export function NavigationControls({
         {/* The assistant's voice strip, centred above the row (portalled by
           NavigationAssistant while it hears, thinks or answers). */}
         <div ref={voiceSlot} className="pointer-events-none flex justify-center empty:hidden" />
-        {/* `bottomRowRef`: the map frames the visitor's journey above this row
-          (FrameJourney in MuseumMap), so the route never hides under it.
+        {/* `bottomRowRef`: the map frames the visitor's journey above this
+          row's bottom edge (FrameJourney in MuseumMap), so the route never
+          hides under the dock bar.
           The row takes no pointer events. */}
         <div ref={bottomRowRef} className="flex items-end gap-2">
-          {/* Services wait for a start: the landing asks one thing only. */}
-          <div className={positioned ? '[@container(max-height:28rem)]:hidden' : 'hidden'}>
-            <NavigationServices actions={serviceActions} />
-          </div>
-          {/* The column's stand-in on a short map. */}
-          <div
-            className={`pointer-events-auto hidden ${positioned ? '[@container(max-height:28rem)]:block' : ''}`}
-          >
-            <Paper radius="xl" shadow="md" p={3} withBorder>
-              <NavigationServicesMenu actions={serviceActions} />
-            </Paper>
+          {/* `servicesColumnRef`: the column (or its stand-in) covers only the
+            map's left side, so the map frames beside it, not above it. */}
+          <div ref={servicesColumnRef} className="flex items-end">
+            {/* Services wait for a start: the landing asks one thing only. */}
+            <div className={positioned ? '[@container(max-height:28rem)]:hidden' : 'hidden'}>
+              <NavigationServices actions={serviceActions} />
+            </div>
+            {/* The column's stand-in on a short map. */}
+            <div
+              className={`pointer-events-auto hidden ${positioned ? '[@container(max-height:28rem)]:block' : ''}`}
+            >
+              <Paper radius="xl" shadow="md" p={3} withBorder>
+                <NavigationServicesMenu actions={serviceActions} />
+              </Paper>
+            </div>
           </div>
           <NavigationSpotlight commands={commands} nearby={nearby} onRun={onRun} />
         </div>

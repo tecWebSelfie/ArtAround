@@ -40,7 +40,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
-import { journeyView } from '@/features/tour-navigation/lib/journey-view'
+import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
 import { resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
@@ -597,7 +597,12 @@ function FrameJourney({
         minDistance = START_VIEW_DISTANCE
       }
       const bounds = canvas.getBoundingClientRect()
-      const insets = overlayInsets(bounds, overlays)
+      const insets = overlayInsets(bounds, {
+        top: overlays?.top?.()?.getBoundingClientRect(),
+        bottom: overlays?.bottom?.current?.getBoundingClientRect(),
+        left: overlays?.left?.()?.getBoundingClientRect(),
+        right: overlays?.right?.()?.getBoundingClientRect(),
+      })
       const side = Math.min(LABEL_GUTTER.side, width * LABEL_GUTTER.sideShare)
       const view = journeyView({
         points,
@@ -607,7 +612,7 @@ function FrameJourney({
         insets: {
           top: insets.top + LABEL_GUTTER.top,
           bottom: insets.bottom,
-          left: side,
+          left: insets.left + side,
           right: insets.right + side,
         },
         azimuth: controls?.azimuthAngle ?? 0,
@@ -681,24 +686,12 @@ function ReportCameraAzimuth({ paused }: { paused: boolean }) {
 export type MapOverlays = {
   /** The lowest UI along the top edge (the header, or a row of controls under it). */
   top?: () => Element | null
+  /** The controls row: the journey stays above its bottom edge. */
   bottom?: RefObject<HTMLElement | null>
+  /** The services column standing in that row, over the left side. */
+  left?: () => Element | null
   /** The panel docked on the right (desktop), when one is open. */
   right?: () => Element | null
-}
-
-/**
- * How far the overlays reach into the canvas from its top, bottom and right, measured at the
- * moment of framing, so a wrapped title or a larger text size counts.
- */
-function overlayInsets(canvas: DOMRect, overlays: MapOverlays = {}) {
-  const top = overlays.top?.()?.getBoundingClientRect()
-  const bottom = overlays.bottom?.current?.getBoundingClientRect()
-  const right = overlays.right?.()?.getBoundingClientRect()
-  return {
-    top: top?.height ? Math.max(0, top.bottom - canvas.top) : 0,
-    bottom: bottom?.height ? Math.max(0, canvas.bottom - bottom.top) : 0,
-    right: right?.width ? Math.max(0, canvas.right - right.left) : 0,
-  }
 }
 
 /**

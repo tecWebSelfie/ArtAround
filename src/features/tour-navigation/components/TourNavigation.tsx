@@ -152,7 +152,7 @@ export const TourNavigationPage = ({
     complete,
     entrances,
   } = useNavigationPage({ scope, museum, catalog, tours })
-  const { footerRef, measuredHeaderRef, controlsRow, topRow, overlays } =
+  const { footerRef, measuredHeaderRef, controlsRow, servicesColumn, topRow, overlays } =
     useMapOverlays(dockedPanel)
   const { t } = useTranslation('tour-navigation')
   const { previewEntranceId } = mapRouteProps
@@ -321,6 +321,7 @@ export const TourNavigationPage = ({
               />
             }
             bottomRowRef={controlsRow}
+            servicesColumnRef={servicesColumn}
             topRowRef={topRow}
             voiceSlot={setVoiceSlot}
           />

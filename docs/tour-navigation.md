@@ -70,8 +70,10 @@ and cached build artifacts are not reliable handoff state.
   selectable).
 - **The camera frames the journey** (`FrameJourney` in `MuseumMap.tsx`,
   geometry in `src/features/tour-navigation/lib/journey-view.ts`) in the band of the canvas left
-  free by the header and the controls' bottom
-  row (refs the page passes as `overlays`) plus a gutter for the labels,
+  free by the header, the controls' bottom row (the journey stays above
+  its bottom edge, where the dock bar starts) and the services column in
+  that row, which covers only the left side (refs the page passes as
+  `overlays`, measured by `overlayInsets`), plus a gutter for the labels,
   keeping the compass direction. Whenever the journey changes (entering, a new
   position, a new destination) it starts in `start` framing: the avatar and
   the route's first 8 m, never closer than 11 m, so the avatar reads at once
