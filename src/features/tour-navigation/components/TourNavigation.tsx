@@ -543,10 +543,12 @@ function NavigationFooter({
                 />
               </div>
               {floorStep ? (
-                // Over the map, centred just above the dock: where the eye
-                // already is when the step changes, and never a row of its
-                // own among the map's tools.
-                <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-(--mantine-spacing-sm)">
+                // On a phone, over the map, centred just above the dock:
+                // where the eye already is when the step changes, and never a
+                // row of its own among the map's tools. From md the walk card
+                // has room beside the step, so it takes the lead's place
+                // there, the answer next to the step that asks it.
+                <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-(--mantine-spacing-sm) from-md:pointer-events-auto from-md:static from-md:justify-end from-md:pb-0">
                   <DockFloorConfirm
                     floor={floorLabel(floorStep.to)}
                     direction={floorStep.direction}

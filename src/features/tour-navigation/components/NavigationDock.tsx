@@ -131,8 +131,10 @@ export function DockLead({
  * The floor step's answer: "I'm on floor N", once the visitor has taken the
  * stair or lift the current step names. GPS can't tell floors apart, so only
  * this tap moves them there (`confirmFloor`); the map then follows them to
- * that floor. It floats over the map above the dock (the parent places it),
- * the walk's one filled action while the step shows. Its icon is the floor
+ * that floor. On a phone it floats over the map above the dock, from md it
+ * sits in the walk card in the lead's stead (the parent places it): the
+ * walk's one filled action while the step shows, lifted by a shadow only
+ * while it floats. Its icon is the floor
  * switch's stack with a badge saying which way: one icon wide, so the button
  * stays as short as its label.
  */
@@ -155,7 +157,7 @@ export function DockFloorConfirm({
       radius="xl"
       color="museum.8"
       autoContrast
-      className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
+      className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md) from-md:shadow-none"
       leftSection={
         <span aria-hidden className="relative inline-flex">
           <Layers size={20} />

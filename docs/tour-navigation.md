@@ -520,9 +520,11 @@ maintainer, 2026-12-11:
   journey crosses frames its stretch and destination there; one it never
   reaches is framed whole (the corners of its rooms); the start's
   floor frames the journey as usual. A floor step's "I'm on
-  floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) floats
-  over the map, bottom centre, in the lead's stead, on whichever floor step
-  is shown, so a visitor whose position is stale can still confirm it.
+  floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) takes
+  the lead's stead on whichever floor step is shown, so a visitor whose
+  position is stale can still confirm it: on a phone it floats over the map,
+  bottom centre, above the dock; from md it sits in the walk card beside the
+  step, where "I'm here" goes.
 - The seed's museum maps are multi-floor: the demo Pinacoteca and all six
   catalog museums have builders in `scripts/museum-maps/`; their stairs must
   cross no wall of either floor they join
@@ -539,7 +541,6 @@ maintainer, 2026-12-11:
   (`museum-rooms.ts`) on a world point's height. No floor chosen, an item
   without a level, or a map with fewer than two floors match everything.
   Use them for any new per-floor filter rather than comparing ids by hand.
-- Still to do: the desktop place of the floor confirm.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
