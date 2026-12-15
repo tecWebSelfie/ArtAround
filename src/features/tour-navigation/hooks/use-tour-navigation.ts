@@ -342,6 +342,7 @@ export function useTourCommands({
     catalog,
     services: markers.services,
     exits: markers.exitEntrances,
+    rooms: nearby.rooms,
   })
   const commandById = (id: string) => commands.find((command) => command.id === id)
   const runId = (id: string) => {

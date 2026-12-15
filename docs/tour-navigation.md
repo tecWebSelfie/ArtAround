@@ -486,8 +486,12 @@ maintainer, 2026-12-11:
   catalog museums have builders in `scripts/museum-maps/`; their stairs must
   cross no wall of either floor they join
   (`tests/int/seed-map-stairs.int.spec.ts`).
-- Still to do: floor names on services and in Spotlight, the desktop place
-  of the floor confirm.
+- On a multi-floor map each Spotlight result (object, content, service,
+  exit) ends its description with its floor, e.g. "Service · Level C", so
+  the voice assistant hears it too (`withFloor` in `navigation-commands.ts`;
+  services carry `levelId` from `markers-in-map.ts`). One-floor maps name
+  none.
+- Still to do: the desktop place of the floor confirm.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
