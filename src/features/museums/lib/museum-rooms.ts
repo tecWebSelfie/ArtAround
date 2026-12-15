@@ -6,7 +6,7 @@
 
 import { pointInPolygon2D, type PolygonPoint2D } from '@pascal-app/core'
 import { liftLandings, stairEnds } from '@/features/tour-navigation/lib/floor-connections'
-import { FLOOR_TOLERANCE, levelElevations, levelOf } from '@/features/map/lib/levels'
+import { FLOOR_TOLERANCE, levelElevations, levelOf, onLevel } from '@/features/map/lib/levels'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 
 /**
@@ -104,10 +104,24 @@ function connectorsOf(nodes: Record<string, unknown>): FloorConnector[] {
  * is still the floor the visitor left); below the lowest floor, the lowest.
  * Null on a map with no levels.
  */
-export function floorAtHeight(floors: Floor[], y: number): Floor | null {
+export function floorAtHeight(floors: readonly Floor[], y: number): Floor | null {
   let found: Floor | null = floors[0] ?? null
   for (const floor of floors) if (floor.baseY <= y + FLOOR_TOLERANCE) found = floor
   return found
+}
+
+/**
+ * `onLevel` for world positions ([x, y, z]: the avatar, a route point, a
+ * destination): whether a point's height is on the floor `levelId`. True
+ * for every point with no floor chosen or on a map with fewer than two
+ * floors, where there is nothing to tell apart.
+ */
+export function onLevelAt(
+  floors: readonly Floor[] | null | undefined,
+  levelId: string | null | undefined,
+) {
+  return (point: readonly number[]) =>
+    !levelId || !floors || floors.length < 2 || floorAtHeight(floors, point[1]!)?.id === levelId
 }
 
 /** Zones are Pascal's rooms: a named polygon on the floor plan. */
@@ -186,13 +200,8 @@ function objectsOf(all: RawNode[], level: LevelOf): PlacedObject[] {
  * point lies in a room of each.
  */
 export function roomAt(rooms: Room[], point: PolygonPoint2D, levelId?: string | null): Room | null {
-  return (
-    rooms.find(
-      (room) =>
-        (levelId == null || room.levelId == null || room.levelId === levelId) &&
-        pointInPolygon2D(point, room.polygon),
-    ) ?? null
-  )
+  const here = onLevel(levelId)
+  return rooms.find((room) => here(room.levelId) && pointInPolygon2D(point, room.polygon)) ?? null
 }
 
 /**

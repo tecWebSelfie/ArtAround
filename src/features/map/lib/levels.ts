@@ -22,6 +22,19 @@ export function levelOf(nodes: Nodes, id: string): string | null {
   return findLevelAncestorId(id as AnyNodeId, nodes as Record<string, AnyNode>)
 }
 
+/**
+ * The one rule for "only what stands on this floor": a predicate on an
+ * item's level id (a room's, a work's, a node's `levelOf`). No floor chosen
+ * (`levelId` null) matches everything, and so does an item with no level (a
+ * hand-built single-floor map), so callers never special-case either. Pair it
+ * with `onLevelAt` (`museum-rooms`) for world positions, which carry a height
+ * instead of a level.
+ */
+export function onLevel(levelId: string | null | undefined) {
+  return (itemLevel: string | null | undefined) =>
+    levelId == null || itemLevel == null || itemLevel === levelId
+}
+
 /** Each level's world floor height, `height` and ordinal (Pascal's stack). */
 export function levelElevations(nodes: Nodes) {
   return getLevelElevations(nodes as Record<AnyNodeId, AnyNode>)

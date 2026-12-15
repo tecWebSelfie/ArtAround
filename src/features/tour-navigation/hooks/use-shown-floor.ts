@@ -1,6 +1,12 @@
 'use client'
 
-import { floorAtHeight, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
+import { onLevel } from '@/features/map/lib/levels'
+import {
+  floorAtHeight,
+  onLevelAt,
+  type Floor,
+  type Room,
+} from '@/features/museums/lib/museum-rooms'
 import type { Vec3 } from 'navcat'
 import { useState } from 'react'
 
@@ -16,7 +22,7 @@ import { useState } from 'react'
  * Viewing a floor never moves the visitor: only `confirmFloor` does.
  */
 export function useShownFloor(floors: readonly Floor[], visitorAt: Vec3 | null) {
-  const visitor = visitorAt ? (floorAtHeight([...floors], visitorAt[1])?.id ?? null) : null
+  const visitor = visitorAt ? (floorAtHeight(floors, visitorAt[1])?.id ?? null) : null
   const [chosen, setChosen] = useState<{ id: string; visitor: string | null } | null>(null)
   const chosenId = chosen && chosen.visitor === visitor ? chosen.id : null
   const shownId = chosenId ?? visitor ?? floors[0]?.id ?? null
@@ -46,9 +52,10 @@ export function pathOnFloor(
   levelId: string | null,
 ): Vec3[] | null {
   if (!path || !levelId || floors.length < 2) return path
+  const here = onLevelAt(floors, levelId)
   const run: Vec3[] = []
   for (const point of path) {
-    if (floorAtHeight([...floors], point[1])?.id === levelId) run.push(point)
+    if (here(point)) run.push(point)
     else if (run.length) break
   }
   return run.length > 1 ? run : null
@@ -69,18 +76,17 @@ export function shownFloorFocus(
   rooms: readonly Room[] = [],
 ): Vec3[] | null {
   if (!route.start || !levelId || floors.length < 2) return null
-  const startFloor = floorAtHeight([...floors], route.start[1])
-  if (!startFloor || startFloor.id === levelId) return null
+  const here = onLevelAt(floors, levelId)
+  if (here(route.start)) return null
   const shown = floors.find(({ id }) => id === levelId)
   if (!shown) return null
-  const endHere = route.end && floorAtHeight([...floors], route.end[1])?.id === levelId
   const points = [
     ...(pathOnFloor(route.path, floors, levelId) ?? []),
-    ...(endHere && route.end ? [route.end] : []),
+    ...(route.end && here(route.end) ? [route.end] : []),
   ]
   if (points.length) return points
   const corners = rooms
-    .filter((room) => room.levelId === levelId)
+    .filter((room) => onLevel(levelId)(room.levelId))
     .flatMap(({ polygon }) => polygon.map(([x, z]): Vec3 => [x, shown.baseY, z]))
   return corners.length ? corners : null
 }

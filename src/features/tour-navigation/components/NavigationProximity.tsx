@@ -8,6 +8,7 @@
 
 import { useMemo, useState } from 'react'
 import type { PolygonPoint2D } from '@pascal-app/core'
+import { onLevel } from '@/features/map/lib/levels'
 import { roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { nearbyWorks } from '@/features/tour-navigation/lib/proximity-works'
 import type { NavigationCatalogObject } from '@/features/tour-navigation/lib/tour-navigation'
@@ -72,7 +73,7 @@ export function NavigationProximity({
         .filter(
           ({ objectId, levelId: workLevel }) =>
             catalogById.has(objectId) &&
-            (!levelId || !workLevel || workLevel === levelId) &&
+            onLevel(levelId)(workLevel) &&
             objectId !== currentId &&
             (!rooms.rooms.length || roomOf.get(objectId) === room?.id) &&
             (objectId === nextId || (discoveries && !tourObjectIds.has(objectId))),

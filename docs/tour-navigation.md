@@ -512,12 +512,13 @@ maintainer, 2026-12-11:
   the floor switch (`FloorSwitch.tsx`, a menu button top right) shows another
   until their floor changes or they re-centre. The 3D map hides the floors
   above (`ShownLevel`, Pascal's level display) and draws only what stands on
-  the floor shown: room names (`RoomLabels levelId`), the avatar, the
-  destination's flag and label, the route's stretch (`pathOnFloor`), as the
-  2D plan does (story `RoomLabelsOfTheShownFloor`). The camera follows the
+  the floor shown: room names (`RoomLabels levelId`), work outlines
+  (`outlinedWorks`), the avatar, the destination's flag and label, the
+  route's stretch (`pathOnFloor`), as the 2D plan does (story
+  `RoomLabelsOfTheShownFloor`). The camera follows the
   floor shown (`shownFloorFocus`, `FrameJourney`): another floor the
   journey crosses frames its stretch and destination there; one it never
-  reaches is framed whole (its Pascal level's extent); the start's
+  reaches is framed whole (the corners of its rooms); the start's
   floor frames the journey as usual. A floor step's "I'm on
   floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) floats
   over the map, bottom centre, in the lead's stead, on whichever floor step
@@ -531,6 +532,13 @@ maintainer, 2026-12-11:
   the voice assistant hears it too (`withFloor` in `navigation-commands.ts`;
   services carry `levelId` from `markers-in-map.ts`). One-floor maps name
   none.
+- **Selecting by floor** goes through two predicates, so every "only
+  what is on this floor" filter shares one rule: `onLevel(levelId)`
+  (`src/features/map/lib/levels.ts`) on an item's level id (a room's, a
+  work's, a node's `levelOf`), `onLevelAt(floors, levelId)`
+  (`museum-rooms.ts`) on a world point's height. No floor chosen, an item
+  without a level, or a map with fewer than two floors match everything.
+  Use them for any new per-floor filter rather than comparing ids by hand.
 - Still to do: the desktop place of the floor confirm.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real

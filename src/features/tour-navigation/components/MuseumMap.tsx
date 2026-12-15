@@ -42,12 +42,13 @@ import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
 import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
 import { resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
+import { outlinedWorks } from '@/features/tour-navigation/lib/work-outlines'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
 import { usePathname } from 'next/navigation'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
 import { EntrancePins } from './EntrancePins'
-import { floorAtHeight, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
+import { onLevelAt, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
 import { pathOnFloor, shownFloorFocus } from '../hooks/use-shown-floor'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
@@ -238,8 +239,8 @@ export function MuseumMap({
   // float over this one (Pascal hides the levels above; our markers and DOM
   // labels ignore that), e.g. a destination upstairs named over the hall.
   const multiFloor = Boolean(levelId && floors && floors.length > 1)
-  const onShownFloor = (point: Vec3 | null | undefined) =>
-    !multiFloor || !point || floorAtHeight([...floors!], point[1])?.id === levelId
+  const shownAt = onLevelAt(floors, levelId)
+  const onShownFloor = (point: Vec3 | null | undefined) => !point || shownAt(point)
   const shownPath = multiFloor
     ? pathOnFloor(path ?? route?.path ?? null, floors!, levelId!)
     : (path ?? route?.path)
@@ -261,7 +262,7 @@ export function MuseumMap({
     >
       {/* Every work outlined, so artworks stand apart from walls and
           furniture at a glance. */}
-      {ready && <WorkOutlines opened={openedObjectId} />}
+      {ready && <WorkOutlines opened={openedObjectId} levelId={multiFloor ? levelId : null} />}
       {levelId && <ShownLevel levelId={levelId} />}
       {route?.start && onShownFloor(position ?? route.start) && (
         // The avatar stands at the live position: the pin (last explicitly
@@ -339,19 +340,22 @@ export function MuseumMap({
  * longer match; checking length and first entry is enough for that.
  * Without WebGPU Pascal draws no post-processing and the works stay plain.
  */
-function WorkOutlines({ opened }: { opened: string | null }) {
+function WorkOutlines({
+  opened,
+  levelId,
+}: {
+  opened: string | null
+  /** The floor shown on a multi-floor map: works elsewhere stay unoutlined. */
+  levelId: string | null | undefined
+}) {
   const nodes = useScene((state) => state.nodes)
   const hovered = useHoveredWork()
   const { plain, focused } = useMemo(() => {
-    const lists = { plain: [] as Object3D[], focused: [] as Object3D[] }
-    for (const node of Object.values(nodes)) {
-      const id = museumObjectId(node)
-      const object = id ? sceneRegistry.nodes.get(node.id) : undefined
-      if (!object) continue
-      lists[node.id === hovered || id === opened ? 'focused' : 'plain'].push(object)
-    }
-    return lists
-  }, [nodes, hovered, opened])
+    const ids = outlinedWorks(nodes, { hovered, opened, levelId })
+    const objects = (list: string[]) =>
+      list.flatMap((id) => sceneRegistry.nodes.get(id) ?? []) as Object3D[]
+    return { plain: objects(ids.plain), focused: objects(ids.focused) }
+  }, [nodes, hovered, opened, levelId])
   useFrame(() => {
     const { outliner } = useViewer.getState()
     syncOutlined(outliner.hoveredObjects, plain)
