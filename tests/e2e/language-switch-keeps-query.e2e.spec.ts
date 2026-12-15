@@ -31,3 +31,18 @@ test('signing in from a search comes back to that search', async ({ page }) => {
     { timeout: 60_000 },
   )
 })
+
+// Regression: on the sign-in page itself the header's link pointed at a
+// sign-in nested in sign-in (`/login?next=/login?next=…`), so signing in
+// through it came back to the sign-in page instead of the destination.
+test('the sign-in link on the auth pages keeps the destination', async ({ page }) => {
+  test.setTimeout(300_000)
+  const next = encodeURIComponent('/en/content/new')
+  for (const auth of ['login', 'signup']) {
+    await page.goto(`${origin}/en/${auth}?next=${next}`, { timeout: 240_000 })
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      `/en/login?next=${next}`,
+    )
+  }
+})

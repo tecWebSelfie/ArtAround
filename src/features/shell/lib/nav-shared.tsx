@@ -73,8 +73,12 @@ export function useNavState(account: NavAccount | null) {
     displayName: signedIn?.name || t('Account'),
     // `query` from `WithCurrentQuery`: the path alone sent a visitor back
     // to an empty search after signing in.
+    // On the auth pages themselves the link keeps their own `?next=`: a
+    // sign-in nested in sign-in brought the visitor back to the form.
     signInHref: (query: string) =>
-      `/${lng}/login?next=${encodeURIComponent(`${pathname}${query}`)}` as Route,
+      (/^\/[^/]+\/(login|signup)$/.test(pathname)
+        ? `/${lng}/login${query}`
+        : `/${lng}/login?next=${encodeURIComponent(`${pathname}${query}`)}`) as Route,
     localize,
     isActive,
   }
