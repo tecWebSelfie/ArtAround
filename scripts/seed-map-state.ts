@@ -21,8 +21,12 @@ import type { Payload } from 'payload'
  * the stored state's version is older and both hashes still match.
  */
 
-/** Bump when a museum map changes: older maps are then replaced if intact. */
-export const SEED_MAP_VERSION = 2
+/**
+ * Bump when a museum map changes: older maps are then replaced if intact.
+ * 3: the stairs of the 8 m deep first rooms (Ducale, Galileo, MANN, MArRC)
+ * turned along the facade, as they ran into the corridor wall.
+ */
+export const SEED_MAP_VERSION = 3
 
 export type SeedMapState = {
   mapVersion: number

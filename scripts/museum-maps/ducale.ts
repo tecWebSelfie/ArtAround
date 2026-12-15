@@ -87,9 +87,23 @@ export function createDucaleMap() {
   ])
 
   // The Scala d'Oro, two offset flights: the catalog declares this museum
-  // without an elevator, so wheelchairs cannot reach the upper floors.
-  kit.stair({ from: ground, to: first, name: 'Scala d’Oro primo tratto', position: [2, 0, 1] })
-  kit.stair({ from: first, to: second, name: 'Scala d’Oro secondo tratto', position: [28, 0, 1] })
+  // without an elevator, so wheelchairs cannot reach the upper floors. The
+  // flights run along the south facade, as the first rooms are too shallow
+  // for a 7.2 m flight running north.
+  kit.stair({
+    from: ground,
+    to: first,
+    name: 'Scala d’Oro primo tratto',
+    position: [2, 0, 1.5],
+    rotation: Math.PI / 2,
+  })
+  kit.stair({
+    from: first,
+    to: second,
+    name: 'Scala d’Oro secondo tratto',
+    position: [28, 0, 1.5],
+    rotation: -Math.PI / 2,
+  })
 
   kit.service(ground, 'Caffetteria', 'food', [15, 0, 19])
   kit.service(ground, 'Bookshop', 'shop', [25, 0, 19])

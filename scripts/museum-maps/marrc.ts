@@ -84,14 +84,35 @@ export function createMarrcMap() {
     [10, 0],
   ])
 
-  // One stair between each pair of floors, at a different x each time, and
-  // one lift serving all four.
-  kit.stair({ from: levelD, to: levelC, name: 'Scala D-C', position: [2, 0, 1] })
-  kit.stair({ from: levelC, to: levelB, name: 'Scala C-B', position: [22, 0, 1] })
-  kit.stair({ from: levelB, to: levelA, name: 'Scala B-A', position: [14, 0, 1] })
+  // One stair between each pair of floors and one lift serving all four. The
+  // flights (7.2 m) run east or west along the south facade: the first room
+  // is only 8 m deep, so a flight running north would end in the corridor
+  // wall. They alternate ends so no flight starts under the opening of the
+  // one arriving on its floor.
+  kit.stair({
+    from: levelD,
+    to: levelC,
+    name: 'Scala D-C',
+    position: [2, 0, 1.5],
+    rotation: Math.PI / 2,
+  })
+  kit.stair({
+    from: levelC,
+    to: levelB,
+    name: 'Scala C-B',
+    position: [22, 0, 1.5],
+    rotation: -Math.PI / 2,
+  })
+  kit.stair({
+    from: levelB,
+    to: levelA,
+    name: 'Scala B-A',
+    position: [2, 0, 1.5],
+    rotation: Math.PI / 2,
+  })
   kit.lift({ from: levelD, to: levelA, name: 'Ascensore', position: [12, 0, 10] })
 
-  kit.service(levelD, 'Biglietteria', 'infoPoint', [6, 0, 3])
+  kit.service(levelD, 'Biglietteria', 'infoPoint', [6, 0, 4])
   kit.service(levelD, 'Bookshop', 'shop', [18, 0, 3])
   kit.service(levelD, 'Bagni', 'bathrooms', [12, 0, 14])
 

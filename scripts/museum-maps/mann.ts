@@ -98,11 +98,25 @@ export function createMannMap() {
 
   // The Scalone d'onore: ground to the mezzanine, then on to the first floor,
   // the flights offset so the wells do not sit on each other. Lifts serve all.
-  kit.stair({ from: ground, to: mezzanine, name: 'Scalone primo tratto', position: [2, 0, 1] })
-  kit.stair({ from: mezzanine, to: first, name: 'Scalone secondo tratto', position: [24, 0, 1] })
+  // They run along the south facade, as the first rooms are too shallow for a
+  // 7.2 m flight running north.
+  kit.stair({
+    from: ground,
+    to: mezzanine,
+    name: 'Scalone primo tratto',
+    position: [2, 0, 1.5],
+    rotation: Math.PI / 2,
+  })
+  kit.stair({
+    from: mezzanine,
+    to: first,
+    name: 'Scalone secondo tratto',
+    position: [24, 0, 1.5],
+    rotation: -Math.PI / 2,
+  })
   kit.lift({ from: basement, to: first, name: 'Ascensore', position: [20, 0, 10] })
 
-  kit.service(ground, 'Biglietteria', 'infoPoint', [6, 0, 3])
+  kit.service(ground, 'Biglietteria', 'infoPoint', [6, 0, 4])
   kit.service(ground, 'Bookshop', 'shop', [20, 0, 3])
   kit.service(ground, 'Caffetteria', 'food', [16, 0, 3])
   kit.service(basement, 'Bagni', 'bathrooms', [13, 0, 14])

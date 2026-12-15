@@ -80,13 +80,28 @@ export function createGalileoMap() {
     [8, 0],
   ])
 
-  // One stair, offset between floors, and one lift serving all three.
-  kit.stair({ from: ground, to: first, name: 'Scala primo piano', position: [2, 0, 1] })
-  kit.stair({ from: first, to: second, name: 'Scala secondo piano', position: [18, 0, 1] })
+  // One stair, offset between floors, and one lift serving all three. The
+  // flights run along the south facade, as the first rooms are too shallow
+  // for a 7.2 m flight running north; the ground one starts at the east end,
+  // clear of the entrance door.
+  kit.stair({
+    from: ground,
+    to: first,
+    name: 'Scala primo piano',
+    position: [19, 0, 1.5],
+    rotation: -Math.PI / 2,
+  })
+  kit.stair({
+    from: first,
+    to: second,
+    name: 'Scala secondo piano',
+    position: [2, 0, 1.5],
+    rotation: Math.PI / 2,
+  })
   kit.lift({ from: ground, to: second, name: 'Ascensore', position: [14, 0, 10.5] })
 
   kit.service(ground, 'Biglietteria', 'infoPoint', [6, 0, 3])
-  kit.service(ground, 'Bookshop', 'shop', [14, 0, 3])
+  kit.service(ground, 'Bookshop', 'shop', [14, 0, 4])
   kit.service(ground, 'Bagni', 'bathrooms', [10, 0, 14])
 
   kit.entrance(ground, 'Ingresso principale', [10, 0.05, -1], {
