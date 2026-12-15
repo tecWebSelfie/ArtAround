@@ -1,7 +1,9 @@
 /**
  * Navigation-mesh helpers for the mounted Pascal scene: wait for it to be fully
- * mounted (`sceneMounted`) and generate the visitor navmeshes saved by the map
- * editor (`MapEditor`). Client-only: reads Pascal's live scene registry.
+ * mounted (`sceneMounted`), collect the walkable triangles the map editor
+ * sends with each save (`museumNavGeometry`; the server builds the navmeshes
+ * from them, `buildMuseumNavMeshes`), and build the visitor navmeshes in
+ * place (the specs). Client-only: reads Pascal's live scene registry.
  */
 
 import {
@@ -15,6 +17,7 @@ import { visitorNavMeshes } from '@/features/tour-navigation/lib/visitor-navmesh
 import { collectNavGeometry, type NavScene } from '@/features/tour-navigation/lib/nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
+import { encodeNavGeometry } from '@/features/tour-navigation/lib/nav-geometry-codec'
 
 /**
  * Extracts the navigation geometry of the mounted scene (`nav-geometry.ts`:
@@ -63,6 +66,14 @@ export function sceneMounted(timeoutMs = 60_000) {
  * for wheelchairs (`floor-connections.ts`; each floor is an island until
  * then). This is what the editor saves.
  */
+/**
+ * The walkable triangles of the mounted scene in the compact form the map
+ * editor sends with a save, or null for a scene with nothing to walk on.
+ */
+export function museumNavGeometry(scene?: NavScene) {
+  return fromNavScene(scene, encodeNavGeometry)
+}
+
 export function generateMuseumNavMeshesFromSceneRegistry(scene?: NavScene) {
   const nodes = scene?.nodes ?? useScene.getState().nodes
   return fromNavScene(scene, (input) => visitorNavMeshes(input, nodes))

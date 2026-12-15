@@ -65,12 +65,15 @@ import { ContentAudio } from './collections/ContentAudio'
 import { AUDIO_QUEUE } from './features/contents/lib/content-audio'
 import { Subjects } from './collections/Subjects'
 import { importWikidataSubjectsTask } from './tasks/importWikidataSubjects'
+import { buildMuseumNavMeshesTask } from './tasks/buildMuseumNavMeshes'
+import { NAVMESH_QUEUE } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { WIKIDATA_QUEUE } from './features/subjects/lib/wikidata'
 
 import { ContentImages, Contents } from './collections/Contents'
 import { ContentVariants } from './collections/ContentVariants'
 import { MuseumCategories } from './collections/MuseumCategories'
 import { MuseumMaps, Museums, MuseumThumbnails } from './collections/Museums'
+import { MuseumNavGeometries } from './collections/MuseumNavGeometries'
 import { Objects, ObjectsModels, ObjectsThumbnails } from './collections/Objects'
 import { Purchases } from './collections/Purchases'
 import { QuizAttempts } from './collections/QuizAttempts'
@@ -149,6 +152,8 @@ const config = buildConfig({
     MuseumCategories,
     MuseumThumbnails,
     MuseumMaps,
+    // The map editor's walkable triangles, the navmesh job's input.
+    MuseumNavGeometries,
     Objects,
     // Authors, movements and events of the works (src/features/subjects/lib/wikidata.ts).
     Subjects,
@@ -370,6 +375,9 @@ const config = buildConfig({
       { cron: '*/5 * * * * *', queue: AUDIO_QUEUE, disableScheduling: true },
       // Wikidata imports: a curator who sets a work's id sees its author soon.
       { cron: '*/10 * * * * *', queue: WIKIDATA_QUEUE, disableScheduling: true },
+      // Visitor navmeshes of a saved map: one build at a time (`limit: 1`,
+      // and Payload never overlaps a queue's ticks), each about 10-20 s.
+      { cron: '*/5 * * * * *', queue: NAVMESH_QUEUE, limit: 1, disableScheduling: true },
       {
         cron: '*/5 * * * *', // Check every 5 minutes
         queue: 'default',
@@ -378,6 +386,7 @@ const config = buildConfig({
     tasks: [
       generateContentAudioTask, // reads a content aloud (src/features/contents/lib/content-audio.ts)
       importWikidataSubjectsTask, // links a work to its author, movement, events
+      buildMuseumNavMeshesTask, // a saved map's visitor navmeshes, in a worker thread
       loadObjectGenerationContext, //this prepares the prompt and checks for model generation
       startMintModelGeneration, //this starts the model generation on Mint and returns the operation ID
       pollMintModelOperation, //this polls the Mint operation until it is completed or failed

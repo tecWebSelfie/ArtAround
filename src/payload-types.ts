@@ -101,6 +101,7 @@ export interface Config {
     museumCategories: MuseumCategory;
     museumThumbnails: MuseumThumbnail;
     museumMaps: MuseumMap;
+    'museum-nav-geometries': MuseumNavGeometry;
     objects: Object;
     subjects: Subject;
     objectsModels: ObjectsModel;
@@ -175,6 +176,7 @@ export interface Config {
     museumCategories: MuseumCategoriesSelect<false> | MuseumCategoriesSelect<true>;
     museumThumbnails: MuseumThumbnailsSelect<false> | MuseumThumbnailsSelect<true>;
     museumMaps: MuseumMapsSelect<false> | MuseumMapsSelect<true>;
+    'museum-nav-geometries': MuseumNavGeometriesSelect<false> | MuseumNavGeometriesSelect<true>;
     objects: ObjectsSelect<false> | ObjectsSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     objectsModels: ObjectsModelsSelect<false> | ObjectsModelsSelect<true>;
@@ -787,6 +789,7 @@ export interface Config {
     tasks: {
       generateContentAudio: TaskGenerateContentAudio;
       importWikidataSubjects: TaskImportWikidataSubjects;
+      buildMuseumNavMeshes: TaskBuildMuseumNavMeshes;
       loadObjectGenerationContext: TaskLoadObjectGenerationContext;
       startMintModelGeneration: TaskStartMintModelGeneration;
       pollMintModelOperation: TaskPollMintModelOperation;
@@ -1224,6 +1227,16 @@ export interface Museum {
     | number
     | boolean
     | null;
+  navGeometry?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  navMeshSource?: string | null;
   navMesh?: {
     /**
      * Pool for link indices
@@ -2604,6 +2617,19 @@ export interface MuseumMap {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "museum-nav-geometries".
+ */
+export interface MuseumNavGeometry {
+  id: string;
+  museum: string | Museum;
+  positions: string;
+  indices: string;
+  hash: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contentAudio".
  */
 export interface ContentAudio {
@@ -3761,6 +3787,7 @@ export interface PayloadJob {
           | 'inline'
           | 'generateContentAudio'
           | 'importWikidataSubjects'
+          | 'buildMuseumNavMeshes'
           | 'loadObjectGenerationContext'
           | 'startMintModelGeneration'
           | 'pollMintModelOperation'
@@ -3814,6 +3841,7 @@ export interface PayloadJob {
         | 'inline'
         | 'generateContentAudio'
         | 'importWikidataSubjects'
+        | 'buildMuseumNavMeshes'
         | 'loadObjectGenerationContext'
         | 'startMintModelGeneration'
         | 'pollMintModelOperation'
@@ -3867,6 +3895,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'museumMaps';
         value: string | MuseumMap;
+      } | null)
+    | ({
+        relationTo: 'museum-nav-geometries';
+        value: string | MuseumNavGeometry;
       } | null)
     | ({
         relationTo: 'objects';
@@ -4227,6 +4259,8 @@ export interface MuseumsSelect<T extends boolean = true> {
   tours?: T;
   staff?: T;
   map?: T;
+  navGeometry?: T;
+  navMeshSource?: T;
   navMesh?: T;
   navMeshWheelchair?: T;
   lfrs?:
@@ -4312,6 +4346,18 @@ export interface MuseumMapsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "museum-nav-geometries_select".
+ */
+export interface MuseumNavGeometriesSelect<T extends boolean = true> {
+  museum?: T;
+  positions?: T;
+  indices?: T;
+  hash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5501,6 +5547,18 @@ export interface TaskImportWikidataSubjects {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskBuildMuseumNavMeshes".
+ */
+export interface TaskBuildMuseumNavMeshes {
+  input: {
+    museumId: string;
+  };
+  output: {
+    status: string;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskLoadObjectGenerationContext".
  */
 export interface TaskLoadObjectGenerationContext {
@@ -5723,6 +5781,7 @@ export interface TaskCreateCollectionExport {
       | 'museumCategories'
       | 'museumThumbnails'
       | 'museumMaps'
+      | 'museum-nav-geometries'
       | 'objects'
       | 'subjects'
       | 'objectsModels'

@@ -59,6 +59,11 @@ import {
 // import the Payload config) refuses a JSON module without it.
 import navMeshSchema from '@/features/tour-navigation/lib/navmesh.schema.json' with { type: 'json' }
 import { museumObjectId, museumPlacedObjects } from '@/features/tour-navigation/lib/tour-navigation'
+import {
+  decodeNavGeometry,
+  navGeometryHash,
+} from '@/features/tour-navigation/lib/nav-geometry-codec'
+import { NAVMESH_QUEUE } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { validateBuildJson } from '@pascal-app/core'
 import { refreshVisitableStops } from '@/features/tour-navigation/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
@@ -445,6 +450,97 @@ const deleteMembershipsOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = asyn
   })
 }
 
+/**
+ * Encoded walkable triangles past this many characters are refused: their
+ * document must stay under MongoDB's 16 MB, and a museum's real geometry is a
+ * small fraction of it.
+ */
+const MAX_NAV_GEOMETRY_CHARS = 12_000_000
+
+/**
+ * The map editor sends the walkable triangles of the map it saves
+ * (`navGeometry`, virtual: never stored on the museum). New ones are kept in
+ * `museum-nav-geometries` and a `buildMuseumNavMeshes` job is queued, in the
+ * same transaction as the map; the same ones (an autosave that moved a
+ * label) change nothing. Runs after `guardCuratorMapEdits`: a curator may
+ * send them with an object placement, as the editor always does.
+ */
+const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
+  data,
+  originalDoc,
+  req,
+}) => {
+  const geometry = (data as { navGeometry?: unknown }).navGeometry
+  delete (data as { navGeometry?: unknown }).navGeometry
+  if (geometry === undefined || geometry === null || !originalDoc) return data
+  const encoded = geometry as { positions?: unknown; indices?: unknown }
+  const size =
+    (typeof encoded.positions === 'string' ? encoded.positions.length : 0) +
+    (typeof encoded.indices === 'string' ? encoded.indices.length : 0)
+  if (size > MAX_NAV_GEOMETRY_CHARS) {
+    throw new APIError('The map is too large to build its visitor routes.', 413)
+  }
+  if (!decodeNavGeometry(geometry)) {
+    throw new APIError('The navigation geometry sent with the map is malformed.', 400)
+  }
+  const { positions, indices } = geometry as { positions: string; indices: string }
+  const hash = await navGeometryHash({ positions, indices })
+  const museum = String(originalDoc.id)
+  const { docs } = await req.payload.find({
+    collection: 'museum-nav-geometries',
+    where: { museum: { equals: museum } },
+    limit: 1,
+    depth: 0,
+    select: { hash: true },
+    overrideAccess: true,
+    req,
+  })
+  const stored = docs[0]
+  if (stored?.hash === hash) return data
+  const next = { museum, positions, indices, hash }
+  if (stored) {
+    await req.payload.update({
+      collection: 'museum-nav-geometries',
+      id: stored.id,
+      data: next,
+      depth: 0,
+      overrideAccess: true,
+      req,
+    })
+  } else {
+    await req.payload.create({
+      collection: 'museum-nav-geometries',
+      data: next,
+      depth: 0,
+      overrideAccess: true,
+      req,
+    })
+  }
+  await req.payload.jobs.queue({
+    task: 'buildMuseumNavMeshes',
+    input: { museumId: museum },
+    queue: NAVMESH_QUEUE,
+    req,
+  })
+  return data
+}
+
+/** An afterChange hook skipped when only the navmesh job wrote (`navMeshBuild`). */
+const unlessNavMeshBuild =
+  (hook: CollectionAfterChangeHook<Museum>): CollectionAfterChangeHook<Museum> =>
+  (args) =>
+    args.req.context.navMeshBuild ? args.doc : hook(args)
+
+/** A deleted museum's walkable triangles go with it. */
+const deleteNavGeometryOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
+  await req.payload.delete({
+    collection: 'museum-nav-geometries',
+    where: { museum: { equals: String(id) } },
+    overrideAccess: true,
+    req,
+  })
+}
+
 export const Museums: CollectionConfig = {
   slug: 'museums',
   access: {
@@ -463,20 +559,28 @@ export const Museums: CollectionConfig = {
   hooks: {
     beforeValidate: [richTextFromHtml(['description'])],
     // Who may change what first (403), then whether the new map is readable (400).
-    beforeChange: [guardCuratorMapEdits, validateChangedMap, syncMuseumObjects, syncMuseumPalette],
+    beforeChange: [
+      guardCuratorMapEdits,
+      validateChangedMap,
+      acceptNavGeometry,
+      syncMuseumObjects,
+      syncMuseumPalette,
+    ],
     afterChange: [
       appointCreatorAsDirector,
       refreshToursVisitableStops,
       // The museum's own row, then its tours and objects (name and city are
-      // part of their search text).
-      searchSyncAfterChange('museums'),
-      refreshSearchAfterChange,
+      // part of their search text). Nothing of that changes when the
+      // navmesh job stores its result.
+      unlessNavMeshBuild(searchSyncAfterChange('museums') as CollectionAfterChangeHook<Museum>),
+      unlessNavMeshBuild(refreshSearchAfterChange),
     ],
     afterDelete: [
       searchSyncAfterDelete('museums'),
       refreshSearchAfterDelete,
       deleteToursOfDeletedMuseum,
       deleteMembershipsOfDeletedMuseum,
+      deleteNavGeometryOfDeletedMuseum,
     ],
   },
   fields: [
@@ -669,9 +773,30 @@ export const Museums: CollectionConfig = {
       required: false,
     },
     {
+      // Write-only input of the map editor's save: the map's walkable
+      // triangles (`acceptNavGeometry`), never stored here.
+      name: 'navGeometry',
+      type: 'json',
+      virtual: true,
+      admin: { hidden: true },
+      access: { read: () => false },
+    },
+    {
+      // The geometry (`navGeometryHash`) the stored navmeshes were built from,
+      // written by the `buildMuseumNavMeshes` job; the editor compares it
+      // with what it sent to show whether visitors' routes are up to date.
+      name: 'navMeshSource',
+      type: 'text',
+      admin: { readOnly: true },
+      access: { create: () => false, update: () => false },
+    },
+    {
+      // Built on the server (`buildMuseumNavMeshes`) or by the seed, never
+      // sent by a client.
       name: 'navMesh',
       type: 'json',
       required: false,
+      access: { create: () => false, update: () => false },
       jsonSchema: {
         fileMatch: ['*'],
         uri: 'https://artaround.local/schemas/navmesh.json',
@@ -683,6 +808,7 @@ export const Museums: CollectionConfig = {
       name: 'navMeshWheelchair',
       type: 'json',
       required: false,
+      access: { create: () => false, update: () => false },
       jsonSchema: {
         fileMatch: ['*'],
         uri: 'https://artaround.local/schemas/navmesh-wheelchair.json',

@@ -364,9 +364,9 @@ Other shared files:
   resources.
 - `src/features/tour-navigation/lib/navigation.ts`: updated world bounds -> nearest navmesh polygon;
   only complete Navcat paths are displayed, never partial paths as successful routes.
-- `src/features/tour-navigation/lib/navmesh-options.ts`: walking and wheelchair generation profiles.
-  Saving the editor map extracts Pascal navigation geometry once and generates
-  `Museums.navMesh` (walking) and `Museums.navMeshWheelchair`. Runtime reads the
+- `src/features/tour-navigation/lib/navmesh-options.ts`: walking and wheelchair generation profiles,
+  for `Museums.navMesh` (walking) and `Museums.navMeshWheelchair`, built on
+  the server when the map is saved (Saving the map, below). Runtime reads the
   selected saved mesh and does not regenerate it. Older museum records need a map
   save to gain the wheelchair mesh; no walking fallback is used for that mode.
   The experimental profiles use 2.5 cm horizontal cells, 25/35 cm radii,
@@ -374,6 +374,34 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- **Saving the map.** The editor autosaves a second after each change, and
+  building both navmeshes of a multi-floor map takes 10-19 s and over 1.5 GB,
+  so the browser no longer builds them. Each save collects the walkable
+  triangles of the mounted scene (`museumNavGeometry` in
+  `src/features/map/lib/utils.ts`, levels snapped to their true heights) and
+  sends them with the map as `navGeometry`, compact float32/uint32 base64
+  (`nav-geometry-codec.ts`), only when their hash differs from the last
+  geometry sent: a label or a service moved sends the map alone. The museum's
+  `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
+  (well-formed, at most 12 M characters), stores them in the hidden
+  `museum-nav-geometries` collection (one document per museum, apart from
+  the museum's own 16 MB document) and queues `buildMuseumNavMeshes`
+  (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue. That queue
+  runs one job at a time on the whole server, and a newer save of the same
+  museum deletes its builds still waiting (`supersedes`). The job builds
+  both meshes and their floor connections (`visitorNavMeshes`) in a worker
+  thread (`run-navmesh-worker.ts`, `src/scripts/navmesh-worker.ts`, bundled
+  for the standalone as `scripts/standalone-navmesh-worker.mjs`; 4 GB heap),
+  so the server keeps answering and a build that runs out of memory fails
+  alone. Then it stores the meshes with `navMeshSource`, the hash of the
+  geometry they come from, without a search refresh (`navMeshBuild`
+  context). Visitors keep the previous meshes until then. The editor shows
+  the build as one notification (`NavMeshBuildNotifier`, polling
+  `navMeshSource`). `navMesh`, `navMeshWheelchair` and `navMeshSource` are
+  written by the job only. A `next dev` started before a new `autoRun`
+  queue was added needs a restart to run it (`/api/payload-jobs/run?queue=navmesh`
+  runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts` and
+  `tests/e2e/mapeditor.e2e.spec.ts`.
 - `src/features/tour-navigation/lib/doors.ts`: **the stored door is the truth.** A director
   closes a door in the map editor to say visitors can't go through it, so
   the 3D map, the 2D plan and the routes all follow the stored state.
@@ -389,7 +417,7 @@ Other shared files:
   the "swap hinge/swing side" actions only preview the door (Pascal keeps it
   in `useInteractive.doors` and never writes the node), so nothing here reads
   them: what the slider stores, saved with the map, is what visitors get.
-  - Navmesh: generated at every map save from the mounted scene's meshes
+  - Navmesh: built after every map save that changes them, from the mounted scene's meshes
     (`src/features/tour-navigation/lib/nav-geometry.ts`, public Pascal registries only, with the
     rules of Pascal's walkthrough collider: structure and furnish nodes, no
     ceilings, elevators, stairs (an obstacle over their footprint: see
@@ -398,7 +426,7 @@ Other shared files:
     profiles) and an open one nothing (Pascal models an open leaf as one
     full-width slab swung 90°, even a double door's two leaves, a fin that
     could close a corridor beside the doorway). Closing a door takes effect
-    on the next save; a stored navmesh is never recomputed at runtime. The
+    once the save's build is done; a stored navmesh is never recomputed at runtime. The
     demo seed builds its own navmesh the same way: walls cut only at open
     doorways (`scripts/seed-demo-museum.ts`), and the seeded map stores open
     the doors its routes cross (the court's two doors, the accessible
