@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn } from 'storybook/test'
+import { expect, fn, screen, userEvent } from 'storybook/test'
 import { FloorSwitch } from './FloorSwitch'
 
-// The floor switch over the map: the visitor's floor is marked, choosing
-// another floor only shows it (the parent's `useShownFloor` keeps the choice).
+// The floor switch over the map: a menu button naming the floor shown, the
+// visitor's floor marked; choosing another floor only shows it (the parent's
+// `useShownFloor` keeps the choice). The list opens in a portal: query
+// `screen`, not the canvas.
 const FLOORS = [
   { id: 'level_ground', name: null, ordinal: 0, baseY: 0 },
   { id: 'level_first', name: null, ordinal: 1, baseY: 4 },
@@ -33,20 +35,24 @@ type Story = StoryObj<typeof meta>
 /** On the visitor's floor; picking another floor asks to show it. */
 export const OnYourFloor: Story = {
   play: async ({ canvas, args }) => {
-    const group = canvas.getByRole('radiogroup', { name: 'Floor shown' })
-    await expect(group).toBeVisible()
-    await expect(canvas.getByRole('radio', { name: 'Ground floor, your floor' })).toBeChecked()
-    await canvas.getByText('Piano nobile').click()
+    const button = canvas.getByRole('button', { name: 'Floors: Ground floor, your floor' })
+    await expect(button).toHaveTextContent('0 · Ground floor')
+    await userEvent.click(button)
+    await expect(await screen.findByRole('menuitemradio', { name: /Ground floor/ })).toBeChecked()
+    await expect(screen.getByText('You are here')).toBeVisible()
+    await userEvent.click(screen.getByRole('menuitemradio', { name: /Piano nobile/ }))
     await expect(args.onChange).toHaveBeenCalledWith('level_second')
   },
 }
 
-/** Looking at another floor: the visitor's own stays marked. */
+/** Looking at another floor: the visitor's own stays marked in the list. */
 export const LookingAtAnotherFloor: Story = {
   args: { shownId: 'level_second' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('radio', { name: 'Piano nobile' })).toBeChecked()
-    await expect(canvas.getByRole('radio', { name: 'Ground floor, your floor' })).not.toBeChecked()
+    await userEvent.click(canvas.getByRole('button', { name: 'Floors: Piano nobile' }))
+    await expect(await screen.findByRole('menuitemradio', { name: /Piano nobile/ })).toBeChecked()
+    await expect(screen.getByRole('menuitemradio', { name: /Ground floor/ })).not.toBeChecked()
+    await expect(screen.getByText('You are here')).toBeVisible()
   },
 }
 
@@ -54,6 +60,6 @@ export const LookingAtAnotherFloor: Story = {
 export const OneFloor: Story = {
   args: { floors: FLOORS.slice(0, 1) },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[role="radiogroup"]')).toBeNull()
+    await expect(canvasElement.querySelector('button')).toBeNull()
   },
 }

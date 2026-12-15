@@ -42,8 +42,8 @@ export type MapFraming = 'start' | 'route'
  * The map's floating controls, ranked by role (the walk itself lives in the
  * dock below, `NavigationDock`):
  *
- *   [3D|2D]                        (top left: the map's own tools)
- *   [2|1|0]          (the floor shown, on a museum with floors)
+ *   [3D|2D]                        (top left: the map's own tools)     [▲ 0 ▼]
+ *                                         (top right: the floor shown, on a museum with floors)
  *   [⤢ route view]   (only with a route to frame)
  *   [⚙ settings]
  *   notices (a column that scrolls only when it overflows)
@@ -105,7 +105,7 @@ export function NavigationControls({
   topRowRef?: React.Ref<HTMLDivElement>
   /** Where the assistant shows what it heard and answers, above the bottom row. */
   voiceSlot?: React.Ref<HTMLDivElement>
-  /** The floor switch (`FloorSwitch`), under the 3D/2D choice on a museum with floors. */
+  /** The floor switch (`FloorSwitch`), top right on a museum with floors. */
   floorSwitch?: React.ReactNode
 }) {
   const { t } = useTranslation('tour-navigation')
@@ -129,7 +129,14 @@ export function NavigationControls({
     // column between the two rows scrolls and shrinks, and the bottom bar is
     // never pushed below the footer by a simulator, a notice, or larger text
     // (The Navigation Reach Rule).
-    <div className="h-full min-h-0 [container-type:size]">
+    <div className="relative h-full min-h-0 [container-type:size]">
+      {/* The floor switch floats top right, apart from the map's tools on
+        the left: it says which floor the map shows, like a lift's display. */}
+      {floorSwitch && (
+        <div className="pointer-events-none absolute top-2 right-2 z-10 from-md:top-(--mantine-spacing-md) from-md:right-(--mantine-spacing-md)">
+          {floorSwitch}
+        </div>
+      )}
       <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto_auto_auto] gap-2 p-2 from-md:p-(--mantine-spacing-md) [@container(max-height:8rem)]:gap-0">
         {/* Top: the map as a model or as a plan (a per-device choice, like the
           guidance settings). The row itself takes no pointer events: empty
@@ -153,7 +160,6 @@ export function NavigationControls({
               className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
             />
           )}
-          {floorSwitch}
           {framing && onFramingChange && positioned && (
             <FramingTool framing={framing} onChange={onFramingChange} tooltip={desktop} />
           )}
