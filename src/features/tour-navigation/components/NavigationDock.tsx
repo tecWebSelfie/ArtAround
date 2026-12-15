@@ -2,9 +2,10 @@
 
 import { ActionIcon, Button, Group, Kbd, Tooltip } from '@mantine/core'
 import {
-  ArrowDownToLine,
-  ArrowUpToLine,
+  ArrowDown,
+  ArrowUp,
   BookOpenText,
+  Layers,
   MapPinCheck,
   Route,
   ScanQrCode,
@@ -130,8 +131,10 @@ export function DockLead({
  * The floor step's answer: "I'm on floor N", once the visitor has taken the
  * stair or lift the current step names. GPS can't tell floors apart, so only
  * this tap moves them there (`confirmFloor`); the map then follows them to
- * that floor. The dock's one filled action while the step shows, in the
- * lead's place: arriving on the floor is what moves the visit on.
+ * that floor. It floats over the map above the dock (the parent places it),
+ * the walk's one filled action while the step shows. Its icon is the floor
+ * switch's stack with a badge saying which way: one icon wide, so the button
+ * stays as short as its label.
  */
 export function DockFloorConfirm({
   floor,
@@ -144,7 +147,7 @@ export function DockFloorConfirm({
   onConfirm: () => void
 }) {
   const { t } = useTranslation('tour-navigation')
-  const Icon = direction === 'up' ? ArrowUpToLine : ArrowDownToLine
+  const Arrow = direction === 'up' ? ArrowUp : ArrowDown
   return (
     <Button
       size="md"
@@ -152,8 +155,17 @@ export function DockFloorConfirm({
       radius="xl"
       color="museum.8"
       autoContrast
-      className="shrink-0"
-      leftSection={<Icon size={18} aria-hidden />}
+      className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
+      leftSection={
+        <span aria-hidden className="relative inline-flex">
+          <Layers size={20} />
+          {/* The badge hangs off the stack's corner; both are sized in the
+            same units, so it stays put at every size. */}
+          <span className="absolute -right-1.5 -bottom-1.5 inline-flex size-3.5 items-center justify-center rounded-full bg-white text-(--mantine-color-museum-8)">
+            <Arrow size={10} strokeWidth={3} />
+          </span>
+        </span>
+      }
       onClick={onConfirm}
     >
       {t("I'm on {{floor}}", { floor })}

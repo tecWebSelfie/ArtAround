@@ -480,8 +480,10 @@ function NavigationFooter({
   // The way forward only once the visitor has a position: before that the
   // landing asks where they start, and nothing else competes with it.
   const lead = positioned ? (command('arrived') ?? command('next-stop')) : undefined
-  // At a floor step with the stair or lift ahead, "I'm on floor N" takes the
-  // lead's place: arriving on that floor is what moves the visit on.
+  // At a floor step with the stair or lift ahead, "I'm on floor N" floats
+  // over the map in the lead's stead: arriving on that floor is what moves
+  // the visit on. Any step can be the shown one, so a visitor whose GPS lags
+  // can still say they took the ride.
   const floorLabel = useFloorLabel()
   const shownStep = guidance.steps[guidance.current]
   const floorStep = positioned && guidance.ride && shownStep?.kind === 'floor' ? shownStep : null
@@ -537,21 +539,24 @@ function NavigationFooter({
                   dense
                 />
               </div>
-              {(floorStep || lead) && (
-                // Beside the step when there is room, a full row under it on a phone.
-                <div className="flex grow justify-end from-md:grow-0">
-                  {floorStep ? (
-                    <DockFloorConfirm
-                      floor={floorLabel(floorStep.to)}
-                      direction={floorStep.direction}
-                      onConfirm={guidance.confirmFloor}
-                    />
-                  ) : (
-                    lead && (
-                      <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
-                    )
-                  )}
+              {floorStep ? (
+                // Over the map, centred just above the dock: where the eye
+                // already is when the step changes, and never a row of its
+                // own among the map's tools.
+                <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-(--mantine-spacing-sm)">
+                  <DockFloorConfirm
+                    floor={floorLabel(floorStep.to)}
+                    direction={floorStep.direction}
+                    onConfirm={guidance.confirmFloor}
+                  />
                 </div>
+              ) : (
+                lead && (
+                  // Beside the step when there is room, a full row under it on a phone.
+                  <div className="flex grow justify-end from-md:grow-0">
+                    <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
+                  </div>
+                )
               )}
             </>
           }
