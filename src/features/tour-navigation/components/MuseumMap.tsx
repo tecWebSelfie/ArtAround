@@ -20,7 +20,7 @@ import {
   museumObjectId,
   type NavigationDestination,
 } from '@/features/tour-navigation/lib/tour-navigation'
-import { emitter, sceneRegistry, useScene, type ItemEvent } from '@pascal-app/core'
+import { emitter, sceneRegistry, useScene, type ItemEvent, type LevelNode } from '@pascal-app/core'
 import { useGLTF, type CameraControlsImpl } from '@react-three/drei'
 import { extend, useFrame, useThree } from '@react-three/fiber'
 import type { NavMesh, Vec3 } from 'navcat'
@@ -139,6 +139,7 @@ export function MuseumMap({
   ghostLabel,
   entrancePins,
   renderPaused,
+  levelId,
   ...props
 }: ComponentProps<typeof MapViewer> & {
   navMesh?: NavMesh | null
@@ -180,6 +181,8 @@ export function MuseumMap({
    * ghost avatar drops its label, which the guessed entrance's pin says.
    */
   entrancePins?: ComponentProps<typeof EntrancePins> | null
+  /** The floor shown (`useShownFloor`): the floors above it are hidden. None on a one-floor map. */
+  levelId?: string | null
 }) {
   const [ready, setReady] = useState(false)
   const { t } = useTranslation('tour-navigation')
@@ -242,6 +245,7 @@ export function MuseumMap({
       {/* Every work outlined, so artworks stand apart from walls and
           furniture at a glance. */}
       {ready && <WorkOutlines opened={openedObjectId} />}
+      {levelId && <ShownLevel levelId={levelId} />}
       {route?.start && (
         // The avatar stands at the live position: the pin (last explicitly
         // confirmed position) moved by the GPS. A start that is only a
@@ -332,6 +336,33 @@ function WorkOutlines({ opened }: { opened: string | null }) {
       const { outliner } = useViewer.getState()
       outliner.hoveredObjects.length = 0
       outliner.selectedObjects.length = 0
+    },
+    [],
+  )
+  return null
+}
+
+/**
+ * Shows the floor `levelId` with Pascal's own level display, the editor's:
+ * the levels stacked, every level above the selected one hidden, so the
+ * visitor sees the floor they are on (or looking at) and the floors below,
+ * never a roof of upper floors over it. The level mode is set explicitly
+ * because Pascal keeps it in localStorage (an editor session may have left
+ * it exploded or solo). Selecting a level frames nothing: the camera stays
+ * the journey's (`FrameJourney`). Undone on leaving, for the editor.
+ */
+function ShownLevel({ levelId }: { levelId: string }) {
+  useEffect(() => {
+    const viewer = useViewer.getState()
+    if (viewer.levelMode !== 'stacked') viewer.setLevelMode('stacked')
+    useViewer.setState({ hideLevelsAboveSelection: true })
+    // A floor's id is its Pascal level's (`museum-rooms` reads the levels).
+    viewer.setSelection({ levelId: levelId as LevelNode['id'] })
+  }, [levelId])
+  useEffect(
+    () => () => {
+      useViewer.setState({ hideLevelsAboveSelection: false })
+      useViewer.getState().setSelection({ levelId: null })
     },
     [],
   )

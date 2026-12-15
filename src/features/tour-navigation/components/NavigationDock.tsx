@@ -1,7 +1,15 @@
 'use client'
 
 import { ActionIcon, Button, Group, Kbd, Tooltip } from '@mantine/core'
-import { BookOpenText, MapPinCheck, Route, ScanQrCode, Search } from 'lucide-react'
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  BookOpenText,
+  MapPinCheck,
+  Route,
+  ScanQrCode,
+  Search,
+} from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NavigationCommand } from '../lib/navigation-commands'
@@ -114,6 +122,41 @@ export function DockLead({
       onClick={() => onRun(lead)}
     >
       {!arrived && stopNumber ? t('Open stop {{number}}', { number: stopNumber }) : lead.label}
+    </Button>
+  )
+}
+
+/**
+ * The floor step's answer: "I'm on floor N", once the visitor has taken the
+ * stair or lift the current step names. GPS can't tell floors apart, so only
+ * this tap moves them there (`confirmFloor`); the map then follows them to
+ * that floor. The dock's one filled action while the step shows, in the
+ * lead's place: arriving on the floor is what moves the visit on.
+ */
+export function DockFloorConfirm({
+  floor,
+  direction,
+  onConfirm,
+}: {
+  /** The floor's name, as the step says it. */
+  floor: string
+  direction: 'up' | 'down'
+  onConfirm: () => void
+}) {
+  const { t } = useTranslation('tour-navigation')
+  const Icon = direction === 'up' ? ArrowUpToLine : ArrowDownToLine
+  return (
+    <Button
+      size="md"
+      h={44}
+      radius="xl"
+      color="museum.8"
+      autoContrast
+      className="shrink-0"
+      leftSection={<Icon size={18} aria-hidden />}
+      onClick={onConfirm}
+    >
+      {t("I'm on {{floor}}", { floor })}
     </Button>
   )
 }

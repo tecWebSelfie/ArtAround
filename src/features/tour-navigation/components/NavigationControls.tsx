@@ -43,6 +43,7 @@ export type MapFraming = 'start' | 'route'
  * dock below, `NavigationDock`):
  *
  *   [3D|2D]                        (top left: the map's own tools)
+ *   [2|1|0]          (the floor shown, on a museum with floors)
  *   [⤢ route view]   (only with a route to frame)
  *   [⚙ settings]
  *   notices (a column that scrolls only when it overflows)
@@ -74,6 +75,7 @@ export function NavigationControls({
   bottomRowRef,
   topRowRef,
   voiceSlot,
+  floorSwitch,
 }: {
   museum: Museum
   commands: NavigationCommand[]
@@ -103,6 +105,8 @@ export function NavigationControls({
   topRowRef?: React.Ref<HTMLDivElement>
   /** Where the assistant shows what it heard and answers, above the bottom row. */
   voiceSlot?: React.Ref<HTMLDivElement>
+  /** The floor switch (`FloorSwitch`), under the 3D/2D choice on a museum with floors. */
+  floorSwitch?: React.ReactNode
 }) {
   const { t } = useTranslation('tour-navigation')
   const command = (id: string) => commands.find((item) => item.id === id)
@@ -149,6 +153,7 @@ export function NavigationControls({
               className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md)"
             />
           )}
+          {floorSwitch}
           {framing && onFramingChange && positioned && (
             <FramingTool framing={framing} onChange={onFramingChange} tooltip={desktop} />
           )}

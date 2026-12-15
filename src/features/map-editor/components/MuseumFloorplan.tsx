@@ -5,6 +5,7 @@ import { isDoorNode, isDoorOpen } from '@/features/tour-navigation/lib/doors'
 import { planAzimuth } from '@/features/tour-navigation/lib/journey-view'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
 import { groundLevelId } from '@/features/map-editor/museum-plugin/marker-hierarchy'
+import { levelOf } from '@/features/map/lib/levels'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 import { DEFAULT_PRIMARY } from '@/theme'
 import { Box, Loader, useMantineTheme } from '@mantine/core'
@@ -50,7 +51,14 @@ export function MuseumFloorplan({
   estimated = false,
   catalog,
   roots,
+  levelId: shownLevelId,
 }: {
+  /**
+   * The floor the plan shows (the floor switch's choice, `useShownFloor`);
+   * the ground floor when absent. Only its works and closed doors are drawn:
+   * the visitor's position and route are filtered by the caller.
+   */
+  levelId?: string | null
   /** The tour's works: their photos become the round pictures. */
   catalog: readonly { id: string; thumbnail?: string | null }[]
   /** Where the avatar stands: the live position, else the route's start. */
@@ -72,8 +80,10 @@ export function MuseumFloorplan({
   const color = useMantineTheme().colors.museum?.[6] ?? DEFAULT_PRIMARY[6]
   const nodes = useScene((state) => state.nodes) as Record<string, AnyNode>
   const loaded = useScene((state) => state.rootNodeIds.some((id) => roots.includes(id)))
-  const works = useWorks(nodes, catalog)
-  const closedDoors = useClosedDoors(nodes)
+  // Else the level the works are on (Pascal would show the lowest one, a basement).
+  const levelId = shownLevelId ?? groundLevelId(nodes)
+  const works = useWorks(nodes, catalog, levelId)
+  const closedDoors = useClosedDoors(nodes, levelId)
   const frame = useRef<HTMLDivElement>(null)
   const loader = (
     <Box className="grid size-full place-items-center">
@@ -85,8 +95,9 @@ export function MuseumFloorplan({
     // needs !important) would sit under the map's control dock: hidden, as
     // pinch and wheel zoom remain. The dock is found by its inline bottom
     // offset and its button children, not by a button's aria-label, which
-    // Pascal translates (Lingui) and so changes with the language. The compass and the floor picker are off
-    // too (museums have one floor).
+    // Pascal translates (Lingui) and so changes with the language. The compass and
+    // Pascal's floor picker are off too: the floor shown is the navigation's
+    // own (`FloorSwitch`), shared with the 3D map.
     <Box
       ref={frame}
       pos="absolute"
@@ -98,9 +109,7 @@ export function MuseumFloorplan({
         <Suspense fallback={loader}>
           <FloorplanPreview
             className="size-full"
-            // The level the works are on (else Pascal shows the lowest one, a
-            // basement).
-            levelId={groundLevelId(nodes)}
+            levelId={levelId}
             showCompass={false}
             showLevelSelector={false}
           />
@@ -125,18 +134,21 @@ export function MuseumFloorplan({
 function useWorks(
   nodes: Record<string, AnyNode>,
   catalog: readonly { id: string; thumbnail?: string | null }[],
+  levelId: string | null,
 ): Work[] {
   return useMemo(() => {
     const photos = new Map(catalog.map((object) => [object.id, object.thumbnail]))
     return Object.values(nodes).flatMap((node) => {
       const objectId = museumObjectId(node)
       if (!objectId) return []
+      // Only the floor shown (a map without levels shows every work).
+      if (levelId && levelOf(nodes, node.id) !== levelId) return []
       const item = node as { position?: Vec3; asset?: { thumbnail?: string } }
       const src = photos.get(objectId) ?? item.asset?.thumbnail
       if (!src || !item.position) return []
       return [{ id: node.id, x: item.position[0], z: item.position[2], src }]
     })
-  }, [nodes, catalog])
+  }, [nodes, catalog, levelId])
 }
 
 /**
@@ -145,9 +157,8 @@ function useWorks(
  * plan's own mark here: its doorway filled like the wall around it, and a
  * closed-door sign, as the 3D map draws it shut and routes go around it.
  */
-function useClosedDoors(nodes: Record<string, AnyNode>): ClosedDoor[] {
+function useClosedDoors(nodes: Record<string, AnyNode>, levelId: string | null): ClosedDoor[] {
   return useMemo(() => {
-    const levelId = groundLevelId(nodes)
     return Object.values(nodes).flatMap((node) => {
       if (!isDoorNode(node) || isDoorOpen(node)) return []
       const wall = node.wallId ? nodes[node.wallId] : undefined
@@ -171,7 +182,7 @@ function useClosedDoors(nodes: Record<string, AnyNode>): ClosedDoor[] {
         },
       ]
     })
-  }, [nodes])
+  }, [nodes, levelId])
 }
 
 /** Plan sizes in metres: a work's picture, the visitor's and the flag's discs. */

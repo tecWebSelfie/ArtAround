@@ -30,7 +30,16 @@ import { entranceFloors } from './EntrancePins'
 import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
-import { DOCK_VOICE_SIZE, DockFind, DockLead, NavigationDock } from './NavigationDock'
+import {
+  DOCK_VOICE_SIZE,
+  DockFind,
+  DockFloorConfirm,
+  DockLead,
+  NavigationDock,
+} from './NavigationDock'
+import { FloorSwitch } from './FloorSwitch'
+import { pathOnFloor, useShownFloor } from '../hooks/use-shown-floor'
+import { useFloorLabel } from '../hooks/use-floor-label'
 import { useCanScanQr } from '@/hooks/use-can-scan-qr'
 import { NavigationHeader } from './NavigationHeader'
 import {
@@ -165,6 +174,11 @@ export const TourNavigationPage = ({
     setFramedJourney(journeyKey)
     setFraming((current) => ({ mode: 'start', nonce: current.nonce + 1 }))
   }
+  // The floor the map shows (3D and plan alike): the visitor's, or another
+  // they chose to look at, until they re-centre or change floor.
+  const shownFloor = useShownFloor(rooms.floors ?? [], guidance.position ?? route?.start ?? null)
+  const floorLevelId = shownFloor.floors.length > 1 ? shownFloor.shownId : null
+  const onVisitorFloor = !floorLevelId || floorLevelId === shownFloor.visitorId
   // Where the assistant shows what it hears and answers: above the controls.
   const [voiceSlot, setVoiceSlot] = useState<HTMLDivElement | null>(null)
 
@@ -247,6 +261,7 @@ export const TourNavigationPage = ({
                   : null
               }
               entrancePins={entrancePins}
+              levelId={floorLevelId}
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
               // computed on its meshes) but draws no frames, and is hidden
@@ -260,9 +275,16 @@ export const TourNavigationPage = ({
           planView &&
           museumMap.parsed && (
             <MuseumFloorplan
-              // As on the 3D map: the avatar waits at the route's start.
-              position={guidance.position ?? route?.start ?? null}
-              path={guidance.path ?? route?.path ?? null}
+              // As on the 3D map: the avatar waits at the route's start. The
+              // plan draws one floor: the visitor only on theirs, the route's
+              // stretch on the floor shown.
+              position={onVisitorFloor ? (guidance.position ?? route?.start ?? null) : null}
+              path={pathOnFloor(
+                guidance.path ?? route?.path ?? null,
+                shownFloor.floors,
+                floorLevelId,
+              )}
+              levelId={floorLevelId}
               // A guessed start (no start at all draws no visitor disc).
               estimated={route?.confirmed === false}
               catalog={catalog}
@@ -283,8 +305,18 @@ export const TourNavigationPage = ({
             planAvailable={Boolean(museumMap.parsed)}
             positioned={positioned}
             framing={route?.start ? framing.mode : undefined}
-            onFramingChange={(mode) =>
+            onFramingChange={(mode) => {
+              // "Back to my position" brings the map back to their floor too.
+              if (mode === 'start') shownFloor.follow()
               setFraming((current) => ({ mode, nonce: current.nonce + 1 }))
+            }}
+            floorSwitch={
+              <FloorSwitch
+                floors={shownFloor.floors}
+                shownId={shownFloor.shownId}
+                visitorId={shownFloor.visitorId}
+                onChange={shownFloor.choose}
+              />
             }
             bottomRowRef={controlsRow}
             topRowRef={topRow}
@@ -448,6 +480,11 @@ function NavigationFooter({
   // The way forward only once the visitor has a position: before that the
   // landing asks where they start, and nothing else competes with it.
   const lead = positioned ? (command('arrived') ?? command('next-stop')) : undefined
+  // At a floor step with the stair or lift ahead, "I'm on floor N" takes the
+  // lead's place: arriving on that floor is what moves the visit on.
+  const floorLabel = useFloorLabel()
+  const shownStep = guidance.steps[guidance.current]
+  const floorStep = positioned && guidance.ride && shownStep?.kind === 'floor' ? shownStep : null
   // "I'm by a work" only where the device can scan (a touch screen with a
   // camera); group guests lack the command, as the host leads.
   const scan = canScan ? command('scan') : undefined
@@ -500,10 +537,20 @@ function NavigationFooter({
                   dense
                 />
               </div>
-              {lead && (
+              {(floorStep || lead) && (
                 // Beside the step when there is room, a full row under it on a phone.
                 <div className="flex grow justify-end from-md:grow-0">
-                  <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
+                  {floorStep ? (
+                    <DockFloorConfirm
+                      floor={floorLabel(floorStep.to)}
+                      direction={floorStep.direction}
+                      onConfirm={guidance.confirmFloor}
+                    />
+                  ) : (
+                    lead && (
+                      <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
+                    )
+                  )}
                 </div>
               )}
             </>
