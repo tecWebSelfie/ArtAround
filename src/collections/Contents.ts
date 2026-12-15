@@ -23,6 +23,7 @@ import {
 } from '@/access/museumRoles'
 import { DifficultyField } from '@/fields/DifficultyField'
 import { editorial } from '@/fields/editorial'
+import { webUrlField } from '@/fields/webUrl'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_VERIFIED } from '@/fields/MuseumFunction'
 import {
   DEFAULT_LICENSE,
@@ -752,9 +753,11 @@ export const Contents: CollectionConfig = {
       name: 'sources',
       type: 'array',
       required: false,
+      // A web link and a capped label: these render as `<a href>` and any
+      // author writes them over REST (src/fields/webUrl.ts).
       fields: [
-        editorial({ name: 'label', type: 'text', required: true }),
-        { name: 'url', type: 'text', required: false },
+        editorial({ name: 'label', type: 'text', required: true, maxLength: 300 }),
+        webUrlField({ name: 'url', required: false }),
       ],
     },
     {
