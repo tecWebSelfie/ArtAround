@@ -5,6 +5,7 @@ import { Html } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { Vector3 } from 'three'
+import { levelOf } from '@/features/map/lib/levels'
 
 /**
  * Room names floating over the visitor's map, so the plan reads at a glance
@@ -80,18 +81,24 @@ export function MapLabel({
   )
 }
 
-export function RoomLabels() {
+/**
+ * The rooms' names; with `levelId`, only the rooms of that floor (the one the
+ * map shows): DOM labels ignore Pascal's hidden levels and the slabs, so the
+ * names of the other floors' rooms would float over it.
+ */
+export function RoomLabels({ levelId }: { levelId?: string | null }) {
   const nodes = useScene((state) => state.nodes)
   const labels = useMemo(
     () =>
       Object.values(nodes).flatMap((node) => {
         if (node.type !== 'zone' || !node.name?.trim() || node.polygon.length < 3) return []
+        if (levelId && levelOf(nodes, node.id) !== levelId) return []
         const [x, z] = polygonInteriorPoint({ polygon: node.polygon })
         // The zone's own object carries its level's elevation (0 when not rendered yet).
         const floor = sceneRegistry.nodes.get(node.id)?.getWorldPosition(new Vector3()).y ?? 0
         return [{ id: node.id, name: node.name, position: [x, floor + LABEL_HEIGHT, z] as const }]
       }),
-    [nodes],
+    [nodes, levelId],
   )
 
   return labels.map((label) => (

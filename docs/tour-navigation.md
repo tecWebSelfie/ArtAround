@@ -472,11 +472,22 @@ maintainer, 2026-12-11:
 - The two-floor fixture (`src/mocks/two-floor-museum.mock.ts`) and
   `tests/int/multi-floor-navmesh.int.spec.ts` cover all of the above,
   including the connections' round trip through MongoDB.
-- Still to do: the floor shown in the 3D and 2D maps (hide the floors above,
-  a floor switcher), the floor step's button and icon in the dock, and floor
-  names on services. The seed's museum maps are already multi-floor: the demo
-  Pinacoteca and all six catalog museums have builders in
-  `scripts/museum-maps/`.
+- The floor shown (`useShownFloor`): the map follows the visitor's floor;
+  the floor switch (`FloorSwitch.tsx`, a menu button top right) shows another
+  until their floor changes or they re-centre. The 3D map hides the floors
+  above (`ShownLevel`, Pascal's level display) and draws only what stands on
+  the floor shown: room names (`RoomLabels levelId`), the avatar, the
+  destination's flag and label, the route's stretch (`pathOnFloor`), as the
+  2D plan does (story `RoomLabelsOfTheShownFloor`). A floor step's "I'm on
+  floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) floats
+  over the map, bottom centre, in the lead's stead, on whichever floor step
+  is shown, so a visitor whose position is stale can still confirm it.
+- The seed's museum maps are multi-floor: the demo Pinacoteca and all six
+  catalog museums have builders in `scripts/museum-maps/`; their stairs must
+  cross no wall of either floor they join
+  (`tests/int/seed-map-stairs.int.spec.ts`).
+- Still to do: floor names on services and in Spotlight, the desktop place
+  of the floor confirm.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.

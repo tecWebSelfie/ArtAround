@@ -262,6 +262,7 @@ export const TourNavigationPage = ({
               }
               entrancePins={entrancePins}
               levelId={floorLevelId}
+              floors={shownFloor.floors}
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
               // computed on its meshes) but draws no frames, and is hidden

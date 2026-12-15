@@ -64,8 +64,20 @@ export function createTwoFloorMuseum(modelURL: string) {
     position: [1, 0, 7],
     placed: true,
   })
-  upper.children = [slab.id, ...([north.id] as unknown as typeof upper.children)]
-  for (const node of [upper, slab, north]) map.nodes[node.id] = node
+  // A named room upstairs: the map labels only the shown floor's rooms.
+  const gallery = ZoneNode.parse({
+    id: 'zone_route_upper_gallery',
+    name: 'Upper gallery',
+    parentId: upper.id,
+    polygon: [
+      [0, 0],
+      [12, 0],
+      [12, 8],
+      [0, 8],
+    ],
+  })
+  upper.children = [slab.id, ...([north.id, gallery.id] as unknown as typeof upper.children)]
+  for (const node of [upper, slab, north, gallery]) map.nodes[node.id] = node
   const building = map.nodes[ground.parentId!] as { children: string[] }
   building.children = [...building.children, upper.id]
   return { ...museum, map }

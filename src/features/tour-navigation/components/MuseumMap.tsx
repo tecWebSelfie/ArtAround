@@ -47,6 +47,8 @@ import { useViewer } from '@pascal-app/viewer'
 import { usePathname } from 'next/navigation'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
 import { EntrancePins } from './EntrancePins'
+import { floorAtHeight, type Floor } from '@/features/museums/lib/museum-rooms'
+import { pathOnFloor } from '../hooks/use-shown-floor'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -140,6 +142,7 @@ export function MuseumMap({
   entrancePins,
   renderPaused,
   levelId,
+  floors,
   ...props
 }: ComponentProps<typeof MapViewer> & {
   navMesh?: NavMesh | null
@@ -183,6 +186,8 @@ export function MuseumMap({
   entrancePins?: ComponentProps<typeof EntrancePins> | null
   /** The floor shown (`useShownFloor`): the floors above it are hidden. None on a one-floor map. */
   levelId?: string | null
+  /** The map's floors (`useShownFloor`), to tell which floor a point is on. */
+  floors?: readonly Floor[]
 }) {
   const [ready, setReady] = useState(false)
   const { t } = useTranslation('tour-navigation')
@@ -225,7 +230,16 @@ export function MuseumMap({
     onRouteUnavailable?.(Boolean(route?.start && route.end && !route.path))
   }, [route, onRouteUnavailable])
 
-  const shownPath = path ?? route?.path
+  // Only what stands on the floor shown is drawn, as on the 2D plan: the
+  // avatar, the destination and the route's stretch on another floor would
+  // float over this one (Pascal hides the levels above; our markers and DOM
+  // labels ignore that), e.g. a destination upstairs named over the hall.
+  const multiFloor = Boolean(levelId && floors && floors.length > 1)
+  const onShownFloor = (point: Vec3 | null | undefined) =>
+    !multiFloor || !point || floorAtHeight([...floors!], point[1])?.id === levelId
+  const shownPath = multiFloor
+    ? pathOnFloor(path ?? route?.path ?? null, floors!, levelId!)
+    : (path ?? route?.path)
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
   let avatarLabel: string | null = t('You')
@@ -246,7 +260,7 @@ export function MuseumMap({
           furniture at a glance. */}
       {ready && <WorkOutlines opened={openedObjectId} />}
       {levelId && <ShownLevel levelId={levelId} />}
-      {route?.start && (
+      {route?.start && onShownFloor(position ?? route.start) && (
         // The avatar stands at the live position: the pin (last explicitly
         // confirmed position) moved by the GPS. A start that is only a
         // guess (an entrance, to preview a route) is a ghost asking whether
@@ -262,11 +276,11 @@ export function MuseumMap({
       {route && <FrameJourney route={route} overlays={overlays} framing={framing} />}
       <ReportCameraAzimuth paused={Boolean(renderPaused)} />
       {/* Room names over the plan, once the scene (and its zones) is ready. */}
-      {ready && <RoomLabels />}
+      {ready && <RoomLabels levelId={levelId} />}
       {/* Zoomed out, room names that would pile onto other labels fade out. */}
       <MapLabelDeclutter />
       {ready && entrancePins && <EntrancePins {...entrancePins} />}
-      {route?.end && (
+      {route?.end && onShownFloor(route.end) && (
         // The flag marks the chosen destination (object, service, or exit).
         <group position={route.end}>
           <Suspense fallback={null}>

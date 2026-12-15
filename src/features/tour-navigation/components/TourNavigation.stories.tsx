@@ -8,7 +8,7 @@ import { AppShell } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import { Notifications } from '@mantine/notifications'
 import { TourNavigationPage } from './TourNavigation'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
@@ -102,6 +102,29 @@ export const EntranceOnAnotherFloor: Story = {
       expect.stringContaining('at=exitEntrance_route_north'),
       expect.anything(),
     )
+  },
+}
+
+/**
+ * The map labels only the rooms of the floor it shows: the upper gallery's
+ * name appears once the visitor switches to the first floor. Regression: the
+ * names of every floor's rooms (and the destination's, on another floor)
+ * floated over the floor shown.
+ */
+export const RoomLabelsOfTheShownFloor: Story = {
+  args: EntranceOnAnotherFloor.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const labels = () =>
+      [...canvasElement.querySelectorAll('[data-map-label="room"]')].map((el) => el.textContent)
+    // Room labels wait for the built scene, the floor switch only for levels.
+    const floors = await canvas.findByRole('button', { name: /^Floors:/ }, { timeout: 30_000 })
+    await waitFor(() => expect(labels()).toContain('West hall'), { timeout: 30_000 })
+    await expect(labels()).not.toContain('Upper gallery')
+    await userEvent.click(floors)
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: /Floor 1/ }))
+    await waitFor(() => expect(labels()).toContain('Upper gallery'))
+    await expect(labels()).not.toContain('West hall')
   },
 }
 
