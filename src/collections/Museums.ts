@@ -463,9 +463,9 @@ const MAX_NAV_GEOMETRY_CHARS = 12_000_000
  * The map editor sends the walkable triangles of the map it saves
  * (`navGeometry`, virtual: never stored on the museum). They are kept in
  * `museum-nav-geometries` and a `buildMuseumNavMeshes` job is queued, in the
- * same transaction as the map, unless nothing is to be built: the museum's
- * navmeshes already come from this build key (`navMeshSource`), or a build
- * of it is still waiting or running. A failed build is queued again by the
+ * same transaction as the map, unless nothing is to be built: the stored
+ * triangles are these and the museum's navmeshes already come from this build
+ * key (`navMeshSource`), or a build of it is still waiting or running. A failed build is queued again by the
  * next save. Runs after `guardCuratorMapEdits`: a curator may send them with
  * an object placement, as the editor always does.
  */
@@ -489,8 +489,8 @@ const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
   }
   // The stairs and lifts the build joins floors with: the map being saved.
   const hash = await navBuildKey(geometry, mapNodes(data.map ?? originalDoc.map) ?? {})
-  if (originalDoc.navMeshSource === hash) return data
   const museum = String(originalDoc.id)
+  const built = originalDoc.navMeshSource === hash
   const [{ docs: stored }, { totalDocs: waiting }] = await Promise.all([
     req.payload.find({
       collection: 'museum-nav-geometries',
@@ -501,21 +501,27 @@ const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
       overrideAccess: true,
       req,
     }),
-    req.payload.count({
-      collection: 'payload-jobs',
-      where: {
-        and: [
-          { taskSlug: { equals: 'buildMuseumNavMeshes' } },
-          { 'input.museumId': { equals: museum } },
-          { completedAt: { exists: false } },
-          { hasError: { not_equals: true } },
-        ],
-      },
-      overrideAccess: true,
-      req,
-    }),
+    // Not needed when the navmeshes already come from this key.
+    built
+      ? { totalDocs: 0 }
+      : req.payload.count({
+          collection: 'payload-jobs',
+          where: {
+            and: [
+              { taskSlug: { equals: 'buildMuseumNavMeshes' } },
+              { 'input.museumId': { equals: museum } },
+              { completedAt: { exists: false } },
+              { hasError: { not_equals: true } },
+            ],
+          },
+          overrideAccess: true,
+          req,
+        }),
   ])
-  if (stored[0]?.hash === hash && waiting > 0) return data
+  // Nothing to build only while the stored triangles are these too: a save
+  // that restores the built ones (an undo) before the newer build ran must
+  // still queue, so that build is superseded rather than run later.
+  if (stored[0]?.hash === hash && (built || waiting > 0)) return data
   const write = { data: { museum, ...encoded, hash }, depth: 0, overrideAccess: true, req }
   await (stored[0]
     ? req.payload.update({ collection: 'museum-nav-geometries', id: stored[0].id, ...write })

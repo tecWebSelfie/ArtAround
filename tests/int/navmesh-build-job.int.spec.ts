@@ -206,6 +206,18 @@ describe('saving a map with its walkable triangles', { timeout: 120_000 }, () =>
     }
   })
 
+  // Regression: undoing a walkable change before its build ran returned
+  // early (the museum's navmeshes already came from the restored triangles),
+  // so the waiting build of the undone triangles later replaced them.
+  it('supersedes the waiting build when a save restores the built triangles', async () => {
+    const built = prototypeGeometry(0.01)
+    await save(prototypeGeometry(0.015))
+    expect(await pendingBuilds()).toHaveLength(1)
+    await save(built)
+    expect((await storedGeometry())!.hash).toBe(await navBuildKey(built, map.nodes))
+    expect(await pendingBuilds()).toHaveLength(1)
+  })
+
   // Regression: the server skipped a save whose triangles matched the stored
   // ones, though the build for them had failed: nothing rebuilt the routes
   // until a walkable surface changed, and the editor waited forever.
