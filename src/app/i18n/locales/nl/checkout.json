@@ -3,10 +3,10 @@
   "Back to the content": "Terug naar de content",
   "Back to the navigator": "Terug naar de navigator",
   "Back to the tour": "Terug naar de tour",
-  "Check the status": "",
+  "Check the status": "Status controleren",
   "Checkout cancelled": "Afrekenen geannuleerd",
-  "Content": "",
-  "No payment was taken.": "",
+  "Content": "Inhoud",
+  "No payment was taken.": "Er is niets afgeschreven.",
   "Payment not confirmed yet": "Betaling nog niet bevestigd",
   "Payment received": "Betaling ontvangen",
   "Payment reference": "Betalingskenmerk",
@@ -16,7 +16,7 @@
   "Stripe has not confirmed this payment to us yet. It unlocks on your account as soon as it does; there is nothing else to do.": "Stripe heeft deze betaling nog niet aan ons bevestigd. Zodra dat gebeurt, wordt hij op je account ontgrendeld; je hoeft verder niets te doen.",
   "The paid contents of “{{title}}” are now unlocked on your account.": "De betaalde content van ‘{{title}}’ is nu ontgrendeld in je account.",
   "The paid contents of this tour are now unlocked on your account.": "De betaalde content van deze tour is nu ontgrendeld op je account.",
-  "Tour": "",
-  "You can unlock it whenever you like.": "",
+  "Tour": "Tour",
+  "You can unlock it whenever you like.": "Je kunt het ontgrendelen wanneer je wilt.",
   "Your purchase is now unlocked on your account.": "Je aankoop is nu ontgrendeld op je account."
 }
