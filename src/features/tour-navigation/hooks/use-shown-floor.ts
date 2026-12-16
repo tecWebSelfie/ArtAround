@@ -25,7 +25,11 @@ export function useShownFloor(floors: readonly Floor[], visitorAt: Vec3 | null) 
   const visitor = visitorAt ? (floorAtHeight(floors, visitorAt[1])?.id ?? null) : null
   const [chosen, setChosen] = useState<{ id: string; visitor: string | null } | null>(null)
   const chosenId = chosen && chosen.visitor === visitor ? chosen.id : null
-  const shownId = chosenId ?? visitor ?? floors[0]?.id ?? null
+  // Without a position yet (the route still loading), the ground floor: the
+  // lowest would be the basement in a museum that has one, hiding the floor
+  // most visits start on. A map without a ground floor shows its lowest.
+  const fallback = floors.find(({ ordinal }) => ordinal === 0) ?? floors[0]
+  const shownId = chosenId ?? visitor ?? fallback?.id ?? null
   return {
     /** The map's floors, lowest first; fewer than two: nothing to switch. */
     floors,
