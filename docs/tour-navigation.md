@@ -398,8 +398,10 @@ Other shared files:
   (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue. That queue
   runs one job at a time on the whole server, and a newer save of the same
   museum deletes its builds still waiting (`supersedes`). A save whose key
-  is already built queues nothing; one whose key is stored but whose build
-  failed queues it again. The job builds
+  is already built and stored queues nothing; one whose key is stored but whose build
+  failed queues it again, and one that restores the built key (an undo) while
+  a newer build waits queues it too, superseding that build. The editor
+  resends the triangles until the notifier reads their key back as built. The job builds
   both meshes and their floor connections (`visitorNavMeshes`) in a worker
   thread (`run-navmesh-worker.ts`, `src/scripts/navmesh-worker.ts`, bundled
   for the standalone as `scripts/standalone-navmesh-worker.mjs`; 4 GB heap),

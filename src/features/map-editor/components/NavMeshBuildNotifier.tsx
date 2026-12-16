@@ -19,11 +19,14 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const POLL_MS = 4000
-/** Polling once the build is slow: a failed build waits for the next save. */
+/** Polling once the build is slow: a failed build is queued again by the next save. */
 const SLOW_POLL_MS = 30_000
 /** A queued build plus a slow one: past this the wait is worth a word. */
 const SLOW_AFTER_MS = 3 * 60_000
 const NOTIFICATION_ID = 'navmesh-build'
+
+/** The polled `navMeshSource`; the editor reads it to know what is built. */
+export const navMeshSourceKey = (museumId: string) => ['museum-navmesh-source', museumId]
 
 export function NavMeshBuildNotifier({
   museumId,
@@ -41,7 +44,7 @@ export function NavMeshBuildNotifier({
   // Its own query, not the editor's `['museum', id]`: refreshing that one
   // would make Pascal reload the scene.
   const { data: source } = useQuery({
-    queryKey: ['museum-navmesh-source', museumId],
+    queryKey: navMeshSourceKey(museumId),
     queryFn: async () =>
       (
         await payloadSdk.findByID({

@@ -5,6 +5,7 @@ import { writeFile } from 'node:fs/promises'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import {
   decodeNavGeometry,
+  navBuildKey,
   type EncodedNavGeometry,
 } from '@/features/tour-navigation/lib/nav-geometry-codec'
 
@@ -57,6 +58,13 @@ test('map editor sends the walkable triangles and recovers from a rejected save'
     // Keep every test save in memory; never write to the actual museum.
     await route.fulfill({ json: { doc: { ...saves.at(-1), id: 'e2e-museum' } } })
   })
+  // The build key the notifier reads back: none of these saves is built
+  // until the spec says so (`builtKey`), as when the server's build failed.
+  let builtKey: string | null = 'e2e-not-built'
+  await page.route(/\/api\/museums\/[^/?]+\?.*navMeshSource/, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    await route.fulfill({ json: { id: 'e2e-museum', navMeshSource: builtKey } })
+  })
 
   try {
     await page.goto(editorURL, { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -100,13 +108,23 @@ test('map editor sends the walkable triangles and recovers from a rejected save'
     // Pascal queues the next save, even when the pending request fails.
     releaseSave()
     await expect.poll(() => saves.length, { timeout: 15_000 }).toBe(2)
-    // The rejected save stored nothing, so the retry sends the triangles again;
-    // once one went through, an unchanged map sends only itself.
+    // The rejected save stored nothing, so the retry sends the triangles again.
     expect(saves[1]?.navGeometry).toEqual(saved.navGeometry)
+    // Regression: once a save went through, the editor stopped sending these
+    // triangles though their build had failed, so no save queued it again.
+    // Until the server's navmeshes come from them, every save resends them.
     await page.waitForTimeout(500)
     await page.keyboard.press('Control+s')
     await expect.poll(() => saves.length, { timeout: 15_000 }).toBe(3)
-    expect(saves[2]).not.toHaveProperty('navGeometry')
+    expect(saves[2]?.navGeometry).toEqual(saved.navGeometry)
+    // Built: an unchanged map then sends only itself.
+    builtKey = await navBuildKey(must(triangles), saved.map.nodes as Record<string, unknown>)
+    await expect(page.getByText('Percorsi dei visitatori aggiornati')).toBeVisible({
+      timeout: 15_000,
+    })
+    await page.keyboard.press('Control+s')
+    await expect.poll(() => saves.length, { timeout: 15_000 }).toBe(4)
+    expect(saves[3]).not.toHaveProperty('navGeometry')
     expect(runtimeErrors).toEqual([])
   } finally {
     releaseSave()

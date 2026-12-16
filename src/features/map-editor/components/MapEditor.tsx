@@ -32,14 +32,17 @@ import {
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry, sceneMounted } from '@/features/map/lib/utils'
-import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
+import {
+  NavMeshBuildNotifier,
+  navMeshSourceKey,
+} from '@/features/map-editor/components/NavMeshBuildNotifier'
 import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
 import { Box, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
@@ -110,9 +113,13 @@ export function MapEditor({
   })
 
   // The build key (`navBuildKey`) last sent to the server, starting from the
-  // one the stored navmeshes come from: a save that matches it (no walkable
-  // surface, stair or lift changed) sends only the map.
+  // one the stored navmeshes come from. A save sends only the map when its
+  // key is both the last sent and the built one (`navMeshSource`, as the
+  // notifier last read it): until then each save resends the triangles, so
+  // a failed build is queued again and an undo supersedes the newer build
+  // (the server skips what is already waiting).
   const sentGeometry = useRef<string | null | undefined>(undefined)
+  const queryClient = useQueryClient()
   // The geometry whose navmeshes visitors are waiting for (the notifier).
   const [awaitedGeometry, setAwaitedGeometry] = useState<string | null>(null)
   const { mutateAsync } = useMutation({
@@ -124,9 +131,14 @@ export function MapEditor({
       await sceneMounted()
       const geometry = buildingNavGeometry()
       sentGeometry.current ??= museum?.navMeshSource ?? null
-      // Encoded only when the build key changed: most autosaves send the map alone.
+      // Encoded only while the build key is unsent or unbuilt: most autosaves
+      // send the map alone.
       const hash = await navBuildKey(geometry, scene.nodes as Record<string, unknown>)
-      const changed = hash !== sentGeometry.current
+      const built =
+        queryClient.getQueryData<string | null>(navMeshSourceKey(museumId)) ??
+        museum?.navMeshSource ??
+        null
+      const changed = hash !== sentGeometry.current || hash !== built
       await payloadSdk.update({
         collection: 'museums',
         id: museumId,
