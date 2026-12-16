@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn } from 'storybook/test'
+import { expect, fn, userEvent } from 'storybook/test'
 import { DockFloorConfirm } from './NavigationDock'
 
 // The floor step's "I'm on floor N": the floor switch's stack with a badge
@@ -25,7 +25,7 @@ export const Up: Story = {
   play: async ({ canvas, args }) => {
     const button = canvas.getByRole('button', { name: "I'm on Livello C" })
     await expect(button.querySelector('.lucide-arrow-up')).not.toBeNull()
-    await button.click()
+    await userEvent.click(button)
     await expect(args.onConfirm).toHaveBeenCalledOnce()
   },
 }
