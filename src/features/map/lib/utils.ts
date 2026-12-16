@@ -48,10 +48,19 @@ function fromNavScene<T>(
  * unmounted, and a save then would replace the museum's paths with an empty
  * navmesh. Polled on a timer, not on animation frames, which starve exactly
  * when mounting is slow.
+ *
+ * Mounted is not built: a wall's mesh is mounted first and its geometry is
+ * made later by Pascal's per-frame systems, which take the node off
+ * `dirtyNodes` once done. On a slow machine (CI) the walls were still queued
+ * when every node was mounted, and the save sent the floor without most walls.
+ * So it also waits for that queue to drain; kinds nothing rebuilds opt out
+ * with `dirtyTracking: false` (the museum markers), or it never would.
  */
 export function sceneMounted(timeoutMs = 60_000) {
-  const mounted = () =>
-    Object.keys(useScene.getState().nodes).every((id) => sceneRegistry.nodes.has(id))
+  const mounted = () => {
+    const { nodes, dirtyNodes } = useScene.getState()
+    return dirtyNodes.size === 0 && Object.keys(nodes).every((id) => sceneRegistry.nodes.has(id))
+  }
   const deadline = Date.now() + timeoutMs
   return new Promise<void>((resolve) => {
     const check = () =>

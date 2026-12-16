@@ -380,7 +380,11 @@ Other shared files:
   building both navmeshes of a multi-floor map takes 10-19 s and over 1.5 GB,
   so the browser no longer builds them. Each save collects the walkable
   triangles of the mounted scene (`museumNavGeometry` in
-  `src/features/map/lib/utils.ts`, levels snapped to their true heights) and
+  `src/features/map/lib/utils.ts`, levels snapped to their true heights)
+  once every node is mounted and Pascal's rebuild queue (`dirtyNodes`) is
+  empty (`sceneMounted`: a mounted wall gets its geometry a few frames later,
+  and on slow machines the first save sent the floor without its walls; the
+  museum markers set `dirtyTracking: false`, as nothing ever clears them) and
   sends them with the map as `navGeometry`, compact float32/uint32 base64
   (`nav-geometry-codec.ts`), only when their build key differs from the last
   one sent: a label or a service moved sends the map alone. The build key
