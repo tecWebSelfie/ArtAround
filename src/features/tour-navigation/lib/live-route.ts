@@ -14,6 +14,7 @@ import {
 } from 'navcat'
 import { pathCorridor } from 'navcat/blocks'
 import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { floorAtHeight, type Floor } from '@/features/museums/lib/museum-rooms'
 import { museumNavigationRoute } from './navigation'
 
 /**
@@ -178,6 +179,15 @@ function routeRides(points: Vec3[]): Ride[] {
     const next = points[index + 1]
     return next && Math.abs(next[1] - point[1]) > RIDE_CLIMB ? [{ start: point, end: next }] : []
   })
+}
+
+/**
+ * The ride that arrives on floor `floorId`: the one a floor step's "I'm on
+ * <floor>" takes, which need not be the next ride (the visitor may have
+ * arrowed ahead to a later floor step). Null when the route never gets there.
+ */
+export function rideTo(points: Vec3[], floors: readonly Floor[], floorId: string): Ride | null {
+  return routeRides(points).find(({ end }) => floorAtHeight(floors, end[1])?.id === floorId) ?? null
 }
 
 /**

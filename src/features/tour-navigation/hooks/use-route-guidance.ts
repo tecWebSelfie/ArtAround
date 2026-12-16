@@ -16,6 +16,7 @@ import {
 import {
   followRoute,
   nextRide,
+  rideTo,
   snapToNavMesh,
   startRoute,
   walkOnNavMesh,
@@ -133,11 +134,13 @@ export function useRouteGuidance({
     /** The stair or lift ride ahead on the visitor's floor (its floor step's button). */
     ride,
     /**
-     * The visitor took `ride` (the floor step's "I'm on floor N", or the
-     * simulator arriving at its start): they now stand where it arrives.
+     * The visitor says they are on floor `floorId` (the shown floor step's
+     * "I'm on <floor>"): they now stand where the route's ride onto that
+     * floor arrives, the step's own ride even when it is not the next one.
      */
-    confirmFloor: () => {
-      if (ride) setRelay({ route, at: ride.end })
+    confirmFloor: (floorId: string) => {
+      const taken = path.full ? rideTo(path.full, rooms.floors ?? [], floorId) : null
+      if (taken) setRelay({ route, at: taken.end })
     },
     /** The route still ahead of the live position (what the map draws). */
     path: path.ahead,

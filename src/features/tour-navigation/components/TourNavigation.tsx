@@ -542,7 +542,7 @@ function NavigationFooter({
                   <DockFloorConfirm
                     floor={floorLabel(floorStep.to)}
                     direction={floorStep.direction}
-                    onConfirm={guidance.confirmFloor}
+                    onConfirm={() => guidance.confirmFloor(floorStep.to.id)}
                   />
                 </div>
               ) : (

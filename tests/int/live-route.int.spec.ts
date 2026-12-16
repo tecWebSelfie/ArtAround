@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { followRoute, startRoute, walkOnNavMesh } from '@/features/tour-navigation/lib/live-route'
+import {
+  followRoute,
+  rideTo,
+  startRoute,
+  walkOnNavMesh,
+} from '@/features/tour-navigation/lib/live-route'
 import { createRouteMuseum } from '@/mocks/tour-navigation.mock'
 import type { Vec3 } from 'navcat'
 
@@ -35,5 +40,34 @@ describe('following the route from the live position', () => {
   it('stops the simulated walk at the wall instead of passing through it', () => {
     const walked = walkOnNavMesh(navMesh, [5, route.from[1], 2], 3, 0)
     expect(walked.east).toBeLessThan(1.5)
+  })
+})
+
+// The floor step's "I'm on <floor>" button: the visitor may have arrowed
+// ahead to a later floor step, whose floor is the one the button names.
+// Regression: it always relayed to the first ride on the visitor's floor,
+// so "I'm on Floor 2" put the avatar on floor 1's landing.
+describe('the ride a floor confirmation takes', () => {
+  const floors = [
+    { id: 'ground', name: null, ordinal: 0, baseY: 0 },
+    { id: 'one', name: null, ordinal: 1, baseY: 4 },
+    { id: 'two', name: null, ordinal: 2, baseY: 8 },
+  ]
+  const points: [number, number, number][] = [
+    [0, 0, 0],
+    [2, 0, 0],
+    [4, 4, 0], // floor 1's landing
+    [4, 4, 4],
+    [6, 8, 4], // floor 2's landing
+    [6, 8, 8],
+  ]
+
+  it('is the one arriving on the floor the button names', () => {
+    expect(rideTo(points, floors, 'two')?.end).toEqual([6, 8, 4])
+    expect(rideTo(points, floors, 'one')?.end).toEqual([4, 4, 0])
+  })
+
+  it('is none when the route never reaches that floor', () => {
+    expect(rideTo(points, floors, 'basement')).toBeNull()
   })
 })
