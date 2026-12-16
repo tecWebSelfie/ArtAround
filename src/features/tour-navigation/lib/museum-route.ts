@@ -11,7 +11,7 @@ import {
 } from '@/features/map-editor/museum-plugin/markers-in-map'
 import { museumNavigationPath, museumRouteLength, objectNavigationPoint } from './navigation'
 import { museumObjectId, type NavigationDestination } from './tour-navigation'
-import { routeStart } from './route-start'
+import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
 import { Box3, Vector3, type Object3D } from 'three'
@@ -21,24 +21,6 @@ import type { MuseumRoute } from '../components/MuseumMap'
 function planCentre(object: Object3D): [number, number] {
   const centre = new Box3().setFromObject(object).getCenter(new Vector3())
   return [centre.x, centre.z]
-}
-
-/**
- * The candidate `distance` says is closest, or null when there is none. When
- * no route reaches any of them (every distance Infinity), the first: the
- * button still leads somewhere and the route shows as unavailable.
- */
-export function nearestPoint(candidates: Vec3[], distance: (candidate: Vec3) => number) {
-  let best: Vec3 | null = candidates[0] ?? null
-  let bestDistance = Number.POSITIVE_INFINITY
-  for (const candidate of candidates) {
-    const current = distance(candidate)
-    if (current < bestDistance) {
-      best = candidate
-      bestDistance = current
-    }
-  }
-  return best
 }
 
 /** The live scene object of the work with this Payload object ID, if mounted. */
@@ -85,7 +67,7 @@ export function resolveMuseumRoute(
   }
   /** Closest of the given markers, measured from the visitor's position. */
   const nearest = (ids: readonly string[], from: Vec3 | null) =>
-    nearestPoint(
+    nearestBy(
       ids.flatMap((id): Vec3[] => {
         const candidate = markerPoint(id)
         return candidate ? [candidate] : []

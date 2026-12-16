@@ -305,10 +305,11 @@ export function DirectionsBar({
                 </UnstyledButton>
               }
             >
-              {item.kind !== 'arrive' && (
+              {/* Walks say how far; floor steps and the arrival have no length. */}
+              {'metres' in item && (
                 <Box>
                   <Text size="xs" c="dimmed">
-                    {'metres' in item ? t('about {{metres}} m', { metres: item.metres }) : null}
+                    {t('about {{metres}} m', { metres: item.metres })}
                   </Text>
                 </Box>
               )}

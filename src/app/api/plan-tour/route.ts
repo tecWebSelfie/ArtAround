@@ -142,7 +142,8 @@ export async function POST(request: Request) {
       const objectIds = (museum.objects ?? []).map((entry) =>
         typeof entry === 'string' ? entry : entry.id,
       )
-      const { docs: objects } = await payload.find({
+      // Started before the labels load (AGENTS.md: getT after starting the reads).
+      const objectsRead = payload.find({
         collection: 'objects',
         where: { id: { in: objectIds } },
         locale,
@@ -163,6 +164,7 @@ export async function POST(request: Request) {
         ...viewer,
       })
       const { t } = await getT('tour-navigation', { lng: locale })
+      const { docs: objects } = await objectsRead
       // A stop's room, with its floor only when another floor has a room of
       // the same name ("Room 1 · First floor"): the preview, the voice
       // assistant and the model then tell the two apart.

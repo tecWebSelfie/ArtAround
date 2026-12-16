@@ -67,6 +67,26 @@ export function routeStart<P>({
 }
 
 /**
+ * The item `distance` says is closest, or null when there is none. When none
+ * is reachable (every distance Infinity), the first: a route from a real
+ * entrance, or a service button, still leads somewhere and the route then
+ * shows as unavailable. The one "nearest" rule of routes (entrances,
+ * services, exits).
+ */
+export function nearestBy<T>(items: readonly T[], distance: (item: T) => number): T | null {
+  let nearest: T | null = items[0] ?? null
+  let best = Number.POSITIVE_INFINITY
+  for (const item of items) {
+    const current = distance(item)
+    if (current < best) {
+      best = current
+      nearest = item
+    }
+  }
+  return nearest
+}
+
+/**
  * The resolvable entrance nearest `end`, the guess when nothing else says
  * where a route starts; also the tour's default start entrance
  * (`tourStartEntrance`), so both pick by the same rule.
@@ -76,17 +96,6 @@ export function nearestEntrance<P>(
   end: P,
   distance: (from: P, to: P) => number,
 ): { id: string; point: P } | null {
-  let nearest: { id: string; point: P } | null = null
-  let best = Number.POSITIVE_INFINITY
-  for (const { id, point } of entrances) {
-    if (!point) continue
-    const current = distance(point, end)
-    // The first resolvable one when none reaches `end` (every distance
-    // Infinity): the route then says there is none, from a real entrance.
-    if (current < best || !nearest) {
-      best = current
-      nearest = { id, point }
-    }
-  }
-  return nearest
+  const resolvable = entrances.flatMap(({ id, point }) => (point ? [{ id, point }] : []))
+  return nearestBy(resolvable, ({ point }) => distance(point, end))
 }

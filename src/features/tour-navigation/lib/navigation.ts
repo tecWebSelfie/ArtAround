@@ -4,6 +4,7 @@
  * Used by `live-route.ts` and `museum-route.ts`, on the navmesh stored on the museum.
  */
 
+import { RIDE_CLIMB } from '@/features/map/lib/levels'
 import {
   createFindNearestPolyResult,
   DEFAULT_QUERY_FILTER,
@@ -70,7 +71,7 @@ export function museumRouteLength(mesh: NavMesh, start: Vec3, end: Vec3): number
     const climb = Math.abs(b[1] - a[1])
     length += Math.hypot(run, climb)
     // A lift ride goes straight up: a climb of a storey with no run.
-    if (climb > 1 && run < 0.5) length += LIFT_WAIT_METRES
+    if (climb > RIDE_CLIMB && run < 0.5) length += LIFT_WAIT_METRES
   }
   return length
 }

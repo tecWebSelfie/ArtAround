@@ -16,16 +16,14 @@ import {
   Box,
   Button,
   Center,
-  Group,
   Text,
 } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
-import { Suspense, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
+import { Suspense, useMemo, useState, type ComponentProps, type ReactNode, type Ref } from 'react'
 import { useNavigationPage } from '../hooks/use-navigation-page'
 import { useMapOverlays } from '../hooks/use-map-overlays'
 import { MuseumMap } from './MuseumMap'
 import { mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { floorAtHeight } from '@/features/museums/lib/museum-rooms'
 import { entranceFloors } from './EntrancePins'
 import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/features/map/components/MapLoading'
@@ -77,13 +75,6 @@ const dockedPanel = () =>
   window.matchMedia(`(min-width: ${DOCKED_PANEL_FROM})`).matches
     ? document.querySelector(`.${classes.panelInner} > *`)
     : null
-
-/** Of two elements, the one whose bottom edge is lower on screen (an empty one counts as absent). */
-function lowest(a: HTMLElement | null, b: HTMLElement | null) {
-  const bottom = (element: HTMLElement | null) =>
-    element?.offsetHeight ? element.getBoundingClientRect().bottom : -Infinity
-  return bottom(a) >= bottom(b) ? a : b
-}
 
 /** The tour (with its cursor) the map follows, or free navigation of the museum. */
 export type NavigationPageScope =
@@ -176,8 +167,10 @@ export const TourNavigationPage = ({
   }
   // The floor the map shows (3D and plan alike): the visitor's, or another
   // they chose to look at, until they re-centre or change floor.
-  const shownFloor = useShownFloor(rooms.floors ?? [], guidance.position ?? route?.start ?? null)
-  const floorLevelId = shownFloor.floors.length > 1 ? shownFloor.shownId : null
+  // (`guidance.position` already falls back to the route's start.)
+  const floors = rooms.floors ?? []
+  const shownFloor = useShownFloor(floors, guidance.position)
+  const floorLevelId = shownFloor.shownId
   const onVisitorFloor = !floorLevelId || floorLevelId === shownFloor.visitorId
   // Where the assistant shows what it hears and answers: above the controls.
   const [voiceSlot, setVoiceSlot] = useState<HTMLDivElement | null>(null)
@@ -189,12 +182,15 @@ export const TourNavigationPage = ({
   const landing = status === 'no-position' && !guest && !planView && entrances.length > 0
   const pickEntrance = (id: string) => setNavigation('at', id)
   // Entrances on other floors than the pinned one: chips at the map's edge,
-  // read from the stored map, so they don't wait for the 3D viewer.
-  const otherFloors = entranceFloors(
-    mapNodes(museum.map) ?? {},
-    entrances,
-    guessedEntranceId,
-  ).others
+  // read from the stored map, so they don't wait for the 3D viewer. Only
+  // during the landing, and not again on every GPS fix or compass reading.
+  const otherFloors = useMemo(
+    () =>
+      landing
+        ? entranceFloors(mapNodes(museum.map) ?? {}, entrances, guessedEntranceId).others
+        : [],
+    [landing, museum.map, entrances, guessedEntranceId],
+  )
   const entrancePins = landing
     ? { entrances, guessedId: guessedEntranceId, onPick: pickEntrance }
     : null
@@ -205,9 +201,7 @@ export const TourNavigationPage = ({
   const proximity = !guest && positioned && currentObjectId && settings.gpsMode !== 'off' && (
     <NavigationProximity
       point={guidance.estimate}
-      levelId={
-        guidance.position ? floorAtHeight(rooms.floors ?? [], guidance.position[1])?.id : null
-      }
+      levelId={shownFloor.visitorId}
       heading={sensors.compass.heading}
       rooms={rooms}
       catalog={catalog}
@@ -262,7 +256,7 @@ export const TourNavigationPage = ({
               }
               entrancePins={entrancePins}
               levelId={floorLevelId}
-              floors={shownFloor.floors}
+              floors={floors}
               rooms={rooms.rooms}
               onObjectClick={(id) => runId(`object:${id}`)}
               // Under the floor plan the 3D map stays mounted (routes are
@@ -280,12 +274,8 @@ export const TourNavigationPage = ({
               // As on the 3D map: the avatar waits at the route's start. The
               // plan draws one floor: the visitor only on theirs, the route's
               // stretch on the floor shown.
-              position={onVisitorFloor ? (guidance.position ?? route?.start ?? null) : null}
-              path={pathOnFloor(
-                guidance.path ?? route?.path ?? null,
-                shownFloor.floors,
-                floorLevelId,
-              )}
+              position={onVisitorFloor ? guidance.position : null}
+              path={pathOnFloor(guidance.path ?? route?.path ?? null, floors, floorLevelId)}
               levelId={floorLevelId}
               // A guessed start (no start at all draws no visitor disc).
               estimated={route?.confirmed === false}
@@ -314,7 +304,7 @@ export const TourNavigationPage = ({
             }}
             floorSwitch={
               <FloorSwitch
-                floors={shownFloor.floors}
+                floors={floors}
                 shownId={shownFloor.shownId}
                 visitorId={shownFloor.visitorId}
                 onChange={shownFloor.choose}

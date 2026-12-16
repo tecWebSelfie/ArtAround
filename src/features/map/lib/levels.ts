@@ -50,3 +50,11 @@ export const SLAB_TOP = 0.05
  * it reaches the next.
  */
 export const FLOOR_TOLERANCE = 0.3
+
+/**
+ * The height (metres) two consecutive route points must differ by to lie on
+ * different floors: the segment between them is a stair or lift ride (an
+ * off-mesh connection), not a walk. One threshold for progress, directions,
+ * ride detection and route ranking, so they always agree.
+ */
+export const RIDE_CLIMB = 1

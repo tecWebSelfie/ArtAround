@@ -238,12 +238,10 @@ export function MuseumMap({
   // avatar, the destination and the route's stretch on another floor would
   // float over this one (Pascal hides the levels above; our markers and DOM
   // labels ignore that), e.g. a destination upstairs named over the hall.
-  const multiFloor = Boolean(levelId && floors && floors.length > 1)
+  // `levelId` is null on a one-floor map (`useShownFloor`): everything shows.
   const shownAt = onLevelAt(floors, levelId)
   const onShownFloor = (point: Vec3 | null | undefined) => !point || shownAt(point)
-  const shownPath = multiFloor
-    ? pathOnFloor(path ?? route?.path ?? null, floors!, levelId!)
-    : (path ?? route?.path)
+  const shownPath = pathOnFloor(path ?? route?.path ?? null, floors ?? [], levelId ?? null)
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
   let avatarLabel: string | null = t('You')
@@ -262,7 +260,7 @@ export function MuseumMap({
     >
       {/* Every work outlined, so artworks stand apart from walls and
           furniture at a glance. */}
-      {ready && <WorkOutlines opened={openedObjectId} levelId={multiFloor ? levelId : null} />}
+      {ready && <WorkOutlines opened={openedObjectId} levelId={levelId} />}
       {levelId && <ShownLevel levelId={levelId} />}
       {route?.start && onShownFloor(position ?? route.start) && (
         // The avatar stands at the live position: the pin (last explicitly
@@ -283,7 +281,7 @@ export function MuseumMap({
           overlays={overlays}
           framing={framing}
           floors={floors}
-          levelId={multiFloor ? levelId : null}
+          levelId={levelId}
           rooms={rooms}
         />
       )}

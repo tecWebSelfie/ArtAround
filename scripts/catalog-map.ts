@@ -11,7 +11,7 @@ import {
 } from '@pascal-app/core'
 import { collectMuseumMarkers } from '../src/features/map-editor/museum-plugin/markers-in-map'
 import { museumRooms } from '../src/features/museums/lib/museum-rooms'
-import { levelOf } from '../src/features/map/lib/levels'
+import { onLevel } from '../src/features/map/lib/levels'
 import {
   placeableObjectAsset,
   withoutObjectNodes,
@@ -36,7 +36,7 @@ export function exhibitionRooms(nodes: Record<string, unknown>) {
       ? [
           {
             point: [marker.position[0], marker.position[2]] as PolygonPoint2D,
-            levelId: levelOf(nodes, marker.id),
+            levelId: marker.levelId,
           },
         ]
       : [],
@@ -47,15 +47,11 @@ export function exhibitionRooms(nodes: Record<string, unknown>) {
     (room) =>
       !services.some(
         ({ point, levelId }) =>
-          sameFloor(levelId, room.levelId) && pointInPolygon2D(point, room.polygon),
+          onLevel(levelId)(room.levelId) && pointInPolygon2D(point, room.polygon),
       ),
   )
   return exhibition.length ? exhibition : rooms
 }
-
-/** Same floor, or no floor known on one side (a single-floor or older map). */
-const sameFloor = (a: string | null | undefined, b: string | null | undefined) =>
-  !a || !b || a === b
 
 const centroid = (polygon: PolygonPoint2D[]): PolygonPoint2D => [
   polygon.reduce((sum, [x]) => sum + x, 0) / polygon.length,
@@ -83,7 +79,7 @@ export function placeObjects(map: ParsedBuildJson, objects: Work[]) {
     (room) =>
       placed.filter(
         ({ point, levelId }) =>
-          sameFloor(levelId, room.levelId) && pointInPolygon2D(point, room.polygon),
+          onLevel(levelId)(room.levelId) && pointInPolygon2D(point, room.polygon),
       ).length,
   )
   for (const object of objects) {
@@ -132,7 +128,7 @@ export function worksSeededInServiceRooms(map: ParsedBuildJson, workIds: Set<str
     .objects.filter(({ objectId, point, levelId }) => {
       if (!workIds.has(objectId)) return false
       return service.some((room) => {
-        if (!sameFloor(levelId, room.levelId)) return false
+        if (!onLevel(levelId)(room.levelId)) return false
         const [cx, cz] = centroid(room.polygon)
         return Math.abs(point[0] - cx) < 0.01 && Math.abs(point[1] - cz) < 0.01
       })

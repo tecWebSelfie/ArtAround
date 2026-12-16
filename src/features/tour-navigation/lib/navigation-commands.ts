@@ -32,7 +32,7 @@ import type { Route } from 'next'
 import { extractID } from 'payload/shared'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useMemo } from 'react'
-import type { MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { floorOf, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { useFloorLabel } from '../hooks/use-floor-label'
 import { useTranslation } from 'react-i18next'
 
@@ -133,9 +133,8 @@ export function useNavigationCommands({
     // On a map with floors a result names its floor ("Service · Floor 1"):
     // plan positions overlap between floors, so the name alone can't say
     // whether the toilets are downstairs. A one-floor map names none.
-    const floors = rooms?.floors ?? []
     const floorName = (levelId: string | null | undefined) => {
-      const floor = floors.length > 1 ? floors.find(({ id }) => id === levelId) : undefined
+      const floor = floorOf(rooms?.floors, levelId)
       return floor ? floorLabel(floor) : null
     }
     const objectFloor = new Map(

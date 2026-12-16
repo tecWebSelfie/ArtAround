@@ -4,6 +4,7 @@
  * guidance and GPS progress (`use-route-guidance.ts`, `use-tour-navigation.ts`) read it.
  */
 
+import { RIDE_CLIMB } from '@/features/map/lib/levels'
 import type { PolygonPoint2D } from '@pascal-app/core'
 import {
   floorAtHeight,
@@ -74,7 +75,7 @@ export function sampleRoute(path: Vec3[]) {
       const t = step / count
       plan.push([ax + (bx - ax) * t, az + (bz - az) * t])
       // A ride stays on its starting floor until it arrives.
-      heights.push(t === 0 ? ay : Math.abs(by - ay) > 1 ? ay : ay + (by - ay) * t)
+      heights.push(t === 0 ? ay : Math.abs(by - ay) > RIDE_CLIMB ? ay : ay + (by - ay) * t)
     }
   }
   const last = path.at(-1)
@@ -133,22 +134,16 @@ export function buildDirections(
     floor: Floor | null
     samples: PolygonPoint2D[]
     from: number
-    /** Arrived from another floor: entered straight on, after a floor step. */
-    arrived?: Floor | null
   }
   const legs: Leg[] = []
   samples.forEach((sample, index) => {
     const floor = floorOf(index)
     const room = roomAt(map.rooms, sample, floor?.id)?.name ?? null
     const current = legs.at(-1)
+    // A new floor always starts a leg: it is entered straight on, after a
+    // floor step (step 2 tells it by its floor differing from the previous).
     if (current && floor && current.floor && floor.id !== current.floor.id) {
-      legs.push({
-        room,
-        floor,
-        samples: [sample],
-        from: index * SAMPLE_METRES,
-        arrived: current.floor,
-      })
+      legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
     } else if (!current || (room && room !== current.room && current.room !== null)) {
       legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
     } else {
@@ -164,15 +159,16 @@ export function buildDirections(
     const metres = Math.max(1, Math.round(leg.samples.length * SAMPLE_METRES))
     if (index === 0) return [{ kind: 'start', room: leg.room, metres, from: leg.from }]
     const previous = legs[index - 1]
-    if (leg.arrived && leg.floor && previous) {
+    const left = previous?.floor
+    if (previous && left && leg.floor && left.id !== leg.floor.id) {
       // The ride began where the previous leg ended, on its floor.
       const boarded = previous.samples.at(-1)!
       return [
         {
           kind: 'floor',
-          via: connectorAt(map, leg.arrived.id, boarded),
+          via: connectorAt(map, left.id, boarded),
           to: leg.floor,
-          direction: leg.floor.baseY > leg.arrived.baseY ? 'up' : 'down',
+          direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
           from: Math.max(0, leg.from - SAMPLE_METRES),
         },
         {

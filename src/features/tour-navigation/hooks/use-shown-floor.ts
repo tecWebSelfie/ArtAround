@@ -29,11 +29,11 @@ export function useShownFloor(floors: readonly Floor[], visitorAt: Vec3 | null) 
   // lowest would be the basement in a museum that has one, hiding the floor
   // most visits start on. A map without a ground floor shows its lowest.
   const fallback = floors.find(({ ordinal }) => ordinal === 0) ?? floors[0]
-  const shownId = chosenId ?? visitor ?? fallback?.id ?? null
+  // One floor (or none) is no choice: null, so every consumer (map, plan,
+  // switch) treats it as "the whole map" without its own floor-count guard.
+  const shownId = floors.length > 1 ? (chosenId ?? visitor ?? fallback?.id ?? null) : null
   return {
-    /** The map's floors, lowest first; fewer than two: nothing to switch. */
-    floors,
-    /** The floor shown, null on a map without levels. */
+    /** The floor shown, null on a map with fewer than two floors. */
     shownId,
     /** The visitor's own floor, when there is a position or a start. */
     visitorId: visitor,

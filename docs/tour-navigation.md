@@ -502,8 +502,9 @@ maintainer, 2026-12-11:
   `use-route-guidance.ts`, which relays the GPS anchor to where the ride
   arrives); the walk simulator rides by itself when it reaches the ride's
   start, and a QR scan on another floor is a new pin. Snapping
-  (`SNAP_EXTENTS`, half-height 1.2 m) and the corridor (`FLOOR_SLACK`) never
-  cross floors; navcat's corridor stops at an off-mesh connection, so the line
+  (`SNAP_EXTENTS`, half-height 1.2 m) and the corridor (`RIDE_CLIMB` in
+  `features/map/lib/levels.ts`, the one floor-change height) never cross
+  floors; navcat's corridor stops at an off-mesh connection, so the line
   ahead goes on from the route's own points (`continuePastRide`), and a live
   position on the next floor re-plans from there.
 - **Directions** (`tour-directions.ts`): rooms, doors and objects carry their

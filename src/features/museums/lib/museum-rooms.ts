@@ -111,6 +111,18 @@ export function floorAtHeight(floors: readonly Floor[], y: number): Floor | null
 }
 
 /**
+ * The floor `levelId` names, to show beside a place ("Toilets · Floor 1"):
+ * only on a map with two floors or more; on one floor a place names none.
+ */
+export function floorOf(
+  floors: readonly Floor[] | null | undefined,
+  levelId: string | null | undefined,
+): Floor | null {
+  if (!floors || floors.length < 2) return null
+  return floors.find(({ id }) => id === levelId) ?? null
+}
+
+/**
  * `onLevel` for world positions ([x, y, z]: the avatar, a route point, a
  * destination): whether a point's height is on the floor `levelId`. True
  * for every point with no floor chosen or on a map with fewer than two
@@ -212,5 +224,5 @@ export function roomAt(rooms: Room[], point: PolygonPoint2D, levelId?: string | 
  */
 export function ambiguousRoomFloor(map: MuseumRooms, room: Room): Floor | null {
   const twin = map.rooms.some((other) => other.name === room.name && other.levelId !== room.levelId)
-  return twin ? (map.floors?.find(({ id }) => id === room.levelId) ?? null) : null
+  return twin ? floorOf(map.floors, room.levelId) : null
 }

@@ -13,6 +13,7 @@ import {
   type Vec3,
 } from 'navcat'
 import { pathCorridor } from 'navcat/blocks'
+import { RIDE_CLIMB } from '@/features/map/lib/levels'
 import { museumNavigationRoute } from './navigation'
 
 /**
@@ -51,12 +52,6 @@ import { museumNavigationRoute } from './navigation'
  * 2.5 m), so an estimate never snaps onto the floor above or below.
  */
 const SNAP_EXTENTS: Vec3 = [4, 1.2, 4]
-
-/**
- * A corridor walk that ends more than this far (metres, height) from the live
- * position ended on another floor: the visitor rode a stair or lift.
- */
-const FLOOR_SLACK = 1
 
 /**
  * How far (metres, in plan) the corridor's walk may end from the live
@@ -143,7 +138,8 @@ export function followRoute(navMesh: NavMesh, route: FollowedRoute, end: Vec3, l
   const moved =
     pathCorridor.movePosition(corridor, live, navMesh, DEFAULT_QUERY_FILTER) &&
     Math.hypot(corridor.position[0] - live[0], corridor.position[2] - live[2]) <= CORRIDOR_SLACK &&
-    Math.abs(corridor.position[1] - live[1]) <= FLOOR_SLACK
+    // Ending a floor away from the live position: the visitor rode a stair or lift.
+    Math.abs(corridor.position[1] - live[1]) <= RIDE_CLIMB
   const followed = moved
     ? { points: route.points, nodes: corridor.path, from: corridor.position }
     : startRoute(navMesh, live, end)
@@ -167,23 +163,20 @@ export function followRoute(navMesh: NavMesh, route: FollowedRoute, end: Vec3, l
 function continuePastRide(ahead: Vec3[], points: Vec3[]): Vec3[] {
   const last = ahead.at(-1)
   if (!last) return ahead
-  const ride = points.findIndex(
-    (point, index) =>
-      index + 1 < points.length &&
-      Math.abs(points[index + 1]![1] - point[1]) > FLOOR_SLACK &&
-      Math.hypot(point[0] - last[0], point[1] - last[1], point[2] - last[2]) < 0.5,
+  const ride = routeRides(points).find(
+    ({ start }) => Math.hypot(start[0] - last[0], start[1] - last[1], start[2] - last[2]) < 0.5,
   )
-  return ride === -1 ? ahead : [...ahead, ...points.slice(ride + 1)]
+  return ride ? [...ahead, ...points.slice(points.indexOf(ride.end))] : ahead
 }
 
 /** A stair or lift ride along a route: where it is boarded and left. */
 export type Ride = { start: Vec3; end: Vec3 }
 
 /** The rides of a route, in order: consecutive points on different floors. */
-export function routeRides(points: Vec3[]): Ride[] {
+function routeRides(points: Vec3[]): Ride[] {
   return points.flatMap((point, index) => {
     const next = points[index + 1]
-    return next && Math.abs(next[1] - point[1]) > FLOOR_SLACK ? [{ start: point, end: next }] : []
+    return next && Math.abs(next[1] - point[1]) > RIDE_CLIMB ? [{ start: point, end: next }] : []
   })
 }
 
@@ -192,5 +185,5 @@ export function routeRides(points: Vec3[]): Ride[] {
  * rides boarded on the visitor's floor, or null when the route stays on it.
  */
 export function nextRide(points: Vec3[], live: Vec3): Ride | null {
-  return routeRides(points).find(({ start }) => Math.abs(start[1] - live[1]) <= FLOOR_SLACK) ?? null
+  return routeRides(points).find(({ start }) => Math.abs(start[1] - live[1]) <= RIDE_CLIMB) ?? null
 }
