@@ -38,13 +38,17 @@ const mount = (count: number) =>
 describe('refreshing while a translation is pending', () => {
   it('refreshes once per period for a single refresher', () => {
     mount(1)
-    act(() => vi.advanceTimersByTime(16_000 * 3))
+    act(() => {
+      vi.advanceTimersByTime(16_000 * 3)
+    })
     expect(refresh).toHaveBeenCalledTimes(3)
   })
 
   it('shares one refresh per period between two refreshers on the page', () => {
     mount(2)
-    act(() => vi.advanceTimersByTime(16_000 * 3))
+    act(() => {
+      vi.advanceTimersByTime(16_000 * 3)
+    })
     expect(refresh).toHaveBeenCalledTimes(3)
   })
 
@@ -59,10 +63,14 @@ describe('refreshing while a translation is pending', () => {
         <TranslationPending silent />
       </MantineProvider>,
     )
-    act(() => vi.advanceTimersByTime(16_000))
+    act(() => {
+      vi.advanceTimersByTime(16_000)
+    })
     other.unmount()
     refresh.mockClear()
-    act(() => vi.advanceTimersByTime(16_000 * 2))
+    act(() => {
+      vi.advanceTimersByTime(16_000 * 2)
+    })
     expect(refresh).toHaveBeenCalledTimes(2)
     view.unmount()
   })
