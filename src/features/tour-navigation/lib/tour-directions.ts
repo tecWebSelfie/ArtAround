@@ -59,11 +59,13 @@ type Vec3 = [number, number, number]
  * Every half metre along the path, plus the end: its plan position [x, z]
  * (what progress along the route is measured on) and its world height (which
  * floor it is on). A stair or lift ride is one straight segment between two
- * floors, sampled like any other.
+ * floors, sampled like any other; `boardings` are the indices of the samples
+ * where a ride is boarded (its foot, in plan), in order.
  */
 export function sampleRoute(path: Vec3[]) {
   const plan: PolygonPoint2D[] = []
   const heights: number[] = []
+  const boardings: number[] = []
   for (let index = 1; index < path.length; index++) {
     const a = path[index - 1]
     const b = path[index]
@@ -71,6 +73,7 @@ export function sampleRoute(path: Vec3[]) {
     const [ax, ay, az] = a
     const [bx, by, bz] = b
     const count = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / SAMPLE_METRES))
+    if (Math.abs(by - ay) > RIDE_CLIMB) boardings.push(plan.length)
     for (let step = 0; step < count; step++) {
       const t = step / count
       plan.push([ax + (bx - ax) * t, az + (bz - az) * t])
@@ -83,7 +86,7 @@ export function sampleRoute(path: Vec3[]) {
     plan.push([last[0], last[2]])
     heights.push(last[1])
   }
-  return { plan, heights }
+  return { plan, heights, boardings }
 }
 
 /** Stairs or lift: the kind of connector with an end nearest `point` on floor `levelId`. */
@@ -124,7 +127,7 @@ export function buildDirections(
   target?: PolygonPoint2D | null,
 ): DirectionStep[] {
   if (!path || path.length < 2) return []
-  const { plan: samples, heights } = sampleRoute(path)
+  const { plan: samples, heights, boardings } = sampleRoute(path)
   const floorOf = (index: number) => floorAtHeight(map.floors ?? [], heights[index] ?? 0)
 
   // 1. Group consecutive samples by floor, then room. Samples outside any room
@@ -161,24 +164,30 @@ export function buildDirections(
     const previous = legs[index - 1]
     const left = previous?.floor
     if (previous && left && leg.floor && left.id !== leg.floor.id) {
-      // The ride began where the previous leg ended, on its floor.
-      const boarded = previous.samples.at(-1)!
+      // The step starts where the ride is boarded (the stair's foot, half a
+      // metre early for GPS jitter), not where it lands: the ride's plan run
+      // is sampled on the floor left, and GPS progress stops at the foot (the
+      // stair itself is no walkable surface), so a step at the landing would
+      // never come. Without a boarding sample, where the previous leg ended.
+      const legStart = Math.round(leg.from / SAMPLE_METRES)
+      const boarding = boardings.findLast((index) => index < legStart)
+      const boarded =
+        (boarding === undefined ? undefined : samples[boarding]) ?? previous.samples.at(-1)!
+      const boardedAt =
+        boarding === undefined ? leg.from : Math.max(previous.from, boarding * SAMPLE_METRES)
+      const floorStep: DirectionStep = {
+        kind: 'floor',
+        via: connectorAt(map, left.id, boarded),
+        to: leg.floor,
+        direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
+        from: Math.max(previous.from, boardedAt - SAMPLE_METRES),
+      }
+      // A landing outside every room (a corridor with no zone) has no room
+      // to continue into: the floor step alone, then the next room's step.
+      if (!leg.room) return [floorStep]
       return [
-        {
-          kind: 'floor',
-          via: connectorAt(map, left.id, boarded),
-          to: leg.floor,
-          direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
-          from: Math.max(0, leg.from - SAMPLE_METRES),
-        },
-        {
-          kind: 'enter',
-          room: leg.room ?? '',
-          door: null,
-          turn: 'straight',
-          metres,
-          from: leg.from,
-        },
+        floorStep,
+        { kind: 'enter', room: leg.room, door: null, turn: 'straight', metres, from: leg.from },
       ]
     }
     const entry = leg.samples[0]
