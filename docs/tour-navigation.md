@@ -459,7 +459,8 @@ Other shared files:
   `requestTranslations` and refreshes quietly (`TranslationPending silent`)
   while they are on their English fallback: the map labels, the Spotlight and
   the directions name the works in the visitor's language. A tour's own texts
-  are asked for by its branch layout (`requestTourTranslations`).
+  are asked for by its branch layout (`requestTourTranslations`); the two
+  refreshers then share one refresh per period.
 - `src/app/i18n/locales/{en,it}/tour-navigation.json`: feature strings.
 
 Museum catalog placement already preserves Payload object IDs in
