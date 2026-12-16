@@ -5,7 +5,11 @@ import { getT } from '@/i18n.server'
 import { coverImage } from '@/features/contents/lib/cover-image'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { asViewer, getSession, requireUser } from '@/features/auth/lib/session'
-import { tourCopyPath, tourEditPath, VISIT_COPY_PARAM } from '@/features/tour-navigation/lib/tour-routes'
+import {
+  tourCopyPath,
+  tourEditPath,
+  VISIT_COPY_PARAM,
+} from '@/features/tour-navigation/lib/tour-routes'
 import { Container, Stack, Title } from '@mantine/core'
 import { redirect } from 'next/navigation'
 import { extractID } from 'payload/shared'

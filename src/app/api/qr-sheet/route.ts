@@ -9,7 +9,12 @@ import { getT } from '@/i18n.server'
 import { asId } from '@/access/museumRoles'
 import { normalizeLocale } from '@/features/translation/lib/localized'
 import { OBJECT_ID } from '@/features/museums/lib/museum-cookie'
-import { itemMuseums, printedCodeOrigin, printedCodeUrl, staffMuseumId } from '@/features/qr/lib/qr-museum'
+import {
+  itemMuseums,
+  printedCodeOrigin,
+  printedCodeUrl,
+  staffMuseumId,
+} from '@/features/qr/lib/qr-museum'
 import { labelSheet, PRINT_QR_OPTIONS, singleSheet } from '@/features/qr/lib/qr-sheet'
 import { getSession } from '@/features/auth/lib/session'
 import { renderToBuffer } from '@react-pdf/renderer'

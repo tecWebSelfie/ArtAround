@@ -342,6 +342,7 @@ export function useTourCommands({
     catalog,
     services: markers.services,
     exits: markers.exitEntrances,
+    rooms: nearby.rooms,
   })
   const commandById = (id: string) => commands.find((command) => command.id === id)
   const runId = (id: string) => {
@@ -448,7 +449,8 @@ export function usePositionPrompt({
 
 /**
  * The tour's start entrance (the author's, else the one nearest its first
- * stop: `tourStartEntrance`, src/features/tour-navigation/lib/tour-entrance.ts), named under the
+ * stop, on its floor when an entrance is there: `tourStartEntrance`,
+ * src/features/tour-navigation/lib/tour-entrance.ts), named under the
  * progress bar's "Start", and the entrance the route is previewed from while
  * the visitor hasn't said where they are: the tour's own at its start, on its
  * route; mid-tour, or heading somewhere the visitor chose, none, so the map

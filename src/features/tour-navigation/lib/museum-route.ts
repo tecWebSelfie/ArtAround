@@ -9,9 +9,9 @@ import {
   collectMuseumMarkers,
   placedEntrances,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { museumNavigationPath, objectNavigationPoint } from './navigation'
+import { museumNavigationPath, museumRouteLength, objectNavigationPoint } from './navigation'
 import { museumObjectId, type NavigationDestination } from './tour-navigation'
-import { routeStart } from './route-start'
+import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
 import { Box3, Vector3, type Object3D } from 'three'
@@ -28,9 +28,6 @@ function workObject(id: string) {
   const node = Object.values(useScene.getState().nodes).find((node) => museumObjectId(node) === id)
   return node && sceneRegistry.nodes.get(node.id)
 }
-
-const distance = (from: Vec3 | null, to: Vec3) =>
-  from ? Math.hypot(from[0] - to[0], from[2] - to[2]) : 0
 
 /**
  * Resolves the visitor's route on the mounted scene: `at` / `to` / `service`
@@ -51,6 +48,10 @@ export function resolveMuseumRoute(
   },
 ): MuseumRoute {
   const markers = collectMuseumMarkers(useScene.getState().nodes as Record<string, unknown>)
+  // By route, not in plan: a service on the floor above is not 0 m away,
+  // one the visitor can't reach (closed doors, no lift) is never nearest.
+  const distance = (from: Vec3 | null, to: Vec3) =>
+    from ? museumRouteLength(navMesh, from, to) : 0
 
   // The map node stores the Payload object ID; resolve its live mesh so
   // navigation uses world-space bounds, including parent transforms.
@@ -65,20 +66,14 @@ export function resolveMuseumRoute(
     return object ? objectNavigationPoint(navMesh, object) : null
   }
   /** Closest of the given markers, measured from the visitor's position. */
-  const nearest = (ids: readonly string[], from: Vec3 | null) => {
-    let best: Vec3 | null = null
-    let bestDistance = Number.POSITIVE_INFINITY
-    for (const id of ids) {
-      const candidate = markerPoint(id)
-      if (!candidate) continue
-      const current = distance(from, candidate)
-      if (current < bestDistance) {
-        best = candidate
-        bestDistance = current
-      }
-    }
-    return best
-  }
+  const nearest = (ids: readonly string[], from: Vec3 | null) =>
+    nearestBy(
+      ids.flatMap((id): Vec3[] => {
+        const candidate = markerPoint(id)
+        return candidate ? [candidate] : []
+      }),
+      (candidate) => distance(from, candidate),
+    )
 
   const placedServices = markers.services.filter((node) => node.placed)
   const placedExits = markers.exitEntrances.filter((node) => node.placed)

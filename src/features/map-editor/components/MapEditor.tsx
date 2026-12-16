@@ -3,7 +3,9 @@
 /**
  * Museum map editor screen (Museum map editor feature): wraps Pascal's
  * `Editor` with the museum's plugins, the services and creation toolbars, the
- * object catalog and the save/navmesh flow. Rendered by
+ * object catalog and the save flow (the map, plus its walkable triangles
+ * when they changed: the server builds the visitor navmeshes from them, see
+ * `NavMeshBuildNotifier`). Rendered by
  * `museum/[id]/edit/mapeditor/page.tsx`; the server enforces who may change
  * what (`map-permissions.ts`), the props only hide tools.
  */
@@ -29,7 +31,9 @@ import {
   type EditorViewer,
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
-import { generateMuseumNavMeshesFromSceneRegistry, sceneMounted } from '@/features/map/lib/utils'
+import { museumNavGeometry, sceneMounted } from '@/features/map/lib/utils'
+import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
+import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
 import { Box, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
@@ -37,10 +41,25 @@ import { activateCatalogItem, Editor } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
-import { createNavMesh } from 'navcat'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+
+/**
+ * The walkable triangles of the mounted map, sent with each save; building
+ * the navmeshes from them (10-19 s on several floors) is the server's job.
+ * The navmesh is the building, not the editor's view of it: levels go back
+ * to their real height and visibility for the extraction (a solo or exploded
+ * level view would drop or lift them), then as they were.
+ */
+function buildingNavGeometry() {
+  const restoreLevels = snapLevelsToTruePositions({ readOnly: true })
+  try {
+    return museumNavGeometry()
+  } finally {
+    restoreLevels()
+  }
+}
 
 export function MapEditor({
   museumId,
@@ -90,6 +109,12 @@ export function MapEditor({
       }),
   })
 
+  // The build key (`navBuildKey`) last sent to the server, starting from the
+  // one the stored navmeshes come from: a save that matches it (no walkable
+  // surface, stair or lift changed) sends only the map.
+  const sentGeometry = useRef<string | null | undefined>(undefined)
+  // The geometry whose navmeshes visitors are waiting for (the notifier).
+  const [awaitedGeometry, setAwaitedGeometry] = useState<string | null>(null)
   const { mutateAsync } = useMutation({
     mutationKey: ['saveScene'],
     mutationFn: async (scene: ParsedBuildJson) => {
@@ -97,27 +122,22 @@ export function MapEditor({
       // wait for the loader, then for every node's meshes (sceneMounted).
       await sceneReady.current.promise
       await sceneMounted()
-      // The navmesh is the building, not the editor's view of it: levels go
-      // back to their real height and visibility for the extraction (a solo
-      // or exploded level view would drop or lift them), then as they were.
-      const restoreLevels = snapLevelsToTruePositions({ readOnly: true })
-      let navMeshes: ReturnType<typeof generateMuseumNavMeshesFromSceneRegistry>
-      try {
-        navMeshes = generateMuseumNavMeshesFromSceneRegistry()
-      } finally {
-        restoreLevels()
-      }
-      return payloadSdk.update({
+      const geometry = buildingNavGeometry()
+      sentGeometry.current ??= museum?.navMeshSource ?? null
+      // Encoded only when the build key changed: most autosaves send the map alone.
+      const hash = await navBuildKey(geometry, scene.nodes as Record<string, unknown>)
+      const changed = hash !== sentGeometry.current
+      await payloadSdk.update({
         collection: 'museums',
         id: museumId,
-        data: {
-          // Doors are saved as stored (the director sets them with the door
-          // panel's "Open" slider), and the navmesh reads those same fields.
-          map: scene,
-          navMesh: navMeshes?.pedestrian ?? createNavMesh(),
-          navMeshWheelchair: navMeshes?.wheelchair ?? createNavMesh(),
-        },
+        // Doors are saved as stored (the director sets them with the door
+        // panel's "Open" slider), and the navmesh reads those same fields.
+        data: { map: scene, ...(changed ? { navGeometry: encodeNavGeometry(geometry) } : {}) },
       })
+      if (changed) {
+        sentGeometry.current = hash
+        setAwaitedGeometry(hash)
+      }
     },
   })
 
@@ -196,6 +216,8 @@ export function MapEditor({
         {/* `map-editor` scopes the globals.css rule hiding Pascal's Plugins entry. */}
         {/* Generations go on after their modal closes: this tells the user when one is ready. */}
         <ModelGenerationNotifier onOpen={openGeneration} />
+        {/* Tells the editor when visitors' routes follow the saved map. */}
+        <NavMeshBuildNotifier museumId={museumId} awaitedGeometry={awaitedGeometry} />
         <Box className="map-editor h-dvh">
           <Editor
             sidebarTabs={[

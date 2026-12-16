@@ -24,6 +24,15 @@ const GIVE_UP_AFTER_MS = 3 * 60_000
 const SILENT_REFRESH_EVERY_MS = 16_000
 
 /**
+ * When the route was last refreshed by any of these on the page. A tour mounts
+ * two at once (the museum navigation layout's, for the catalog works, and the
+ * tour branch layout's): one refresh serves both, so each skips its turn when
+ * another refreshed within its own period. Without this the shell, map
+ * included, was fetched twice as often.
+ */
+let lastRefreshAt = Number.NEGATIVE_INFINITY
+
+/**
  * Shown by a server page while a text it renders is still on its English
  * fallback (`requestTranslations` in src/features/translation/lib/localized.ts queued the
  * translation): a quiet "translating" line that refreshes the route every few
@@ -59,6 +68,11 @@ export function TranslationPending({
         setGaveUp(true)
         return
       }
+      // Another one refreshed lately (a margin for timer drift): that served
+      // this one too. A clock set back (negative gap) counts as long ago.
+      const since = Date.now() - lastRefreshAt
+      if (since >= 0 && since < every - 100) return
+      lastRefreshAt = Date.now()
       router.refresh()
     }, every)
     return () => clearInterval(timer)

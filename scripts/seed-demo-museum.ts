@@ -1,10 +1,10 @@
 /**
  * Seeds the project's demo museum, the real Pinacoteca Nazionale di Bologna
- * the course specification asks for: the 11-room map from
- * `createRealisticMuseumMap` with 16 placed works, their contents (one paid,
- * some for children) written by the `autore1`/`autore2` accounts, four tours
- * with their logistic directions (three of at least ten works, one with a
- * quiz, and a family tour) and both navmeshes. Data lives in
+ * the course specification asks for: a three-floor map of its own
+ * (`scripts/museum-maps/pinacoteca.ts`) with 16 placed works, their contents
+ * (one paid, some for children) written by the `autore1`/`autore2` accounts,
+ * four tours with their logistic directions (three of at least ten works, one
+ * with a quiz, and a family tour) and both navmeshes. Data lives in
  * `demo-museum-data.ts`; the required accounts in `src/seed-accounts.ts`.
  *
  *   pnpm seed:demo
@@ -14,35 +14,39 @@
  * Unlike `seed-tour-navigation.ts` (the e2e fixture, kept minimal on
  * purpose), nothing tests depend on reads this museum.
  *
- * The navmeshes are built here from the map's own walls (split at every
- * open doorway) and blocks over a flat floor, because Pascal's navigation geometry
- * needs a rendered scene. Saving the map in the editor replaces them with
- * Pascal's (`generateMuseumNavMeshesFromSceneRegistry`).
+ * The navmeshes are built from the saved map by the seed map kit
+ * (`map-kit.ts`: `mapNavigationMeshes`, both navcat profiles, then floor
+ * connections), because Pascal's navigation geometry needs a rendered scene.
+ * Saving the map in the editor replaces them with Pascal's
+ * (`generateMuseumNavMeshesFromSceneRegistry`).
  */
 import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
 import { config as loadEnv } from 'dotenv'
 import { JSDOM } from 'jsdom'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { createLocalReq, getPayload, type Payload } from 'payload'
-import { ItemNode, LevelNode, type ParsedBuildJson } from '@pascal-app/core'
-import type { NavMesh, Vec3 } from 'navcat'
-import { generateSoloNavMesh } from 'navcat/blocks'
-import { getPositionsAndIndices } from 'navcat/three'
+import { ItemNode, LevelNode, validateBuildJson, type ParsedBuildJson } from '@pascal-app/core'
+import type { NavMesh } from 'navcat'
 import { createRealisticMuseumMap } from '../src/mocks/museum-map.mock'
-import {
-  museumNavMeshOptions,
-  wheelchairNavMeshOptions,
-} from '../src/features/tour-navigation/lib/navmesh-options'
 import { placeableObjectAsset } from '../src/features/object-models/lib/object-assets'
 import { PROJECT_ACCOUNTS } from '../src/seed-accounts'
 import { importWikidataSubjects } from '../src/tasks/importWikidataSubjects'
-import { ENTRANCE, navigationMeshes, routeLength } from './demo-museum-navigation'
+import { demoMuseumMap } from './demo-museum-map'
+import { routeLength } from './demo-museum-navigation'
+import { generateMapNavMeshes } from './map-kit'
+import {
+  mapMayBeReplaced,
+  mapState,
+  readSeedMapState,
+  saveSeedMapState,
+  SEED_MAP_VERSION,
+} from './seed-map-state'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { MUSEUM, OBJECTS, SUBJECT_CONTENTS, TOURS, type DemoAuthor } from './demo-museum-data'
 import { backfillDemoPhotos, backfillThumbnails, objectThumbnail } from './seed-demo-museum-media'
 
 export const MAP_KEY = 'demo_pinacoteca'
-export { ENTRANCE, navigationMeshes, routeLength }
+export { routeLength }
 
 /** Updates the first match or creates it, keeping IDs stable across runs. */
 async function upsert<T extends { id: string | number }>(
@@ -204,18 +208,42 @@ function localhostAsset(asset: ReturnType<typeof placeableObjectAsset>) {
   return asset
 }
 
-/** The realistic map with every object placed; `museums.objects` is derived from these items on save. */
-function buildDemoMap(objectIdByKey: Ids) {
-  const map = createRealisticMuseumMap(MAP_KEY)
-  const level = LevelNode.parse(
-    Object.values(map.nodes).find((n) => LevelNode.safeParse(n).success),
-  )
+/** The works' plan points the single-floor demo map was seeded with (map v1). */
+const LEGACY_WORK_POINTS: Record<string, [number, number]> = {
+  giotto: [2.5, 11.3],
+  vitale: [5.5, 11.3],
+  cossa: [8.5, 11.3],
+  francia: [3, 18.7],
+  perugino: [8, 18.7],
+  raphael: [9.8, 22.8],
+  parmigianino: [12.6, 22.6],
+  titian: [15, 19.6],
+  ludovico: [15, 11.6],
+  agostino: [12.6, 14.4],
+  annibale: [20.8, 11],
+  'reni-innocents': [28.8, 10.8],
+  'reni-plague': [28.8, 13.4],
+  'reni-mother': [28.8, 18],
+  domenichino: [28.8, 21],
+  guercino: [21, 22.8],
+}
+
+/**
+ * The demo map with its works placed and both navmeshes: what the seed saves,
+ * and what the protected-seed branch rebuilds. `objectIdByKey` are the
+ * Payload object ids the items point at.
+ */
+export function buildDemoMuseumMap(objectIdByKey: Map<string, string>) {
+  // The map is the Pinacoteca builder's (`scripts/museum-maps/pinacoteca.ts`)
+  // and each work's stored point is level-local, as Pascal stores it.
+  const { map, levels, at, entrance, accessibleEntrance } = demoMuseumMap()
   for (const object of OBJECTS) {
     const id = objectIdByKey.get(object.key)!
     // Demo objects have no Mint model: the default info standee stands in.
     const asset = localhostAsset(
       placeableObjectAsset({ id, name: object.name, model: null, thumbnail: null }),
     )
+    const level = levels[object.level]
     const item = ItemNode.parse({
       id: `item_${MAP_KEY}_${object.key.replace(/-/g, '_')}`,
       parentId: level.id,
@@ -223,24 +251,116 @@ function buildDemoMap(objectIdByKey: Ids) {
       asset,
     })
     ;(map.nodes as Record<string, unknown>)[item.id] = item
-    level.children = [...level.children, item.id]
+    level.children = [...level.children, item.id] as typeof level.children
   }
-  ;(map.nodes as Record<string, unknown>)[level.id] = level
-  return map
+
+  // Both navmeshes from the saved map, with a measurement for the boot's
+  // memory budget (`reports/Guida Fase 2 builder mappe.md`, step 2).
+  console.info('Generating the walking and wheelchair navmeshes…')
+  const started = performance.now()
+  const rssBefore = process.memoryUsage().rss
+  const {
+    pedestrian: navMesh,
+    wheelchair: navMeshWheelchair,
+    connections,
+  } = generateMapNavMeshes(map)
+  const rssAfter = process.memoryUsage().rss
+  console.info(
+    `Navmeshes of ${MAP_KEY}: ${Math.round(performance.now() - started)} ms, ` +
+      `RSS +${Math.round((rssAfter - rssBefore) / 2 ** 20)} MiB, ` +
+      `${connections.pedestrian.lifts} lift and ${connections.pedestrian.stairs} stair links`,
+  )
+  return { map, navMesh, navMeshWheelchair, at, entrance, accessibleEntrance }
 }
 
-/** The walking and wheelchair navmeshes of the map's walls and blocks. */
-function buildNavMeshes(map: ParsedBuildJson) {
-  const meshes = navigationMeshes(map)
-  const [positions, indices] = getPositionsAndIndices(meshes)
-  for (const mesh of meshes) mesh.geometry.dispose()
-  console.info('Generating the walking and wheelchair navmeshes…')
-  const navMesh = generateSoloNavMesh({ positions, indices }, museumNavMeshOptions).navMesh
-  const navMeshWheelchair = generateSoloNavMesh(
-    { positions, indices },
-    wheelchairNavMeshOptions,
-  ).navMesh
-  return { navMesh, navMeshWheelchair }
+/**
+ * Replaces the demo museum's map when it is still exactly what an older seed
+ * wrote (`scripts/seed-map-state.ts`), with only what derives from the map:
+ * works, navmeshes and tour lengths. Contents and tour texts stay the staff's.
+ * Returns whether it replaced it.
+ *
+ * First adoption has no marker yet: the stored map is compared with the
+ * single-floor fixture and the works' old points. A map seeded by an even
+ * older layout will not match and is left alone, as any staff edit would be.
+ */
+export async function seedDemoMapIfIntact(payload: Payload): Promise<boolean> {
+  const [found, marker] = await Promise.all([
+    payload.find({
+      collection: 'museums',
+      where: { name: { equals: MUSEUM.name } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    readSeedMapState(payload, MAP_KEY),
+  ])
+  // The usual boot: this seed version already wrote the map, nothing to judge.
+  if (marker && marker.mapVersion >= SEED_MAP_VERSION) return false
+  const museum = found.docs[0]
+  if (!museum) return false
+  const existingMap = validateBuildJson(museum.map).parsed
+  if (!existingMap) return false
+
+  const objectDocs = await payload.find({
+    collection: 'objects',
+    where: { name: { in: OBJECTS.map((object) => object.name) } },
+    locale: 'en',
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const idByName = new Map(objectDocs.docs.map((doc) => [doc.name, String(doc.id)]))
+  // Not every work resolved: this database is not the demo's, leave it alone.
+  if (OBJECTS.some((object) => !idByName.has(object.name))) return false
+  const legacy = () => {
+    const legacyMap = createRealisticMuseumMap(MAP_KEY)
+    const legacyLevel = Object.values(legacyMap.nodes).find(
+      (node) => LevelNode.safeParse(node).success,
+    ) as { id: string }
+    const placements = OBJECTS.flatMap((object) => {
+      const objectId = idByName.get(object.name)
+      const point = LEGACY_WORK_POINTS[object.key]
+      return objectId && point ? [{ objectId, levelId: legacyLevel.id, point }] : []
+    })
+    // A work with no old point: not the layout the previous seed built.
+    return placements.length === OBJECTS.length ? { map: legacyMap, placements } : null
+  }
+  if (!mapMayBeReplaced({ map: existingMap, marker, legacy })) return false
+
+  const objectIdByKey = new Map(OBJECTS.map((object) => [object.key, idByName.get(object.name)!]))
+  const { map, navMesh, navMeshWheelchair, at, entrance } = buildDemoMuseumMap(objectIdByKey)
+  await payload.update({
+    collection: 'museums',
+    id: museum.id,
+    depth: 0,
+    overrideAccess: true,
+    data: demoMapUpdate({ map, navMesh, navMeshWheelchair }) as never,
+  })
+  await saveSeedMapState(payload, MAP_KEY, mapState(map))
+  // Lengths follow the new map; the tours' texts stay as the staff has them.
+  for (const tour of TOURS) {
+    const tourDoc = await payload.find({
+      collection: 'tours',
+      where: { title: { equals: tour.title } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    const doc = tourDoc.docs[0]
+    if (!doc) continue
+    const stops = tour.stops.map((title) => {
+      const object = OBJECTS.find((candidate) =>
+        candidate.contents.some((content) => content.title === title),
+      )!
+      return at(object.level, object.position)
+    })
+    const { metres } = routeLength(navMesh, stops, entrance)
+    if (metres !== undefined) {
+      await payload.update({ collection: 'tours', id: doc.id, data: { distanceMeters: metres } })
+    }
+  }
+  console.info(`Demo museum "${MUSEUM.name}": map replaced by the current seed's`)
+  return true
 }
 
 /** Tour-owned questions (no `relatedTo`), added once: they live and die with the tour. */
@@ -284,26 +404,28 @@ type TourContext = {
   authorId: AuthorId
   navMesh: NavMesh
   navMeshWheelchair: NavMesh
+  /** World point of a work's level-local plan point (`demoMuseumMap`). */
+  at: ReturnType<typeof demoMuseumMap>['at']
+  entrance: ReturnType<typeof demoMuseumMap>['entrance']
+  accessibleEntrance: ReturnType<typeof demoMuseumMap>['entrance']
 }
 
 /** The stops' positions, so the tour's route can be measured. */
-function stopPositions(
-  tour: (typeof TOURS)[number],
-  objectByContentTitle: TourContext['objectByContentTitle'],
-) {
+function stopPositions(tour: (typeof TOURS)[number], ctx: TourContext) {
   return tour.stops.map((title) => {
-    const object = objectByContentTitle.get(title)
+    const object = ctx.objectByContentTitle.get(title)
     if (!object) throw new Error(`Tour "${tour.title}": no content titled "${title}"`)
-    return [object.position[0], 0, object.position[1]] as Vec3
+    return ctx.at(object.level, object.position)
   })
 }
 
 /** Measures the tour's routes (failing the seed when one is broken) and saves it. */
 async function seedTour(ctx: TourContext, tour: (typeof TOURS)[number]) {
   const { payload, contentIdByTitle } = ctx
-  const stops = stopPositions(tour, ctx.objectByContentTitle)
-  const walking = routeLength(ctx.navMesh, stops)
-  const wheelchair = routeLength(ctx.navMeshWheelchair, stops)
+  const stops = stopPositions(tour, ctx)
+  const walking = routeLength(ctx.navMesh, stops, ctx.entrance)
+  // Wheelchairs come in from the step-free entrance and change floor by lift.
+  const wheelchair = routeLength(ctx.navMeshWheelchair, stops, ctx.accessibleEntrance)
   if (walking.failedLeg)
     throw new Error(`"${tour.title}": no walking route to stop ${walking.failedLeg}`)
   if (tour.wheelchairAccessible && wheelchair.failedLeg) {
@@ -343,6 +465,33 @@ async function seedTour(ctx: TourContext, tour: (typeof TOURS)[number]) {
   return { id: String(doc.id), title: tour.title, url, metres: walking.metres }
 }
 
+/**
+ * The demo museum's accessibility: it follows the map (galleries upstairs and
+ * toilets downstairs, by lift), so it is written wherever the map is.
+ */
+const DEMO_ACCESSIBILITY = {
+  isAccessible: true,
+  stepFreeEntrance: true,
+  elevator: true,
+  accessibleBathrooms: true,
+  tactilePaths: false,
+  audioGuides: true,
+  signLanguage: false,
+  serviceAnimals: true,
+  notes:
+    'The main entrance has four steps; the step-free entrance is at Via Belle Arti 48, on the west side. The galleries are on the first floor, reached by stair or lift; the accessible toilets are in the basement, by lift. Wheelchairs are available at the ticket office.',
+}
+
+/** What replacing the demo's intact map writes (`seedDemoMapIfIntact`). */
+export function demoMapUpdate(built: {
+  map: ParsedBuildJson
+  navMesh: NavMesh
+  navMeshWheelchair: NavMesh
+}) {
+  const { map, navMesh, navMeshWheelchair } = built
+  return { map, navMesh, navMeshWheelchair, accessibility: DEMO_ACCESSIBILITY }
+}
+
 /** The demo museum record: description, accessibility, location, map and navmeshes. */
 function seedMuseumRecord(
   payload: Payload,
@@ -358,17 +507,7 @@ function seedMuseumRecord(
     categories: categoryIds(MUSEUM.categories),
     email: MUSEUM.email,
     phone: MUSEUM.phone,
-    accessibility: {
-      isAccessible: true,
-      stepFreeEntrance: true,
-      elevator: false,
-      accessibleBathrooms: true,
-      tactilePaths: false,
-      audioGuides: true,
-      signLanguage: false,
-      serviceAnimals: true,
-      notes: 'The ground floor is step-free; wheelchairs are available at the ticket office.',
-    },
+    accessibility: DEMO_ACCESSIBILITY,
     location: {
       address: MUSEUM.address,
       city: MUSEUM.city,
@@ -402,6 +541,8 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     })
     if (existing.totalDocs) {
       console.info(`Demo museum "${MUSEUM.name}" already exists, skipping`)
+      // The map alone may still be an older seed's: replace it if intact.
+      await seedDemoMapIfIntact(payload)
       await backfillThumbnails(payload)
       await backfillDemoPhotos(payload)
       return null
@@ -422,10 +563,12 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
   await linkWikidataSubjects(payload, objectIdByKey)
   await seedSubjectContents(payload, authorId)
 
-  const map = buildDemoMap(objectIdByKey)
-  const { navMesh, navMeshWheelchair } = buildNavMeshes(map)
+  const { map, navMesh, navMeshWheelchair, at, entrance, accessibleEntrance } =
+    buildDemoMuseumMap(objectIdByKey)
   const museum = await seedMuseumRecord(payload, categoryIds, { map, navMesh, navMeshWheelchair })
   console.info(`Museum ready: ${museum.id}`)
+  // Marks the map as the seed's, so a later seed may replace it while intact.
+  await saveSeedMapState(payload, MAP_KEY, mapState(map))
 
   const tourContext: TourContext = {
     payload,
@@ -437,6 +580,9 @@ export async function seedDemoMuseum(payload: Payload, { onlyIfMissing = false }
     authorId,
     navMesh,
     navMeshWheelchair,
+    at,
+    entrance,
+    accessibleEntrance,
   }
   const tours = []
   for (const tour of TOURS) tours.push(await seedTour(tourContext, tour))

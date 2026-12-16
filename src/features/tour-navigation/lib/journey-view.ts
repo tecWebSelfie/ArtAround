@@ -125,3 +125,34 @@ export function screenToPlan(right: number, up: number, azimuth: number) {
 export function planAzimuth(matrix: { a: number; b: number }) {
   return Math.atan2(matrix.b, matrix.a)
 }
+
+/** An on-screen rectangle, as `getBoundingClientRect` gives it. */
+export type ScreenRect = { top: number; right: number; bottom: number; left: number }
+
+/**
+ * How far the UI over the map reaches into the canvas from each side, in CSS
+ * pixels, for `journeyView`'s insets: the lowest UI along the top edge, the
+ * panel docked on the right, and at the bottom the controls row. The row's
+ * bottom edge bounds the journey (the dock bar lies under it), while the
+ * services column standing in the row covers only the left side (`left`):
+ * counting its top as the row's would cut a band across the whole canvas.
+ * Absent UI covers nothing.
+ */
+export function overlayInsets(
+  canvas: ScreenRect,
+  ui: {
+    top?: ScreenRect | null
+    bottom?: ScreenRect | null
+    left?: ScreenRect | null
+    right?: ScreenRect | null
+  },
+) {
+  const covers = (rect: ScreenRect | null | undefined): rect is ScreenRect =>
+    Boolean(rect && rect.bottom > rect.top && rect.right > rect.left)
+  return {
+    top: covers(ui.top) ? Math.max(0, ui.top.bottom - canvas.top) : 0,
+    bottom: ui.bottom ? Math.max(0, canvas.bottom - ui.bottom.bottom) : 0,
+    left: covers(ui.left) ? Math.max(0, ui.left.right - canvas.left) : 0,
+    right: covers(ui.right) ? Math.max(0, canvas.right - ui.right.left) : 0,
+  }
+}

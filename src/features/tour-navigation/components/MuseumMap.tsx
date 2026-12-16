@@ -16,8 +16,11 @@ import {
   MapLabelDeclutter,
   RoomLabels,
 } from '@/features/map-editor/components/RoomLabels'
-import { museumObjectId, type NavigationDestination } from '@/features/tour-navigation/lib/tour-navigation'
-import { emitter, sceneRegistry, useScene, type ItemEvent } from '@pascal-app/core'
+import {
+  museumObjectId,
+  type NavigationDestination,
+} from '@/features/tour-navigation/lib/tour-navigation'
+import { emitter, sceneRegistry, useScene, type ItemEvent, type LevelNode } from '@pascal-app/core'
 import { useGLTF, type CameraControlsImpl } from '@react-three/drei'
 import { extend, useFrame, useThree } from '@react-three/fiber'
 import type { NavMesh, Vec3 } from 'navcat'
@@ -37,12 +40,16 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
-import { journeyView } from '@/features/tour-navigation/lib/journey-view'
+import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
 import { resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
+import { outlinedWorks } from '@/features/tour-navigation/lib/work-outlines'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
 import { usePathname } from 'next/navigation'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
+import { EntrancePins } from './EntrancePins'
+import { onLevelAt, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
+import { pathOnFloor, shownFloorFocus } from '../hooks/use-shown-floor'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -133,7 +140,11 @@ export function MuseumMap({
   overlays,
   framing = { mode: 'route', nonce: 0 },
   ghostLabel,
+  entrancePins,
   renderPaused,
+  levelId,
+  floors,
+  rooms,
   ...props
 }: ComponentProps<typeof MapViewer> & {
   navMesh?: NavMesh | null
@@ -169,6 +180,18 @@ export function MuseumMap({
   framing?: JourneyFraming
   /** The guessed start's label, naming its entrance ("Main entrance: start here?"). */
   ghostLabel?: string | null
+  /**
+   * "Where are you starting from?" answered on the map (`EntrancePins`):
+   * every placed entrance a button at its door. While they show, the
+   * ghost avatar drops its label, which the guessed entrance's pin says.
+   */
+  entrancePins?: ComponentProps<typeof EntrancePins> | null
+  /** The floor shown (`useShownFloor`): the floors above it are hidden. None on a one-floor map. */
+  levelId?: string | null
+  /** The map's floors (`useShownFloor`), to tell which floor a point is on. */
+  floors?: readonly Floor[]
+  /** The map's rooms: a floor the journey never reaches is framed by its rooms. */
+  rooms?: readonly Room[]
 }) {
   const [ready, setReady] = useState(false)
   const { t } = useTranslation('tour-navigation')
@@ -211,11 +234,19 @@ export function MuseumMap({
     onRouteUnavailable?.(Boolean(route?.start && route.end && !route.path))
   }, [route, onRouteUnavailable])
 
-  const shownPath = path ?? route?.path
+  // Only what stands on the floor shown is drawn, as on the 2D plan: the
+  // avatar, the destination and the route's stretch on another floor would
+  // float over this one (Pascal hides the levels above; our markers and DOM
+  // labels ignore that), e.g. a destination upstairs named over the hall.
+  // `levelId` is null on a one-floor map (`useShownFloor`): everything shows.
+  const shownAt = onLevelAt(floors, levelId)
+  const onShownFloor = (point: Vec3 | null | undefined) => !point || shownAt(point)
+  const shownPath = pathOnFloor(path ?? route?.path ?? null, floors ?? [], levelId ?? null)
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
-  let avatarLabel = t('You')
+  let avatarLabel: string | null = t('You')
   if (!route?.confirmed) avatarLabel = guest ? t('Entrance') : (ghostLabel ?? t('Are you here?'))
+  if (!route?.confirmed && entrancePins) avatarLabel = null
   return (
     <MapViewer
       map={map}
@@ -229,8 +260,9 @@ export function MuseumMap({
     >
       {/* Every work outlined, so artworks stand apart from walls and
           furniture at a glance. */}
-      {ready && <WorkOutlines opened={openedObjectId} />}
-      {route?.start && (
+      {ready && <WorkOutlines opened={openedObjectId} levelId={levelId} />}
+      {levelId && <ShownLevel levelId={levelId} />}
+      {route?.start && onShownFloor(position ?? route.start) && (
         // The avatar stands at the live position: the pin (last explicitly
         // confirmed position) moved by the GPS. A start that is only a
         // guess (an entrance, to preview a route) is a ghost asking whether
@@ -243,13 +275,23 @@ export function MuseumMap({
       )}
       {/* The camera follows the route, not every GPS step: re-centring on
           each fix would fight the visitor's own panning. */}
-      {route && <FrameJourney route={route} overlays={overlays} framing={framing} />}
+      {route && (
+        <FrameJourney
+          route={route}
+          overlays={overlays}
+          framing={framing}
+          floors={floors}
+          levelId={levelId}
+          rooms={rooms}
+        />
+      )}
       <ReportCameraAzimuth paused={Boolean(renderPaused)} />
       {/* Room names over the plan, once the scene (and its zones) is ready. */}
-      {ready && <RoomLabels />}
+      {ready && <RoomLabels levelId={levelId} />}
       {/* Zoomed out, room names that would pile onto other labels fade out. */}
       <MapLabelDeclutter />
-      {route?.end && (
+      {ready && entrancePins && <EntrancePins {...entrancePins} />}
+      {route?.end && onShownFloor(route.end) && (
         // The flag marks the chosen destination (object, service, or exit).
         <group position={route.end}>
           <Suspense fallback={null}>
@@ -296,19 +338,22 @@ export function MuseumMap({
  * longer match; checking length and first entry is enough for that.
  * Without WebGPU Pascal draws no post-processing and the works stay plain.
  */
-function WorkOutlines({ opened }: { opened: string | null }) {
+function WorkOutlines({
+  opened,
+  levelId,
+}: {
+  opened: string | null
+  /** The floor shown on a multi-floor map: works elsewhere stay unoutlined. */
+  levelId: string | null | undefined
+}) {
   const nodes = useScene((state) => state.nodes)
   const hovered = useHoveredWork()
   const { plain, focused } = useMemo(() => {
-    const lists = { plain: [] as Object3D[], focused: [] as Object3D[] }
-    for (const node of Object.values(nodes)) {
-      const id = museumObjectId(node)
-      const object = id ? sceneRegistry.nodes.get(node.id) : undefined
-      if (!object) continue
-      lists[node.id === hovered || id === opened ? 'focused' : 'plain'].push(object)
-    }
-    return lists
-  }, [nodes, hovered, opened])
+    const ids = outlinedWorks(nodes, { hovered, opened, levelId })
+    const objects = (list: string[]) =>
+      list.flatMap((id) => sceneRegistry.nodes.get(id) ?? []) as Object3D[]
+    return { plain: objects(ids.plain), focused: objects(ids.focused) }
+  }, [nodes, hovered, opened, levelId])
   useFrame(() => {
     const { outliner } = useViewer.getState()
     syncOutlined(outliner.hoveredObjects, plain)
@@ -319,6 +364,33 @@ function WorkOutlines({ opened }: { opened: string | null }) {
       const { outliner } = useViewer.getState()
       outliner.hoveredObjects.length = 0
       outliner.selectedObjects.length = 0
+    },
+    [],
+  )
+  return null
+}
+
+/**
+ * Shows the floor `levelId` with Pascal's own level display, the editor's:
+ * the levels stacked, every level above the selected one hidden, so the
+ * visitor sees the floor they are on (or looking at) and the floors below,
+ * never a roof of upper floors over it. The level mode is set explicitly
+ * because Pascal keeps it in localStorage (an editor session may have left
+ * it exploded or solo). Selecting a level frames nothing: the camera stays
+ * the journey's (`FrameJourney`). Undone on leaving, for the editor.
+ */
+function ShownLevel({ levelId }: { levelId: string }) {
+  useEffect(() => {
+    const viewer = useViewer.getState()
+    if (viewer.levelMode !== 'stacked') viewer.setLevelMode('stacked')
+    useViewer.setState({ hideLevelsAboveSelection: true })
+    // A floor's id is its Pascal level's (`museum-rooms` reads the levels).
+    viewer.setSelection({ levelId: levelId as LevelNode['id'] })
+  }, [levelId])
+  useEffect(
+    () => () => {
+      useViewer.setState({ hideLevelsAboveSelection: false })
+      useViewer.getState().setSelection({ levelId: null })
     },
     [],
   )
@@ -360,7 +432,16 @@ function useHoveredWork() {
  * The avatar carried to `point` at walking pace (`useWalkTo`), facing the
  * way it walks.
  */
-function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; ghost: boolean }) {
+function WalkingAvatar({
+  point,
+  label,
+  ghost,
+}: {
+  point: Vec3
+  /** None while the entrance pins ask where the visitor starts. */
+  label: string | null
+  ghost: boolean
+}) {
   const { group, heading } = useWalkTo(point)
   return (
     <group ref={group}>
@@ -372,14 +453,16 @@ function WalkingAvatar({ point, label, ghost }: { point: Vec3; label: string; gh
           QR link finds themselves at a glance among the room names, in the
           museum color so it never reads as one of them; it walks with the
           avatar, above every service badge (`AVATAR_LABEL_Z_RANGE`). */}
-      <MapLabel
-        position={[0, AVATAR_FACE_HEIGHT + AVATAR_LABEL_GAP, 0]}
-        className="text-[light-dark(var(--mantine-color-museum-8),var(--mantine-color-museum-4))]"
-        zIndexRange={AVATAR_LABEL_Z_RANGE}
-        priority="fixed"
-      >
-        {label}
-      </MapLabel>
+      {label && (
+        <MapLabel
+          position={[0, AVATAR_FACE_HEIGHT + AVATAR_LABEL_GAP, 0]}
+          className="text-[light-dark(var(--mantine-color-museum-8),var(--mantine-color-museum-4))]"
+          zIndexRange={AVATAR_LABEL_Z_RANGE}
+          priority="fixed"
+        >
+          {label}
+        </MapLabel>
+      )}
     </group>
   )
 }
@@ -452,10 +535,17 @@ function FrameJourney({
   route,
   overlays,
   framing,
+  floors,
+  levelId,
+  rooms,
 }: {
   route: { start: Vec3 | null; end: Vec3 | null; path: Vec3[] | null }
   overlays?: MapOverlays
   framing: JourneyFraming
+  /** The map's floors and the one shown, on a multi-floor map. */
+  floors?: readonly Floor[]
+  levelId?: string | null
+  rooms?: readonly Room[]
 }) {
   const controls = useThree((state) => state.controls) as CameraControlsImpl | null
   const camera = useThree((state) => state.camera) as PerspectiveCamera
@@ -464,7 +554,11 @@ function FrameJourney({
   // Whether the visitor moved the camera since the journey was framed
   // (camera-controls' `controlstart` fires on their input only).
   const touched = useRef(false)
-  const framed = useRef<{ route: typeof route; framing: JourneyFraming } | null>(null)
+  const framed = useRef<{
+    route: typeof route
+    framing: JourneyFraming
+    levelId: string | null | undefined
+  } | null>(null)
   useEffect(() => {
     if (!controls) return
     const touch = () => {
@@ -479,20 +573,38 @@ function FrameJourney({
     // growing or shrinking, a phone turned) frames it again only while the
     // visitor has not moved the camera: the vertical field of view is fixed,
     // so a taller canvas sees less to the sides and would cut the journey.
-    const same = framed.current?.route === route && framed.current.framing === framing
+    // Showing another floor (the floor switch) frames that floor, and
+    // showing the start's floor again frames the journey as usual.
+    const same =
+      framed.current?.route === route &&
+      framed.current.framing === framing &&
+      framed.current.levelId === levelId
     if (same && touched.current) return
+    const focus = shownFloorFocus(route, floors ?? [], levelId ?? null, rooms)
     const frameJourney = () => {
       const ends = [route.start, route.end].filter((point): point is Vec3 => Boolean(point))
       let points = route.path && route.path.length > 1 ? route.path : ends
       let minDistance = MIN_VIEW_DISTANCE
-      // The start framing: the avatar and its room, with the route's first
-      // metres to show which way it leaves.
-      if (framing.mode === 'start' && route.start) {
+      // Read now, not through a hook whose first value is a default: the very
+      // first framing must already respect the setting.
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // Another floor (the floor switch): the journey's stretch and
+      // destination there, or the whole floor (`shownFloorFocus`).
+      if (focus) {
+        points = focus
+      } else if (framing.mode === 'start' && route.start) {
+        // The start framing: the avatar and its room, with the route's first
+        // metres to show which way it leaves.
         points = [route.start, ...pathHead(route.path ?? [], START_ROUTE_METRES)]
         minDistance = START_VIEW_DISTANCE
       }
       const bounds = canvas.getBoundingClientRect()
-      const insets = overlayInsets(bounds, overlays)
+      const insets = overlayInsets(bounds, {
+        top: overlays?.top?.()?.getBoundingClientRect(),
+        bottom: overlays?.bottom?.current?.getBoundingClientRect(),
+        left: overlays?.left?.()?.getBoundingClientRect(),
+        right: overlays?.right?.()?.getBoundingClientRect(),
+      })
       const side = Math.min(LABEL_GUTTER.side, width * LABEL_GUTTER.sideShare)
       const view = journeyView({
         points,
@@ -502,7 +614,7 @@ function FrameJourney({
         insets: {
           top: insets.top + LABEL_GUTTER.top,
           bottom: insets.bottom,
-          left: side,
+          left: insets.left + side,
           right: insets.right + side,
         },
         azimuth: controls?.azimuthAngle ?? 0,
@@ -511,14 +623,11 @@ function FrameJourney({
         minDistance,
       })
       if (!view) return
-      // Read now, not through a hook whose first value is a default: the very
-      // first framing must already respect the setting.
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       void controls?.setLookAt(...view.position, ...view.target, smooth)
     }
     const resized = same
     const frame = () => {
-      framed.current = { route, framing }
+      framed.current = { route, framing, levelId }
       touched.current = false
       frameJourney()
     }
@@ -527,7 +636,7 @@ function FrameJourney({
     if (!resized) return frame()
     const settle = window.setTimeout(frame, RESIZE_SETTLE_MS)
     return () => window.clearTimeout(settle)
-  }, [controls, camera, canvas, route, overlays, framing, width, height])
+  }, [controls, camera, canvas, route, overlays, framing, width, height, floors, levelId, rooms])
   return null
 }
 
@@ -579,24 +688,12 @@ function ReportCameraAzimuth({ paused }: { paused: boolean }) {
 export type MapOverlays = {
   /** The lowest UI along the top edge (the header, or a row of controls under it). */
   top?: () => Element | null
+  /** The controls row: the journey stays above its bottom edge. */
   bottom?: RefObject<HTMLElement | null>
+  /** The services column standing in that row, over the left side. */
+  left?: () => Element | null
   /** The panel docked on the right (desktop), when one is open. */
   right?: () => Element | null
-}
-
-/**
- * How far the overlays reach into the canvas from its top, bottom and right, measured at the
- * moment of framing, so a wrapped title or a larger text size counts.
- */
-function overlayInsets(canvas: DOMRect, overlays: MapOverlays = {}) {
-  const top = overlays.top?.()?.getBoundingClientRect()
-  const bottom = overlays.bottom?.current?.getBoundingClientRect()
-  const right = overlays.right?.()?.getBoundingClientRect()
-  return {
-    top: top?.height ? Math.max(0, top.bottom - canvas.top) : 0,
-    bottom: bottom?.height ? Math.max(0, canvas.bottom - bottom.top) : 0,
-    right: right?.width ? Math.max(0, canvas.right - right.left) : 0,
-  }
 }
 
 /**

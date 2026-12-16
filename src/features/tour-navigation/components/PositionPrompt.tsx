@@ -41,6 +41,8 @@ export function PositionPrompt({
   onScan,
   onSearch,
   onHide,
+  onMap = false,
+  scan = true,
 }: {
   entrances: NamedEntrance[]
   /** The entrance the map guessed (its ghost avatar stands there): offered first, filled. */
@@ -49,6 +51,13 @@ export function PositionPrompt({
   onScan: () => void
   onSearch?: () => void
   onHide: () => void
+  /**
+   * The entrances are pins on the map (`EntrancePins`): the card only asks,
+   * in one line, and keeps the ways out (the QR, the work in front of you).
+   */
+  onMap?: boolean
+  /** Whether this device can scan a QR code (`useCanScanQr`). */
+  scan?: boolean
 }) {
   const { t } = useTranslation('tour-navigation')
   const titleId = useId()
@@ -75,7 +84,9 @@ export function PositionPrompt({
               {t('Where are you starting from?')}
             </Text>
             <Text size="sm" c="dimmed" lh={1.35}>
-              {t('Tell the map and it guides you from there.')}
+              {onMap
+                ? t('Tap your entrance on the map')
+                : t('Tell the map and it guides you from there.')}
             </Text>
           </div>
         </Group>
@@ -90,7 +101,7 @@ export function PositionPrompt({
           <ChevronDown size={18} aria-hidden />
         </ActionIcon>
       </Group>
-      {ordered.length > 0 && (
+      {!onMap && ordered.length > 0 && (
         <div role="group" aria-label={t('Entrances')} className={answers}>
           {ordered.map((entrance) => (
             <Button
@@ -113,17 +124,19 @@ export function PositionPrompt({
         </div>
       )}
       <div className={answers}>
-        <Button
-          size="sm"
-          radius="xl"
-          fullWidth
-          variant="default"
-          leftSection={<ScanQrCode size={16} aria-hidden />}
-          onClick={onScan}
-          className={action}
-        >
-          {t('Scan the QR code by a work')}
-        </Button>
+        {scan && (
+          <Button
+            size="sm"
+            radius="xl"
+            fullWidth
+            variant="default"
+            leftSection={<ScanQrCode size={16} aria-hidden />}
+            onClick={onScan}
+            className={action}
+          >
+            {t('Scan the QR code by a work')}
+          </Button>
+        )}
         <Button
           size="sm"
           radius="xl"

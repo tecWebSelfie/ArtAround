@@ -4,6 +4,7 @@ import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { createRealisticMuseumMap } from '@/mocks/museum-map.mock'
 import { exhibitionRooms, placeObjects, worksSeededInServiceRooms } from '../../scripts/catalog-map'
+import { museumMapKit } from '../../scripts/map-kit'
 
 /**
  * Where the catalog seed stands the works on a museum's map
@@ -58,5 +59,35 @@ describe('catalog works on a museum map', () => {
     // A work standing elsewhere in a service room is staff's choice.
     ;(nodes[item.id] as { position: number[] }).position = [27, 0, 2]
     expect(worksSeededInServiceRooms(map, new Set([work!.id]))).toEqual([])
+  })
+})
+
+describe('catalog works on a multi-floor map', () => {
+  /** Two floors with the same plan: a café downstairs, a gallery above it. */
+  function stackedMap() {
+    const kit = museumMapKit('stacked')
+    const ground = kit.level('Ground floor', 0, 3.8)
+    const first = kit.level('First floor', 1, 3.8)
+    kit.room(ground, 'Caffetteria', 'G1', [0, 0, 10, 8], kit.palette.wood)
+    kit.service(ground, 'Bar', 'food', [5, 0, 4])
+    kit.room(first, 'Galleria', 'F1', [0, 0, 10, 8], kit.palette.stone)
+    return { map: validateBuildJson(kit.map()).parsed!, ground, first }
+  }
+
+  it('stand on the floor of the room they are placed in', () => {
+    const { map, first } = stackedMap()
+    // The café's marker is downstairs: the gallery above it is no service room.
+    expect(exhibitionRooms(map.nodes).map((room) => room.name)).toEqual(['Galleria'])
+    const placed = placeObjects(map, works(2))
+    const items = Object.values(placed.nodes).filter(
+      (node) => (node as { type?: string }).type === 'item',
+    ) as { id: string; parentId: string }[]
+    expect(items).toHaveLength(2)
+    for (const item of items) {
+      expect(item.parentId).toBe(first.id)
+      expect(
+        (placed.nodes as Record<string, { children?: string[] }>)[first.id]?.children,
+      ).toContain(item.id)
+    }
   })
 })
