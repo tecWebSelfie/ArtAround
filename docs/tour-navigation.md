@@ -454,6 +454,12 @@ Other shared files:
   canonical URL parsing. The scanner locks after the first valid decode.
 - `src/features/translation/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
   Canonical object/content pages and contextual modals share the details components.
+- `src/app/[lng]/(frontend)/museum/[id]/navigation/layout.tsx` queues the
+  translation of the museum and of its catalog works (first 40) with
+  `requestTranslations` and refreshes quietly (`TranslationPending silent`)
+  while they are on their English fallback: the map labels, the Spotlight and
+  the directions name the works in the visitor's language. A tour's own texts
+  are asked for by its branch layout (`requestTourTranslations`).
 - `src/app/i18n/locales/{en,it}/tour-navigation.json`: feature strings.
 
 Museum catalog placement already preserves Payload object IDs in
