@@ -56,6 +56,9 @@ importers:
       '@geoman-io/leaflet-geoman-free':
         specifier: ^2.20.0
         version: 2.20.1(leaflet@1.9.4)
+      '@gfazioli/mantine-audio':
+        specifier: ^1.1.14
+        version: 1.1.14(@mantine/core@9.6.3(@mantine/hooks@9.6.3(react@19.2.6))(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@mantine/hooks@9.6.3(react@19.2.6))(@tabler/icons-react@3.48.0(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@gfazioli/mantine-border-animate':
         specifier: ^3.0.2
         version: 3.0.2(@mantine/core@9.6.3(@mantine/hooks@9.6.3(react@19.2.6))(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@mantine/hooks@9.6.3(react@19.2.6))(@tabler/icons-react@3.48.0(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -1387,6 +1390,15 @@ packages:
     engines: {node: '>=20.0.0'}
     peerDependencies:
       leaflet: ^1.2.0
+
+  '@gfazioli/mantine-audio@1.1.14':
+    resolution: {integrity: sha512-Cf/QlbByHptYculv3fhRyP00EzMlrNEVwY9nFQuK63mqmfefpOsM7SAqH3Yt+lcSuJJ0hk1RCX06ZhuDLpOYzg==}
+    peerDependencies:
+      '@mantine/core': 9.6.3
+      '@mantine/hooks': 9.6.3
+      '@tabler/icons-react': '>=3.0.0'
+      react: ^18.x || ^19.x
+      react-dom: ^18.x || ^19.x
 
   '@gfazioli/mantine-border-animate@3.0.2':
     resolution: {integrity: sha512-kOHSERYm1uv7e3HH1jcBxPsN0IoANt41hdJpAgiMPIHAMTO+IhMWqEXkr/BXekvdExrCnIXA5egIXzuY9hlNLg==}
@@ -11808,6 +11820,14 @@ snapshots:
       leaflet: 1.9.4
       lodash: 4.18.1
       polyclip-ts: 0.16.8
+
+  '@gfazioli/mantine-audio@1.1.14(@mantine/core@9.6.3(@mantine/hooks@9.6.3(react@19.2.6))(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@mantine/hooks@9.6.3(react@19.2.6))(@tabler/icons-react@3.48.0(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
+    dependencies:
+      '@mantine/core': 9.6.3(@mantine/hooks@9.6.3(react@19.2.6))(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@mantine/hooks': 9.6.3(react@19.2.6)
+      '@tabler/icons-react': 3.48.0(react@19.2.6)
+      react: 19.2.6
+      react-dom: 19.2.6(react@19.2.6)
 
   '@gfazioli/mantine-border-animate@3.0.2(@mantine/core@9.6.3(@mantine/hooks@9.6.3(react@19.2.6))(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(@mantine/hooks@9.6.3(react@19.2.6))(@tabler/icons-react@3.48.0(react@19.2.6))(react-dom@19.2.6(react@19.2.6))(react@19.2.6)':
     dependencies:
