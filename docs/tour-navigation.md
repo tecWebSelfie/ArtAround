@@ -570,6 +570,14 @@ ones only in their metadata (`generation` groups).
   and joined); the source audio's real length replaces the estimated
   `durationSeconds`. The route reads the body as the visitor, so a locked paid
   content has no audio either. Needs `FISH_API_KEY`.
+  Once the audio is ready the button gives way to the audio-guide bar
+  (`@gfazioli/mantine-audio`: back 10 seconds, play/pause, draggable
+  timeline with the times, close), so a visitor can rewind and hear a
+  passage again. When the stored audio ends, the bar goes on with the
+  "Tell me more" steps opened so far (`read-aloud.ts`), one `/api/speech`
+  chunk per track ("Tell me more: part 2 of 5"), then rewinds to the
+  start. Starting it silences the shared speech player. Spoken directions
+  keep their own strip, without this bar.
 - **Simpler / Shorter / For children** (`ContentVersion`): `?level=`,
   `?seconds=` (half the original's length; the Spotlight command asks for 30),
   `?audience=children` replace the body with a saved or newly

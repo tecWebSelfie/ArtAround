@@ -80,3 +80,57 @@ export const SwitchReaderWhilePreparing: Story = {
     await expect(await canvas.findByRole('button', { name: 'Audio not available' })).toBeDisabled()
   },
 }
+
+/** A short silent WAV standing in for the stored recording (no real speech in stories). */
+function silentWav(seconds = 30, rate = 8000) {
+  const samples = seconds * rate
+  const view = new DataView(new ArrayBuffer(44 + samples))
+  // WAV chunk tags are plain ASCII: one byte per character.
+  const text = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i))
+  }
+  text(0, 'RIFF')
+  view.setUint32(4, 36 + samples, true)
+  text(8, 'WAVE')
+  text(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true) // PCM
+  view.setUint16(22, 1, true) // mono
+  view.setUint32(24, rate, true)
+  view.setUint32(28, rate, true)
+  view.setUint16(32, 1, true)
+  view.setUint16(34, 8, true) // 8-bit: 128 is silence
+  text(36, 'data')
+  view.setUint32(40, samples, true)
+  for (let i = 0; i < samples; i++) view.setUint8(44 + i, 128)
+  return view.buffer
+}
+
+/**
+ * The audio is ready: "Listen" gives way to the audio-guide bar (back 10
+ * seconds, play/pause, timeline, close); closing it brings "Listen" back.
+ */
+export const AudioGuideBar: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('*/api/content-audio/:id', ({ request }) =>
+          new URL(request.url).searchParams.has('check')
+            ? HttpResponse.json({ status: 'ready' })
+            : HttpResponse.arrayBuffer(silentWav(), { headers: { 'Content-Type': 'audio/wav' } }),
+        ),
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Listen' }))
+    const bar = await canvas.findByRole('group', { name: 'Audio guide' })
+    await expect(bar).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Back 10 seconds' })).toBeVisible()
+    await expect(canvas.getByRole('slider', { name: 'Position in the audio' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: /^(Play|Pause)$/ })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Close the player' }))
+    await expect(await canvas.findByRole('button', { name: 'Listen' })).toBeEnabled()
+    await expect(canvas.queryByRole('group', { name: 'Audio guide' })).toBeNull()
+  },
+}
