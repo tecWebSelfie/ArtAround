@@ -85,8 +85,10 @@ export const SwitchReaderWhilePreparing: Story = {
 function silentWav(seconds = 30, rate = 8000) {
   const samples = seconds * rate
   const view = new DataView(new ArrayBuffer(44 + samples))
-  const text = (offset: number, value: string) =>
-    [...value].forEach((char, i) => view.setUint8(offset + i, char.charCodeAt(0)))
+  // WAV chunk tags are plain ASCII: one byte per character.
+  const text = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i))
+  }
   text(0, 'RIFF')
   view.setUint32(4, 36 + samples, true)
   text(8, 'WAVE')
