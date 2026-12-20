@@ -14,6 +14,7 @@ import { museumObjectId, type NavigationDestination } from './tour-navigation'
 import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
+import { RIDE_CLIMB } from '@/features/map/lib/levels'
 import { Box3, Vector3, type Object3D } from 'three'
 import type { MuseumRoute } from '../components/MuseumMap'
 
@@ -27,6 +28,26 @@ function planCentre(object: Object3D): [number, number] {
 function workObject(id: string) {
   const node = Object.values(useScene.getState().nodes).find((node) => museumObjectId(node) === id)
   return node && sceneRegistry.nodes.get(node.id)
+}
+
+/**
+ * Metres (in plan) within which a route's end is where it starts: the
+ * visitor is already there (as `AWAY_FROM_DESTINATION` in
+ * `use-route-guidance`).
+ */
+const AT_END_METRES = 1.5
+
+/**
+ * Whether the route ends where it starts, on the same floor: the
+ * destination is where the visitor stands (the nearest exit asked for at an
+ * entrance, a way out too), so there are no directions to give, only
+ * "You are at …".
+ */
+export function startsAtEnd(route: MuseumRoute | null) {
+  if (!route?.start || !route.end) return false
+  const [sx, sy, sz] = route.start
+  const [ex, ey, ez] = route.end
+  return Math.abs(sy - ey) <= RIDE_CLIMB && Math.hypot(sx - ex, sz - ez) <= AT_END_METRES
 }
 
 /**
