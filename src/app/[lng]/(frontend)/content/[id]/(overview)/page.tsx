@@ -186,7 +186,6 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                   <ContentDetailsModalContent
                     lng={lng}
                     content={content}
-                    lockedLabel={t('This content is paid. Unlock it to read the full text.')}
                     headingOrder={1}
                     glance={<ContentGlance content={content} categories={details.categories} />}
                   />
