@@ -4,6 +4,7 @@ import { audioEnhancement } from '@livekit/plugins-ai-coustics';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { createAgent } from './agent.ts';
+import { parseGuideMetadata } from './guide.ts';
 import { createUniversal_3_5Pro, createWhisperLargeV3Turbo } from './models/stt.ts';
 import { createFishAudio2_1ProFree } from './models/tts.ts';
 
@@ -11,6 +12,29 @@ import { createFishAudio2_1ProFree } from './models/tts.ts';
 // Make sure to set LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET
 // when running locally or self-hosting your agent server.
 dotenv.config({ path: '.env.local' });
+
+/**
+ * Noise cancellation, chosen per environment rather than by NODE_ENV: what
+ * matters is whether the room runs on LiveKit Cloud, which meters the
+ * ai-coustics models. `quailVfS` (voice isolation: drops bystanders' voices,
+ * the demo setting on Cloud), `quailL` (noise only), or `off` (the default:
+ * a local `livekit-server` has no ai-coustics license).
+ */
+const NOISE_MODELS = ['quailVfS', 'quailL'] as const;
+function noiseCancellation() {
+  const model = process.env.GUIDE_NOISE_CANCELLATION;
+  return NOISE_MODELS.find((name) => name === model);
+}
+
+/**
+ * The turn detector and adaptive interruptions run on LiveKit Inference,
+ * reachable with Cloud credentials: the project's own (agent deployed on or
+ * connected to Cloud) or LIVEKIT_INFERENCE_API_KEY/SECRET next to a local
+ * server's dev keys. Without them the session falls back to plain VAD turns.
+ */
+const usesCloudInference = () =>
+  Boolean(process.env.LIVEKIT_INFERENCE_API_KEY) ||
+  /\.livekit\.cloud/.test(process.env.LIVEKIT_URL ?? '');
 
 export default defineAgent({
   prewarm: async (proc) => {
@@ -49,19 +73,26 @@ export default defineAgent({
         ttsInstances,
       }),
 
-      turnHandling: {
-        // Turn detection determines when the user is speaking and when the agent should respond.
-        // The LiveKit audio turn detector is a multimodal model that encodes the user's audio
-        // directly to predict end of turn. It's built into the SDK (no extra plugin) and
-        // AgentSession supplies the required VAD automatically.
-        // See more at https://docs.livekit.io/agents/logic/turns/turn-detector/
-        turnDetection: new inference.TurnDetector(),
-        // Adaptive interruptions use the turn detector to tell a real interruption from a
-        // backchannel like "mhm" or "right", so the agent keeps talking through the latter.
-        interruption: { mode: 'adaptive' },
-        // Allow the LLM to generate a response while waiting for the end of turn
-        preemptiveGeneration: { enabled: true },
-      },
+      turnHandling: usesCloudInference()
+        ? {
+            // The LiveKit audio turn detector encodes the user's audio to predict the end
+            // of a turn (https://docs.livekit.io/agents/logic/turns/turn-detector/).
+            turnDetection: new inference.TurnDetector(),
+            // Adaptive interruptions tell a real interruption from a backchannel like
+            // "mhm", so the guide keeps talking through the latter.
+            interruption: { mode: 'adaptive' },
+            // Allow the LLM to generate a response while waiting for the end of turn
+            preemptiveGeneration: { enabled: true },
+          }
+        : {
+            turnDetection: 'vad',
+            interruption: { mode: 'vad' },
+            preemptiveGeneration: { enabled: true },
+          },
+
+      // The visitor mutes by hand and may stay silent for minutes while reading or
+      // talking to a friend: never prompt them (the app closes idle sessions itself).
+      userAwayTimeout: null,
 
       // Expressive mode injects the TTS provider's markup guide into the LLM prompt, so the model
       // emits inline delivery tags (emotion, pacing, non-verbal sounds) that the TTS renders and
@@ -70,15 +101,17 @@ export default defineAgent({
       expressive: true,
     });
 
+    // The content the visitor opened the guide on, sent by the app as job metadata.
+    const guide = parseGuideMetadata(ctx.job.metadata);
+    const noiseModel = noiseCancellation();
+
     // Start the session, which initializes the voice pipeline and warms up the models
     await session.start({
-      agent: createAgent(),
+      agent: createAgent(guide),
       room: ctx.room,
-      inputOptions: {
-        // ai-coustics QUAIL audio enhancement for noise cancellation
-        // Works for both WebRTC and telephony (SIP) participants
-        noiseCancellation: audioEnhancement({ model: 'quailL' }), //quailL sopprime rumori e non le altre voci, ma è gratis
-      },
+      inputOptions: noiseModel
+        ? { noiseCancellation: audioEnhancement({ model: noiseModel }) }
+        : {},
     });
 
     // // Add a virtual avatar to the session, if desired
@@ -95,9 +128,16 @@ export default defineAgent({
     // Join the room and connect to the user
     await ctx.connect();
 
-    // Greet the user on joining
-    session.generateReply({
-      instructions: 'Greet the user in a helpful and friendly manner.',
+    // No greeting: the visitor connects by unmuting, so they are about to speak.
+    // `interrupt` is how the app stops a reply at once: the visitor unmuted to
+    // talk, or pressed Listen to hear the recording instead.
+    ctx.room.localParticipant?.registerRpcMethod('interrupt', async () => {
+      try {
+        await session.interrupt({ force: true }).await;
+      } catch {
+        // Nothing was playing, or the session is closing: nothing to stop.
+      }
+      return 'ok';
     });
   },
 });
