@@ -253,4 +253,4 @@
     version: 1,
     resolveDetectIgnores,
   }
-})(typeof window !== 'undefined' ? window : globalThis)
+})(typeof window !== 'undefined' ? window : globalThis);

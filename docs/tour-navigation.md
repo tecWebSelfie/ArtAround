@@ -32,19 +32,30 @@ and cached build artifacts are not reliable handoff state.
   entrance nearest the destination. A translucent "ghost" avatar labelled "{{entrance}}: start here?" and a
   dashed line (dashed and faded on the 2D plan too), while the directions
   strip withholds steps. With no destination (a free visit) no avatar is drawn.
-  The strip's `no-position` state opens **"Where are you starting from?"**
-  (`PositionPrompt.tsx`), not a modal (the map stays usable): one "Start from
-  …" button per placed entrance (named by staff), the one the ghost stands at
-  first and filled (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`),
-  then "Scan the QR code by a work" and "Pick the work in front of you"
-  (search). "Hide" folds it into the one-line strip, whose tap opens it again;
-  the choice is kept per tab and museum (`usePositionPrompt`). While it is opened the map's controls
-  leave out scan, search and "Where to?" (`NavigationControls`' `asking`).
-  Group guests never see it: the host's position is theirs. The start rule
-  itself is `routeStart` (`src/features/tour-navigation/lib/route-start.ts`).
+  The strip's `no-position` state is the **landing**, "Where are you
+  starting from?", and the screen asks nothing else (no voice, no services,
+  no way forward). On the 3D map the answer is on the map: every placed
+  entrance is a pin at its door (`EntrancePins.tsx`, drei `Html` above every
+  label), the one the ghost stands at filled, "Start from …"
+  (`RouteStart.entranceId`, `MuseumRoute.startEntranceId`). With entrances on
+  more than one floor, only the guessed entrance's floor (else the lowest
+  one) has pins; the others wait at the map's edge with their floor
+  (`FloorEntrances.tsx`, floors from `entranceFloors` in `EntrancePins.tsx`), so a
+  visitor who came in upstairs picks theirs there. The map dims around them
+  (`.landingScrim`) and the ghost drops its label. The prompt
+  (`PositionPrompt.tsx`, `onMap`) shrinks to "Tap your entrance on the map",
+  "Scan the QR code by a work" (only where `useCanScanQr`) and "Pick the work
+  in front of you" (search). On the 2D plan or a map without placed entrances
+  it lists one "Start from …" button per entrance instead. "Hide" folds it
+  into the one-line strip, whose tap opens it again; the choice is kept per
+  tab and museum (`usePositionPrompt`). Group guests never see it: the host's
+  position is theirs. The start rule itself is `routeStart`
+  (`src/features/tour-navigation/lib/route-start.ts`).
 - **Tour entrance.** A tour starts from one of the museum's placed entrances:
   the one its author chose in the tour editor (`tours.startEntrance`, an
-  entrance marker's node id), else the one nearest the first stop. In the
+  entrance marker's node id), else the one nearest the first stop, among the
+  entrances on that stop's floor when there are any (stacked floors share plan
+  coordinates, so an entrance upstairs would otherwise stand nearer). In the
   editor it is the stops timeline's first, fixed item (`StartEntranceItem`: a
   door bullet, never dragged or moved): a choice with two or more entrances,
   just the name with one, absent with none. A choice that stops being a placed
@@ -59,8 +70,10 @@ and cached build artifacts are not reliable handoff state.
   selectable).
 - **The camera frames the journey** (`FrameJourney` in `MuseumMap.tsx`,
   geometry in `src/features/tour-navigation/lib/journey-view.ts`) in the band of the canvas left
-  free by the header and the controls' bottom
-  row (refs the page passes as `overlays`) plus a gutter for the labels,
+  free by the header, the controls' bottom row (the journey stays above
+  its bottom edge, where the dock bar starts) and the services column in
+  that row, which covers only the left side (refs the page passes as
+  `overlays`, measured by `overlayInsets`), plus a gutter for the labels,
   keeping the compass direction. Whenever the journey changes (entering, a new
   position, a new destination) it starts in `start` framing: the avatar and
   the route's first 8 m, never closer than 11 m, so the avatar reads at once
@@ -154,13 +167,13 @@ and cached build artifacts are not reliable handoff state.
 
 Desktop (≥ Mantine `md`, 62em; `museum/[id]/navigation/navigation-desktop.module.css`):
 the same routes and close/guest rules, recomposed. Contextual content, object and step
-modals (`NavigationModal`) dock as a right-side panel between the header (its height is
-published as `--navigation-header-height` by `TourNavigation`) and the navigation bar,
-with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
-draggable. Header and directions are floating cards over a full-bleed map
-(`navigation-desktop.module.css`): the tour card centred at the top, the
-directions card centred at the bottom, the map's 3D/2D switch risen into the
-corner beside the tour card from 75em. Spotlight opens with mod+K or `/`.
+modals (`NavigationModal`) dock as a full-height right-side panel (16px from the top and
+the bottom), with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
+draggable; the tour card, the dock and the controls re-centre in the map it leaves
+free. The tour card and the dock's groups float over a full-bleed map
+(`navigation-desktop.module.css`): the tour card centred at the top, the dock centred
+at the bottom, the map's tools (a column) risen into the corner beside the tour card
+from 75em, under the site logo. Spotlight opens with mod+K or `/`.
 The site header hides on map URLs but stays on a tour's start page.
 The map header's X (in a tour and in a free visit) is therefore the way out:
 it walks the tab's history back to the page the visit was opened from,
@@ -170,23 +183,29 @@ page in a free visit).
 (`src/features/shell/hooks/use-up-navigation.ts`).
 
 The overlay uses the measured header and footer heights rather than a fixed
-vertical offset. The footer grows with wrapped directions. The bottom row is
-three columns: the services column (`NavigationServices`: one colored round
-icon per placed service and the nearest exit, `aria-pressed` on the active
-one, which tapped again resumes the tour; the wheelchair route toggle after a
-divider) with Search beside it; the Scan shutter over the lead pill in the
-middle; the map tools at the end (framing, guidance settings, and the
-assistant button, portalled there by `NavigationFooter`). Above the row, the
-voice strip (`VoiceStrip`: transcript, reply and a waveform) takes its own
+vertical offset. The footer is the **dock** (`NavigationDock.tsx`): the voice
+(the assistant's button, a circle as tall as the groups), the walk (the
+directions strip, dense, and "Open stop N" or "I'm here", only once the visitor
+has a position) and find (`DockFind`: "I'm by a work" where `useCanScanQr`,
+search, back to the tour route). The map's tools stand top left as a column
+(3D/2D, framing once positioned, guidance settings). The bottom row holds only
+the services column (`NavigationServices`: one disc per placed service and the
+nearest exit in its marker colour, hover/focus/active ring, `aria-pressed` on
+the active one, which tapped again resumes the tour; the wheelchair route
+toggle after a divider; hidden until the visitor has a position). Above the
+row, the voice strip (`VoiceStrip`: transcript, reply and a waveform) takes its own
 centred row while the assistant listens, thinks or answers. On a map below
 28rem of overlay height (a size container query: a phone held sideways,
 very large text) the services column hides and the same actions sit behind
 one Services tool (`NavigationServicesMenu`).
 Simulator, proximity notices and tour shortcuts share the remaining scrollable
 column. Only an overflowing column owns pan gestures; empty map space stays
-draggable. Actions and stepper controls have minimum 44px targets; long labels
-wrap. Duration badges and the next-stop action use the deeper museum shade
-with automatic foreground contrast. These refinements are navigation-specific.
+draggable. Actions and timeline stops have minimum 44px targets; long labels
+wrap or truncate. The tour's progress is one row (`TourProgress`): a measured
+timeline whose segments are as long as each stop's reading time and fill up
+to the visitor, the current stop the only filled marker in a tinted pill. The
+next-stop action uses the deeper museum shade with automatic foreground
+contrast. These refinements are navigation-specific.
 
 ## URL and route contract
 
@@ -347,9 +366,9 @@ Other shared files:
   resources.
 - `src/features/tour-navigation/lib/navigation.ts`: updated world bounds -> nearest navmesh polygon;
   only complete Navcat paths are displayed, never partial paths as successful routes.
-- `src/features/tour-navigation/lib/navmesh-options.ts`: walking and wheelchair generation profiles.
-  Saving the editor map extracts Pascal navigation geometry once and generates
-  `Museums.navMesh` (walking) and `Museums.navMeshWheelchair`. Runtime reads the
+- `src/features/tour-navigation/lib/navmesh-options.ts`: walking and wheelchair generation profiles,
+  for `Museums.navMesh` (walking) and `Museums.navMeshWheelchair`, built on
+  the server when the map is saved (Saving the map, below). Runtime reads the
   selected saved mesh and does not regenerate it. Older museum records need a map
   save to gain the wheelchair mesh; no walking fallback is used for that mode.
   The experimental profiles use 2.5 cm horizontal cells, 25/35 cm radii,
@@ -357,6 +376,44 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- **Saving the map.** The editor autosaves a second after each change, and
+  building both navmeshes of a multi-floor map takes 10-19 s and over 1.5 GB,
+  so the browser no longer builds them. Each save collects the walkable
+  triangles of the mounted scene (`museumNavGeometry` in
+  `src/features/map/lib/utils.ts`, levels snapped to their true heights)
+  once every node is mounted and Pascal's rebuild queue (`dirtyNodes`) is
+  empty (`sceneMounted`: a mounted wall gets its geometry a few frames later,
+  and on slow machines the first save sent the floor without its walls; the
+  museum markers set `dirtyTracking: false`, as nothing ever clears them) and
+  sends them with the map as `navGeometry`, compact float32/uint32 base64
+  (`nav-geometry-codec.ts`), only when their build key differs from the last
+  one sent: a label or a service moved sends the map alone. The build key
+  (`navBuildKey`) hashes the triangles together with the map's lift landings
+  and stair ends, since the floor connections come from those: a moved lift
+  rebuilds with the same triangles. The museum's
+  `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
+  (well-formed, at most 12 M characters), stores them in the hidden
+  `museum-nav-geometries` collection (one document per museum, apart from
+  the museum's own 16 MB document) and queues `buildMuseumNavMeshes`
+  (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue. That queue
+  runs one job at a time on the whole server, and a newer save of the same
+  museum deletes its builds still waiting (`supersedes`). A save whose key
+  is already built queues nothing; one whose key is stored but whose build
+  failed queues it again. The job builds
+  both meshes and their floor connections (`visitorNavMeshes`) in a worker
+  thread (`run-navmesh-worker.ts`, `src/scripts/navmesh-worker.ts`, bundled
+  for the standalone as `scripts/standalone-navmesh-worker.mjs`; 4 GB heap),
+  so the server keeps answering and a build that runs out of memory fails
+  alone. A map with nothing to walk on gets empty meshes,
+  without the worker, so its old routes go away. Then it stores the meshes
+  with `navMeshSource`, the build key they come from, without a search refresh (`navMeshBuild`
+  context). Visitors keep the previous meshes until then. The editor shows
+  the build as one notification (`NavMeshBuildNotifier`, polling
+  `navMeshSource`, every 30 s once the build is slow). `navMesh`, `navMeshWheelchair` and `navMeshSource` are
+  written by the job only. A `next dev` started before a new `autoRun`
+  queue was added needs a restart to run it (`/api/payload-jobs/run?queue=navmesh`
+  runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts` and
+  `tests/e2e/mapeditor.e2e.spec.ts`.
 - `src/features/tour-navigation/lib/doors.ts`: **the stored door is the truth.** A director
   closes a door in the map editor to say visitors can't go through it, so
   the 3D map, the 2D plan and the routes all follow the stored state.
@@ -372,16 +429,16 @@ Other shared files:
   the "swap hinge/swing side" actions only preview the door (Pascal keeps it
   in `useInteractive.doors` and never writes the node), so nothing here reads
   them: what the slider stores, saved with the map, is what visitors get.
-  - Navmesh: generated at every map save from the mounted scene's meshes
+  - Navmesh: built after every map save that changes them, from the mounted scene's meshes
     (`src/features/tour-navigation/lib/nav-geometry.ts`, public Pascal registries only, with the
     rules of Pascal's walkthrough collider: structure and furnish nodes, no
-    ceilings, elevators, hidden nodes or helper meshes, and not the site
-    ground). A door contributes no meshes of its own: a closed door becomes one
+    ceilings, elevators, stairs (an obstacle over their footprint: see
+    Floors below), hidden nodes or helper meshes, and not the site ground). A door contributes no meshes of its own: a closed door becomes one
     box across the doorway (leaf size, 6 cm deep: an obstacle, in both
     profiles) and an open one nothing (Pascal models an open leaf as one
     full-width slab swung 90°, even a double door's two leaves, a fin that
     could close a corridor beside the doorway). Closing a door takes effect
-    on the next save; a stored navmesh is never recomputed at runtime. The
+    once the save's build is done; a stored navmesh is never recomputed at runtime. The
     demo seed builds its own navmesh the same way: walls cut only at open
     doorways (`scripts/seed-demo-museum.ts`), and the seeded map stores open
     the doors its routes cross (the court's two doors, the accessible
@@ -397,6 +454,13 @@ Other shared files:
   canonical URL parsing. The scanner locks after the first valid decode.
 - `src/features/translation/lib/localized-page.ts`: cached server document reads reuse `resolveLocalized`.
   Canonical object/content pages and contextual modals share the details components.
+- `src/app/[lng]/(frontend)/museum/[id]/navigation/layout.tsx` queues the
+  translation of the museum and of its catalog works (first 40) with
+  `requestTranslations` and refreshes quietly (`TranslationPending silent`)
+  while they are on their English fallback: the map labels, the Spotlight and
+  the directions name the works in the visitor's language. A tour's own texts
+  are asked for by its branch layout (`requestTourTranslations`); the two
+  refreshers then share one refresh per period.
 - `src/app/i18n/locales/{en,it}/tour-navigation.json`: feature strings.
 
 Museum catalog placement already preserves Payload object IDs in
@@ -412,12 +476,84 @@ testing so the full route remains visible from the map camera.
 `NavigationPath` updates its geometry in a layout effect when Navcat points change:
 changing an `onUpdate` callback alone does not update R3F geometry after a URL change.
 
-Elevator endpoints are not currently authored in the Pascal map. NavCat's
-`addOffMeshConnection` should run when saving each profile mesh once those
-endpoints are represented in map data, then the connections can be persisted with
-the navmeshes. This avoids mutating a shared loaded mesh on every visitor route
-query. An elevator connection needs a known start/end landing and an attachment
-check with `isOffMeshConnectionConnected`; a visual elevator alone is insufficient.
+### Floors (multi-floor maps)
+
+A museum map may stack several Pascal levels (`level` ordinal, `height`
+storey; floors are computed, never stored: `src/lib/pascal/levels.ts`,
+`levelOf`/`levelAtHeight` on `getLevelElevations`). Decided with the
+maintainer, 2026-12-11:
+
+- **Stairs and lifts are navcat off-mesh connections**
+  (`src/lib/pascal/floor-connections.ts`), never walkable geometry: each
+  floor is an island of one stacked navmesh, joined only by them, as Pascal's
+  own circulation graph models them. A stair is one connection from just
+  before its first step to just past its last (`stairEnds`, straight stairs
+  only for now), a lift one per pair of consecutive served floors, between
+  the landings in front of its doors (`liftLandings`, Pascal's
+  `LIFT_PROBE`). Flags `STAIR_FLAG`/`LIFT_FLAG` let a filter leave one kind
+  out. The editor's save (`generateMuseumNavMeshesFromSceneRegistry`) and the
+  seed add them after generating each mesh, stairs only to the walking one:
+  wheelchairs change floor by lift. The stair itself is an obstacle over its
+  footprint (`nav-geometry.ts`, `map-nav-geometry.ts`); ramps stay geometry
+  (wheelchair slope limit 4.8°, so an 8 % ramp passes).
+- **The visitor's floor is never guessed from the live position** (indoor
+  GPS has no height): it is the pin's until the visitor confirms the ride
+  ahead with the floor step's "I'm on floor N" (`confirmFloor` in
+  `use-route-guidance.ts`, which relays the GPS anchor to where the ride
+  arrives); the walk simulator rides by itself when it reaches the ride's
+  start, and a QR scan on another floor is a new pin. Snapping
+  (`SNAP_EXTENTS`, half-height 1.2 m) and the corridor (`RIDE_CLIMB` in
+  `features/map/lib/levels.ts`, the one floor-change height) never cross
+  floors; navcat's corridor stops at an off-mesh connection, so the line
+  ahead goes on from the route's own points (`continuePastRide`), and a live
+  position on the next floor re-plans from there.
+- **Directions** (`tour-directions.ts`): rooms, doors and objects carry their
+  `levelId` (`museum-rooms.ts`, `roomAt(rooms, point, levelId)`); a floor
+  change is a `floor` step ("Take the stairs up to …", "Take the lift to …";
+  the map's `LevelNode.name`, else "Ground floor"/"Floor N"), named after the
+  connector nearest where the route boards it; the room after it is entered
+  straight on. Progress along the route counts only the visitor's floor.
+- **Nearest** service, exit and entrance rank by route length in 3D plus a
+  lift's wait (`museumRouteLength`), unreachable ones last; tour order
+  (`tour-order.ts`) finishes a floor before changing it; proximity notices
+  and nearby suggestions keep to the visitor's floor.
+- The two-floor fixture (`src/mocks/two-floor-museum.mock.ts`) and
+  `tests/int/multi-floor-navmesh.int.spec.ts` cover all of the above,
+  including the connections' round trip through MongoDB.
+- The floor shown (`useShownFloor`): the map follows the visitor's floor;
+  the floor switch (`FloorSwitch.tsx`, a menu button top right) shows another
+  until their floor changes or they re-centre. The 3D map hides the floors
+  above (`ShownLevel`, Pascal's level display) and draws only what stands on
+  the floor shown: room names (`RoomLabels levelId`), work outlines
+  (`outlinedWorks`), the avatar, the destination's flag and label, the
+  route's stretch (`pathOnFloor`), as the 2D plan does (story
+  `RoomLabelsOfTheShownFloor`). The camera follows the
+  floor shown (`shownFloorFocus`, `FrameJourney`): another floor the
+  journey crosses frames its stretch and destination there; one it never
+  reaches is framed whole (the corners of its rooms); the start's
+  floor frames the journey as usual. A floor step's "I'm on
+  floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) takes
+  the lead's stead on whichever floor step is shown, so a visitor whose
+  position is stale can still confirm it: on a phone it floats over the map,
+  bottom centre, above the dock; from md it sits in the walk card beside the
+  step, where "I'm here" goes.
+- The seed's museum maps are multi-floor: the demo Pinacoteca and all six
+  catalog museums have builders in `scripts/museum-maps/`; their stairs must
+  cross no wall of either floor they join
+  (`tests/int/seed-map-stairs.int.spec.ts`).
+- On a multi-floor map each Spotlight result (object, content, service,
+  exit) ends its description with its floor, e.g. "Service · Level C", so
+  the voice assistant hears it too (`withFloor` in `navigation-commands.ts`;
+  services carry `levelId` from `markers-in-map.ts`). One-floor maps name
+  none.
+- **Selecting by floor** goes through two predicates, so every "only
+  what is on this floor" filter shares one rule: `onLevel(levelId)`
+  (`src/features/map/lib/levels.ts`) on an item's level id (a room's, a
+  work's, a node's `levelOf`), `onLevelAt(floors, levelId)`
+  (`museum-rooms.ts`) on a world point's height. No floor chosen, an item
+  without a level, or a map with fewer than two floors match everything.
+  Use them for any new per-floor filter rather than comparing ids by hand.
+
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
 

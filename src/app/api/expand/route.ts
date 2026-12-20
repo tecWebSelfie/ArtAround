@@ -40,7 +40,10 @@ import { NextResponse } from 'next/server'
 import { getPayload, type Payload } from 'payload'
 import { extractID } from 'payload/shared'
 import { z } from 'zod'
-import { AskRequestSchema, ExpansionRequestSchema } from '@/features/content-expansion/lib/expansion-request'
+import {
+  AskRequestSchema,
+  ExpansionRequestSchema,
+} from '@/features/content-expansion/lib/expansion-request'
 
 /**
  * Extra text for a content or object modal, streamed as plain text:

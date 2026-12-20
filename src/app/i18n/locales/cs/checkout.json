@@ -7,7 +7,7 @@
   "Checkout cancelled": "Platba zrušena",
   "Checkout failed. Please try again.": "Platba se nespustila. Zkuste to znovu.",
   "Content": "Obsah",
-  "No payment was taken.": "Nebyla stržena žádná platba.",
+  "No payment was taken.": "Nic nebylo strženo.",
   "Payment not confirmed yet": "Platba zatím nebyla potvrzena",
   "Payment received": "Platba přijata",
   "Payment reference": "Číslo platby",
@@ -22,7 +22,7 @@
   "Too many paid contents to buy at once.": "Příliš mnoho placeného obsahu najednou.",
   "Tour": "Prohlídka",
   "You can already read all of this.": "Tohle všechno už si můžete přečíst.",
-  "You can unlock it whenever you like.": "Odemknout to můžete, kdykoli budete chtít.",
+  "You can unlock it whenever you like.": "Můžeš ji odemknout, kdykoli budeš chtít.",
   "Your purchase": "Váš nákup",
   "Your purchase is now unlocked on your account.": "Tvůj nákup je teď na tvém účtu odemčený."
 }

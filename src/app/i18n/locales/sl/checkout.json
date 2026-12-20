@@ -3,11 +3,11 @@
   "Back to the content": "Nazaj na vsebino",
   "Back to the navigator": "Nazaj v navigator",
   "Back to the tour": "Nazaj na ogled",
-  "Check the status": "Preverite stanje",
+  "Check the status": "Preveri stanje",
   "Checkout cancelled": "Plačilo preklicano",
   "Checkout failed. Please try again.": "Plačilo se ni začelo. Poskusite znova.",
   "Content": "Vsebina",
-  "No payment was taken.": "Nič ni bilo zaračunano.",
+  "No payment was taken.": "Nič ni bilo bremenjeno.",
   "Payment not confirmed yet": "Plačilo še ni potrjeno",
   "Payment received": "Plačilo prejeto",
   "Payment reference": "Številka plačila",
@@ -22,7 +22,7 @@
   "Too many paid contents to buy at once.": "Preveč plačljive vsebine za en nakup.",
   "Tour": "Ogled",
   "You can already read all of this.": "Vse to že lahko berete.",
-  "You can unlock it whenever you like.": "Odklenete ga lahko kadar koli.",
+  "You can unlock it whenever you like.": "Odkleneš ga lahko kadar koli.",
   "Your purchase": "Vaš nakup",
   "Your purchase is now unlocked on your account.": "Tvoj nakup je zdaj odklenjen v tvojem računu."
 }

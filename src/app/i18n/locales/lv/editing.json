@@ -17,7 +17,7 @@
   "A tour needs at least {{count}} stops_zero": "Tūrei vajag vismaz {{count}} pieturas",
   "A tour needs at least {{count}} stops_one": "Tūrei vajag vismaz {{count}} pieturu",
   "A tour needs at least {{count}} stops_other": "Tūrei vajag vismaz {{count}} pieturas",
-  "A wide picture shows best": "Vislabāk izskatās plats attēls",
+  "A wide picture shows best": "Horizontāls attēls izskatās vislabāk",
   "A work": "Darbs",
   "About me": "Par mani",
   "About this museum": "Par šo muzeju",
@@ -80,7 +80,7 @@
   "Entrance, tickets, cloakroom: what visitors read before the first stop.": "Ieeja, biļetes, garderobe: ko apmeklētāji izlasa pirms pirmās pieturas.",
   "Every content on show at {{museum}}": "Viss saturs, kas izstādīts: {{museum}}",
   "Every question needs its text, the correct answer and three wrong answers": "Katram jautājumam vajag tekstu, pareizo atbildi un trīs nepareizas atbildes",
-  "Every tour guides visitors through one museum: choose where this one runs.": "Katra tūre ved apmeklētājus pa vienu muzeju: izvēlies, kur notiek šī.",
+  "Every tour guides visitors through one museum: choose where this one runs.": "Katra tūre ved apmeklētājus cauri vienam muzejam: izvēlies, kur notiek šī.",
   "Everyone can find it in the marketplace and in search": "Ikviens to var atrast tirgū un meklēšanā",
   "Explanation": "Skaidrojums",
   "First name": "Vārds",
@@ -211,6 +211,6 @@
   "You will be the director of this museum and can invite curators afterwards.": "Tu būsi šī muzeja direktors un vēlāk varēsi uzaicināt kuratorus.",
   "You, the author": "Tu, autors",
   "Your color": "Jūsu krāsa",
-  "Your declaration, recorded when you publish.": "Tava deklarācija, ierakstīta publicējot.",
+  "Your declaration, recorded when you publish.": "Tava deklarācija, reģistrēta publicēšanas brīdī.",
   "Your location is not available — allow it, or type the coordinates from a map app": "Tava atrašanās vieta nav pieejama — atļauj to vai ievadi koordinātas no karšu lietotnes"
 }

@@ -3,7 +3,7 @@
   "Back to the content": "Πίσω στο περιεχόμενο",
   "Back to the navigator": "Πίσω στον πλοηγό",
   "Back to the tour": "Πίσω στην ξενάγηση",
-  "Check the status": "Ελέγξτε την κατάσταση",
+  "Check the status": "Έλεγχος κατάστασης",
   "Checkout cancelled": "Η πληρωμή ακυρώθηκε",
   "Checkout failed. Please try again.": "Η πληρωμή δεν ξεκίνησε. Δοκιμάστε ξανά.",
   "Content": "Περιεχόμενο",
@@ -20,9 +20,9 @@
   "The paid contents of this tour are now unlocked on your account.": "Τα επί πληρωμή περιεχόμενα αυτής της ξενάγησης είναι πλέον ξεκλείδωτα στον λογαριασμό σου.",
   "This is no longer for sale.": "Δεν πωλείται πλέον.",
   "Too many paid contents to buy at once.": "Πάρα πολλά επί πληρωμή περιεχόμενα για μία αγορά.",
-  "Tour": "Ξενάγηση",
+  "Tour": "Περιήγηση",
   "You can already read all of this.": "Μπορείτε ήδη να τα διαβάσετε όλα αυτά.",
-  "You can unlock it whenever you like.": "Μπορείτε να το ξεκλειδώσετε όποτε θέλετε.",
+  "You can unlock it whenever you like.": "Μπορείς να το ξεκλειδώσεις όποτε θέλεις.",
   "Your purchase": "Η αγορά σας",
   "Your purchase is now unlocked on your account.": "Η αγορά σου είναι πλέον ξεκλείδωτη στον λογαριασμό σου."
 }

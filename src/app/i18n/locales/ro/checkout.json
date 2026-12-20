@@ -7,7 +7,7 @@
   "Checkout cancelled": "Plată anulată",
   "Checkout failed. Please try again.": "Plata nu a pornit. Încearcă din nou.",
   "Content": "Conținut",
-  "No payment was taken.": "Nu s-a efectuat nicio plată.",
+  "No payment was taken.": "Nu s-a încasat nimic.",
   "Payment not confirmed yet": "Plata nu este încă confirmată",
   "Payment received": "Plată primită",
   "Payment reference": "Referința plății",
@@ -22,7 +22,7 @@
   "Too many paid contents to buy at once.": "Prea multe conținuturi cu plată pentru o singură achiziție.",
   "Tour": "Tur",
   "You can already read all of this.": "Poți deja citi toate acestea.",
-  "You can unlock it whenever you like.": "Îl poți debloca oricând dorești.",
+  "You can unlock it whenever you like.": "Îl poți debloca oricând vrei.",
   "Your purchase": "Achiziția ta",
   "Your purchase is now unlocked on your account.": "Achiziția ta este acum deblocată în contul tău."
 }

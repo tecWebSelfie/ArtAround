@@ -4,6 +4,7 @@
  * Used by `live-route.ts` and `museum-route.ts`, on the navmesh stored on the museum.
  */
 
+import { RIDE_CLIMB } from '@/features/map/lib/levels'
 import {
   createFindNearestPolyResult,
   DEFAULT_QUERY_FILTER,
@@ -45,6 +46,34 @@ export function museumNavigationRoute(mesh: NavMesh, start: Vec3, end: Vec3) {
     nodes: result.nodePath?.path ?? [],
     start: result.startPosition,
   }
+}
+
+/**
+ * A lift ride costs this many metres of walking on top of its height (the
+ * wait for the car), when ranking how far places are.
+ */
+const LIFT_WAIT_METRES = 20
+
+/**
+ * How far `end` is from `start` for a visitor: the route's length in 3D
+ * (a stair counts its climb, a floor above is never "0 m away" as it is in
+ * plan) plus a lift's wait, or Infinity when no route reaches it. For
+ * ranking "the nearest toilets/exit/entrance", never for the metres shown.
+ */
+export function museumRouteLength(mesh: NavMesh, start: Vec3, end: Vec3): number {
+  if (Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]) < 0.01) return 0
+  const points = museumNavigationPath(mesh, start, end)
+  if (!points) return Number.POSITIVE_INFINITY
+  let length = 0
+  for (let index = 1; index < points.length; index++) {
+    const [a, b] = [points[index - 1]!, points[index]!]
+    const run = Math.hypot(b[0] - a[0], b[2] - a[2])
+    const climb = Math.abs(b[1] - a[1])
+    length += Math.hypot(run, climb)
+    // A lift ride goes straight up: a climb of a storey with no run.
+    if (climb > RIDE_CLIMB && run < 0.5) length += LIFT_WAIT_METRES
+  }
+  return length
 }
 
 /** The corner points of `museumNavigationRoute`, for drawing and directions. */

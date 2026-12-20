@@ -14,7 +14,7 @@
   "A private content cannot be sold.": "Privat innehåll kan inte säljas.",
   "A tour needs at least {{count}} stops_one": "En tur behöver minst {{count}} stopp",
   "A tour needs at least {{count}} stops_other": "En tur behöver minst {{count}} stopp",
-  "A wide picture shows best": "En bred bild ser bäst ut",
+  "A wide picture shows best": "En liggande bild gör sig bäst",
   "A work": "Ett verk",
   "About me": "Om mig",
   "About this museum": "Om det här museet",
@@ -77,7 +77,7 @@
   "Entrance, tickets, cloakroom: what visitors read before the first stop.": "Entré, biljetter, garderob: det besökarna läser före första stoppet.",
   "Every content on show at {{museum}}": "Allt innehåll som visas på {{museum}}",
   "Every question needs its text, the correct answer and three wrong answers": "Varje fråga behöver en text, rätt svar och tre felaktiga svar",
-  "Every tour guides visitors through one museum: choose where this one runs.": "Varje tur guidar besökare genom ett museum: välj var den här går.",
+  "Every tour guides visitors through one museum: choose where this one runs.": "Varje tur guidar besökare genom ett museum: välj var den här äger rum.",
   "Everyone can find it in the marketplace and in search": "Alla kan hitta det på marknadsplatsen och i sökningen",
   "Explanation": "Förklaring",
   "First name": "Förnamn",
@@ -207,6 +207,6 @@
   "You will be the director of this museum and can invite curators afterwards.": "Du blir chef för museet och kan sedan bjuda in intendenter.",
   "You, the author": "Du, författaren",
   "Your color": "Din färg",
-  "Your declaration, recorded when you publish.": "Din försäkran, registreras när du publicerar.",
+  "Your declaration, recorded when you publish.": "Din försäkran, registrerad när du publicerar.",
   "Your location is not available — allow it, or type the coordinates from a map app": "Din plats är inte tillgänglig — tillåt den eller skriv in koordinaterna från en kartapp"
 }

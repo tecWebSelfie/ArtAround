@@ -7,7 +7,7 @@
   "Checkout cancelled": "Betaling annulleret",
   "Checkout failed. Please try again.": "Betalingen gik ikke i gang. Prøv igen.",
   "Content": "Indhold",
-  "No payment was taken.": "Der blev ikke trukket nogen betaling.",
+  "No payment was taken.": "Der blev ikke trukket noget.",
   "Payment not confirmed yet": "Betalingen er ikke bekræftet endnu",
   "Payment received": "Betaling modtaget",
   "Payment reference": "Betalingsreference",
@@ -22,7 +22,7 @@
   "Too many paid contents to buy at once.": "For meget betalt indhold at købe på én gang.",
   "Tour": "Tur",
   "You can already read all of this.": "Du kan allerede læse alt dette.",
-  "You can unlock it whenever you like.": "Du kan låse den op, når du vil.",
+  "You can unlock it whenever you like.": "Du kan låse det op, når du vil.",
   "Your purchase": "Dit køb",
   "Your purchase is now unlocked on your account.": "Dit køb er nu låst op på din konto."
 }

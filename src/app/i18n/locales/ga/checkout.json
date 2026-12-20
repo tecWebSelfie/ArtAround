@@ -7,7 +7,7 @@
   "Checkout cancelled": "Cuireadh an ceannach ar ceal",
   "Checkout failed. Please try again.": "Níor thosaigh an íocaíocht. Bain triail eile as.",
   "Content": "Ábhar",
-  "No payment was taken.": "Níor tógadh aon íocaíocht.",
+  "No payment was taken.": "Níor gearradh aon íocaíocht.",
   "Payment not confirmed yet": "Níl an íocaíocht deimhnithe fós",
   "Payment received": "Fuarthas an íocaíocht",
   "Payment reference": "Tagairt íocaíochta",
@@ -22,7 +22,7 @@
   "Too many paid contents to buy at once.": "An iomarca ábhar íoctha le ceannach in éineacht.",
   "Tour": "Turas",
   "You can already read all of this.": "Is féidir leat é seo go léir a léamh cheana.",
-  "You can unlock it whenever you like.": "Is féidir leat é a dhíghlasáil aon uair is mian leat.",
+  "You can unlock it whenever you like.": "Is féidir leat é a dhíghlasáil am ar bith.",
   "Your purchase": "Do cheannach",
   "Your purchase is now unlocked on your account.": "Tá do cheannachán díghlasáilte anois i do chuntas."
 }

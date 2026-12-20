@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { TranslationPending } from '@/features/translation/components/TranslationPending'
+import { normalizeLocale, requestTranslations } from '@/features/translation/lib/localized'
 import { TourNavigationShell } from '@/features/tour-navigation/components/TourNavigationShell'
 import {
   getMuseumNavigationTours,
@@ -38,14 +42,36 @@ export default async function MuseumNavigationLayout({
 }: LayoutProps<'/[lng]/museum/[id]/navigation'>) {
   const { lng, id } = await params
   const museum = await getNavigationMuseum(id, lng)
-  const [catalog, { tours, summaries }] = await Promise.all([
-    getNavigationCatalog(museum, lng),
+  // The map, the Spotlight and the directions name the museum and its works in
+  // the visitor's language, but translations are made on demand: without
+  // asking, Payload falls back to English for good. Queue what is missing and
+  // refresh quietly until it arrives (a tour's own texts are asked for by its
+  // branch layout). Capped like the museum page: a large catalog must not
+  // queue hundreds at once; the rest are translated when opened. The
+  // museum's request starts with the reads; the works' waits for the catalog.
+  const locale = normalizeLocale(lng) ?? 'en'
+  const payload = getPayload({ config })
+  const catalogRead = getNavigationCatalog(museum, lng)
+  const [catalog, { tours, summaries }, ...pending] = await Promise.all([
+    catalogRead,
     getMuseumNavigationTours(museum, lng),
+    payload.then((client) =>
+      requestTranslations(client, 'museums', [museum.id], locale, { urgent: true }),
+    ),
+    Promise.all([payload, catalogRead]).then(([client, works]) =>
+      requestTranslations(
+        client,
+        'objects',
+        works.slice(0, 40).map((object) => object.id),
+        locale,
+      ),
+    ),
   ])
   return (
     <TourNavigationShell museum={museum} catalog={catalog} tours={tours} summaries={summaries}>
       {children}
       {modal}
+      {pending.some(Boolean) && <TranslationPending silent />}
     </TourNavigationShell>
   )
 }

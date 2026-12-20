@@ -145,7 +145,10 @@ the standalone self-sufficient:
   traced copies are partial) — is compiled in; only the packages the
   standalone really ships whole (`payload`, `@payloadcms/db-mongodb`,
   `jsdom`, `sharp`, `graphql`) stay external (mongoose comes through the
-  adapter);
+  adapter); the same way it bundles the navmesh job's worker thread
+  (`src/scripts/navmesh-worker.ts` → `standalone-navmesh-worker.mjs`, about
+  3 MB), which the running server starts from `scripts/` under its working
+  directory (docs/tour-navigation.md → Saving the map);
 - it links the external packages Next left only inside
   `node_modules/.pnpm` — and replaces the partial top-level trace copies of
   the same — with junctions to their full directories in the store;
