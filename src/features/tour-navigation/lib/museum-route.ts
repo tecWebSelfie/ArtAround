@@ -10,7 +10,7 @@ import {
   placedEntrances,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
 import { museumNavigationPath, museumRouteLength, objectNavigationPoint } from './navigation'
-import { museumObjectId, type NavigationDestination } from './tour-navigation'
+import { museumObjectId, placedObjectIds, type NavigationDestination } from './tour-navigation'
 import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
@@ -51,6 +51,30 @@ export function startsAtEnd(route: MuseumRoute | null) {
 }
 
 /**
+ * Whether the map holds the destination at all: the work placed on it, a
+ * placed service of that type (or that very marker), an exit or entrance
+ * for "nearest exit". Unlike a point not resolved yet (a mesh still
+ * mounting), a destination missing here never gets a route.
+ */
+export function destinationOnMap(
+  destination: NavigationDestination,
+  map: {
+    objectIds: ReadonlySet<string>
+    services: readonly { id: string; service: string; placed: boolean }[]
+    exits: readonly { id: string; placed: boolean }[]
+  },
+) {
+  if (destination.kind === 'object') return map.objectIds.has(destination.id)
+  const placed = (destination.kind === 'service' ? map.services : map.exits).filter(
+    (node) => node.placed,
+  )
+  if (placed.some((node) => node.id === destination.target)) return true
+  return destination.kind === 'service'
+    ? map.services.some((node) => node.placed && node.service === destination.target)
+    : placed.length > 0
+}
+
+/**
  * Whether the visitor should be told there is no route to the destination:
  * no saved navmesh to route on (a map never built, or whose first build is
  * still queued), or one with no way there (closed doors). False with nothing
@@ -68,7 +92,7 @@ export function isRouteUnavailable({
   route: MuseumRoute | null
 }) {
   if (!ready || !hasDestination) return false
-  if (!navMesh) return true
+  if (!navMesh || route?.destinationMissing) return true
   return Boolean(route?.start && route.end && !route.path)
 }
 
@@ -165,6 +189,15 @@ export function resolveMuseumRoute(
   const end = routeEnd()
 
   const { start, confirmed, entranceId } = startFrom(end)
+  const nodes = useScene.getState().nodes as Record<string, unknown>
+  const destinationMissing =
+    destination !== null &&
+    destination !== undefined &&
+    !destinationOnMap(destination, {
+      objectIds: placedObjectIds({ nodes }),
+      services: markers.services,
+      exits: markers.exitEntrances,
+    })
   // Directions say which side an object stands on, so they need the object's
   // own centre; markers (services, exits) are small enough to be "ahead".
   const targetObject = destination?.kind === 'object' ? workObject(destination.id) : null
@@ -176,5 +209,6 @@ export function resolveMuseumRoute(
     startEntranceId: entranceId ?? null,
     position: confirmed ? start : null,
     path: start && end ? museumNavigationPath(navMesh, start, end) : null,
+    destinationMissing,
   }
 }

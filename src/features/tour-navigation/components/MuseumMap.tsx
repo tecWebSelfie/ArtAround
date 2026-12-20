@@ -117,6 +117,12 @@ export type MuseumRoute = {
    * `start`, so a guessed entrance can't pass for the visitor.
    */
   position: Vec3 | null
+  /**
+   * The destination isn't on this map at all (a work of another museum, or
+   * one taken off it since a link was shared; a service nobody placed): no
+   * route can ever reach it.
+   */
+  destinationMissing?: boolean
 }
 
 /**
