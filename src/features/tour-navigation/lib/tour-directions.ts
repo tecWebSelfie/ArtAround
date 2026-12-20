@@ -4,7 +4,7 @@
  * guidance and GPS progress (`use-route-guidance.ts`, `use-tour-navigation.ts`) read it.
  */
 
-import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { RIDE_CLIMB, RIDE_THROUGH } from '@/features/map/lib/levels'
 import type { PolygonPoint2D } from '@pascal-app/core'
 import {
   floorAtHeight,
@@ -152,6 +152,24 @@ export function buildDirections(
       current.samples.push(sample)
     }
   })
+
+  // A floor the route only passes through (a lift going past it: it arrives
+  // and boards again in front of the same doors) is no leg of its own: the
+  // ride goes on to the next floor (`RIDE_THROUGH`, as `routeRides` does).
+  const passedThrough = (leg: Leg, index: number) => {
+    const [before, after] = [legs[index - 1], legs[index + 1]]
+    return (
+      before !== undefined &&
+      after !== undefined &&
+      leg.floor !== null &&
+      before.floor?.id !== leg.floor.id &&
+      after.floor?.id !== leg.floor.id &&
+      leg.samples.length * SAMPLE_METRES < RIDE_THROUGH
+    )
+  }
+  for (let index = legs.length - 2; index > 0; index--) {
+    if (passedThrough(legs[index]!, index)) legs.splice(index, 1)
+  }
 
   // 2. One step per leg: the first has no turn, the others name the door
   // closest to where the room changed and the turn made to go through it.
