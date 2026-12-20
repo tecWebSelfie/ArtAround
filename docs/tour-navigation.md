@@ -570,6 +570,13 @@ ones only in their metadata (`generation` groups).
   and joined); the source audio's real length replaces the estimated
   `durationSeconds`. The route reads the body as the visitor, so a locked paid
   content has no audio either. Needs `FISH_API_KEY`.
+- **Voices**: Fish Audio has no language parameter and takes the accent from
+  the voice, so every language has a native "Fish Official" voice
+  (`speechVoice`, `src/features/ai/lib/speech-voices.ts`), used by the
+  read-aloud audio and by `/api/speech` (the browser sends the page's
+  `language`). The voice is part of `textHash`: changing one regenerates
+  that language's audio on the next listen. Irish and Maltese have no
+  Fish Audio voice and read in English; Slovenian uses the Croatian one.
 - **Simpler / Shorter / For children** (`ContentVersion`): `?level=`,
   `?seconds=` (half the original's length; the Spotlight command asks for 30),
   `?audience=children` replace the body with a saved or newly
