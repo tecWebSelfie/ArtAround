@@ -30,6 +30,28 @@ function workObject(id: string) {
 }
 
 /**
+ * Whether the visitor should be told there is no route to the destination:
+ * no saved navmesh to route on (a map never built, or whose first build is
+ * still queued), or one with no way there (closed doors). False with nothing
+ * to route to and before the scene is ready, when there is nothing to tell.
+ */
+export function isRouteUnavailable({
+  ready,
+  navMesh,
+  hasDestination,
+  route,
+}: {
+  ready: boolean
+  navMesh: NavMesh | null | undefined
+  hasDestination: boolean
+  route: MuseumRoute | null
+}) {
+  if (!ready || !hasDestination) return false
+  if (!navMesh) return true
+  return Boolean(route?.start && route.end && !route.path)
+}
+
+/**
  * Resolves the visitor's route on the mounted scene: `at` / `to` / `service`
  * / `exit` become navmesh positions, from the live meshes of works and of
  * the service and entrance/exit marker nodes. Null-valued parts mean the

@@ -41,7 +41,7 @@ import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
 import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
-import { resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
+import { isRouteUnavailable, resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
 import { outlinedWorks } from '@/features/tour-navigation/lib/work-outlines'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
@@ -230,9 +230,17 @@ export function MuseumMap({
     onRouteChange?.(route)
   }, [route, onRouteChange])
 
+  // A map with no saved navmesh has no route to find: saying so beats
+  // "Finding your route" for ever.
+  const unavailable = isRouteUnavailable({
+    ready,
+    navMesh,
+    hasDestination: Boolean(destination),
+    route,
+  })
   useEffect(() => {
-    onRouteUnavailable?.(Boolean(route?.start && route.end && !route.path))
-  }, [route, onRouteUnavailable])
+    onRouteUnavailable?.(unavailable)
+  }, [unavailable, onRouteUnavailable])
 
   // Only what stands on the floor shown is drawn, as on the 2D plan: the
   // avatar, the destination and the route's stretch on another floor would
