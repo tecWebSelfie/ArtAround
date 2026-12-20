@@ -30,6 +30,22 @@ Storybook instead: use it only if asked).
   approval for that specific run: propose the command and wait.
 - Build on existing worktree changes, preserving unrelated edits.
 
+## Project scope
+
+ArtAround is a project to test and present, not a production service. The
+goal is that each feature works in local tests and in the demo; the next
+presentation is on Tuesday 2026-12-22.
+
+- Stay on free plans (LiveKit Cloud Build, Typesense Cloud, AI providers'
+  free tiers). Never propose a paid upgrade to raise a quota.
+- Don't design for scale or production operations: concurrent-session caps,
+  monthly minutes, cold starts, SLAs and capacity planning are out of scope.
+  Mention a limit only if it would break a local test or the demo.
+- Compliance paperwork (DPIA, privacy reviews, vendor contracts) is out of
+  scope: don't propose it.
+- The technical constraints below still hold: they decide whether the demo
+  deploys at all.
+
 ## Deploy constraints (read first)
 
 Production imposes hard limits on every change ([Standalone
