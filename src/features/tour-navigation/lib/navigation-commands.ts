@@ -35,6 +35,7 @@ import { useCallback, useMemo } from 'react'
 import { floorOf, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { useFloorLabel } from '../hooks/use-floor-label'
 import { useTranslation } from 'react-i18next'
+import { normalize } from '@/features/assistant/lib/voice-vocabulary'
 
 /**
  * One list of everything a visitor can do while navigating. Every command is
@@ -56,6 +57,19 @@ export type NavigationCommand = {
   replace: boolean
   /** Price in cents when the content is paid and locked for this visitor. */
   lockedPrice?: number
+}
+
+/**
+ * The commands a Spotlight query finds: its words in a command's label or
+ * description, ignoring case, accents and punctuation (`normalize`), since
+ * a visitor seldom types accents ("Raphael" finds the French map's
+ * "Raphaël"). An empty query keeps them all.
+ */
+export function matchingCommands(commands: NavigationCommand[], query: string) {
+  const text = normalize(query)
+  return commands.filter((command) =>
+    normalize(`${command.label} ${command.description}`).includes(text),
+  )
 }
 
 export function useNavigationCommands({

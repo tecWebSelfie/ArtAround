@@ -15,7 +15,7 @@ import { Spotlight, spotlight } from '@mantine/spotlight'
 import { Route as RouteIcon, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { NavigationCommand } from '../lib/navigation-commands'
+import { matchingCommands, type NavigationCommand } from '../lib/navigation-commands'
 
 /**
  * Keyboard shortcuts that open the search: Mantine's default mod+K plus "/",
@@ -55,10 +55,8 @@ export function NavigationSpotlight({
 }) {
   const { t } = useTranslation('tour-navigation')
   const [query, setQuery] = useState('')
-  const text = query.trim().toLowerCase()
-  const matches = commands.filter((command) =>
-    `${command.label} ${command.description}`.toLowerCase().includes(text),
-  )
+  const text = query.trim()
+  const matches = matchingCommands(commands, query)
   // What was searched for (works, contents, tours, services) first, the
   // matching quick actions after: they must not crowd the results out.
   const results = [
