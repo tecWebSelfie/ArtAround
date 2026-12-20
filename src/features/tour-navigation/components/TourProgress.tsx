@@ -108,7 +108,14 @@ export function TourProgress({
   const weight = (seconds: number | null | undefined) => 1 + Math.min((seconds ?? 0) / 120, 4)
 
   return (
-    <Scroller controlSize={44} classNames={{ content: classes.progressTrack }}>
+    <Scroller
+      controlSize={44}
+      classNames={{ content: classes.progressTrack }}
+      // Mantine labels its arrows "Scroll left"/"Scroll right" in English:
+      // name the stops they reveal, in the visitor's language.
+      startControlProps={{ 'aria-label': t('Earlier stops') }}
+      endControlProps={{ 'aria-label': t('Later stops') }}
+    >
       <ol
         aria-label={t('Tour progress')}
         className="m-0 flex min-w-full list-none items-center gap-2 p-0"
