@@ -143,9 +143,17 @@ export default defineAgent({
 });
 
 // Run the agent server
+// In `dev` on a laptop the worker shares the CPU with the browser and `next dev`:
+// under the default CPU load measure a busy machine marks it full, the server
+// skips it, and a guide room's one dispatch is lost (the visitor talks to
+// nobody). A single local developer is never a capacity problem, so `dev`
+// reports no load. LiveKit Cloud ignores a custom loadFunc anyway.
+const devMode = process.argv.includes('dev');
+
 cli.runApp(
   new ServerOptions({
     agent: fileURLToPath(import.meta.url),
     agentName: 'my-agent',
+    ...(devMode ? { loadFunc: async () => 0 } : {}),
   }),
 );

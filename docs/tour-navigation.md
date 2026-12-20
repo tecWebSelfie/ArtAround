@@ -571,6 +571,14 @@ locally (`quailVfS`, voice isolation, on LiveKit Cloud); without
 instead of the Cloud turn detector. The app picks the agent by
 `LIVEKIT_GUIDE_AGENT` (default `my-agent`).
 
+A room's agent dispatch is attempted once. The LiveKit server skips a worker
+that reports a busy CPU, which is common on a dev machine running Next and
+Storybook, so a room could stay without a guide. Two guards cover this: in
+`dev` the worker reports zero load (`loadFunc` in `my-agent/src/main.ts`),
+and the client waits 10 s for an agent and then retries once with a fresh
+room before showing "unavailable" (`joinGuideRoom` in `use-audio-guide.ts`,
+spec `tests/int/audio-guide-retry.int.spec.tsx`).
+
 ## Generated texts, planned tours and museum mode
 
 The visitor never sees a prompt or the word "AI": every feature below is a
