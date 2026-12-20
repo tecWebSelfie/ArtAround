@@ -9,6 +9,7 @@ import type { ExpansionRequest } from '@/features/content-expansion/lib/expansio
 import { useSharedSpeech } from '@/features/assistant/lib/speech-context'
 import { useSpeech } from '@/features/assistant/hooks/use-speech'
 import { expansionChunks } from '@/features/content-expansion/lib/read-aloud'
+import { claimVoice, releaseVoice, type VoiceHolder } from '@/features/assistant/lib/voice-slot'
 
 /**
  * "Listen": plays the displayed base text or selected version in the page's language
@@ -65,14 +66,31 @@ function AudioControl({ url }: { url: string }) {
   // it once the visitor has left the modal.
   const unmounted = useRef<AbortController | null>(null)
 
+  // One voice at a time (`voice-slot.ts`): unmuting the audio guide pauses
+  // the recording here, and pressing Listen mutes the guide.
+  const holder = useRef<VoiceHolder>({ stop: () => undefined })
+  // Set after render, where refs may be written.
+  useEffect(() => {
+    holder.current.stop = () => {
+      if (readingExtras.current) {
+        readingExtras.current = false
+        speech.stop()
+      }
+      audio.current?.pause()
+      setState((state) => (state === 'playing' ? 'paused' : state))
+    }
+  }, [speech])
+
   // Leaving the page or modal stops the voice, and any wait for it.
   useEffect(() => {
     const controller = new AbortController()
     unmounted.current = controller
+    const voice = holder.current
     return () => {
       controller.abort()
       audio.current?.pause()
       readingExtras.current = false
+      releaseVoice(voice)
     }
   }, [])
 
@@ -117,6 +135,7 @@ function AudioControl({ url }: { url: string }) {
     // The stored audio done, the generated texts on screen follow.
     player.addEventListener('ended', () => void readExtras())
     audio.current = player
+    claimVoice(holder.current)
     await player.play().catch(() => undefined)
     if (signal.aborted) {
       player.pause()
@@ -131,9 +150,11 @@ function AudioControl({ url }: { url: string }) {
     if (readingExtras.current) {
       readingExtras.current = false
       speech.stop()
+      releaseVoice(holder.current)
       setState('paused')
       return
     }
+    claimVoice(holder.current)
     // Paused between expansion chunks: resume there instead of restarting the MP3.
     // (`ended` stays true only until the whole reading is over, see `readExtras`.)
     if (player.ended) return void readExtras()
@@ -149,6 +170,7 @@ function AudioControl({ url }: { url: string }) {
         })
     } else {
       player.pause()
+      releaseVoice(holder.current)
       setState('paused')
     }
   }

@@ -526,6 +526,51 @@ see `tests/e2e/README.tour-navigation.md`. Storybook's map stories need a GPU an
 are tagged `!test`; Storybook proxies `/api/assistant` and `/api/speech` to a local
 `pnpm dev` so the microphone button can be tried there too.
 
+## Audio guide (conversational, 2026-12)
+
+A content modal in tour navigation offers "Talk to the guide" beside
+"Listen": a live voice conversation with the LiveKit agent (`my-agent/`)
+about the work in front of the visitor. Research and the choices behind it:
+`reports/Audioguida conversazionale LiveKit.md` and
+`reports/Audioguida con muto e smuto.md`.
+
+- **Narration stays the MP3.** "Listen" plays the stored recording with the
+  microphone off; the agent is only for questions.
+- **One manual mute toggle**, like a live voice chat. The first tap connects
+  and opens the microphone; afterwards each tap mutes or unmutes. Muting is
+  never automatic. While muted the track is stopped (`stopMicTrackOnMute`),
+  so nothing a friend or a bystander says reaches the guide and the phone
+  leaves call mode for the recording. Unmuted, the visitor can interrupt
+  the guide by speaking.
+- **One voice at a time** (`src/features/assistant/lib/voice-slot.ts`):
+  unmuting pauses "Listen" and cuts the guide's current reply (agent RPC
+  `interrupt`); pressing "Listen" mutes the guide and cuts its reply.
+- **Session lifetime:** it ends when the modal closes or the step changes
+  (unmount), when the page is hidden, or after 5 minutes with no activity;
+  the next tap opens a new one. The agent never asks "are you still there?"
+  (`userAwayTimeout: null`) and doesn't greet.
+- **Groups:** every participant, host included, gets a personal guide room;
+  the group room's token still publishes no audio.
+- **The map's voice assistant** (`/api/assistant`) stays separate.
+
+Code map: `AudioGuide` (`src/features/assistant/components/AudioGuide.tsx`,
+rendered by `ContentDetailsModalContent`, nothing outside tour navigation),
+`useAudioGuide` (lazy `livekit-client`, transcriptions from
+`lk.transcription`, agent state from `lk.agent.state`),
+`POST /api/guide/token` (`src/app/api/guide/token/route.ts`: reads the
+content as the visitor, so a locked paid text gets 403; creates a
+`guide-…` room whose dispatch metadata carries the localized text,
+`src/features/assistant/lib/guide-room.ts`), and in the agent
+`my-agent/src/guide.ts` (instructions) and `main.ts`.
+
+Running it locally: `pnpm services:start` (LiveKit dev server) and, in
+`my-agent/`, `pnpm dev` with `.env.local` pointing to `ws://localhost:7880`
+(devkey/secret) and the model keys. `GUIDE_NOISE_CANCELLATION` stays `off`
+locally (`quailVfS`, voice isolation, on LiveKit Cloud); without
+`LIVEKIT_INFERENCE_API_KEY`/`SECRET` the local agent uses plain VAD turns
+instead of the Cloud turn detector. The app picks the agent by
+`LIVEKIT_GUIDE_AGENT` (default `my-agent`).
+
 ## Generated texts, planned tours and museum mode
 
 The visitor never sees a prompt or the word "AI": every feature below is a
