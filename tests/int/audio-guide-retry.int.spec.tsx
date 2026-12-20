@@ -84,8 +84,8 @@ describe('audio guide room retry', () => {
     await vi.waitFor(() => expect(result.current.phase).toBe('live'))
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(rooms[0].disconnect).toHaveBeenCalled()
-    expect(rooms[1].localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true)
+    expect(rooms[0]?.disconnect).toHaveBeenCalled()
+    expect(rooms[1]?.localParticipant.setMicrophoneEnabled).toHaveBeenCalledWith(true)
     expect(result.current.phase).toBe('live')
   })
 
