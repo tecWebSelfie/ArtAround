@@ -48,7 +48,7 @@
     "usernameHint": "Tā tevi redzēs citi pētnieki."
   },
   "Back": "Atpakaļ",
-  "Back to the navigator": "Atpakaļ uz navigatoru",
+  "Back to the navigator": "Atpakaļ uz Navigator",
   "Change museum": "Mainīt muzeju",
   "Clear search": "Notīrīt meklēšanu",
   "Close": "Aizvērt",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Drukāšanai: lejupielādētais kods atver lietotni šajā muzejā.",
   "Full screen": "Pilnekrāns",
   "Go to photo {{current}}": "Pāriet uz {{current}}. fotoattēlu",
-  "Go to the navigator": "Doties uz navigatoru",
+  "Go to the navigator": "Doties uz Navigator",
   "Hide thumbnails": "Slēpt sīktēlus",
   "Import a config file": "Importēt konfigurācijas failu",
   "Language: {{name}}": "Valoda: {{name}}",
@@ -78,7 +78,7 @@
     "Director": "Direktors",
     "Main navigation": "Galvenā navigācija",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigators",
+    "Navigator": "Navigator",
     "SignIn": "Pieslēgties",
     "Verified creator": "Verificēts autors"
   },

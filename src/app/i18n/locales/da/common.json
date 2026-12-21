@@ -48,7 +48,7 @@
     "usernameHint": "Sådan ser andre opdagelsesrejsende dig."
   },
   "Back": "Tilbage",
-  "Back to the navigator": "Tilbage til navigatoren",
+  "Back to the navigator": "Tilbage til Navigator",
   "Change museum": "Skift museum",
   "Clear search": "Ryd søgning",
   "Close": "Luk",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Til print: den downloadede kode åbner appen i dette museum.",
   "Full screen": "Fuld skærm",
   "Go to photo {{current}}": "Gå til foto {{current}}",
-  "Go to the navigator": "Gå til navigatoren",
+  "Go to the navigator": "Gå til Navigator",
   "Hide thumbnails": "Skjul miniaturer",
   "Import a config file": "Importér en konfigurationsfil",
   "Language: {{name}}": "Sprog: {{name}}",
@@ -77,7 +77,7 @@
     "Curator": "Kurator",
     "Director": "Direktør",
     "Main navigation": "Hovednavigation",
-    "Marketplace": "Markedsplads",
+    "Marketplace": "Marketplace",
     "Navigator": "Navigator",
     "SignIn": "Log ind",
     "Verified creator": "Verificeret skaber"

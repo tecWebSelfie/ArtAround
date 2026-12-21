@@ -48,7 +48,7 @@
     "usernameHint": "Hekk se jarawk l-esploraturi l-oħra."
   },
   "Back": "Lura",
-  "Back to the navigator": "Lura għan-navigatur",
+  "Back to the navigator": "Lura għan-Navigator",
   "Change museum": "Ibdel il-mużew",
   "Clear search": "Ħassar it-tfittxija",
   "Close": "Agħlaq",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Għall-istampar: il-kodiċi mniżżel jiftaħ l-app f’dan il-mużew.",
   "Full screen": "Skrin sħiħ",
   "Go to photo {{current}}": "Mur għar-ritratt {{current}}",
-  "Go to the navigator": "Mur fin-navigatur",
+  "Go to the navigator": "Mur fin-Navigator",
   "Hide thumbnails": "Aħbi l-minjaturi",
   "Import a config file": "Importa fajl ta' konfigurazzjoni",
   "Language: {{name}}": "Lingwa: {{name}}",
@@ -77,8 +77,8 @@
     "Curator": "Kuratur",
     "Director": "Direttur",
     "Main navigation": "Navigazzjoni ewlenija",
-    "Marketplace": "Suq",
-    "Navigator": "Navigatur",
+    "Marketplace": "Marketplace",
+    "Navigator": "Navigator",
     "SignIn": "Idħol",
     "Verified creator": "Kreatur ivverifikat"
   },

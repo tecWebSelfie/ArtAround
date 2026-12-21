@@ -48,7 +48,7 @@
     "usernameHint": "Έτσι θα σε βλέπουν οι άλλοι εξερευνητές."
   },
   "Back": "Πίσω",
-  "Back to the navigator": "Πίσω στον πλοηγό",
+  "Back to the navigator": "Πίσω στο Navigator",
   "Change museum": "Αλλαγή μουσείου",
   "Clear search": "Εκκαθάριση αναζήτησης",
   "Close": "Κλείσιμο",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Για εκτύπωση: ο κωδικός που κατεβάζετε ανοίγει την εφαρμογή σε αυτό το μουσείο.",
   "Full screen": "Πλήρης οθόνη",
   "Go to photo {{current}}": "Μετάβαση στη φωτογραφία {{current}}",
-  "Go to the navigator": "Μετάβαση στον πλοηγό",
+  "Go to the navigator": "Μετάβαση στο Navigator",
   "Hide thumbnails": "Απόκρυψη μικρογραφιών",
   "Import a config file": "Εισαγωγή αρχείου ρυθμίσεων",
   "Language: {{name}}": "Γλώσσα: {{name}}",
@@ -78,7 +78,7 @@
     "Director": "Διευθυντής",
     "Main navigation": "Κύρια πλοήγηση",
     "Marketplace": "Marketplace",
-    "Navigator": "Πλοηγός",
+    "Navigator": "Navigator",
     "SignIn": "Σύνδεση",
     "Verified creator": "Επαληθευμένος δημιουργός"
   },

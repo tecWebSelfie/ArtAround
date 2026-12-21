@@ -48,7 +48,7 @@
     "usernameHint": "C’est ainsi que les autres explorateurs te verront."
   },
   "Back": "Retour",
-  "Back to the navigator": "Retour au navigateur",
+  "Back to the navigator": "Retour au Navigator",
   "Change museum": "Changer de musée",
   "Clear search": "Effacer la recherche",
   "Close": "Fermer",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Pour l’impression : le code téléchargé ouvre l’appli dans ce musée.",
   "Full screen": "Plein écran",
   "Go to photo {{current}}": "Aller à la photo {{current}}",
-  "Go to the navigator": "Aller au navigateur",
+  "Go to the navigator": "Aller au Navigator",
   "Hide thumbnails": "Masquer les miniatures",
   "Import a config file": "Importer un fichier de configuration",
   "Language: {{name}}": "Langue : {{name}}",
@@ -78,7 +78,7 @@
     "Director": "Directeur",
     "Main navigation": "Navigation principale",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigateur",
+    "Navigator": "Navigator",
     "SignIn": "Se connecter",
     "Verified creator": "Créateur vérifié"
   },

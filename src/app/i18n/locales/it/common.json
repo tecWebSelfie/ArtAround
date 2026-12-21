@@ -48,7 +48,7 @@
     "usernameHint": "È così che gli altri esploratori ti vedranno."
   },
   "Back": "Indietro",
-  "Back to the navigator": "Torna al navigatore",
+  "Back to the navigator": "Torna al Navigator",
   "Change museum": "Cambia museo",
   "Clear search": "Cancella la ricerca",
   "Close": "Chiudi",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Per la stampa: il codice scaricato apre l’app in questo museo.",
   "Full screen": "Schermo intero",
   "Go to photo {{current}}": "Vai alla foto {{current}}",
-  "Go to the navigator": "Vai al navigatore",
+  "Go to the navigator": "Vai al Navigator",
   "Hide thumbnails": "Nascondi miniature",
   "Import a config file": "Importa un file di configurazione",
   "Language: {{name}}": "Lingua: {{name}}",

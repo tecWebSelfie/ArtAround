@@ -48,7 +48,7 @@
     "usernameHint": "É assim que os outros exploradores te vão ver."
   },
   "Back": "Voltar",
-  "Back to the navigator": "Voltar ao navegador",
+  "Back to the navigator": "Voltar ao Navigator",
   "Change museum": "Mudar de museu",
   "Clear search": "Limpar pesquisa",
   "Close": "Fechar",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Para imprimir: o código transferido abre a app neste museu.",
   "Full screen": "Ecrã inteiro",
   "Go to photo {{current}}": "Ir para a foto {{current}}",
-  "Go to the navigator": "Ir para o navegador",
+  "Go to the navigator": "Ir para o Navigator",
   "Hide thumbnails": "Ocultar miniaturas",
   "Import a config file": "Importar um ficheiro de configuração",
   "Language: {{name}}": "Idioma: {{name}}",
@@ -78,7 +78,7 @@
     "Director": "Diretor",
     "Main navigation": "Navegação principal",
     "Marketplace": "Marketplace",
-    "Navigator": "Navegador",
+    "Navigator": "Navigator",
     "SignIn": "Iniciar sessão",
     "Verified creator": "Criador verificado"
   },

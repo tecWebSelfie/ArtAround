@@ -48,7 +48,7 @@
     "usernameHint": "This is how other explorers will see you."
   },
   "Back": "Back",
-  "Back to the navigator": "Back to the navigator",
+  "Back to the navigator": "Back to the Navigator",
   "Change museum": "Change museum",
   "Clear search": "Clear search",
   "Close": "Close",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "For printing: the downloaded code opens the app in this museum.",
   "Full screen": "Full screen",
   "Go to photo {{current}}": "Go to photo {{current}}",
-  "Go to the navigator": "Go to the navigator",
+  "Go to the navigator": "Go to the Navigator",
   "Hide thumbnails": "Hide thumbnails",
   "Import a config file": "Import a config file",
   "Language: {{name}}": "Language: {{name}}",
