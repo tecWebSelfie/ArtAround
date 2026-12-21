@@ -401,7 +401,9 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    `richTextFromHtml` (`src/fields/richTextHtml.ts`, Payload's converter;
    jsdom is imported lazily — a top-level import breaks the Next bundle).
 4. **Delete** — `DeleteDocumentButton` (confirm modal) when
-   `can(collection, id, 'delete')`; contents and tours only.
+   `can(collection, id, 'delete')`; contents and tours only. A content someone
+   bought (a purchase not refunded) can't be deleted by its author
+   (`guardBoughtDelete` in `Contents.ts`); museum moderation still can.
 5. **Auth** — Payload's own REST auth (`/api/users/{login,logout,me}`,
    `POST /api/users`) through `src/lib/auth-client.ts`, mirrored into React by
    `AuthProvider` (frontend layout):

@@ -7,7 +7,7 @@ import { notifications } from '@mantine/notifications'
 import { Trash2 } from 'lucide-react'
 import type { Route } from 'next'
 import { useTranslation } from 'react-i18next'
-import { errorMessage } from '../lib/saving'
+import { errorMessage, translateRefusal } from '../lib/saving'
 import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
@@ -43,7 +43,7 @@ export function DeleteDocumentButton({
       notifications.show({
         color: 'red',
         title: t('Could not delete'),
-        message: errorMessage(error),
+        message: translateRefusal(t, errorMessage(error)),
       })
     }
   }

@@ -66,6 +66,7 @@ export function translateRefusal(t: TFunction<'editing'>, message: string): stri
   // t('The text is too long.')
   // t('Only verified creators, curators and directors of the museum can sell contents.')
   // t('This content was bought or is used in public tours or other authors’ tours: it cannot become private.')
+  // t('This content was bought: it cannot be deleted.')
   return t(message, { defaultValue: message })
 }
 
