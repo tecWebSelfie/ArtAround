@@ -24,7 +24,6 @@ import {
   Timeline,
   TimelineItem,
   type TimelineItemProps,
-  Anchor,
 } from '@mantine/core'
 import type { UseFormReturnType } from '@mantine/form'
 import {
@@ -34,7 +33,9 @@ import {
   GripVertical,
   Lock,
   MapPinOff,
+  PenLine,
   Plus,
+  Search,
   Trash2,
 } from 'lucide-react'
 import type { Route } from 'next'
@@ -401,24 +402,33 @@ function StopsTimeline({
             onWrite={(title) => leave(writeHref(title))}
             error={form.errors.contents}
           />
-          {/* The same ways out while the list is closed, as real links. */}
-          <Group gap="md" mt="xs">
-            <Anchor
+          {/* The same ways out while the list is closed: buttons, since they are
+              actions of this step, but real links underneath. Quieter than the
+              field, the main way; teal is the contents' color, as on the
+              search page's own "Write a new content". Full width on phones. */}
+          <Group gap="xs" mt="sm">
+            <Button
               component={ProgressLink}
               href={browseHref()}
               onNavigate={keepDraftOnBack}
-              size="sm"
+              variant="default"
+              leftSection={<Search size={16} aria-hidden />}
+              className="grow from-sm:grow-0"
             >
               {t('Browse contents')}
-            </Anchor>
-            <Anchor
+            </Button>
+            <Button
               component={ProgressLink}
               href={writeHref()}
               onNavigate={keepDraftOnBack}
-              size="sm"
+              variant="light"
+              color="teal"
+              autoContrast
+              leftSection={<PenLine size={16} aria-hidden />}
+              className="grow from-sm:grow-0"
             >
               {t('Write a new content')}
-            </Anchor>
+            </Button>
           </Group>
         </TimelineItem>
       </Timeline>

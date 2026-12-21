@@ -119,7 +119,7 @@ export const NoMatch: Story = {
     // The full search would find nothing either: it opens without the text.
     await userEvent.click(body.getByRole('option', { name: 'Browse contents' }))
     await expect(args.onBrowse).toHaveBeenCalledWith('')
-    await userEvent.click(body.getByRole('option', { name: 'Write “guernica”' }))
+    await userEvent.click(body.getByRole('option', { name: 'Write a new content: “guernica”' }))
     await expect(args.onWrite).toHaveBeenCalledWith('guernica')
   },
 }

@@ -21,7 +21,7 @@ import {
   ThemeIcon,
   useCombobox,
 } from '@mantine/core'
-import { BookOpen, PenLine, Plus, Search } from 'lucide-react'
+import { ArrowRight, BookOpen, PenLine, Plus, Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -139,15 +139,17 @@ export function StopPicker({
           )}
           <div className="sticky bottom-0 mt-1 border-t bg-inherit border-(--mantine-color-default-border) pt-1">
             {candidates.length > 0 && (
-              <ActionOption value={BROWSE} icon={<Search size={16} aria-hidden />}>
+              <ActionOption value={BROWSE} color="primary" icon={<Search size={16} aria-hidden />}>
                 {text && filtered.length > 0
                   ? t('Search “{{query}}” in all contents', { query: text })
                   : t('Browse contents')}
               </ActionOption>
             )}
             {filtered.length === 0 && (
-              <ActionOption value={WRITE} icon={<PenLine size={16} aria-hidden />}>
-                {text ? t('Write “{{query}}”', { query: text }) : t('Write a new content')}
+              <ActionOption value={WRITE} color="teal" icon={<PenLine size={16} aria-hidden />}>
+                {text
+                  ? t('Write a new content: “{{query}}”', { query: text })
+                  : t('Write a new content')}
               </ActionOption>
             )}
           </div>
@@ -157,27 +159,56 @@ export function StopPicker({
   )
 }
 
-/** An option that leaves the editor instead of adding a stop: icon and words, no picture. */
+/**
+ * An option that leaves the editor instead of adding a stop. It must read as a
+ * button among rows of contents: a tinted fill and words in the action's color
+ * (primary to search, the contents' teal to write), and a trailing arrow for
+ * "this takes you elsewhere", where a content's row shows a plus.
+ */
 function ActionOption({
   value,
   icon,
+  color,
   children,
 }: {
   value: string
   icon: ReactNode
+  /** The theme color whose light variant it wears. */
+  color: 'primary' | 'teal'
   children: ReactNode
 }) {
   return (
-    <ComboboxOption value={value} className="py-(--mantine-spacing-xs)">
+    <ComboboxOption
+      value={value}
+      className={`group mt-1 py-(--mantine-spacing-xs) ${ACTION_COLORS[color]} ${ACTION_HIGHLIGHT}`}
+    >
       <Group gap="sm" wrap="nowrap">
         {icon}
-        <Text size="sm" fw={600} truncate>
+        <Text size="sm" fw={600} lineClamp={2} className="flex-1">
           {children}
         </Text>
+        <ArrowRight
+          size={16}
+          aria-hidden
+          className="shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-data-combobox-selected:translate-x-0.5 motion-reduce:transition-none"
+        />
       </Group>
     </ComboboxOption>
   )
 }
+
+/**
+ * Mantine's light variant, also while hovered (its darker hover fill drops the
+ * words under 4.5:1; the arrow moves instead). The keyboard highlight is the
+ * filled primary of every other option.
+ */
+const ACTION_COLORS = {
+  primary:
+    'bg-(--mantine-primary-color-light) text-(--mantine-primary-color-light-color) hover:bg-(--mantine-primary-color-light)',
+  teal: 'bg-(--mantine-color-teal-light) text-(--mantine-color-teal-light-color) hover:bg-(--mantine-color-teal-light)',
+}
+const ACTION_HIGHLIGHT =
+  'data-combobox-selected:bg-(--mantine-primary-color-filled) data-combobox-selected:text-(--mantine-primary-color-contrast)'
 
 /**
  * One option row, the shape of the navigator search's result rows: a 48px
