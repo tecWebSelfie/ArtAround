@@ -43,6 +43,12 @@ export const STAIR_FLAG = 8
 const LIFT_AREA = 5
 const STAIR_AREA = 6
 
+/** Which kind of connection a navcat area is, or null for a walkable polygon. */
+export function connectionVia(area: number): 'stairs' | 'lift' | null {
+  if (area === LIFT_AREA) return 'lift'
+  return area === STAIR_AREA ? 'stairs' : null
+}
+
 /**
  * How far out a connection's end stands from what it joins: in front of a
  * lift's doors, as Pascal's circulation graph places its landings

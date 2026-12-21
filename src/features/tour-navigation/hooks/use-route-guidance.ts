@@ -95,8 +95,8 @@ export function useRouteGuidance({
   const ride: Ride | null = path.full && live ? nextRide(path.full, live) : null
 
   const steps = useMemo(
-    () => buildDirections(path.full, rooms, route?.target),
-    [path.full, rooms, route?.target],
+    () => buildDirections(path.full, rooms, route?.target, path.rides),
+    [path.full, rooms, route?.target, path.rides],
   )
   // One sampling for both: plan positions and the height (floor) of each.
   const { plan: samples, heights } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
@@ -282,5 +282,7 @@ function useActivePath(
     setActive({ key, followed: next.route })
   }
   const full = next?.route.points ?? followed?.points ?? route?.path ?? null
-  return { full, ahead: next?.ahead ?? full }
+  // The labels of the same points: from the route `full` was taken from.
+  const rides = next?.route.rides ?? followed?.rides ?? route?.rides ?? null
+  return { full, rides, ahead: next?.ahead ?? full }
 }

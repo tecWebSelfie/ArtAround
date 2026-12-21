@@ -42,6 +42,7 @@ import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
 import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
 import { resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
+import type { RouteRides } from '@/features/tour-navigation/lib/navigation'
 import { outlinedWorks } from '@/features/tour-navigation/lib/work-outlines'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
@@ -104,6 +105,8 @@ const PATH_START_CLEARANCE = 0.45
  */
 export type MuseumRoute = {
   path: Vec3[] | null
+  /** What each `path` point boards (`RouteRides`), as navcat found the path. */
+  rides?: RouteRides | null
   start: Vec3 | null
   end: Vec3 | null
   target: [number, number] | null

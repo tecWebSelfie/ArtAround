@@ -9,7 +9,7 @@ import {
   collectMuseumMarkers,
   placedEntrances,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { museumNavigationPath, objectNavigationPoint, routeLengthOf } from './navigation'
+import { museumNavigationRoute, objectNavigationPoint, routeLengthOf } from './navigation'
 import { museumObjectId, type NavigationDestination } from './tour-navigation'
 import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
@@ -53,14 +53,14 @@ export function resolveMuseumRoute(
   // Each path is asked of navcat once per resolution: ranking measures every
   // candidate, the start is ranked twice (`startFrom`) and the winner's path
   // is the one drawn, so the same query would otherwise run two or three times.
-  const paths = new Map<string, Vec3[] | null>()
-  const pathBetween = (from: Vec3, to: Vec3) => {
+  const routes = new Map<string, ReturnType<typeof museumNavigationRoute>>()
+  const routeBetween = (from: Vec3, to: Vec3) => {
     const key = `${from.join()}>${to.join()}`
-    if (!paths.has(key)) paths.set(key, museumNavigationPath(navMesh, from, to))
-    return paths.get(key) ?? null
+    if (!routes.has(key)) routes.set(key, museumNavigationRoute(navMesh, from, to))
+    return routes.get(key) ?? null
   }
   const distance = (from: Vec3 | null, to: Vec3) =>
-    from ? routeLengthOf(from, to, () => pathBetween(from, to)) : 0
+    from ? routeLengthOf(from, to, () => routeBetween(from, to)?.points ?? null) : 0
 
   // The map node stores the Payload object ID; resolve its live mesh so
   // navigation uses world-space bounds, including parent transforms.
@@ -134,6 +134,7 @@ export function resolveMuseumRoute(
   // Directions say which side an object stands on, so they need the object's
   // own centre; markers (services, exits) are small enough to be "ahead".
   const targetObject = destination?.kind === 'object' ? workObject(destination.id) : null
+  const found = start && end ? routeBetween(start, end) : null
   return {
     start,
     end,
@@ -141,6 +142,7 @@ export function resolveMuseumRoute(
     confirmed,
     startEntranceId: entranceId ?? null,
     position: confirmed ? start : null,
-    path: start && end ? pathBetween(start, end) : null,
+    path: found?.points ?? null,
+    rides: found?.rides ?? null,
   }
 }

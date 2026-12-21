@@ -11,9 +11,13 @@ import {
   findNearestPoly,
   findPath,
   FindPathResultFlags,
+  getNodeByRef,
+  StraightPathPointFlags,
   type NavMesh,
+  type StraightPathPoint,
   type Vec3,
 } from 'navcat'
+import { connectionVia } from './floor-connections'
 import { Box3, Vector3, type Object3D } from 'three'
 
 // These adapters connect Pascal scene geometry to the saved navmesh used by tour navigation.
@@ -43,9 +47,23 @@ export function museumNavigationRoute(mesh: NavMesh, start: Vec3, end: Vec3) {
   if (!result.success || !(result.flags & FindPathResultFlags.COMPLETE_PATH)) return null
   return {
     points: result.path.map(({ position }) => position),
+    rides: result.path.map((point) => rideVia(mesh, point)),
     nodes: result.nodePath?.path ?? [],
     start: result.startPosition,
   }
+}
+
+/**
+ * What each route point boards, parallel to its `points`: 'stairs' or 'lift'
+ * on the point where navcat takes an off-mesh connection (the ride runs to
+ * the next point), else null. Read from the connection navcat itself took,
+ * so directions never have to guess it from the map's connectors.
+ */
+export type RouteRides = ('stairs' | 'lift' | null)[]
+
+function rideVia(mesh: NavMesh, point: StraightPathPoint) {
+  if (!(point.flags & StraightPathPointFlags.OFFMESH) || point.nodeRef === null) return null
+  return connectionVia(getNodeByRef(mesh, point.nodeRef).area)
 }
 
 /**

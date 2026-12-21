@@ -2,7 +2,10 @@
 //  - after a ride into an area with no room zone, the directions said
 //    "Continue into " with a blank room name (screen and voice);
 //  - a route that visits a floor twice (down by lift to cross, up again) drew
-//    only its first stretch there on the plan and the 3D map.
+//    only its first stretch there on the plan and the 3D map;
+//  - "take the stairs" or "the lift" was guessed from the connector nearest
+//    the boarding point, so a stair end beside a lift landing could name the
+//    stairs for a lift ride (even to a wheelchair): navcat's own label wins.
 // Pure functions over hand-built floors: no navmesh needed.
 import type { Vec3 } from 'navcat'
 import { describe, expect, it } from 'vitest'
@@ -78,5 +81,33 @@ describe('the route on a floor', () => {
         [8, 0, 0],
       ],
     ])
+  })
+})
+
+describe('the ride a direction names', () => {
+  it('says the lift navcat took, though a stair end stands nearer', () => {
+    const map: MuseumRooms = {
+      rooms: [],
+      doors: [],
+      objects: [],
+      floors,
+      connectors: [
+        { via: 'stairs', ends: [{ levelId: 'ground', point: [5, 5] }] },
+        { via: 'lift', ends: [{ levelId: 'ground', point: [6, 5] }] },
+      ],
+    }
+    // navcat snaps the lift's off-mesh start onto the floor: here 0.4 m from
+    // the stair end and 0.6 m from the lift landing the map records.
+    const path: Vec3[] = [
+      [1, 0, 5],
+      [5.4, 0, 5],
+      [5.4, 4, 5],
+      [9, 4, 5],
+    ]
+    const rides = [null, 'lift', null, null] as const
+    const floor = buildDirections(path, map, null, [...rides]).find(
+      (step) => step.kind === 'floor',
+    )
+    expect(floor).toMatchObject({ kind: 'floor', via: 'lift' })
   })
 })

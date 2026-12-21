@@ -6,6 +6,7 @@
 
 import { sameStorey } from '@/features/map/lib/levels'
 import type { PolygonPoint2D } from '@pascal-app/core'
+import type { RouteRides } from './navigation'
 import {
   floorAtHeight,
   roomAt,
@@ -59,11 +60,13 @@ type Vec3 = [number, number, number]
  * Every half metre along the path, plus the end: its plan position [x, z]
  * (what progress along the route is measured on) and its world height (which
  * floor it is on). A stair or lift ride is one straight segment between two
- * floors, sampled like any other.
+ * floors, sampled like any other. `segments` holds, for each sample, the
+ * index of the path point its segment starts from (the ride a sample is on).
  */
 export function sampleRoute(path: Vec3[]) {
   const plan: PolygonPoint2D[] = []
   const heights: number[] = []
+  const segments: number[] = []
   for (let index = 1; index < path.length; index++) {
     const a = path[index - 1]
     const b = path[index]
@@ -76,14 +79,16 @@ export function sampleRoute(path: Vec3[]) {
       plan.push([ax + (bx - ax) * t, az + (bz - az) * t])
       // A ride stays on its starting floor until it arrives.
       heights.push(sameStorey(ay, by) ? ay + (by - ay) * t : ay)
+      segments.push(index - 1)
     }
   }
   const last = path.at(-1)
   if (last) {
     plan.push([last[0], last[2]])
     heights.push(last[1])
+    segments.push(path.length - 1)
   }
-  return { plan, heights }
+  return { plan, heights, segments }
 }
 
 /** Stairs or lift: the kind of connector with an end nearest `point` on floor `levelId`. */
@@ -122,9 +127,15 @@ export function buildDirections(
   map: MuseumRooms,
   /** Plan position of the destination itself (the route ends beside it). */
   target?: PolygonPoint2D | null,
+  /**
+   * What each path point boards, as navcat found the path (`RouteRides`):
+   * a floor step names that stair or lift. Without it (or for a point it
+   * doesn't label) the connector nearest the boarding point is assumed.
+   */
+  rides?: RouteRides | null,
 ): DirectionStep[] {
   if (!path || path.length < 2) return []
-  const { plan: samples, heights } = sampleRoute(path)
+  const { plan: samples, heights, segments } = sampleRoute(path)
   const floorOf = (index: number) => floorAtHeight(map.floors ?? [], heights[index] ?? 0)
 
   // 1. Group consecutive samples by floor, then room. Samples outside any room
@@ -134,6 +145,8 @@ export function buildDirections(
     floor: Floor | null
     samples: PolygonPoint2D[]
     from: number
+    /** The path segment its last sample lies on (`sampleRoute`'s `segments`). */
+    segment: number
   }
   const legs: Leg[] = []
   samples.forEach((sample, index) => {
@@ -144,11 +157,18 @@ export function buildDirections(
     // floor step (step 2 tells it by its floor differing from the previous).
     const newFloor = !!current?.floor && !!floor && floor.id !== current.floor.id
     if (!current || newFloor || (room && room !== current.room && current.room !== null)) {
-      legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
+      legs.push({
+        room,
+        floor,
+        samples: [sample],
+        from: index * SAMPLE_METRES,
+        segment: segments[index] ?? 0,
+      })
     } else {
       // The first leg can start outside a room and pick its name up later.
       current.room ??= room
       current.samples.push(sample)
+      current.segment = segments[index] ?? current.segment
     }
   })
 
@@ -164,7 +184,9 @@ export function buildDirections(
       const boarded = previous.samples.at(-1)!
       const ride: DirectionStep = {
         kind: 'floor',
-        via: connectorAt(map, left.id, boarded),
+        // The previous leg ends on the ride's own segment (a ride stays on
+        // its starting floor until it arrives): navcat's label for it.
+        via: rides?.[previous.segment] ?? connectorAt(map, left.id, boarded),
         to: leg.floor,
         direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
         from: Math.max(0, leg.from - SAMPLE_METRES),
