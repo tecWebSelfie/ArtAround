@@ -143,6 +143,7 @@ export function MuseumMap({
   path,
   destinationLabel,
   previewEntranceId,
+  nearestFrom,
   overlays,
   framing = { mode: 'route', nonce: 0 },
   ghostLabel,
@@ -177,6 +178,11 @@ export function MuseumMap({
    * nearest the destination). See `routeStart`.
    */
   previewEntranceId?: string | null
+  /**
+   * Where the nearest service or exit is measured from (`useNearestFrom`):
+   * the visitor's live position when they asked; the confirmed one if absent.
+   */
+  nearestFrom?: Vec3 | null
   /** The UI drawn over the map: the camera frames the journey between them. */
   overlays?: MapOverlays
   /**
@@ -227,9 +233,14 @@ export function MuseumMap({
   const route = useMemo(
     (): MuseumRoute | null =>
       ready && navMesh
-        ? resolveMuseumRoute(navMesh, { currentObjectId, destination, previewEntranceId })
+        ? resolveMuseumRoute(navMesh, {
+            currentObjectId,
+            destination,
+            previewEntranceId,
+            nearestFrom,
+          })
         : null,
-    [ready, navMesh, currentObjectId, destination, previewEntranceId],
+    [ready, navMesh, currentObjectId, destination, previewEntranceId, nearestFrom],
   )
 
   useEffect(() => {

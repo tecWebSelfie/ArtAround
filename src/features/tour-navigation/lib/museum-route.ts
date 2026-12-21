@@ -108,10 +108,13 @@ export function resolveMuseumRoute(
     currentObjectId,
     destination,
     previewEntranceId,
+    nearestFrom,
   }: {
     currentObjectId?: string | null
     destination?: NavigationDestination | null
     previewEntranceId?: string | null
+    /** Where the visitor is now, when they walked from the confirmed position. */
+    nearestFrom?: Vec3 | null
   },
 ): MuseumRoute {
   const markers = collectMuseumMarkers(useScene.getState().nodes as Record<string, unknown>)
@@ -163,9 +166,9 @@ export function resolveMuseumRoute(
       distance,
       preferredEntranceId: previewEntranceId,
     })
-  // The confirmed position alone: services and exits route to the closest
-  // instance from it.
-  const reference = startFrom(null).start
+  // Services and exits route to the closest instance from where the visitor
+  // is (`nearestFrom`), else from the confirmed position.
+  const reference = nearestFrom ?? startFrom(null).start
   // A service button routes to the closest instance of that type (an exit
   // button, to the closest exit); spotlight entries carry the exact node id
   // and win over the "closest" fallback.
