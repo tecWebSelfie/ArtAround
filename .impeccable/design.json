@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T03:07:30.374290Z",
+  "generatedAt": "2026-12-21T20:52:41.924406Z",
   "title": "Design System: ArtAround",
   "extensions": {
     "colorMeta": {
@@ -528,6 +528,11 @@
     ],
     "motion": [
       {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one entrance easing (--ease-settle in globals.css; `ease-settle` in Tailwind, var(--ease-settle) in CSS modules): added paragraphs, the checkout mark, map loading, entrance pins, service discs, start page buttons."
+      },
+      {
         "name": "search-border-cycle",
         "value": "4s",
         "purpose": "BorderAnimate surround on the global search input"
@@ -544,7 +549,7 @@
       },
       {
         "name": "outcome-in",
-        "value": "260ms cubic-bezier(0.16, 1, 0.3, 1); opacity 0→1, scale .95→1",
+        "value": "260ms ease-settle; opacity 0→1, scale .95→1",
         "purpose": "The checkout outcome’s one entrance: the status mark settles in from 0.95, never 0; applied with motion-safe, so reduced motion shows it at once."
       },
       {
@@ -554,7 +559,7 @@
       },
       {
         "name": "paragraph-settle",
-        "value": "420ms cubic-bezier(0.16, 1, 0.3, 1); opacity 0→1, translateY 4px→0",
+        "value": "420ms ease-settle; opacity 0→1, translateY 4px→0",
         "purpose": "Each added \"Tell me more\" or version paragraph settling in once; off under reduced motion"
       },
       {
@@ -564,7 +569,7 @@
       },
       {
         "name": "map-loading-rise",
-        "value": "2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite, per-column delay var(--i) * 120ms",
+        "value": "2.4s ease-settle infinite, per-column delay var(--i) * 120ms",
         "purpose": "MapLoading’s museum building itself while the map code and data load; the pediment settles a half second in. Reduced motion keeps the icon whole and still."
       }
     ],
@@ -1131,6 +1136,11 @@
       {
         "name": "The Halo-Not-Box Rule",
         "body": "Anything written over the map is text with a halo, never a filled pill. The one exception is a control the visitor must press on the map itself (the entrance pins), shown only while it is the question.",
+        "section": "components"
+      },
+      {
+        "name": "The One Settle Rule",
+        "body": "Things that arrive or lift (an added paragraph, the checkout mark, the map loader's columns, an entrance pin, a service disc, the start page's buttons) ease with one curve, the settle easing (`--ease-settle`, `cubic-bezier(0.16, 1, 0.3, 1)`: a quick start that lands softly), from `globals.css`: `ease-settle` in Tailwind, `var(--ease-settle)` in CSS modules and `@theme` animations. Never write the cubic-bezier by hand again. The tour deck's slower `cubic-bezier(0.22, 1, 0.36, 1)` is its own, deliberately gentler hover.",
         "section": "components"
       }
     ],

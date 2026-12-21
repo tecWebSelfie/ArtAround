@@ -58,7 +58,7 @@ export type NavigationServiceAction = {
 // Full class names only (Tailwind finds them by scanning the source).
 const SERVICE_DISC = [
   'grid size-10 place-items-center rounded-full bg-(--service) text-(--mantine-color-white)',
-  '[transition:scale_160ms_cubic-bezier(0.16,1,0.3,1),box-shadow_160ms_ease-out] motion-reduce:transition-none',
+  '[transition:scale_160ms_var(--ease-settle),box-shadow_160ms_ease-out] motion-reduce:transition-none',
   'group-aria-pressed/service:scale-110 group-aria-pressed/service:shadow-[0_0_0_3px_var(--mantine-color-body),0_0_0_5px_var(--service)]',
   'group-focus-visible/service:scale-110 group-focus-visible/service:shadow-[0_0_0_3px_var(--mantine-color-body),0_0_0_5px_var(--service)]',
   'group-hover/service:scale-110 group-hover/service:shadow-[0_0_0_3px_var(--mantine-color-body),0_0_0_5px_var(--service)]',

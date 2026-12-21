@@ -6,7 +6,7 @@
 .paragraph {
   /* The app resets paragraph margins; added text needs visible breaks. */
   margin: 0 0 var(--mantine-spacing-sm);
-  animation: settle 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: settle 420ms var(--ease-settle) both;
 }
 
 @keyframes settle {

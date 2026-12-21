@@ -28,7 +28,7 @@ const ENTRANCE_PIN = [
   'font-(family-name:--mantine-font-family) text-(length:--mantine-font-size-sm) leading-none font-semibold',
   'data-guessed:bg-(--mantine-color-museum-8) data-guessed:text-(--mantine-color-white)',
   'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--mantine-color-museum-filled)',
-  'transition-transform duration-160 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5',
+  'transition-transform duration-160 ease-settle hover:-translate-y-0.5',
 ].join(' ')
 
 /** Metres above an entrance's floor where its pin stands (about a door's height). */
