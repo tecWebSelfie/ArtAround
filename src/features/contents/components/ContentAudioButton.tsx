@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import type { ExpansionRequest } from '@/features/content-expansion/lib/expansion'
 import { useSharedSpeech } from '@/features/assistant/lib/speech-context'
 import { expansionChunks } from '@/features/content-expansion/lib/read-aloud'
+import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
 
 /**
  * "Listen": plays the displayed base text or selected version in the page's language
@@ -27,6 +28,11 @@ import { expansionChunks } from '@/features/content-expansion/lib/read-aloud'
  * each chunk is fetched from `/api/speech` and played as the bar's next track,
  * so the visitor can rewind and pause it like the content's own audio. Starting
  * the bar silences the tour's shared speech player, so no two voices overlap.
+ *
+ * One voice at a time with the conversational guide too (`voice-slot.ts`,
+ * docs/tour-navigation.md → Audio guide): the bar claims the slot whenever it
+ * plays, so pressing Listen or play mutes the guide, and unmuting the guide
+ * pauses the bar where it is (it stays open, ready to resume).
  *
  * Rendered only next to a readable body: a locked paid content has no audio
  * either (the route refuses it too).
@@ -70,6 +76,16 @@ function AudioControl({ url }: { url: string }) {
   const nextChunk = useRef(0)
   // Bumped on close: a chunk still being fetched for an older session is dropped.
   const session = useRef(0)
+  // The bar's play state, held here so another voice can pause it (the
+  // player follows `playing` and reports its own play/pause back).
+  const [playing, setPlaying] = useState(false)
+  // False once another voice took the slot: a press still waiting for the
+  // audio, or the next chunk being fetched, then arrives paused.
+  const wanted = useRef(false)
+  const slot = useVoiceSlot(() => {
+    wanted.current = false
+    setPlaying(false)
+  })
 
   // Aborted on unmount: a press still waiting for the audio must not start
   // it once the visitor has left the modal. (Unmounting the bar removes its
@@ -94,6 +110,10 @@ function AudioControl({ url }: { url: string }) {
     const signal = unmounted.current?.signal
     if (!signal) return
     setState('preparing')
+    // The press takes the voice now (muting the guide), so the last voice
+    // asked for wins even if the audio takes a while.
+    wanted.current = true
+    slot.claim()
     const ready = await audioReady(url, signal)
     if (signal.aborted) return
     if (!ready) {
@@ -102,7 +122,7 @@ function AudioControl({ url }: { url: string }) {
     }
     speech?.stop()
     nextChunk.current = 0
-    setTrack({ src: url, autoPlay: true })
+    openTrack({ src: url, autoPlay: true })
     setState('open')
   }
 
@@ -111,6 +131,12 @@ function AudioControl({ url }: { url: string }) {
    * waiting for a step still being written, or, once all are read, the
    * stored audio again, rewound and paused.
    */
+  /** Shows `next` in the bar, playing it if asked and the voice is still ours. */
+  const openTrack = (next: Track) => {
+    setTrack(next)
+    setPlaying(next.autoPlay && wanted.current)
+  }
+
   const playNext = async () => {
     const signal = unmounted.current?.signal
     const current = session.current
@@ -131,7 +157,7 @@ function AudioControl({ url }: { url: string }) {
         const blob = response?.ok ? await response.blob().catch(() => null) : null
         if (stale()) return
         if (!blob) continue
-        setTrack({
+        openTrack({
           src: URL.createObjectURL(blob),
           autoPlay: true,
           part: { index: index + 1, total: chunks.length },
@@ -142,12 +168,15 @@ function AudioControl({ url }: { url: string }) {
       await wait(500)
     }
     nextChunk.current = 0
-    setTrack({ src: url, autoPlay: false })
+    openTrack({ src: url, autoPlay: false })
   }
 
   const close = () => {
     session.current += 1
     nextChunk.current = 0
+    wanted.current = false
+    slot.release()
+    setPlaying(false)
     setTrack(null)
     setState('idle')
   }
@@ -155,10 +184,19 @@ function AudioControl({ url }: { url: string }) {
   if (state === 'open' && track) {
     return (
       <Audio
-        // A new track is a new `<audio>` element, started on mount.
+        // A new track is a new `<audio>` element, started on mount when `playing`.
         key={track.src}
         src={track.src}
-        autoPlay={track.autoPlay}
+        playing={playing}
+        onPlayChange={(now) => {
+          setPlaying(now)
+          // Playing (the play button too) takes the voice; a pause gives it back.
+          if (now) {
+            wanted.current = true
+            slot.claim()
+            speech?.stop()
+          } else slot.release()
+        }}
         onEnded={() => void playNext()}
         // No waveform or spectrum: skips decoding the file a second time.
         disableWebAudio

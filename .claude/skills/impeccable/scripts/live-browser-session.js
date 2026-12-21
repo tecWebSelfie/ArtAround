@@ -217,4 +217,4 @@
   }
 
   root.__IMPECCABLE_LIVE_SESSION__ = { createLiveBrowserSessionState, randomUUID, randomId8 }
-})(typeof window !== 'undefined' ? window : globalThis)
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -6,7 +6,6 @@
 
 import {
   AUDIO_MODEL,
-  AUDIO_VOICE,
   audioTextHash,
   contentAudioText,
   contentAudioWhere,
@@ -14,6 +13,7 @@ import {
   splitForSpeech,
 } from '@/features/contents/lib/content-audio'
 import { speechModel } from '@/features/ai/lib/ai-models'
+import { speechVoice } from '@/features/ai/lib/speech-voices'
 import { generateSpeech } from 'ai'
 import type { PayloadRequest, TaskConfig } from 'payload'
 
@@ -76,7 +76,7 @@ export async function generateContentAudio(
   const body = variant?.body ?? content.body
   if (!body) return { status: 'no-text' }
   const text = contentAudioText({ ...content, body })
-  const textHash = audioTextHash(text)
+  const textHash = audioTextHash(text, locale)
 
   const { docs } = await payload.find({
     collection: 'contentAudio',
@@ -90,15 +90,17 @@ export async function generateContentAudio(
   if (existing?.textHash === textHash) return { status: 'up-to-date' }
 
   // One speech request per chunk, in order; the MP3s are joined (see MAX_CHUNK_CHARS).
-  // Fish Audio, or the mock under AI_MOCK=true (src/features/ai/lib/ai-models.ts).
+  // Fish Audio, or the mock under AI_MOCK=true (src/features/ai/lib/ai-models.ts),
+  // with a native voice of the locale: Fish Audio takes the accent from the voice.
   const model = await speechModel(AUDIO_MODEL)
+  const voice = speechVoice(locale)
   const parts: Uint8Array[] = []
   const chunks = splitForSpeech(text)
   for (const [index, chunk] of chunks.entries()) {
     const { audio } = await generateSpeech({
       model,
       text: chunk,
-      voice: AUDIO_VOICE,
+      voice,
       outputFormat: 'mp3',
     }).catch(
       failedAt(
@@ -124,7 +126,7 @@ export async function generateContentAudio(
     textHash,
     durationSeconds: seconds,
     model: AUDIO_MODEL,
-    voice: AUDIO_VOICE,
+    voice,
   }
   const saving = `saving ${file.name} (${data.length} bytes)`
   if (existing) {

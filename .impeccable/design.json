@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T02:15:50.587Z",
+  "generatedAt": "2026-12-16T03:07:30.374290Z",
   "title": "Design System: ArtAround",
   "extensions": {
     "colorMeta": {
@@ -907,6 +907,22 @@
       "description": "The tour editor’s \"add a stop\" field (StopPicker), the last item of the stops timeline: a searchable combobox whose option rows mirror the navigator search’s results (48px thumb, title with the paid mark, the work it is about, duration and difficulty badges, locked price), inferred from the museum’s candidates that now carry their picture and facts. Picking appends the stop and empties the field.",
       "html": "<div class=\"ds-stop-picker\"><label for=\"ds-stop-input\">Add a stop</label><div class=\"ds-stop-field\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input id=\"ds-stop-input\" placeholder=\"Search the museum’s contents\" value=\"venus\" /></div><ul class=\"ds-stop-list\" role=\"listbox\" aria-label=\"Add a stop\"><li role=\"option\" aria-selected=\"true\"><span class=\"ds-stop-thumb\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg></span><span class=\"ds-stop-body\"><strong>The Birth of Venus, told simply</strong><small>The Birth of Venus</small><span class=\"ds-stop-badges\"><em>1 min 30 s</em><em>Easy</em></span></span></li></ul></div>",
       "css": ".ds-stop-picker{display:grid;gap:4px;max-width:420px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}.ds-stop-picker label{font-size:14px;font-weight:500}.ds-stop-field{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--mantine-color-default-border,#ced4da);border-radius:4px;background:var(--mantine-color-body,#fff)}.ds-stop-field:focus-within{border-color:var(--mantine-primary-color-filled,#0077d1)}.ds-stop-field svg{color:var(--mantine-color-dimmed,#868e96);flex-shrink:0}.ds-stop-field input{flex:1;border:0;outline:0;font:inherit;font-size:14px;background:transparent;color:inherit}.ds-stop-list{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--mantine-color-default-border,#ced4da);border-radius:4px;background:var(--mantine-color-body,#fff);box-shadow:var(--mantine-shadow-md,0 4px 12px rgba(0,0,0,.1))}.ds-stop-list li{display:flex;gap:12px;align-items:center;padding:8px;border-radius:4px;cursor:pointer}.ds-stop-list li[aria-selected=true]{background:var(--mantine-primary-color-filled,#0077d1);color:#fff}.ds-stop-thumb{display:grid;place-items:center;width:48px;height:48px;border-radius:4px;background:var(--mantine-color-teal-light,#c3fae8);color:var(--mantine-color-teal-light-color,#087f5b);flex-shrink:0}.ds-stop-body{display:grid;gap:2px;min-width:0}.ds-stop-body strong{font-size:14px;line-height:1.3}.ds-stop-body small{font-size:12px;opacity:.75}.ds-stop-badges{display:flex;gap:4px}.ds-stop-badges em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:32px;background:color-mix(in srgb,currentColor 12%,transparent);border:1px solid color-mix(in srgb,currentColor 20%,transparent)}"
+    },
+    {
+      "name": "Floor switch",
+      "kind": "nav",
+      "refersTo": "floor-switch",
+      "description": "Multi-floor museums only: a white pill top right over the map with the Layers stack in the museum color, a dimmed uppercase Floors caption over the floor shown (\"0 · Ground floor\"), a person mark on the visitor's floor and a chevron. It opens the floors, top first, each number in a ring that fills on the floor shown. Choosing one only shows it.",
+      "html": "<button class=\"ds-fs\" aria-label=\"Floors: 0 · Ground floor, your floor\"><svg class=\"ds-fs-ic\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"m12 2 10 5-10 5L2 7z\"/><path d=\"m2 12 10 5 10-5\"/><path d=\"m2 17 10 5 10-5\"/></svg><span class=\"ds-fs-t\"><span class=\"ds-fs-cap\">Floors</span><span class=\"ds-fs-v\">0 · Ground floor</span></span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\" style=\"opacity:.6\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
+      "css": ".ds-fs{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px;background:#fff;border:1px solid #dee2e6;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 10px 15px -5px rgba(0,0,0,.05),0 7px 7px -5px rgba(0,0,0,.04);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;color:#000;cursor:pointer}.ds-fs-ic{color:#1864ab}.ds-fs-t{display:flex;flex-direction:column;text-align:left}.ds-fs-cap{font-size:12px;font-weight:700;line-height:1.1;text-transform:uppercase;letter-spacing:.06em;color:#868e96}.ds-fs-v{font-size:14px;font-weight:700;line-height:1.15}"
+    },
+    {
+      "name": "Floor confirm",
+      "kind": "button",
+      "refersTo": "floor-confirm",
+      "description": "The floor step's answer, \"I'm on Level C\": the dock's filled way forward with the Layers stack and a small white badge pointing the way the ride goes. From md it sits in the walk card beside the step, where \"I'm here\" goes; below md it floats over the map just above the dock, with a shadow.",
+      "html": "<button class=\"ds-fc\"><span class=\"ds-fc-ic\" aria-hidden=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m12 2 10 5-10 5L2 7z\"/><path d=\"m2 12 10 5 10-5\"/><path d=\"m2 17 10 5 10-5\"/></svg><span class=\"ds-fc-badge\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg></span></span>I'm on Level C</button>",
+      "css": ".ds-fc{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 22px;border:0;border-radius:999px;background:#1864ab;color:#fff;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;font-size:16px;font-weight:600;cursor:pointer}.ds-fc-ic{position:relative;display:inline-flex}.ds-fc-badge{position:absolute;right:-6px;bottom:-6px;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#fff;color:#1864ab}"
     }
   ],
   "narrative": {
@@ -1058,9 +1074,19 @@
         "section": "guidance"
       },
       {
-        "name": "The Halo-Not-Box Rule",
-        "body": "Anything written over the map is text with a halo, never a filled pill: a pill hides what stands behind it.",
-        "section": "map"
+        "name": "The One-Filled Rule",
+        "body": "The screen has at most one filled control, the way forward: \"Open stop N\" (or \"I'm here\") once the visitor has a position, the guessed entrance's pin (\"Start from …\") before that; every other control is white, light or subtle, and the voice circle fills only while it listens or speaks.",
+        "section": "components"
+      },
+      {
+        "name": "The One Wave Rule",
+        "body": "A moving waveform means \"voice is flowing\" (the visitor's or the assistant's) and lives in the voice strip alone: not a loading state, not a highlight for other controls.",
+        "section": "components"
+      },
+      {
+        "name": "The Estimate-Looks-Lighter Rule",
+        "body": "The GPS estimate is always drawn lighter than the confirmed position (a translucent dot against the avatar), so nobody reads an estimate as the shareable position.",
+        "section": "components"
       },
       {
         "name": "The Same-Voice Rule",
@@ -1090,7 +1116,22 @@
       {
         "name": "The Museum Address Rule",
         "body": "Use one Mantine address autocomplete with the provider's full postal label. Derive structured city from the selection; expose City only in the manual-location disclosure. Reuse MuseumLocationMap for public information and the editor draft, with a bounded one-pin map, readable address and recovery link. Save address and geographic point together. This extension adds no global tokens; existing Mantine fields and shared FormActions remain the design-system primitives.",
-        "section": "motion"
+        "section": "components"
+      },
+      {
+        "name": "The One-Inset Rule",
+        "body": "Inside a dock group every control keeps the same distance from the group's edge on all sides; a group's height comes from that inset and its 44px controls, never from a fixed number.",
+        "section": "components"
+      },
+      {
+        "name": "The Start-First Rule",
+        "body": "Before the visitor has a position the screen asks one thing, where they start: the map dims around pins at its entrances, the dock holds only the question, the services wait, and the way forward appears with the first position.",
+        "section": "components"
+      },
+      {
+        "name": "The Halo-Not-Box Rule",
+        "body": "Anything written over the map is text with a halo, never a filled pill. The one exception is a control the visitor must press on the map itself (the entrance pins), shown only while it is the question.",
+        "section": "components"
       }
     ],
     "dos": [

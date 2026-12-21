@@ -37,6 +37,7 @@ import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '@/fields/Muse
 import { richTextFromHtml, richTextHtmlInput } from '@/fields/richTextHtml'
 import { SocialLinks } from '@/fields/SocialLinks'
 import { curatorForbiddenChanges } from '@/features/map-editor/lib/map-permissions'
+import { mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
 import {
   hangsOnWall,
   upgradeDefaultModelNode,
@@ -59,6 +60,12 @@ import {
 // import the Payload config) refuses a JSON module without it.
 import navMeshSchema from '@/features/tour-navigation/lib/navmesh.schema.json' with { type: 'json' }
 import { museumObjectId, museumPlacedObjects } from '@/features/tour-navigation/lib/tour-navigation'
+import {
+  decodeNavGeometry,
+  isEncodedNavGeometry,
+  navBuildKey,
+} from '@/features/tour-navigation/lib/nav-geometry-codec'
+import { NAVMESH_QUEUE } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { validateBuildJson } from '@pascal-app/core'
 import { refreshVisitableStops } from '@/features/tour-navigation/lib/visitable-stops'
 import type { Museum } from '@/payload-types'
@@ -412,6 +419,20 @@ const refreshSearchAfterDelete: CollectionAfterDeleteHook<Museum> = async ({ doc
   return doc
 }
 
+/** An afterDelete hook that deletes the deleted museum's rows of `collection`. */
+const deleteRowsOfDeletedMuseum =
+  (
+    collection: 'tours' | 'user-museum-memberships' | 'museum-nav-geometries',
+  ): CollectionAfterDeleteHook<Museum> =>
+  async ({ id, req }) => {
+    await req.payload.delete({
+      collection,
+      where: { museum: { equals: String(id) } },
+      req,
+      overrideAccess: true,
+    })
+  }
+
 /**
  * A tour belongs to one museum (`tours.museum`, required) and only makes
  * sense inside it: its stops are that museum's works, its route that
@@ -419,14 +440,7 @@ const refreshSearchAfterDelete: CollectionAfterDeleteHook<Museum> = async ({ doc
  * request (their own `afterDelete` removes their quiz questions), so no
  * tour is left pointing at nothing, which broke its page.
  */
-const deleteToursOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
-  await req.payload.delete({
-    collection: 'tours',
-    where: { museum: { equals: String(id) } },
-    req,
-    overrideAccess: true,
-  })
-}
+const deleteToursOfDeletedMuseum = deleteRowsOfDeletedMuseum('tours')
 
 /**
  * Staff rows (`user-museum-memberships`) only make sense inside their museum:
@@ -436,14 +450,151 @@ const deleteToursOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ i
  * same request; the membership collection's own `afterDelete` drops the cached
  * roles. Rows orphaned by earlier deletes are not cleaned up here.
  */
-const deleteMembershipsOfDeletedMuseum: CollectionAfterDeleteHook<Museum> = async ({ id, req }) => {
-  await req.payload.delete({
-    collection: 'user-museum-memberships',
-    where: { museum: { equals: String(id) } },
-    req,
-    overrideAccess: true,
-  })
+const deleteMembershipsOfDeletedMuseum = deleteRowsOfDeletedMuseum('user-museum-memberships')
+
+/**
+ * Encoded walkable triangles past this many characters are refused: their
+ * document must stay under MongoDB's 16 MB, and a museum's real geometry is a
+ * small fraction of it.
+ */
+const MAX_NAV_GEOMETRY_CHARS = 12_000_000
+
+/**
+ * A build `processing` for longer than this was left by a server that died
+ * mid-build (a build takes 10-20 s): Payload never takes it back, so it no
+ * longer counts as waiting and the next save replaces it.
+ */
+const STALE_BUILD_MS = 10 * 60_000
+
+/** Triangles a save brought, checked and keyed, for `queueNavMeshBuild`. */
+type AcceptedNavGeometry = { encoded: { positions: string; indices: string }; hash: string }
+const ACCEPTED_NAV_GEOMETRY = 'acceptedNavGeometry'
+
+/**
+ * The map editor sends the walkable triangles of the map it saves
+ * (`navGeometry`, virtual: never stored on the museum). Checked and keyed
+ * here (`navBuildKey`), before the museum is written; stored and built by
+ * `queueNavMeshBuild` once the write succeeded. Runs after
+ * `guardCuratorMapEdits`: a curator may send them with an object placement,
+ * as the editor always does.
+ */
+const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
+  data,
+  originalDoc,
+  req,
+}) => {
+  const encoded = (data as { navGeometry?: unknown }).navGeometry
+  delete (data as { navGeometry?: unknown }).navGeometry
+  if (encoded === undefined || encoded === null || !originalDoc) return data
+  const malformed = () =>
+    new APIError('The navigation geometry sent with the map is malformed.', 400)
+  if (!isEncodedNavGeometry(encoded)) throw malformed()
+  if (encoded.positions.length + encoded.indices.length > MAX_NAV_GEOMETRY_CHARS) {
+    throw new APIError('The map is too large to build its visitor routes.', 413)
+  }
+  const geometry = decodeNavGeometry(encoded)
+  if (!geometry) throw malformed()
+  // The stairs and lifts the build joins floors with: the map being saved.
+  const hash = await navBuildKey(geometry, mapNodes(data.map ?? originalDoc.map) ?? {})
+  req.context[ACCEPTED_NAV_GEOMETRY] = {
+    encoded: { positions: encoded.positions, indices: encoded.indices },
+    hash,
+  } satisfies AcceptedNavGeometry
+  return data
 }
+
+/**
+ * Stores the triangles `acceptNavGeometry` accepted (`museum-nav-geometries`)
+ * and queues a `buildMuseumNavMeshes` job, after the museum write succeeded:
+ * a save that fails (validation runs after the beforeChange hooks) keeps the
+ * previous triangles and build. Nothing is built when the museum's navmeshes
+ * and the stored triangles both come from this build key, or when a build of
+ * it is still waiting or running. Otherwise the builds still waiting for this
+ * museum are dropped (only the latest save counts), in the same request.
+ * A failed build is queued again by the next save that sends the triangles.
+ */
+const queueNavMeshBuild: CollectionAfterChangeHook<Museum> = async ({ doc, req }) => {
+  const accepted = req.context[ACCEPTED_NAV_GEOMETRY] as AcceptedNavGeometry | undefined
+  if (!accepted) return doc
+  delete req.context[ACCEPTED_NAV_GEOMETRY]
+  const { encoded, hash } = accepted
+  const museum = String(doc.id)
+  const builds = {
+    taskSlug: { equals: 'buildMuseumNavMeshes' },
+    'input.museumId': { equals: museum },
+  }
+  const staleBefore = new Date(Date.now() - STALE_BUILD_MS).toISOString()
+  const [{ docs: stored }, { totalDocs: waiting }] = await Promise.all([
+    req.payload.find({
+      collection: 'museum-nav-geometries',
+      where: { museum: { equals: museum } },
+      limit: 1,
+      depth: 0,
+      select: { hash: true },
+      overrideAccess: true,
+      req,
+    }),
+    req.payload.count({
+      collection: 'payload-jobs',
+      where: {
+        and: [
+          builds,
+          { completedAt: { exists: false } },
+          { hasError: { not_equals: true } },
+          // Queued, or running on a live server.
+          {
+            or: [
+              { processing: { not_equals: true } },
+              { updatedAt: { greater_than: staleBefore } },
+            ],
+          },
+        ],
+      },
+      overrideAccess: true,
+      req,
+    }),
+  ])
+  const storedHash = stored[0]?.hash
+  // An undo while the previous change still builds: the stored triangles
+  // are that change's, so the saved map must be built again.
+  if (storedHash === hash && (doc.navMeshSource === hash || waiting > 0)) return doc
+  const write = { data: { museum, ...encoded, hash }, depth: 0, overrideAccess: true, req }
+  await (stored[0]
+    ? req.payload.update({ collection: 'museum-nav-geometries', id: stored[0].id, ...write })
+    : req.payload.create({ collection: 'museum-nav-geometries', ...write }))
+  // Only the latest save counts: the builds still queued, and any left
+  // running by a dead server, go (one running now finishes, then this one
+  // builds the latest triangles). Done here rather than with Payload's
+  // `supersedes`, which deletes outside the request's transaction.
+  await req.payload.delete({
+    collection: 'payload-jobs',
+    where: {
+      and: [
+        builds,
+        { completedAt: { exists: false } },
+        { or: [{ processing: { not_equals: true } }, { updatedAt: { less_than: staleBefore } }] },
+      ],
+    },
+    overrideAccess: true,
+    req,
+  })
+  await req.payload.jobs.queue({
+    task: 'buildMuseumNavMeshes',
+    input: { museumId: museum },
+    queue: NAVMESH_QUEUE,
+    req,
+  })
+  return doc
+}
+
+/** An afterChange hook skipped when only the navmesh job wrote (`navMeshBuild`). */
+const unlessNavMeshBuild =
+  (hook: CollectionAfterChangeHook<Museum>): CollectionAfterChangeHook<Museum> =>
+  (args) =>
+    args.req.context.navMeshBuild ? args.doc : hook(args)
+
+/** A deleted museum's walkable triangles go with it. */
+const deleteNavGeometryOfDeletedMuseum = deleteRowsOfDeletedMuseum('museum-nav-geometries')
 
 export const Museums: CollectionConfig = {
   slug: 'museums',
@@ -463,20 +614,29 @@ export const Museums: CollectionConfig = {
   hooks: {
     beforeValidate: [richTextFromHtml(['description'])],
     // Who may change what first (403), then whether the new map is readable (400).
-    beforeChange: [guardCuratorMapEdits, validateChangedMap, syncMuseumObjects, syncMuseumPalette],
+    beforeChange: [
+      guardCuratorMapEdits,
+      validateChangedMap,
+      acceptNavGeometry,
+      syncMuseumObjects,
+      syncMuseumPalette,
+    ],
     afterChange: [
       appointCreatorAsDirector,
+      queueNavMeshBuild,
       refreshToursVisitableStops,
       // The museum's own row, then its tours and objects (name and city are
-      // part of their search text).
-      searchSyncAfterChange('museums'),
-      refreshSearchAfterChange,
+      // part of their search text). Nothing of that changes when the
+      // navmesh job stores its result.
+      unlessNavMeshBuild(searchSyncAfterChange('museums') as CollectionAfterChangeHook<Museum>),
+      unlessNavMeshBuild(refreshSearchAfterChange),
     ],
     afterDelete: [
       searchSyncAfterDelete('museums'),
       refreshSearchAfterDelete,
       deleteToursOfDeletedMuseum,
       deleteMembershipsOfDeletedMuseum,
+      deleteNavGeometryOfDeletedMuseum,
     ],
   },
   fields: [
@@ -669,9 +829,30 @@ export const Museums: CollectionConfig = {
       required: false,
     },
     {
+      // Write-only input of the map editor's save: the map's walkable
+      // triangles (`acceptNavGeometry`), never stored here.
+      name: 'navGeometry',
+      type: 'json',
+      virtual: true,
+      admin: { hidden: true },
+      access: { read: () => false },
+    },
+    {
+      // The build key (`navBuildKey`) the stored navmeshes come from,
+      // written by the `buildMuseumNavMeshes` job; the editor compares it
+      // with what it sent to show whether visitors' routes are up to date.
+      name: 'navMeshSource',
+      type: 'text',
+      admin: { readOnly: true },
+      access: { create: () => false, update: () => false },
+    },
+    {
+      // Built on the server (`buildMuseumNavMeshes`) or by the seed, never
+      // sent by a client.
       name: 'navMesh',
       type: 'json',
       required: false,
+      access: { create: () => false, update: () => false },
       jsonSchema: {
         fileMatch: ['*'],
         uri: 'https://artaround.local/schemas/navmesh.json',
@@ -683,6 +864,7 @@ export const Museums: CollectionConfig = {
       name: 'navMeshWheelchair',
       type: 'json',
       required: false,
+      access: { create: () => false, update: () => false },
       jsonSchema: {
         fileMatch: ['*'],
         uri: 'https://artaround.local/schemas/navmesh-wheelchair.json',

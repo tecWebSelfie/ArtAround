@@ -3,7 +3,10 @@ import { must } from '@/lib/must'
 import path from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import type { ParsedBuildJson } from '@pascal-app/core'
-import type { NavMesh } from 'navcat'
+import {
+  decodeNavGeometry,
+  type EncodedNavGeometry,
+} from '@/features/tour-navigation/lib/nav-geometry-codec'
 
 const configuredEditorURL = process.env.E2E_MAPEDITOR_URL
 const origin = new URL(configuredEditorURL ?? 'http://localhost:3000').origin
@@ -21,7 +24,7 @@ async function getEditorURL(page: import('@playwright/test').Page) {
   return `${origin}/it/museum/${museum.id}/edit/mapeditor`
 }
 
-test('map editor awaits navmesh saves and recovers from a rejected save', async ({
+test('map editor sends the walkable triangles and recovers from a rejected save', async ({
   page,
 }, testInfo) => {
   test.setTimeout(180_000)
@@ -39,7 +42,7 @@ test('map editor awaits navmesh saves and recovers from a rejected save', async 
   expect(login.status()).toBe(200)
   const editorURL = await getEditorURL(page)
 
-  const saves: { map: ParsedBuildJson; navMesh: NavMesh; navMeshWheelchair: NavMesh }[] = []
+  const saves: { map: ParsedBuildJson; navGeometry?: EncodedNavGeometry }[] = []
   let releaseSave!: () => void
   const heldSave = new Promise<void>((resolve) => {
     releaseSave = resolve
@@ -65,31 +68,25 @@ test('map editor awaits navmesh saves and recovers from a rejected save', async 
     const started = Date.now()
     await page.keyboard.press('Control+s')
     await expect.poll(() => saves.length, { timeout: 30_000 }).toBe(1)
-    const generationAndDispatchMs = Date.now() - started
+    const collectionAndDispatchMs = Date.now() - started
     // The poll above guarantees the first save arrived.
     const saved = must(saves[0])
-    console.info(`Navmesh generation and save dispatch: ${generationAndDispatchMs}ms`)
+    console.info(`Navigation geometry collection and save dispatch: ${collectionAndDispatchMs}ms`)
     await testInfo.attach('navmesh-save-timing', {
-      body: JSON.stringify({ generationAndDispatchMs }),
+      body: JSON.stringify({ collectionAndDispatchMs }),
       contentType: 'application/json',
     })
-    await testInfo.attach('saved-map-and-navmesh', {
-      body: JSON.stringify(saved),
-      contentType: 'application/json',
-    })
-    await writeFile(testInfo.outputPath('saved-map-and-navmesh.json'), JSON.stringify(saved))
+    await writeFile(testInfo.outputPath('saved-map-and-geometry.json'), JSON.stringify(saved))
     await page.screenshot({ path: testInfo.outputPath('navmesh-save.png') })
+    // The editor sends the walkable triangles; the server builds the navmeshes
+    // (docs/tour-navigation.md → Saving the map).
+    const triangles = decodeNavGeometry(saved.navGeometry)
     console.info(
-      `Saved ${Object.keys(saved.map.nodes).length} scene nodes, ${Object.keys(saved.navMesh.tiles).length} navigation tiles`,
+      `Saved ${Object.keys(saved.map.nodes).length} scene nodes, ${(triangles?.indices.length ?? 0) / 3} walkable triangles`,
     )
     expect(saved.map.nodes).toBeDefined()
-    expect(saved.navMesh).toMatchObject({
-      tiles: expect.any(Object),
-      nodes: expect.any(Array),
-      origin: expect.any(Array),
-    })
-    expect(Object.values(saved.navMesh.tiles).some((tile) => tile.polys.length > 0)).toBe(true)
-    expect(saved.navMeshWheelchair).toMatchObject({ tiles: expect.any(Object) })
+    expect(triangles?.indices.length).toBeGreaterThan(0)
+    expect(saved).not.toHaveProperty('navMesh')
 
     // Editing controls remain usable while onSave's promise is pending.
     const wall = toolbar.getByRole('button', { name: 'Disegna pareti' })
@@ -103,9 +100,13 @@ test('map editor awaits navmesh saves and recovers from a rejected save', async 
     // Pascal queues the next save, even when the pending request fails.
     releaseSave()
     await expect.poll(() => saves.length, { timeout: 15_000 }).toBe(2)
+    // The rejected save stored nothing, so the retry sends the triangles again;
+    // once one went through, an unchanged map sends only itself.
+    expect(saves[1]?.navGeometry).toEqual(saved.navGeometry)
     await page.waitForTimeout(500)
     await page.keyboard.press('Control+s')
     await expect.poll(() => saves.length, { timeout: 15_000 }).toBe(3)
+    expect(saves[2]).not.toHaveProperty('navGeometry')
     expect(runtimeErrors).toEqual([])
   } finally {
     releaseSave()
@@ -238,8 +239,8 @@ test('Italian map editor opens its object catalog and validates generation input
     )
     rejectUpload = false
     await picker.setInputFiles(file)
-    // The autosave builds both navmeshes before it sends the map: as slow as
-    // the first test's save dispatch, hence the same timeout.
+    // The autosave collects the walkable triangles before it sends the map:
+    // as slow as the first test's save dispatch, hence the same timeout.
     await expect
       .poll(() => Object.values(savedScene?.nodes ?? {}), { timeout: 30_000 })
       .toEqual(

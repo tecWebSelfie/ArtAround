@@ -32,6 +32,8 @@ import type { Route } from 'next'
 import { extractID } from 'payload/shared'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useCallback, useMemo } from 'react'
+import { floorOf, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { useFloorLabel } from '../hooks/use-floor-label'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -63,6 +65,7 @@ export function useNavigationCommands({
   catalog,
   services,
   exits,
+  rooms,
 }: {
   museum: Museum
   scope: NavigationScope
@@ -71,8 +74,11 @@ export function useNavigationCommands({
   catalog: NavigationCatalogObject[]
   services: ServiceMarker[]
   exits: ExitEntranceMarker[]
+  /** The map's floors and where each work stands: results name their floor. */
+  rooms?: Pick<MuseumRooms, 'floors' | 'objects'>
 }) {
   const { lng } = useParams<{ lng: string }>()
+  const floorLabel = useFloorLabel()
   const search = useSearchParams()
   const pathname = usePathname()
   const router = useRouter()
@@ -124,6 +130,16 @@ export function useNavigationCommands({
     }
     const query = search.toString()
     const here = navigationBasePath(lng, scope)
+    // On a map with floors a result names its floor ("Service · Floor 1"):
+    // plan positions overlap between floors, so the name alone can't say
+    // whether the toilets are downstairs. A one-floor map names none.
+    const floorName = (levelId: string | null | undefined) => {
+      const floor = floorOf(rooms?.floors, levelId)
+      return floor ? floorLabel(floor) : null
+    }
+    const objectFloor = new Map(
+      (rooms?.objects ?? []).map(({ objectId, levelId }) => [objectId, floorName(levelId)]),
+    )
     const context: CommandContext = {
       lng,
       scope,
@@ -139,6 +155,9 @@ export function useNavigationCommands({
       placedExits: exits.filter((node) => node.placed && node.direction === 'exit'),
       labels,
       focus: navigationFocus({ scope, pathname, catalog }),
+      withFloor: (description, floor) => (floor ? `${description} · ${floor}` : description),
+      floorName,
+      objectFloor: (id) => objectFloor.get(id) ?? null,
     }
     const all = [
       ...modalCommands(context),
@@ -155,6 +174,8 @@ export function useNavigationCommands({
     catalog,
     services,
     exits,
+    rooms,
+    floorLabel,
     museum.navMeshWheelchair,
     search,
     pathname,
@@ -225,6 +246,12 @@ type CommandContext = {
   labels: CommandLabels
   /** The tour's stops around the cursor and the work in front (`navigationFocus`). */
   focus: ReturnType<typeof navigationFocus>
+  /** `description · floor`, or the description alone without a floor. */
+  withFloor: (description: string, floor: string | null) => string
+  /** A level's floor name, null on a one-floor map. */
+  floorName: (levelId: string | null | undefined) => string | null
+  /** The floor name of a work placed on the map, else null. */
+  objectFloor: (objectId: string) => string | null
 }
 
 /**
@@ -417,9 +444,9 @@ function tourCommands(
     }))
 }
 
-/** Search results: the works and their contents, each service and exit. */
+/** Search results: the works and their contents, each service and exit, with their floor. */
 function searchableCommands(context: CommandContext): NavigationCommand[] {
-  const { lng, scope, here, href, destination, labels } = context
+  const { lng, scope, here, href, destination, labels, withFloor, floorName } = context
   return [
     ...context.catalog.flatMap((object) => [
       {
@@ -427,8 +454,9 @@ function searchableCommands(context: CommandContext): NavigationCommand[] {
         label: object.name,
         // The author too (Wikidata `creators`): the search matches the
         // description, so "Caravaggio" finds his works on the map.
-        description: [labels.object, ...(object.creators ?? []).map(({ name }) => name)].join(
-          ' · ',
+        description: withFloor(
+          [labels.object, ...(object.creators ?? []).map(({ name }) => name)].join(' · '),
+          context.objectFloor(object.id),
         ),
         group: 'object' as const,
         href: href(`${here}/object/${object.id}`),
@@ -437,7 +465,7 @@ function searchableCommands(context: CommandContext): NavigationCommand[] {
       ...object.contents.map((content) => ({
         id: `content:${content.id}`,
         label: content.title,
-        description: object.name,
+        description: withFloor(object.name, context.objectFloor(object.id)),
         group: 'content' as const,
         href: href(navigationContentPath(lng, scope, content.id)),
         replace: false,
@@ -448,7 +476,7 @@ function searchableCommands(context: CommandContext): NavigationCommand[] {
     ...context.placedServices.map((node) => ({
       id: `service:${node.id}`,
       label: node.name ?? labels.service[node.service],
-      description: labels.serviceKind,
+      description: withFloor(labels.serviceKind, floorName(node.levelId)),
       group: 'service' as const,
       href: destination('service', node.id),
       replace: true,
@@ -456,7 +484,7 @@ function searchableCommands(context: CommandContext): NavigationCommand[] {
     ...context.placedExits.map((node) => ({
       id: `exit:${node.id}`,
       label: node.name ?? labels.exit,
-      description: labels.exit,
+      description: withFloor(labels.exit, floorName(node.levelId)),
       group: 'exit' as const,
       href: destination('exit', node.id),
       replace: true,

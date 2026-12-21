@@ -122,7 +122,12 @@
   "Toilets": "Tualetid",
   "Tuesday": "Teisipäev",
   "Type the title to look the work up.": "Sisesta pealkiri, et teost otsida.",
+  "Updating visitor routes…": "Külastajate teekondade uuendamine…",
   "View on Wikidata": "Vaata Wikidatas",
+  "Visitor routes are taking longer than usual": "Külastajate teekonnad võtavad tavalisest kauem aega",
+  "Visitor routes updated": "Külastajate teekonnad uuendatud",
+  "Visitors keep the previous routes until the new ones are ready.": "Külastajad kasutavad eelmisi teekondi, kuni uued on valmis.",
+  "Visitors now find their way on the saved map.": "Külastajad leiavad nüüd tee salvestatud kaardil.",
   "Wednesday": "Kolmapäev",
   "What is it?": "Mis see on?",
   "What would you like to change?": "Mida sa muuta tahaksid?",
@@ -131,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Ilma raamita. Kui jätad need tühjaks, ripub see 80 cm kõrgusena, foto proportsioonides.",
   "You can close this window: we will let you know when the model is ready.": "Võid selle akna sulgeda: anname teada, kui mudel on valmis.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Võid selle akna sulgeda: anname teada, kui eelvaade on ülevaatamiseks valmis. 3D-mudel luuakse alles pärast sinu kinnitust.",
+  "Your next save tries again: you can keep editing.": "Järgmine salvestus proovib uuesti: võid edasi muuta.",
   "Your object": "Sinu ese",
   "Your object is ready to position on the map.": "Sinu objekt on valmis kaardile paigutamiseks."
 }

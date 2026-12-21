@@ -3,6 +3,7 @@ import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query
 import type { Route } from 'next'
 import { redirect } from 'next/navigation'
 import { MapEditor } from '@/features/map-editor/components/MapEditor'
+import { editorMuseumRead } from '@/features/map-editor/lib/editor-museum-read'
 
 /**
  * Staff-only page reading the visitor's session (`headers()`) on every
@@ -35,6 +36,8 @@ export default async function Map({ params }: PageProps<'/[lng]/museum/[id]/edit
       payload.findByID({
         collection: 'museums',
         id: museumId,
+        // The same fields MapEditor reads under this key (see editorMuseumRead).
+        ...editorMuseumRead,
       }),
   })
 

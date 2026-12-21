@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { http, HttpResponse } from 'msw'
 import { expect, userEvent, waitFor } from 'storybook/test'
 import { useState } from 'react'
+import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
 import { ContentAudioButton } from './ContentAudioButton'
 
 /**
@@ -132,5 +133,71 @@ export const AudioGuideBar: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Close the player' }))
     await expect(await canvas.findByRole('button', { name: 'Listen' })).toBeEnabled()
     await expect(canvas.queryByRole('group', { name: 'Audio guide' })).toBeNull()
+  },
+}
+
+/** Stands in for the conversational guide (`useAudioGuide`): it holds the voice while unmuted. */
+function FakeGuide() {
+  const [unmuted, setUnmuted] = useState(false)
+  const slot = useVoiceSlot(() => setUnmuted(false))
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        slot.claim()
+        setUnmuted(true)
+      }}
+    >
+      {unmuted ? 'Guide unmuted' : 'Unmute the guide'}
+    </button>
+  )
+}
+
+/**
+ * One voice at a time with the conversational guide (voice-slot.ts): unmuting
+ * the guide pauses the bar where it is, and playing the bar mutes the guide.
+ */
+export const OneVoiceWithTheGuide: Story = {
+  render: (args) => (
+    <>
+      <FakeGuide />
+      <ContentAudioButton {...args} />
+    </>
+  ),
+  parameters: AudioGuideBar.parameters,
+  // The test browser refuses to play media: stand in for play/pause so the
+  // bar's play state and events behave as in a visitor's browser.
+  beforeEach: () => {
+    const { play, pause } = HTMLMediaElement.prototype
+    const setPaused = (media: HTMLMediaElement, paused: boolean) => {
+      Object.defineProperty(media, 'paused', { configurable: true, get: () => paused })
+      media.dispatchEvent(new Event(paused ? 'pause' : 'play'))
+    }
+    HTMLMediaElement.prototype.play = function () {
+      setPaused(this, false)
+      return Promise.resolve()
+    }
+    HTMLMediaElement.prototype.pause = function () {
+      setPaused(this, true)
+    }
+    return () => {
+      Object.assign(HTMLMediaElement.prototype, { play, pause })
+    }
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Unmute the guide' }))
+    // Pressing Listen takes the voice at once: the guide is muted.
+    await userEvent.click(await canvas.findByRole('button', { name: 'Listen' }))
+    await expect(await canvas.findByRole('button', { name: 'Unmute the guide' })).toBeVisible()
+    await canvas.findByRole('group', { name: 'Audio guide' })
+    await expect(await canvas.findByRole('button', { name: 'Pause' })).toBeVisible()
+    // Unmuting the guide pauses the bar, which stays open.
+    await userEvent.click(canvas.getByRole('button', { name: 'Unmute the guide' }))
+    await expect(await canvas.findByRole('button', { name: 'Play' })).toBeVisible()
+    await expect(canvas.getByRole('group', { name: 'Audio guide' })).toBeVisible()
+    // Playing again mutes the guide.
+    await userEvent.click(canvas.getByRole('button', { name: 'Play' }))
+    await expect(await canvas.findByRole('button', { name: 'Pause' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Unmute the guide' })).toBeVisible()
   },
 }

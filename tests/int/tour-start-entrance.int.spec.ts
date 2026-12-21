@@ -46,6 +46,60 @@ function museumMap(objectId: string) {
   return { map, far, near, unplaced, exit }
 }
 
+/**
+ * A three-storey map: a work on each floor, downstairs at (10, 2) and
+ * upstairs at (0, 2), an entrance downstairs at (0, 0) and one upstairs at
+ * (10, 3). Each entrance is nearer in plan to the other floor's work, and the
+ * attic has no entrance of its own.
+ */
+function multiFloorMuseumMap() {
+  const map = createMuseumMap(`se_${suffix}`, { width: 12, depth: 8, partitions: [] })
+  const ground = LevelNode.parse(
+    Object.values(map.nodes).find((node) => LevelNode.safeParse(node).success),
+  )
+  const upper = LevelNode.parse({
+    id: `level_${suffix}_upper`,
+    parentId: ground.parentId,
+    level: 1,
+  })
+  const attic = LevelNode.parse({
+    id: `level_${suffix}_attic`,
+    parentId: ground.parentId,
+    level: 2,
+  })
+  const building = map.nodes[ground.parentId!] as { children: string[] }
+  building.children = [...building.children, upper.id, attic.id]
+  const work = (id: string, levelId: string, position: [number, number, number]) =>
+    ItemNode.parse({
+      parentId: levelId,
+      position,
+      asset: {
+        id,
+        name: id,
+        category: 'museum-objects',
+        src: 'http://localhost:3000/models/Avatar.glb',
+        thumbnail: '',
+      },
+    })
+  const entrance = (name: string, position: [number, number, number], levelId: string) =>
+    ExitEntranceNode.parse({
+      name,
+      direction: 'entrance',
+      placed: true,
+      position,
+      parentId: levelId,
+    })
+  const groundWork = work('work-ground', ground.id, [10, 0, 2])
+  const upperWork = work('work-upper', upper.id, [0, 0, 2])
+  const atticWork = work('work-attic', attic.id, [10, 0, 2])
+  const main = entrance('Main', [0, 0, 0], ground.id)
+  const north = entrance('North', [10, 0, 3], upper.id)
+  for (const node of [upper, attic, groundWork, upperWork, atticWork, main, north]) {
+    map.nodes[node.id] = node
+  }
+  return { map, main, north, groundWork, upperWork, atticWork }
+}
+
 describe('tourStartEntrance', () => {
   const { map, far, near, unplaced, exit } = museumMap('work-1')
   const nodes = map.nodes as Record<string, unknown>
@@ -81,6 +135,27 @@ describe('tourStartEntrance', () => {
     expect(isPlacedEntrance(near.id, nodes)).toBe(true)
     expect(isPlacedEntrance(unplaced.id, nodes)).toBe(false)
     expect(isPlacedEntrance(exit.id, nodes)).toBe(false)
+  })
+})
+
+describe('tourStartEntrance on several floors', () => {
+  const { map, main, north } = multiFloorMuseumMap()
+  const nodes = map.nodes as Record<string, unknown>
+  const read = {
+    exitEntrances: collectMuseumMarkers(nodes).exitEntrances,
+    objects: museumRooms(nodes).objects,
+  }
+
+  it("prefers an entrance on the first stop's floor over plan distance", () => {
+    // North is 1 m from work-ground in plan, Main about 10 m: the same floor wins.
+    expect(tourStartEntrance({ firstObjectId: 'work-ground' }, read)).toBe(main.id)
+    // And the other way: Main is 2 m from work-upper in plan, North about 10 m.
+    expect(tourStartEntrance({ firstObjectId: 'work-upper' }, read)).toBe(north.id)
+  })
+
+  it('keeps the nearest entrance when the first stop has none on its floor', () => {
+    // The attic has no entrance: North, 1 m from work-attic in plan, is the guess.
+    expect(tourStartEntrance({ firstObjectId: 'work-attic' }, read)).toBe(north.id)
   })
 })
 

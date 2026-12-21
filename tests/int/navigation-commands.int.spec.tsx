@@ -73,3 +73,60 @@ describe('commands that follow the navigation state', () => {
     expect(idsAt(open, 'more=more&step=99')).not.toContain('more:more')
   })
 })
+
+/**
+ * On a map with floors, each search result says which floor it is on, as
+ * the visitor reads it (and the voice assistant hears it): "Service · Ground
+ * floor". A one-floor map names none.
+ */
+describe('the floor of each result', () => {
+  const floors = [
+    { id: 'L0', name: null, ordinal: 0, baseY: 0 },
+    { id: 'L1', name: 'Piano nobile', ordinal: 1, baseY: 4 },
+  ]
+  const placed = { objectId: 'o1', point: [0, 0] as [number, number], levelId: 'L1' }
+  const downstairs = [{ ...services[0]!, levelId: 'L0' }]
+  const upstairs = [{ ...exits[0]!, levelId: 'L1' }]
+
+  function descriptions(roomFloors: typeof floors) {
+    Object.assign(url, { pathname: base, search: '' })
+    const { result } = renderHook(() =>
+      useNavigationCommands({
+        museum: {} as Museum,
+        scope,
+        catalog,
+        services: downstairs,
+        exits: upstairs,
+        rooms: { floors: roomFloors, objects: [placed] },
+      }),
+    )
+    const of = (id: string) => result.current.commands.find((command) => command.id === id)
+    return {
+      object: of('object:o1')?.description,
+      content: of('content:c1')?.description,
+      service: of(`service:${downstairs[0]!.id}`)?.description,
+      exit: of(`exit:${upstairs[0]!.id}`)?.description,
+      unplaced: of('object:o2')?.description,
+    }
+  }
+
+  it('names the floor of every work, content, service and exit on a multi-floor map', () => {
+    expect(descriptions(floors)).toEqual({
+      object: 'Object · Piano nobile',
+      content: 'Work one · Piano nobile',
+      service: 'Service · Ground floor',
+      exit: 'Exit · Piano nobile',
+      unplaced: 'Object',
+    })
+  })
+
+  it('names no floor on a one-floor map', () => {
+    expect(descriptions(floors.slice(0, 1))).toEqual({
+      object: 'Object',
+      content: 'Work one',
+      service: 'Service',
+      exit: 'Exit',
+      unplaced: 'Object',
+    })
+  })
+})

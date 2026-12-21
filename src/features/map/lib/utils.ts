@@ -1,7 +1,9 @@
 /**
  * Navigation-mesh helpers for the mounted Pascal scene: wait for it to be fully
- * mounted (`sceneMounted`) and generate the visitor navmeshes saved by the map
- * editor (`MapEditor`). Client-only: reads Pascal's live scene registry.
+ * mounted (`sceneMounted`), collect the walkable triangles the map editor
+ * sends with each save (`museumNavGeometry`; the server builds the navmeshes
+ * from them, `buildMuseumNavMeshes`), and build the visitor navmeshes in
+ * place (the specs). Client-only: reads Pascal's live scene registry.
  */
 
 import {
@@ -11,9 +13,11 @@ import {
 } from '@/features/tour-navigation/lib/navmesh-options'
 import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
+import { visitorNavMeshes } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { collectNavGeometry, type NavScene } from '@/features/tour-navigation/lib/nav-geometry'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
+import type { NavGeometry } from '@/features/tour-navigation/lib/nav-geometry-codec'
 
 /**
  * Extracts the navigation geometry of the mounted scene (`nav-geometry.ts`:
@@ -44,10 +48,19 @@ function fromNavScene<T>(
  * unmounted, and a save then would replace the museum's paths with an empty
  * navmesh. Polled on a timer, not on animation frames, which starve exactly
  * when mounting is slow.
+ *
+ * Mounted is not built: a wall's mesh is mounted first and its geometry is
+ * made later by Pascal's per-frame systems, which take the node off
+ * `dirtyNodes` once done. On a slow machine (CI) the walls were still queued
+ * when every node was mounted, and the save sent the floor without most walls.
+ * So it also waits for that queue to drain; kinds nothing rebuilds opt out
+ * with `dirtyTracking: false` (the museum markers), or it never would.
  */
 export function sceneMounted(timeoutMs = 60_000) {
-  const mounted = () =>
-    Object.keys(useScene.getState().nodes).every((id) => sceneRegistry.nodes.has(id))
+  const mounted = () => {
+    const { nodes, dirtyNodes } = useScene.getState()
+    return dirtyNodes.size === 0 && Object.keys(nodes).every((id) => sceneRegistry.nodes.has(id))
+  }
   const deadline = Date.now() + timeoutMs
   return new Promise<void>((resolve) => {
     const check = () =>
@@ -56,12 +69,27 @@ export function sceneMounted(timeoutMs = 60_000) {
   })
 }
 
-/** Generate both visitor profiles from one extraction of Pascal navigation geometry. */
+/**
+ * The walkable triangles of the mounted scene, which the map editor sends
+ * with a save (`encodeNavGeometry`); none for a scene with nothing to walk on.
+ */
+export function museumNavGeometry(scene?: NavScene): NavGeometry {
+  return (
+    fromNavScene(scene, ({ positions, indices }) => ({
+      positions: Float32Array.from(positions),
+      indices: Uint32Array.from(indices),
+    })) ?? { positions: new Float32Array(), indices: new Uint32Array() }
+  )
+}
+
+/**
+ * Both visitor profiles built in place from one extraction, floors joined
+ * (`visitorNavMeshes`): what the server's job builds from the triangles the
+ * editor sends, for the specs that drive a scene directly.
+ */
 export function generateMuseumNavMeshesFromSceneRegistry(scene?: NavScene) {
-  return fromNavScene(scene, (input) => ({
-    pedestrian: generateSoloNavMesh(input, museumNavMeshOptions).navMesh,
-    wheelchair: generateSoloNavMesh(input, wheelchairNavMeshOptions).navMesh,
-  }))
+  const nodes = scene?.nodes ?? useScene.getState().nodes
+  return fromNavScene(scene, (input) => visitorNavMeshes(input, nodes))
 }
 
 export function generateNavMeshFromSceneRegistry(

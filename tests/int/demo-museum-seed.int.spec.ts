@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { MUSEUM, OBJECTS, TOURS } from '../../scripts/demo-museum-data'
 import { PROJECT_ACCOUNTS, PROJECT_PASSWORD } from '@/seed-accounts'
+import { demoMapUpdate } from '../../scripts/seed-demo-museum'
+import type { NavMesh } from 'navcat'
+import type { ParsedBuildJson } from '@pascal-app/core'
 
 /**
  * The seed data the course specification requires (requirement 1 of
@@ -91,5 +94,19 @@ describe('demo museum', () => {
         expect(tour.stops, `${tour.title}`).toContain(title)
       }
     }
+  })
+})
+
+describe('replacing the demo map', () => {
+  it('updates the accessibility the new floors change', () => {
+    // The multi-floor map puts the galleries upstairs, reached by lift: the
+    // record must not keep saying there is no elevator.
+    const update = demoMapUpdate({
+      map: {} as ParsedBuildJson,
+      navMesh: {} as NavMesh,
+      navMeshWheelchair: {} as NavMesh,
+    }) as { accessibility?: { elevator?: boolean; notes?: string } }
+    expect(update.accessibility?.elevator).toBe(true)
+    expect(update.accessibility?.notes).toMatch(/lift/)
   })
 })
