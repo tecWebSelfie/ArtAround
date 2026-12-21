@@ -129,16 +129,20 @@ export function PickerLinkRow({
   color,
   title,
   subtitle,
+  onNavigate,
 }: {
   href: Route
   icon: ReactNode
   color: string
   title: string
   subtitle: string
+  /** Runs as the author leaves in this tab (not on a new-tab click). */
+  onNavigate?: () => void
 }) {
   return (
     <ProgressLink
       href={href}
+      onNavigate={onNavigate}
       className="-mx-2 block rounded-md px-2 py-1 text-inherit no-underline transition-colors hover:bg-(--mantine-color-default-hover)"
     >
       <Group gap="sm" wrap="nowrap">
