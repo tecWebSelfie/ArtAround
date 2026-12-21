@@ -7,7 +7,10 @@ x-env-config: &env-local
 
 services:  
   livekit:
-    image: livekit/livekit-server
+    # Pinned: CI pulls the image on every run, so an unpinned tag would change
+    # LiveKit under the tests (and its error codes, which the group room code
+    # handles) without any commit. Upgrade on purpose and run the int specs.
+    image: livekit/livekit-server:v1.14.1
     <<: *env-local
     # Like MongoDB: back after a Docker restart (on a PC, Docker Desktop
     # restarts it; in a cloud session `pnpm services:start` starts both again).
