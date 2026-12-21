@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
+import { createMannMap } from '../../scripts/museum-maps/mann'
+import { placeCatalogWorks, seedMapFixture } from '../helpers/seed-map'
+
+/**
+ * The MANN's seed map (`scripts/museum-maps/mann.ts`): four floors (basement,
+ * ground, mezzanine, first) joined by two stair flights for walkers and the
+ * lift for everyone, every catalog work reachable from the main entrance.
+ */
+describe('the MANN map', { timeout: 300_000 }, () => {
+  const seed = createMannMap()
+  placeCatalogWorks(seed, 'mann')
+  const { map, levels, spots } = seed
+  const { at, meshes, reachable, withoutLift } = seedMapFixture(map, levels)
+  const main = at('ground', [13, -1])
+
+  it('joins the four floors by two stair flights and one lift', () => {
+    expect(meshes.connections).toEqual({
+      pedestrian: { lifts: 3, stairs: 2 },
+      wheelchair: { lifts: 3, stairs: 0 },
+    })
+  })
+
+  it('walks from the main entrance to every work, even avoiding the lift', () => {
+    for (const spot of Object.values(spots)) {
+      const point = at(spot.level, spot.position)
+      expect(reachable(meshes.pedestrian, main, point)).toBe(true)
+      expect(withoutLift(main, point)).toBe(true)
+    }
+  })
+
+  it('takes wheelchairs to every work by lift', () => {
+    for (const spot of Object.values(spots)) {
+      expect(reachable(meshes.wheelchair, main, at(spot.level, spot.position))).toBe(true)
+    }
+  })
+
+  it('places each catalog work as an item under its own floor', () => {
+    const nodes = map.nodes as Record<string, { parentId?: string | null }>
+    for (const [key, spot] of Object.entries(spots)) {
+      expect(nodes[`item_seed_mann_${key.replaceAll('-', '_')}`]?.parentId).toBe(
+        levels[spot.level].id,
+      )
+    }
+  })
+
+  it('keeps the entrance id saved tours reference', () => {
+    const ids = Object.values(map.nodes).flatMap((node) => {
+      const entrance = ExitEntranceNode.safeParse(node)
+      return entrance.success ? [entrance.data.id] : []
+    })
+    expect(ids).toContain('exitEntrance_mann_main')
+  })
+})

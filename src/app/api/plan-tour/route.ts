@@ -7,7 +7,8 @@
 
 import { toMinutes } from '@/lib/duration'
 import config from '@/payload.config'
-import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { ambiguousRoomFloor, museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
+import { getT } from '@/i18n.server'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import {
   collectMuseumMarkers,
@@ -132,14 +133,16 @@ export async function POST(request: Request) {
       ])
       if (!museum) return NextResponse.json({ error: 'museum' }, { status: 422 })
       const nodes = mapNodes(museum.map)
-      const { rooms, objects: placed } = museumRooms(nodes)
-      const pointOf = new Map(placed.map((entry) => [entry.objectId, entry.point]))
+      const map = museumRooms(nodes)
+      const { rooms, objects: placed } = map
+      const placedById = new Map(placed.map((entry) => [entry.objectId, entry]))
 
       // 3. The museum's contents this visitor can read for free, with where they are.
       const objectIds = (museum.objects ?? []).map((entry) =>
         typeof entry === 'string' ? entry : entry.id,
       )
-      const { docs: objects } = await payload.find({
+      // Started before the labels load (AGENTS.md: getT after starting the reads).
+      const objectsRead = payload.find({
         collection: 'objects',
         where: { id: { in: objectIds } },
         locale,
@@ -159,9 +162,25 @@ export async function POST(request: Request) {
         select: { name: true, contents: true },
         ...viewer,
       })
+      const { t } = await getT('tour-navigation', { lng: locale })
+      const { docs: objects } = await objectsRead
+      // A stop's room, with its floor only when another floor has a room of
+      // the same name ("Room 1 · First floor"): the preview, the voice
+      // assistant and the model then tell the two apart.
       const candidates = freeCandidates(objects, (objectId) => {
-        const point = pointOf.get(objectId)
-        return point ? (roomAt(rooms, point)?.name ?? null) : null
+        const entry = placedById.get(objectId)
+        const room = entry ? roomAt(rooms, entry.point, entry.levelId) : null
+        if (!room) return null
+        const floor = ambiguousRoomFloor(map, room)
+        if (!floor) return room.name
+        // Same rule as useFloorLabel (tour-navigation hooks), kept apart on
+        // purpose: change both together.
+        const floorName =
+          floor.name ??
+          (floor.ordinal === 0
+            ? t('Ground floor')
+            : t('Floor {{number}}', { number: floor.ordinal }))
+        return `${room.name} · ${floorName}`
       })
       if (!candidates.length) return NextResponse.json({ error: 'empty' }, { status: 422 })
       const byId = new Map(candidates.map((candidate) => [candidate.id, candidate]))
@@ -200,9 +219,14 @@ export async function POST(request: Request) {
       if (!fitted.length) return NextResponse.json({ error: 'budget' }, { status: 422 })
       const [entrance] = placedEntrances(collectMuseumMarkers(nodes).exitEntrances)
       const order = orderStops(
-        fitted.map((stop) => ({ id: stop.id, point: pointOf.get(stop.objectId) ?? null })),
+        fitted.map((stop) => ({
+          id: stop.id,
+          point: placedById.get(stop.objectId)?.point ?? null,
+          levelId: placedById.get(stop.objectId)?.levelId,
+        })),
         rooms,
         entrance ? [entrance.position[0], entrance.position[2]] : null,
+        entrance?.levelId ?? null,
       )
 
       // 6. Saved as an ordinary tour, marked as generated in its metadata only.

@@ -7,7 +7,13 @@ import {
 } from '@playwright/test'
 import { showQrToCamera } from '../helpers/qr-camera'
 import { requireLiveKit } from '../helpers/livekit'
-import { requireTourFixture, tourFixture, SCAN_BUTTON } from '../helpers/tour-fixture'
+import {
+  nextStopControl,
+  openNextStop,
+  requireTourFixture,
+  tourFixture,
+  SCAN_BUTTON,
+} from '../helpers/tour-fixture'
 import { prepareSoftwareWebGL } from '../helpers/software-webgl'
 
 /**
@@ -89,7 +95,7 @@ test('a guest follows the host through the tour and the quiz', async ({ browser 
   await expect(guest.getByRole('button', { name: 'Your group, 2 people' })).toBeVisible()
 
   // The host opens the next stop; the guest's modal opens and can't be closed.
-  await host.getByRole('button', { name: 'Open next stop' }).click()
+  await openNextStop(host)
   await expect(host.getByRole('dialog')).toBeVisible()
   const guestModal = guest.getByRole('dialog')
   await expect(guestModal).toBeVisible()
@@ -249,7 +255,7 @@ test('private results, a late guest in Italian, and the host reloading', async (
   const guest = await groupPage(browser, { viewport: { width: 390, height: 844 } })
   const code = await openGroup(host, 'Anna')
   await host.getByRole('button', { name: 'Start the tour' }).click()
-  await host.getByRole('button', { name: 'Open next stop' }).click()
+  await openNextStop(host)
   await expect(host.getByRole('dialog')).toBeVisible()
 
   // A late guest, in Italian: no results notice, lands straight in the open modal.
@@ -295,7 +301,7 @@ test('private results, a late guest in Italian, and the host reloading', async (
   // Clicks before hydration are lost: click until the host's modal opens.
   await expect(async () => {
     if (!(await host.getByRole('dialog').isVisible())) {
-      await host.getByRole('button', { name: 'Open next stop' }).click({ timeout: 1_000 })
+      await openNextStop(host, { timeout: 1_000 })
     }
     await expect(host.getByRole('dialog')).toBeVisible({ timeout: 1_000 })
   }).toPass()
@@ -360,12 +366,12 @@ test('leaving, switching groups, ending from each place, ended codes', async ({ 
   await guest.getByRole('button', { name: 'Leave', exact: true }).click()
   await expect(guest.getByRole('button', { name: /Your group/ })).toHaveCount(0)
   await expect(anna.getByRole('button', { name: 'Your group, 1 person' })).toBeVisible()
-  await anna.getByRole('button', { name: 'Open next stop' }).click()
+  await openNextStop(anna)
   await expect(anna.getByRole('dialog')).toBeVisible()
   await guest.waitForTimeout(3_000)
   await expect(guest.getByRole('dialog')).toHaveCount(0)
-  // A solo visitor gets the step controls back.
-  await expect(guest.getByRole('button', { name: 'Open next stop' })).toBeVisible()
+  // A solo visitor gets the step controls back (a guest's are read-only text).
+  await expect(nextStopControl(guest)).toBeVisible()
 
   // A second group (desktop host): joining while in one asks to leave it first.
   const second = await openGroup(luca, 'Luca')
@@ -432,7 +438,7 @@ test('the host scans a work and the guest follows into it', async ({ browser }) 
 
   // The guest has no scanner: the host leads. (Once the controls are up.)
   await expect(guest.getByRole('button', { name: 'Guidance settings' })).toBeVisible()
-  await expect(guest.getByRole('button', { name: 'Scan a QR code' })).toHaveCount(0)
+  await expect(guest.getByRole('button', { name: SCAN_BUTTON })).toHaveCount(0)
 
   // The host scans: the scan page is the host's alone…
   await expect(async () => {

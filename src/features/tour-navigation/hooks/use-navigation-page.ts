@@ -139,9 +139,6 @@ export function useNavigationPage({
     hasDestination: Boolean(destination),
     hasSteps: guidance.steps.length > 0,
   })
-  // "Where are you?" is opened in the strip: it carries scan and search, so
-  // the map's controls leave them out instead of offering them twice.
-  const asking = status === 'no-position' && Boolean(positionPrompt?.opened)
 
   return {
     tour,
@@ -179,7 +176,6 @@ export function useNavigationPage({
     setNavigation,
     positionPrompt,
     status,
-    asking,
     destinationName,
     complete,
     entrances,

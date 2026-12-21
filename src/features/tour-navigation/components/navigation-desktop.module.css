@@ -16,6 +16,13 @@
  * Mantine's styles are imported as a cascade layer (`styles.layer.css`) and
  * Tailwind's utilities live in one too, so these unlayered rules win over
  * both without specificity tricks.
+ *
+ * Why a CSS module, against AGENTS.md's "avoid CSS modules": these rules
+ * compose several components from outside (`:root:has(.panelInner > *)
+ * .footer`, Mantine's modal variables), which Tailwind can't say on one
+ * element. Only that desktop composition lives here; a single piece's own
+ * look (service discs, timeline, entrance pins, landing scrim) is Tailwind
+ * in its component (moved out on 2026-12-21).
  */
 
 @media (min-width: $mantine-breakpoint-md) {
@@ -26,12 +33,12 @@
   }
 
   /*
-   * Stepper track (Mantine Scroller content, an inline-flex row): at least as
+   * Progress track (`TourProgress`'s Mantine Scroller content, an inline-flex row): at least as
    * wide as the card, centring a short tour's stops instead of stranding them
    * on the left. A long tour grows past 100% and scrolls as on the phone;
    * auto margins in a flex row never push content out of reach.
    */
-  .stepperTrack {
+  .progressTrack {
     min-width: 100%;
     justify-content: center;
   }
@@ -71,7 +78,13 @@
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-sm);
   }
 
+  /* The dock's groups: one inset on every side (NavigationDock). */
   .footer .card {
+    padding: var(--dock-inset);
+  }
+
+  /* The landing's question reads as a card, not a tight group. */
+  .footer .asking {
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
   }
 
@@ -86,9 +99,16 @@
     margin-inline: auto;
   }
 
-  .footer .card {
-    max-width: 40rem;
-    margin-inline: auto;
+  /* The walk: as wide as the step and the way forward need, up to 46rem. */
+  .walk {
+    display: flex;
+    align-items: center;
+    gap: var(--mantine-spacing-xs);
+    flex: 0 1 46rem;
+  }
+
+  .asking {
+    flex-basis: 40rem;
   }
 
   /* Controls between the two cards' levels. */
@@ -96,19 +116,25 @@
     bottom: var(--navigation-footer-height, 4rem);
   }
 
-  /* A docked panel on the right: the directions card stays clear of it. */
-  :root:has(.panelInner > *) .footer {
+  /*
+   * A docked panel on the right takes the edge from top to bottom, and the
+   * tour card, the dock and the controls re-centre in the map it leaves
+   * free: top and bottom keep one axis, and the map's tools stay at the
+   * map's edge instead of between the dock and the panel.
+   */
+  :root:has(.panelInner > *) :is(.header, .footer) {
     padding-right: calc(var(--nav-docked-width) + 2 * var(--nav-gap));
   }
 
   /*
-   * On a screen wide enough the overlay's top row (map view) rises into
-   * the free corner beside the centred tour card instead of waiting under it. The header card is at most 48rem, so from 75em both corners
-   * hold the row's controls.
+   * On a screen wide enough the map's tools (a column: map view, framing,
+   * settings) rise into the free corner beside the centred tour card,
+   * stopping just under the floating site logo, instead of waiting under
+   * the card. The card is at most 48rem, so from 75em the corner is free.
    */
   @media (min-width: 75em) {
     .topRow {
-      margin-top: calc(-1 * var(--navigation-header-height, 7rem));
+      margin-top: calc(5rem - var(--navigation-header-height, 7rem));
       /* Its own height, not the track stretched by the negative margin. */
       align-self: start;
     }
@@ -132,9 +158,9 @@
     display: none;
   }
 
-  /* Under the tour card, which spans the top centre. */
+  /* Full height on the right: the tour card re-centres beside it. */
   .panelInner {
-    top: var(--navigation-header-height, 7rem);
+    top: var(--nav-gap);
     bottom: var(--nav-gap);
     justify-content: flex-end;
     --modal-inner-align: stretch;

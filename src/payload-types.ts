@@ -101,6 +101,7 @@ export interface Config {
     museumCategories: MuseumCategory;
     museumThumbnails: MuseumThumbnail;
     museumMaps: MuseumMap;
+    'museum-nav-geometries': MuseumNavGeometry;
     objects: Object;
     subjects: Subject;
     objectsModels: ObjectsModel;
@@ -114,6 +115,7 @@ export interface Config {
     quizQuestions: QuizQuestion;
     quizAttempts: QuizAttempt;
     purchases: Purchase;
+    seedState: SeedState;
     'translator-provenance': TranslatorProvenance;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -174,6 +176,7 @@ export interface Config {
     museumCategories: MuseumCategoriesSelect<false> | MuseumCategoriesSelect<true>;
     museumThumbnails: MuseumThumbnailsSelect<false> | MuseumThumbnailsSelect<true>;
     museumMaps: MuseumMapsSelect<false> | MuseumMapsSelect<true>;
+    'museum-nav-geometries': MuseumNavGeometriesSelect<false> | MuseumNavGeometriesSelect<true>;
     objects: ObjectsSelect<false> | ObjectsSelect<true>;
     subjects: SubjectsSelect<false> | SubjectsSelect<true>;
     objectsModels: ObjectsModelsSelect<false> | ObjectsModelsSelect<true>;
@@ -187,6 +190,7 @@ export interface Config {
     quizQuestions: QuizQuestionsSelect<false> | QuizQuestionsSelect<true>;
     quizAttempts: QuizAttemptsSelect<false> | QuizAttemptsSelect<true>;
     purchases: PurchasesSelect<false> | PurchasesSelect<true>;
+    seedState: SeedStateSelect<false> | SeedStateSelect<true>;
     'translator-provenance': TranslatorProvenanceSelect<false> | TranslatorProvenanceSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -785,6 +789,7 @@ export interface Config {
     tasks: {
       generateContentAudio: TaskGenerateContentAudio;
       importWikidataSubjects: TaskImportWikidataSubjects;
+      buildMuseumNavMeshes: TaskBuildMuseumNavMeshes;
       loadObjectGenerationContext: TaskLoadObjectGenerationContext;
       startMintModelGeneration: TaskStartMintModelGeneration;
       pollMintModelOperation: TaskPollMintModelOperation;
@@ -1222,6 +1227,16 @@ export interface Museum {
     | number
     | boolean
     | null;
+  navGeometry?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  navMeshSource?: string | null;
   navMesh?: {
     /**
      * Pool for link indices
@@ -2602,6 +2617,19 @@ export interface MuseumMap {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "museum-nav-geometries".
+ */
+export interface MuseumNavGeometry {
+  id: string;
+  museum: string | Museum;
+  positions?: string | null;
+  indices?: string | null;
+  hash: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contentAudio".
  */
 export interface ContentAudio {
@@ -2654,6 +2682,22 @@ export interface QuizAttempt {
   score: number;
   total: number;
   percent: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seedState".
+ */
+export interface SeedState {
+  id: string;
+  /**
+   * The seed key of the museum (borghese, demo_pinacoteca, …).
+   */
+  museumKey: string;
+  mapVersion: number;
+  structureHash: string;
+  placementsHash: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -3743,6 +3787,7 @@ export interface PayloadJob {
           | 'inline'
           | 'generateContentAudio'
           | 'importWikidataSubjects'
+          | 'buildMuseumNavMeshes'
           | 'loadObjectGenerationContext'
           | 'startMintModelGeneration'
           | 'pollMintModelOperation'
@@ -3796,6 +3841,7 @@ export interface PayloadJob {
         | 'inline'
         | 'generateContentAudio'
         | 'importWikidataSubjects'
+        | 'buildMuseumNavMeshes'
         | 'loadObjectGenerationContext'
         | 'startMintModelGeneration'
         | 'pollMintModelOperation'
@@ -3851,6 +3897,10 @@ export interface PayloadLockedDocument {
         value: string | MuseumMap;
       } | null)
     | ({
+        relationTo: 'museum-nav-geometries';
+        value: string | MuseumNavGeometry;
+      } | null)
+    | ({
         relationTo: 'objects';
         value: string | Object;
       } | null)
@@ -3901,6 +3951,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'purchases';
         value: string | Purchase;
+      } | null)
+    | ({
+        relationTo: 'seedState';
+        value: string | SeedState;
       } | null)
     | ({
         relationTo: 'translator-provenance';
@@ -4205,6 +4259,8 @@ export interface MuseumsSelect<T extends boolean = true> {
   tours?: T;
   staff?: T;
   map?: T;
+  navGeometry?: T;
+  navMeshSource?: T;
   navMesh?: T;
   navMeshWheelchair?: T;
   lfrs?:
@@ -4290,6 +4346,18 @@ export interface MuseumMapsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "museum-nav-geometries_select".
+ */
+export interface MuseumNavGeometriesSelect<T extends boolean = true> {
+  museum?: T;
+  positions?: T;
+  indices?: T;
+  hash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4722,6 +4790,18 @@ export interface PurchasesSelect<T extends boolean = true> {
   currency?: T;
   email?: T;
   purchasedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seedState_select".
+ */
+export interface SeedStateSelect<T extends boolean = true> {
+  museumKey?: T;
+  mapVersion?: T;
+  structureHash?: T;
+  placementsHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -5467,6 +5547,18 @@ export interface TaskImportWikidataSubjects {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskBuildMuseumNavMeshes".
+ */
+export interface TaskBuildMuseumNavMeshes {
+  input: {
+    museumId: string;
+  };
+  output: {
+    status: string;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskLoadObjectGenerationContext".
  */
 export interface TaskLoadObjectGenerationContext {
@@ -5689,6 +5781,7 @@ export interface TaskCreateCollectionExport {
       | 'museumCategories'
       | 'museumThumbnails'
       | 'museumMaps'
+      | 'museum-nav-geometries'
       | 'objects'
       | 'subjects'
       | 'objectsModels'
@@ -5702,6 +5795,7 @@ export interface TaskCreateCollectionExport {
       | 'quizQuestions'
       | 'quizAttempts'
       | 'purchases'
+      | 'seedState'
       | 'translator-provenance'
       | 'forms'
       | 'form-submissions'

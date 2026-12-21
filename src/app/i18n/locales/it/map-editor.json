@@ -122,7 +122,12 @@
   "Toilets": "Bagni",
   "Tuesday": "Martedì",
   "Type the title to look the work up.": "Scrivi il titolo per cercare l'opera.",
+  "Updating visitor routes…": "Aggiornamento dei percorsi dei visitatori…",
   "View on Wikidata": "Vedi su Wikidata",
+  "Visitor routes are taking longer than usual": "I percorsi dei visitatori richiedono più tempo del solito",
+  "Visitor routes updated": "Percorsi dei visitatori aggiornati",
+  "Visitors keep the previous routes until the new ones are ready.": "I visitatori usano i percorsi precedenti finché i nuovi non sono pronti.",
+  "Visitors now find their way on the saved map.": "Ora i visitatori si orientano sulla mappa salvata.",
   "Wednesday": "Mercoledì",
   "What is it?": "Che cos'è?",
   "What would you like to change?": "Cosa vuoi modificare?",
@@ -131,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Senza cornice. Se le lasci vuote, viene appeso alto 80 cm, nelle proporzioni della foto.",
   "You can close this window: we will let you know when the model is ready.": "Puoi chiudere questa finestra: ti avviseremo quando il modello sarà pronto.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Puoi chiudere questa finestra: ti avviseremo quando l'anteprima sarà pronta da controllare. Il modello 3D viene creato solo dopo la tua approvazione.",
+  "Your next save tries again: you can keep editing.": "Il prossimo salvataggio riprova: puoi continuare a modificare.",
   "Your object": "Il tuo oggetto",
   "Your object is ready to position on the map.": "L'oggetto è pronto per essere posizionato sulla mappa."
 }

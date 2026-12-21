@@ -20,6 +20,10 @@ export const ServiceDefinition: NodeDefinition<typeof ServiceNode> = {
   schema: ServiceNode,
   schemaVersion: 1,
   category: 'analysis',
+  // Nothing rebuilds a marker from Pascal's dirty queue (no `geometry`, a
+  // parametric renderer): left tracked, its marks would never clear, and the
+  // map editor's save waits for that queue to drain (`sceneMounted`).
+  dirtyTracking: false,
   // A colored disc with the marker's icon, as on the 3D map (plan-symbols.ts).
   floorplan: (node) =>
     markerPlanSymbol(SERVICE_META[node.service], node.position[0], node.position[2]),

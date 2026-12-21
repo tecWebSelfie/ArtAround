@@ -21,7 +21,7 @@
  * network: the deploy's boot runs offline.
  */
 import { convertHTMLToLexical, editorConfigFactory } from '@payloadcms/richtext-lexical'
-import { validateBuildJson } from '@pascal-app/core'
+import { type LevelNode, type ParsedBuildJson, validateBuildJson } from '@pascal-app/core'
 import { JSDOM } from 'jsdom'
 import { createLocalReq, type Payload } from 'payload'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_DIRECTOR } from '../src/fields/MuseumFunction'
@@ -39,6 +39,13 @@ import {
 } from './catalog-data'
 import { offlineWikidataFetch } from './offline-wikidata'
 import { mapToWrite, placeObjects } from './catalog-map'
+import { generateMapNavMeshes, placeWorkItems } from './map-kit'
+import { createBorgheseMap } from './museum-maps/borghese'
+import { createDucaleMap } from './museum-maps/ducale'
+import { createGalileoMap } from './museum-maps/galileo'
+import { createMannMap } from './museum-maps/mann'
+import { createMarrcMap } from './museum-maps/marrc'
+import { createNovecentoMap } from './museum-maps/novecento'
 import { backfillCatalogMedia } from './seed-catalog-media'
 import {
   contentPhotoName,
@@ -47,6 +54,14 @@ import {
   tourPhotoName,
   upsert,
 } from './seed-catalog-shared'
+import {
+  mapMayBeReplaced,
+  storedMapWrite,
+  mapState,
+  readSeedMapState,
+  saveSeedMapState,
+  workPlacements,
+} from './seed-map-state'
 import { seedAssetPath, seedPhoto } from './seed-media'
 
 /** The demo authors' password (fictional accounts, like the specification's). */
@@ -238,6 +253,39 @@ async function museumData(payload: Payload, museum: CatalogMuseum, categoryIds: 
   }
 }
 
+/** The museums with a plan of their own; the others keep the shared fixture. */
+const MAP_BUILDERS: Record<
+  string,
+  () => {
+    map: ParsedBuildJson
+    levels: Record<string, LevelNode>
+    spots: Record<string, { level: string; position: [number, number] }>
+  }
+> = {
+  borghese: createBorgheseMap,
+  ducale: createDucaleMap,
+  galileo: createGalileoMap,
+  mann: createMannMap,
+  marrc: createMarrcMap,
+  novecento: createNovecentoMap,
+}
+
+/**
+ * Both navmeshes of a map, measured: the boot's memory budget matters
+ * (`reports/Guida Fase 2 builder mappe.md`, step 2).
+ */
+function navMeshesOf(museum: CatalogMuseum, map: ParsedBuildJson) {
+  console.log(`Generating the navmeshes of "${museum.name}"…`)
+  const started = performance.now()
+  const rssBefore = process.memoryUsage().rss
+  const { pedestrian, wheelchair } = generateMapNavMeshes(map)
+  console.info(
+    `Navmeshes of "${museum.name}": ${Math.round(performance.now() - started)} ms, ` +
+      `RSS +${Math.round((process.memoryUsage().rss - rssBefore) / 2 ** 20)} MiB`,
+  )
+  return { navMesh: pedestrian, navMeshWheelchair: wheelchair }
+}
+
 /** Creates or updates one museum with its works stood on its map; returns its id. */
 async function seedMuseum(
   { payload, rewrite, categoryIds }: CatalogContext,
@@ -245,36 +293,78 @@ async function seedMuseum(
   objectIdByKey: Record<string, string>,
 ) {
   const works = museum.objects.map((object) => ({
+    key: object.key,
     id: objectIdByKey[object.key]!,
     name: object.name,
   }))
-  const freshMap = () =>
-    placeObjects(
-      // The Borghese has two entrances: a museum with a choice of them.
-      createRealisticMuseumMap(`seed-${museum.key}`, {
-        gardenEntrance: museum.key === 'borghese',
-      }),
-      works,
-    )
+  const freshMap = () => {
+    // Built museums get their own plan; the others keep the shared fixture
+    // until their builder lands (`reports/Guida Fase 2 builder mappe.md`).
+    const build = MAP_BUILDERS[museum.key]
+    if (build) {
+      const { map, levels, spots } = build()
+      return placeWorkItems(map, levels, spots, works, `seed-${museum.key}`)
+    }
+    return placeObjects(createRealisticMuseumMap(`seed-${museum.key}`), works)
+  }
   const found = await findByNames(payload, 'museums', 'name', [
     museum.name,
     ...(museum.legacyNames ?? []),
   ])
   if (!found) {
+    const map = freshMap()
     const created = await payload.create({
       collection: 'museums',
       locale: 'en',
       depth: 0,
       overrideAccess: true,
-      data: { ...(await museumData(payload, museum, categoryIds)), map: freshMap() } as never,
+      data: {
+        ...(await museumData(payload, museum, categoryIds)),
+        map,
+        ...navMeshesOf(museum, map),
+      } as never,
     })
+    // The marker of what was written: later seed versions may replace it
+    // only while it is intact (`scripts/seed-map-state.ts`).
+    await saveSeedMapState(payload, museum.key, mapState(map))
     console.log(`Museum "${museum.name}" created`)
     return String(created.id)
   }
-  const map = mapToWrite(found.map, works, freshMap)
-  if (rewrite || map) {
+  // A map still exactly as an older seed wrote it is replaced by the current
+  // builder; any other is staff work, only given the works it lacks
+  // (`mapToWrite`).
+  const existingMap = validateBuildJson(found.map).parsed
+  const replace =
+    existingMap &&
+    mapMayBeReplaced({
+      map: existingMap,
+      marker: await readSeedMapState(payload, museum.key),
+      // The layout the previous seed built: the frozen fixture with its works.
+      legacy: () => {
+        const legacyMap = placeObjects(
+          createRealisticMuseumMap(`seed-${museum.key}`, {
+            gardenEntrance: museum.key === 'borghese',
+          }),
+          works,
+        )
+        return { map: legacyMap, placements: workPlacements(legacyMap) }
+      },
+    })
+  if (replace) console.log(`Museum "${museum.name}": its map is still the seed's, replacing it`)
+  const { map, navMap, mark } = storedMapWrite({
+    existing: existingMap ?? null,
+    replace: Boolean(replace),
+    fresh: freshMap,
+    completed: () => mapToWrite(found.map, works, freshMap),
+    navMeshesMissing: !found.navMesh || !found.navMeshWheelchair,
+    rewrite,
+  })
+  if (rewrite || map || navMap) {
     // Through the Local API: its `syncMuseumObjects` hook derives
     // `museums.objects` from the map, which a raw write would leave stale.
+    // Navmeshes are generated only for a map the seed writes whole (or to
+    // fill missing ones), never on every boot: each costs seconds and memory,
+    // and a staff map keeps the ones the editor saved (`storedMapWrite`).
     await payload.update({
       collection: 'museums',
       id: found.id,
@@ -284,8 +374,10 @@ async function seedMuseum(
       data: {
         ...(rewrite ? await museumData(payload, museum, categoryIds) : {}),
         ...(map ? { map } : {}),
+        ...(navMap ? navMeshesOf(museum, navMap) : {}),
       } as never,
     })
+    if (mark && map) await saveSeedMapState(payload, museum.key, mapState(map))
     console.log(`Museum "${museum.name}" updated`)
   }
   return String(found.id)
