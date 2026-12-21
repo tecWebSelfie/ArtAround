@@ -238,13 +238,17 @@ const AWAY_FROM_DESTINATION = 1.5
 function useActivePath(route: MuseumRoute | null, position: Vec3 | null, navMesh: NavMesh | null) {
   const [active, setActive] = useState<{
     route: MuseumRoute | null
+    navMesh: NavMesh | null
     followed: FollowedRoute | null
-  }>({ route: null, followed: null })
+  }>({ route: null, navMesh: null, followed: null })
   let followed = active.followed
-  if (active.route !== route) {
+  // A new navmesh starts over too: a corridor is a list of one navmesh's
+  // polygons, meaningless on another (the wheelchair route switched on
+  // arrives a render before the map's route found on it).
+  if (active.route !== route || active.navMesh !== navMesh) {
     followed =
       navMesh && route?.start && route.end ? startRoute(navMesh, route.start, route.end) : null
-    setActive({ route, followed })
+    setActive({ route, navMesh, followed })
   }
   // No route from the pin (pinned at the destination itself: a QR scanned at
   // the next stop) but the visitor has walked away from it: guide them back
@@ -259,7 +263,7 @@ function useActivePath(route: MuseumRoute | null, position: Vec3 | null, navMesh
     const back = startRoute(navMesh, position, route.end)
     if (back) {
       followed = back
-      setActive({ route, followed })
+      setActive({ route, navMesh, followed })
     }
   }
   const next =
@@ -267,9 +271,17 @@ function useActivePath(route: MuseumRoute | null, position: Vec3 | null, navMesh
       ? followRoute(navMesh, followed, route.end, position)
       : null
   // Kept in state, adjusted during render like the anchor above: the next
-  // render follows on from where this one got to, so it settles at once.
-  if (next && followed && next.route.from.some((value, index) => value !== followed.from[index])) {
-    setActive({ route, followed: next.route })
+  // render follows on from where this one got to, so it settles at once. A
+  // route searched again (new points) is kept even from the same spot:
+  // otherwise every render would search it again, each time with new
+  // points, new directions and one more render.
+  if (
+    next &&
+    followed &&
+    (next.route.points !== followed.points ||
+      next.route.from.some((value, index) => value !== followed.from[index]))
+  ) {
+    setActive({ route, navMesh, followed: next.route })
   }
   const full = next?.route.points ?? followed?.points ?? route?.path ?? null
   return { full, ahead: next?.ahead ?? full }
