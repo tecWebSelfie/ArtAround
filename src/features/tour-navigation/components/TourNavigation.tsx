@@ -479,7 +479,10 @@ function NavigationFooter({
   // can still say they took the ride.
   const floorLabel = useFloorLabel()
   const shownStep = guidance.steps[guidance.current]
-  const floorStep = positioned && guidance.ride && shownStep?.kind === 'floor' ? shownStep : null
+  // Only the floor step of the ride ahead: one read ahead (›) names a floor
+  // `confirmFloor` would not put the visitor on.
+  const floorStep =
+    positioned && shownStep?.kind === 'floor' && guidance.confirms(shownStep) ? shownStep : null
   // "I'm by a work" only where the device can scan (a touch screen with a
   // camera); group guests lack the command, as the host leads.
   const scan = canScan ? command('scan') : undefined

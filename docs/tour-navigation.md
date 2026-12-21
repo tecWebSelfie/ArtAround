@@ -511,7 +511,10 @@ maintainer, 2026-12-11:
   GPS has no height): it is the pin's until the visitor confirms the ride
   ahead with the floor step's "I'm on floor N" (`confirmFloor` in
   `use-route-guidance.ts`, which relays the GPS anchor to where the ride
-  arrives); the walk simulator rides by itself when it reaches the ride's
+  arrives). Only the floor step of that ride shows the button (`confirms`):
+  a later one read ahead names another floor. The relay holds while the
+  route keeps its values, so a page refresh that rebuilds an equal route
+  (`TranslationPending`) keeps the visitor's floor. The walk simulator rides by itself when it reaches the ride's
   start, and a QR scan on another floor is a new pin. Snapping
   (`SNAP_EXTENTS`, half-height 1.2 m) and the corridor (`RIDE_CLIMB` in
   `features/map/lib/levels.ts`, the one floor-change height) never cross
