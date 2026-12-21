@@ -551,6 +551,13 @@ about the work in front of the visitor. Research and the choices behind it:
   (`userAwayTimeout: null`) and doesn't greet.
 - **Groups:** every participant, host included, gets a personal guide room;
   the group room's token still publishes no audio.
+- **Language:** the dispatch metadata carries the visitor's `lng` and the
+  native Fish Audio voice the app picks for it (`speechVoice`, the same one
+  as "Listen"; see **Voices** below). The agent's `guideSpeech`
+  (`my-agent/src/guide.ts`) is the one place that turns them into speech
+  settings: that voice for TTS and the language for Groq Whisper (the
+  plugin otherwise transcribes everything as English; Irish, which Groq
+  refuses, falls back to detection). AssemblyAI detects on its own.
 - **The map's voice assistant** (`/api/assistant`) stays separate.
 
 Code map: `AudioGuide` (`src/features/assistant/components/AudioGuide.tsx`,

@@ -16,9 +16,15 @@ export function createUniversal_3_5Pro() {
   });
 }
 
-export function createWhisperLargeV3Turbo() {
+// `language` comes from the session (`guideSpeech` in src/guide.ts): without
+// it the plugin transcribes as English, whatever the visitor speaks.
+export function createWhisperLargeV3Turbo(language: {
+  language?: string;
+  detectLanguage: boolean;
+}) {
   return openaiStt.withGroq({
     model: 'whisper-large-v3-turbo',
     apiKey: process.env.GROQ_API_KEY || '',
+    ...language,
   });
 }

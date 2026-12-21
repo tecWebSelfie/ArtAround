@@ -24,6 +24,7 @@ vi.mock('@/lib/livekit', () => ({
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/rate-limit', () => ({ allowRequest: () => true }))
 const { POST } = await import('@/app/api/guide/token/route')
+const { speechVoice } = await import('@/features/ai/lib/speech-voices')
 
 const call = (body: unknown) =>
   POST(
@@ -79,5 +80,20 @@ describe('audio guide token', () => {
       title: 'Primavera',
       text: expect.stringContaining('Botticelli painted it.'),
     })
+  })
+
+  it('sends the native voice of the visitor language, not the English one', async () => {
+    // Regression: the guide answered in Italian with the English voice, so
+    // with an American accent (Fish Audio takes the accent from the voice).
+    lk.resolve.mockResolvedValue({
+      kind: 'hit',
+      locale: 'it',
+      doc: { id: 'c1', title: 'Primavera', body: mockBody('Botticelli painted it.') },
+    })
+    await call({ content_id: 'c1', lng: 'it' })
+    const options = lk.createRoom.mock.calls[0]![0] as { agents: { metadata: string }[] }
+    const metadata = JSON.parse(options.agents[0]!.metadata) as { voice: string }
+    expect(metadata.voice).toBe(speechVoice('it'))
+    expect(metadata.voice).not.toBe(speechVoice('en'))
   })
 })

@@ -4,7 +4,7 @@ import { audioEnhancement } from '@livekit/plugins-ai-coustics';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 import { createAgent } from './agent.ts';
-import { parseGuideMetadata } from './guide.ts';
+import { guideSpeech, parseGuideMetadata } from './guide.ts';
 import { createUniversal_3_5Pro, createWhisperLargeV3Turbo } from './models/stt.ts';
 import { createFishAudio2_1ProFree } from './models/tts.ts';
 
@@ -54,9 +54,13 @@ export default defineAgent({
     // startup — no degraded sessions with silently skipped providers.
     // Order is cost intent: Groq Whisper primary (permanent free tier, no card),
     // AssemblyAI fallback ($50 finite credits, billed per WebSocket-open time).
-    const sttInstances = [createWhisperLargeV3Turbo(), createUniversal_3_5Pro()];
+    // The content the visitor opened the guide on, sent by the app as job
+    // metadata; its language picks the voice and Whisper's language.
+    const guide = parseGuideMetadata(ctx.job.metadata);
+    const speech = guideSpeech(guide);
+    const sttInstances = [createWhisperLargeV3Turbo(speech.whisper), createUniversal_3_5Pro()];
 
-    const ttsInstances = [createFishAudio2_1ProFree()];
+    const ttsInstances = [createFishAudio2_1ProFree(speech.voiceId)];
 
     // Set up a voice AI pipeline using AssemblyAI, Fish Audio, and the LiveKit turn detector
     const session = new voice.AgentSession({
@@ -101,8 +105,6 @@ export default defineAgent({
       expressive: true,
     });
 
-    // The content the visitor opened the guide on, sent by the app as job metadata.
-    const guide = parseGuideMetadata(ctx.job.metadata);
     const noiseModel = noiseCancellation();
 
     // Start the session, which initializes the voice pipeline and warms up the models

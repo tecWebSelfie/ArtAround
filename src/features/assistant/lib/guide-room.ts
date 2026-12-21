@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { speechVoice } from '@/features/ai/lib/speech-voices'
 import { livekitConfig, roomService } from '@/lib/livekit'
 import { AccessToken, RoomAgentDispatch, TrackSource } from 'livekit-server-sdk'
 import { randomBytes } from 'node:crypto'
@@ -24,6 +25,12 @@ export type GuideMetadata = {
   title: string
   /** Title and body as plain text, in `lng` when translated, else English. */
   text: string
+  /**
+   * The Fish Audio voice for `lng` (`speechVoice`): Fish Audio takes the
+   * accent from the voice, so a native one per language. Chosen here, so the
+   * map of voices lives only in the app and also serves `/api/speech`.
+   */
+  voice: string
 }
 
 /** The agent's dispatch name: the single deployment on LiveKit Cloud, or `pnpm dev` in `my-agent/`. */
@@ -37,7 +44,8 @@ const MAX_TEXT_CHARS = 12_000
  * room closes a minute after the visitor leaves (closing the step), so a
  * forgotten session doesn't keep the agent running.
  */
-export async function guideSession(metadata: GuideMetadata) {
+export async function guideSession(request: Omit<GuideMetadata, 'voice'>) {
+  const metadata: GuideMetadata = { ...request, voice: speechVoice(request.lng) }
   const { url, key, secret } = livekitConfig()
   const room = `guide-${randomBytes(9).toString('base64url')}`
   const identity = `visitor-${randomBytes(9).toString('base64url')}`

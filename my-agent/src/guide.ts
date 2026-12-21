@@ -11,7 +11,12 @@ export type GuideMetadata = {
   lng: string;
   title: string;
   text: string;
+  /** The Fish Audio voice the app picked for `lng` (`speechVoice` in the app). */
+  voice?: string;
 };
+
+/** A Fish Audio voice (reference) id: anything else in the metadata is ignored. */
+const VOICE_ID = /^[0-9a-f]{32}$/;
 
 /** The job metadata as a guide request, or null (console mode, a manual dispatch, bad JSON). */
 export function parseGuideMetadata(raw: string | undefined): GuideMetadata | null {
@@ -24,10 +29,44 @@ export function parseGuideMetadata(raw: string | undefined): GuideMetadata | nul
       lng: data.lng,
       title: typeof data.title === 'string' ? data.title : '',
       text: data.text,
+      ...(typeof data.voice === 'string' && VOICE_ID.test(data.voice) ? { voice: data.voice } : {}),
     };
   } catch {
     return null;
   }
+}
+
+/**
+ * "Sarah", the English voice: console mode, a manual dispatch, or an app that
+ * sent no voice. The app's `speechVoice` falls back to the same one.
+ */
+export const DEFAULT_VOICE = '933563129e564b19a115bedd57b7406a';
+
+// App languages missing from Whisper's language list: Groq refuses them, so
+// they are left to auto-detection (the app's /api/assistant does the same).
+const WHISPER_UNSUPPORTED = new Set(['ga']);
+
+/**
+ * Everything in the speech pipeline that depends on the visitor's language,
+ * in one place: the voice that speaks (Fish Audio takes the accent from the
+ * voice, so the app sends a native one) and the language Whisper transcribes
+ * (its LiveKit plugin defaults to English with detection off, which garbles
+ * every other language). AssemblyAI, the fallback, detects the language on
+ * its own; the instructions carry it to the model (`guideInstructions`).
+ *
+ * Applied when the session starts. A future mid-session language change
+ * would pass the result to `tts.updateOptions` and `stt.updateOptions`
+ * (both apply from the next reply/utterance) plus `agent.updateInstructions`.
+ */
+export function guideSpeech(guide: GuideMetadata | null) {
+  const lng = guide?.lng.toLowerCase().split(/[-_]/)[0];
+  return {
+    voiceId: guide?.voice ?? DEFAULT_VOICE,
+    whisper:
+      lng && !WHISPER_UNSUPPORTED.has(lng)
+        ? { language: lng, detectLanguage: false }
+        : { detectLanguage: true },
+  };
 }
 
 /** "it" → "Italian", for the instructions; the code itself when unknown. */
