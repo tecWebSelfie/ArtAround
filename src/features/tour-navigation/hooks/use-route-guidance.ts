@@ -76,10 +76,12 @@ export function useRouteGuidance({
   // Prefer the map's reachable pinned point; use the work's centre only
   // while no navmesh route/start has been resolved yet. An entrance only
   // guessed to preview the route is no pin: GPS never anchors on a guess.
-  // A ride confirmed on this route: the anchor moves to where it arrives.
-  // Cleared by a new map route (a new pin or destination).
-  const [relay, setRelay] = useState<{ route: MuseumRoute | null; at: Vec3 } | null>(null)
-  const relayed = relay && relay.route === route ? relay.at : null
+  // A ride confirmed since the pin: the anchor moves to where it arrives.
+  // Cleared by a new pin (`anchorScope`: another `at`, GPS source or museum),
+  // not by a new destination: a visitor who rode upstairs and then asks for
+  // the toilets is still upstairs.
+  const [relay, setRelay] = useState<{ scope: string; at: Vec3 } | null>(null)
+  const relayed = relay && relay.scope === anchorScope ? relay.at : null
   const pinned = relayed ?? (route ? route.position : null)
   const fallback = route ? null : (startPoint ?? null)
   const pin: PolygonPoint2D | null = pinned ? [pinned[0], pinned[2]] : fallback
@@ -158,7 +160,7 @@ export function useRouteGuidance({
      * simulator arriving at its start): they now stand where it arrives.
      */
     confirmFloor: () => {
-      if (ride) setRelay({ route, at: ride.end })
+      if (ride) setRelay({ scope: anchorScope, at: ride.end })
     },
     /** The route still ahead of the live position (what the map draws). */
     path: path.ahead,
@@ -173,7 +175,7 @@ export function useRouteGuidance({
       // The simulator knows when it reaches the stair or lift: it rides it.
       const [x, z] = [from[0] + walked.east, from[2] - walked.north]
       if (ride && Math.hypot(x - ride.start[0], z - ride.start[2]) < RIDE_REACH) {
-        setRelay({ route, at: ride.end })
+        setRelay({ scope: anchorScope, at: ride.end })
       }
       return walked
     },
