@@ -60,16 +60,17 @@ export type NavigationCommand = {
 }
 
 /**
- * The commands a Spotlight query finds: its words in a command's label or
- * description, ignoring case, accents and punctuation (`normalize`), since
+ * The commands a Spotlight query finds: each of its words, in any order, in a
+ * command's label or description ("raphael cecilia"), ignoring case, accents and punctuation (`normalize`), since
  * a visitor seldom types accents ("Raphael" finds the French map's
  * "Raphaël"). An empty query keeps them all.
  */
 export function matchingCommands(commands: NavigationCommand[], query: string) {
-  const text = normalize(query)
-  return commands.filter((command) =>
-    normalize(`${command.label} ${command.description}`).includes(text),
-  )
+  const words = normalize(query).split(' ')
+  return commands.filter((command) => {
+    const text = normalize(`${command.label} ${command.description}`)
+    return words.every((word) => text.includes(word))
+  })
 }
 
 export function useNavigationCommands({
