@@ -150,14 +150,18 @@ export async function groupToken(group: GroupRoom, who: { identity: string; name
  * Ends the group for everyone: LiveKit disconnects all devices. Idempotent:
  * LiveKit answers not_found for a room that is already gone (a racing DELETE,
  * a double tap on "End the group tour", the room timing out in between), and
- * that is the state the caller asked for, so it is not an error. Any other
- * failure still throws.
+ * that is the state the caller asked for, so it is not an error. Racing
+ * deletes can also get `unavailable` (503) from LiveKit for a delete that went
+ * through, so on any other failure the room is looked up again: only a room
+ * that still exists makes this throw.
  */
 export async function endGroupRoom(group: GroupRoom) {
+  const service = roomService()
   try {
-    await roomService().deleteRoom(group.livekitName)
+    await service.deleteRoom(group.livekitName)
   } catch (error) {
     if (error instanceof ServerError && (error.code === 'not_found' || error.status === 404)) return
+    if ((await service.listRooms([group.livekitName])).length === 0) return
     throw error
   }
 }
