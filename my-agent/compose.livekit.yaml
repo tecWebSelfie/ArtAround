@@ -33,7 +33,8 @@ services:
       start_interval: 1s
   livekit-dashboard:
     <<: *env-local
-    image: jossephus/livekit-monitor:latest
+    # Pinned like the server: v0.3.0 is what `latest` pointed to (2026-12).
+    image: jossephus/livekit-monitor:v0.3.0
     depends_on:
       livekit:
         condition: service_healthy
