@@ -211,7 +211,9 @@ export function directionsStatus(state: {
   hasDestination: boolean
   hasSteps: boolean
 }): DirectionsStatus | null {
-  if (state.complete) return 'complete'
+  // A completed tour has no stop left to lead to, but the visitor may still ask
+  // the way out or to the toilets: that route gets its directions.
+  if (state.complete && !state.hasDestination) return 'complete'
   const unavailable = state.stepFree ? 'no-step-free-route' : 'unavailable'
   // Not even the previewed route from an entrance reaches the destination
   // (closed doors on every way there): saying so beats asking where the
