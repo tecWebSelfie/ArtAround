@@ -16,6 +16,7 @@ import {
   ObjectCatalogPanel,
   useObjectGeneration,
 } from '@/features/object-models/components/ObjectCatalogPanel'
+import { editorMuseumRead } from '@/features/map-editor/lib/editor-museum-read'
 import { MuseumCreationToolbar } from '@/features/map-editor/components/MuseumCreationToolbar'
 import { MuseumServicesPanel } from '@/features/map-editor/components/MuseumServicesPanel'
 import { MuseumServicesToolbar } from '@/features/map-editor/components/MuseumServicesToolbar'
@@ -106,6 +107,8 @@ export function MapEditor({
       payloadSdk.findByID({
         collection: 'museums',
         id: museumId,
+        // Only the scene and its build key, as the page prefetched them.
+        ...editorMuseumRead,
       }),
   })
 
