@@ -9,7 +9,9 @@
  * come from) until it names `awaitedGeometry`, with one notification
  * that turns from "updating" into "updated". A new save while waiting just
  * moves the target. Past `SLOW_AFTER_MS` the notification says so and stops
- * spinning; it still turns into "updated" when the build lands.
+ * spinning; it still turns into "updated" when the build lands. A build that
+ * failed for good is never retried on its own: `onSlow` makes the editor send
+ * the triangles again with its next save, which queues a new build.
  */
 
 import { payloadSdk } from '@/payload-sdk'
@@ -28,10 +30,13 @@ const NOTIFICATION_ID = 'navmesh-build'
 export function NavMeshBuildNotifier({
   museumId,
   awaitedGeometry,
+  onSlow,
 }: {
   museumId: string
   /** The build key (`navBuildKey`) last sent, or null before any. */
   awaitedGeometry: string | null
+  /** Called once a wait turns slow: the next save should resend the triangles. */
+  onSlow?: () => void
 }) {
   const { t } = useTranslation('map-editor')
   // The build whose wait passed `SLOW_AFTER_MS`: a newer one starts fresh.
@@ -64,6 +69,15 @@ export function NavMeshBuildNotifier({
     return () => clearTimeout(timer)
   }, [waiting, awaitedGeometry])
 
+  // Read through a ref: a new callback each render must not re-fire it.
+  const slowHandler = useRef(onSlow)
+  useEffect(() => {
+    slowHandler.current = onSlow
+  })
+  useEffect(() => {
+    if (slow) slowHandler.current?.()
+  }, [slow])
+
   useEffect(() => {
     if (waiting) {
       const notification = {
@@ -75,7 +89,7 @@ export function NavMeshBuildNotifier({
           ? t('Visitor routes are taking longer than usual')
           : t('Updating visitor routes…'),
         message: slow
-          ? t('They will update on their own: you can keep editing.')
+          ? t('Your next save tries again: you can keep editing.')
           : t('Visitors keep the previous routes until the new ones are ready.'),
       }
       if (shown.current) notifications.update(notification)

@@ -460,14 +460,23 @@ const deleteMembershipsOfDeletedMuseum = deleteRowsOfDeletedMuseum('user-museum-
 const MAX_NAV_GEOMETRY_CHARS = 12_000_000
 
 /**
+ * A build `processing` for longer than this was left by a server that died
+ * mid-build (a build takes 10-20 s): Payload never takes it back, so it no
+ * longer counts as waiting and the next save replaces it.
+ */
+const STALE_BUILD_MS = 10 * 60_000
+
+/** Triangles a save brought, checked and keyed, for `queueNavMeshBuild`. */
+type AcceptedNavGeometry = { encoded: { positions: string; indices: string }; hash: string }
+const ACCEPTED_NAV_GEOMETRY = 'acceptedNavGeometry'
+
+/**
  * The map editor sends the walkable triangles of the map it saves
- * (`navGeometry`, virtual: never stored on the museum). They are kept in
- * `museum-nav-geometries` and a `buildMuseumNavMeshes` job is queued, in the
- * same transaction as the map, unless nothing is to be built: the museum's
- * navmeshes already come from this build key (`navMeshSource`), or a build
- * of it is still waiting or running. A failed build is queued again by the
- * next save. Runs after `guardCuratorMapEdits`: a curator may send them with
- * an object placement, as the editor always does.
+ * (`navGeometry`, virtual: never stored on the museum). Checked and keyed
+ * here (`navBuildKey`), before the museum is written; stored and built by
+ * `queueNavMeshBuild` once the write succeeded. Runs after
+ * `guardCuratorMapEdits`: a curator may send them with an object placement,
+ * as the editor always does.
  */
 const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
   data,
@@ -477,20 +486,41 @@ const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
   const encoded = (data as { navGeometry?: unknown }).navGeometry
   delete (data as { navGeometry?: unknown }).navGeometry
   if (encoded === undefined || encoded === null || !originalDoc) return data
-  if (!isEncodedNavGeometry(encoded)) {
-    throw new APIError('The navigation geometry sent with the map is malformed.', 400)
-  }
+  const malformed = () =>
+    new APIError('The navigation geometry sent with the map is malformed.', 400)
+  if (!isEncodedNavGeometry(encoded)) throw malformed()
   if (encoded.positions.length + encoded.indices.length > MAX_NAV_GEOMETRY_CHARS) {
     throw new APIError('The map is too large to build its visitor routes.', 413)
   }
   const geometry = decodeNavGeometry(encoded)
-  if (!geometry) {
-    throw new APIError('The navigation geometry sent with the map is malformed.', 400)
-  }
+  if (!geometry) throw malformed()
   // The stairs and lifts the build joins floors with: the map being saved.
   const hash = await navBuildKey(geometry, mapNodes(data.map ?? originalDoc.map) ?? {})
-  if (originalDoc.navMeshSource === hash) return data
-  const museum = String(originalDoc.id)
+  req.context[ACCEPTED_NAV_GEOMETRY] = {
+    encoded: { positions: encoded.positions, indices: encoded.indices },
+    hash,
+  } satisfies AcceptedNavGeometry
+  return data
+}
+
+/**
+ * Stores the triangles `acceptNavGeometry` accepted (`museum-nav-geometries`)
+ * and queues a `buildMuseumNavMeshes` job, after the museum write succeeded:
+ * a save that fails (validation runs after the beforeChange hooks) keeps the
+ * previous triangles and build. Nothing is built when the museum's navmeshes
+ * and the stored triangles both come from this build key, or when a build of
+ * it is still waiting or running. Otherwise the builds still waiting for this
+ * museum are dropped (only the latest save counts), in the same request.
+ * A failed build is queued again by the next save that sends the triangles.
+ */
+const queueNavMeshBuild: CollectionAfterChangeHook<Museum> = async ({ doc, req }) => {
+  const accepted = req.context[ACCEPTED_NAV_GEOMETRY] as AcceptedNavGeometry | undefined
+  if (!accepted) return doc
+  delete req.context[ACCEPTED_NAV_GEOMETRY]
+  const { encoded, hash } = accepted
+  const museum = String(doc.id)
+  const builds = { taskSlug: { equals: 'buildMuseumNavMeshes' }, 'input.museumId': { equals: museum } }
+  const staleBefore = new Date(Date.now() - STALE_BUILD_MS).toISOString()
   const [{ docs: stored }, { totalDocs: waiting }] = await Promise.all([
     req.payload.find({
       collection: 'museum-nav-geometries',
@@ -505,28 +535,48 @@ const acceptNavGeometry: CollectionBeforeChangeHook<Museum> = async ({
       collection: 'payload-jobs',
       where: {
         and: [
-          { taskSlug: { equals: 'buildMuseumNavMeshes' } },
-          { 'input.museumId': { equals: museum } },
+          builds,
           { completedAt: { exists: false } },
           { hasError: { not_equals: true } },
+          // Queued, or running on a live server.
+          { or: [{ processing: { not_equals: true } }, { updatedAt: { greater_than: staleBefore } }] },
         ],
       },
       overrideAccess: true,
       req,
     }),
   ])
-  if (stored[0]?.hash === hash && waiting > 0) return data
+  const storedHash = stored[0]?.hash
+  // An undo while the previous change still builds: the stored triangles
+  // are that change's, so the saved map must be built again.
+  if (storedHash === hash && (doc.navMeshSource === hash || waiting > 0)) return doc
   const write = { data: { museum, ...encoded, hash }, depth: 0, overrideAccess: true, req }
   await (stored[0]
     ? req.payload.update({ collection: 'museum-nav-geometries', id: stored[0].id, ...write })
     : req.payload.create({ collection: 'museum-nav-geometries', ...write }))
+  // Only the latest save counts: the builds still queued, and any left
+  // running by a dead server, go (one running now finishes, then this one
+  // builds the latest triangles). Done here rather than with Payload's
+  // `supersedes`, which deletes outside the request's transaction.
+  await req.payload.delete({
+    collection: 'payload-jobs',
+    where: {
+      and: [
+        builds,
+        { completedAt: { exists: false } },
+        { or: [{ processing: { not_equals: true } }, { updatedAt: { less_than: staleBefore } }] },
+      ],
+    },
+    overrideAccess: true,
+    req,
+  })
   await req.payload.jobs.queue({
     task: 'buildMuseumNavMeshes',
     input: { museumId: museum },
     queue: NAVMESH_QUEUE,
     req,
   })
-  return data
+  return doc
 }
 
 /** An afterChange hook skipped when only the navmesh job wrote (`navMeshBuild`). */
@@ -565,6 +615,7 @@ export const Museums: CollectionConfig = {
     ],
     afterChange: [
       appointCreatorAsDirector,
+      queueNavMeshBuild,
       refreshToursVisitableStops,
       // The museum's own row, then its tours and objects (name and city are
       // part of their search text). Nothing of that changes when the

@@ -117,7 +117,6 @@
   "Shop": "Parduotuvė",
   "Sunday": "Sekmadienis",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Modelis bus sugeneruotas pagal objekto pavadinimą, aprašymą ir paveikslėlį. Tik objekto savininkas gali jį aprašyti kitaip.",
-  "They will update on their own: you can keep editing.": "Jie atsinaujins patys: galite toliau redaguoti.",
   "This object has its 3D model.": "Šis daiktas turi savo 3D modelį.",
   "Thursday": "Ketvirtadienis",
   "Toilets": "Tualetai",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Be rėmo. Jei paliksi tuščius, jis kabės 80 cm aukščio, nuotraukos proporcijomis.",
   "You can close this window: we will let you know when the model is ready.": "Gali uždaryti šį langą: pranešime, kai modelis bus paruoštas.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Gali uždaryti šį langą: pranešime, kai peržiūra bus paruošta tikrinti. 3D modelis sukuriamas tik tau patvirtinus.",
+  "Your next save tries again: you can keep editing.": "Kitas išsaugojimas bandys dar kartą: gali toliau redaguoti.",
   "Your object": "Tavo daiktas",
   "Your object is ready to position on the map.": "Tavo objektas paruoštas išdėstyti žemėlapyje."
 }

@@ -117,7 +117,6 @@
   "Shop": "Kauppa",
   "Sunday": "Sunnuntai",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Malli luodaan esineen nimen, kuvauksen ja kuvan perusteella. Vain esineen omistaja voi kuvailla sen toisin.",
-  "They will update on their own: you can keep editing.": "Ne päivittyvät itsestään: voit jatkaa muokkaamista.",
   "This object has its 3D model.": "Tällä esineellä on 3D-mallinsa.",
   "Thursday": "Torstai",
   "Toilets": "WC:t",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Ilman kehyksiä. Jos jätät ne tyhjiksi, se ripustetaan 80 cm korkeana valokuvansa mittasuhteissa.",
   "You can close this window: we will let you know when the model is ready.": "Voit sulkea tämän ikkunan: ilmoitamme, kun malli on valmis.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Voit sulkea tämän ikkunan: ilmoitamme, kun esikatselu on valmis tarkistettavaksi. 3D-malli luodaan vasta, kun olet hyväksynyt sen.",
+  "Your next save tries again: you can keep editing.": "Seuraava tallennus yrittää uudelleen: voit jatkaa muokkaamista.",
   "Your object": "Esineesi",
   "Your object is ready to position on the map.": "Esineesi on valmis sijoitettavaksi kartalle."
 }

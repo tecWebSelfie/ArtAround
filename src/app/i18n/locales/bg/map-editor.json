@@ -117,7 +117,6 @@
   "Shop": "Магазин",
   "Sunday": "Неделя",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Моделът ще бъде генериран от името, описанието и изображението на обекта. Само собственикът на обекта може да го опише по друг начин.",
-  "They will update on their own: you can keep editing.": "Ще се обновят сами: можеш да продължиш да редактираш.",
   "This object has its 3D model.": "Този предмет има своя 3D модел.",
   "Thursday": "Четвъртък",
   "Toilets": "Тоалетни",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Без рамката. Ако ги оставиш празни, виси на 80 cm височина, в пропорциите на снимката.",
   "You can close this window: we will let you know when the model is ready.": "Можеш да затвориш този прозорец: ще те уведомим, когато моделът е готов.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Можеш да затвориш този прозорец: ще те уведомим, когато визуализацията е готова за преглед. 3D моделът се създава едва след като го одобриш.",
+  "Your next save tries again: you can keep editing.": "Следващото запазване ще опита отново: можеш да продължиш да редактираш.",
   "Your object": "Твоят предмет",
   "Your object is ready to position on the map.": "Обектът ти е готов за позициониране на картата."
 }

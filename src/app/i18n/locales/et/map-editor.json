@@ -117,7 +117,6 @@
   "Shop": "Pood",
   "Sunday": "Pühapäev",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Mudel luuakse objekti nime, kirjelduse ja pildi põhjal. Ainult objekti omanik saab seda teisiti kirjeldada.",
-  "They will update on their own: you can keep editing.": "Need uuenevad ise: võid edasi muuta.",
   "This object has its 3D model.": "Sellel esemel on oma 3D-mudel.",
   "Thursday": "Neljapäev",
   "Toilets": "Tualetid",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Ilma raamita. Kui jätad need tühjaks, ripub see 80 cm kõrgusena, foto proportsioonides.",
   "You can close this window: we will let you know when the model is ready.": "Võid selle akna sulgeda: anname teada, kui mudel on valmis.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Võid selle akna sulgeda: anname teada, kui eelvaade on ülevaatamiseks valmis. 3D-mudel luuakse alles pärast sinu kinnitust.",
+  "Your next save tries again: you can keep editing.": "Järgmine salvestus proovib uuesti: võid edasi muuta.",
   "Your object": "Sinu ese",
   "Your object is ready to position on the map.": "Sinu objekt on valmis kaardile paigutamiseks."
 }

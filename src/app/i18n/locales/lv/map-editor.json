@@ -117,7 +117,6 @@
   "Shop": "Veikals",
   "Sunday": "Svētdiena",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Modelis tiks ģenerēts no objekta nosaukuma, apraksta un attēla. Tikai objekta īpašnieks var to aprakstīt citādi.",
-  "They will update on their own: you can keep editing.": "Tie atjaunināsies paši: vari turpināt rediģēt.",
   "This object has its 3D model.": "Šim priekšmetam ir savs 3D modelis.",
   "Thursday": "Ceturtdiena",
   "Toilets": "Tualetes",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Bez rāmja. Ja atstāsi tos tukšus, tas karāsies 80 cm augstumā, fotoattēla proporcijās.",
   "You can close this window: we will let you know when the model is ready.": "Vari aizvērt šo logu: mēs tev paziņosim, kad modelis būs gatavs.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Vari aizvērt šo logu: mēs tev paziņosim, kad priekšskatījums būs gatavs pārskatīšanai. 3D modelis tiek izveidots tikai pēc tava apstiprinājuma.",
+  "Your next save tries again: you can keep editing.": "Nākamā saglabāšana mēģinās vēlreiz: vari turpināt rediģēt.",
   "Your object": "Tavs priekšmets",
   "Your object is ready to position on the map.": "Tavs objekts ir gatavs izvietošanai kartē."
 }

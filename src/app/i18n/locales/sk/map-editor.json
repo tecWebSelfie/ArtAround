@@ -117,7 +117,6 @@
   "Shop": "Obchod",
   "Sunday": "Nedeľa",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Model sa vygeneruje z názvu, popisu a obrázka objektu. Len vlastník objektu ho môže opísať inak.",
-  "They will update on their own: you can keep editing.": "Aktualizujú sa samy: môžeš ďalej upravovať.",
   "This object has its 3D model.": "Tento predmet má svoj 3D model.",
   "Thursday": "Štvrtok",
   "Toilets": "Toalety",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Bez rámu. Keď ich necháš prázdne, bude visieť 80 cm vysoko, v pomere strán fotky.",
   "You can close this window: we will let you know when the model is ready.": "Toto okno môžeš zavrieť: dáme ti vedieť, keď bude model hotový.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Toto okno môžeš zavrieť: dáme ti vedieť, keď bude náhľad pripravený na kontrolu. 3D model sa vytvorí až po tvojom schválení.",
+  "Your next save tries again: you can keep editing.": "Ďalšie uloženie to skúsi znova: môžeš pokračovať v úpravách.",
   "Your object": "Tvoj predmet",
   "Your object is ready to position on the map.": "Tvoj objekt je pripravený na umiestnenie na mapu."
 }

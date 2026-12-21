@@ -117,7 +117,6 @@
   "Shop": "Κατάστημα",
   "Sunday": "Κυριακή",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Το μοντέλο θα δημιουργηθεί από το όνομα, την περιγραφή και την εικόνα του αντικειμένου. Μόνο ο κάτοχος του αντικειμένου μπορεί να το περιγράψει διαφορετικά.",
-  "They will update on their own: you can keep editing.": "Θα ενημερωθούν μόνες τους: μπορείς να συνεχίσεις την επεξεργασία.",
   "This object has its 3D model.": "Αυτό το αντικείμενο έχει το τρισδιάστατο μοντέλο του.",
   "Thursday": "Πέμπτη",
   "Toilets": "Τουαλέτες",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Χωρίς την κορνίζα. Αν τα αφήσεις κενά, κρέμεται με ύψος 80 cm, στις αναλογίες της φωτογραφίας του.",
   "You can close this window: we will let you know when the model is ready.": "Μπορείς να κλείσεις αυτό το παράθυρο: θα σε ειδοποιήσουμε όταν το μοντέλο είναι έτοιμο.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Μπορείς να κλείσεις αυτό το παράθυρο: θα σε ειδοποιήσουμε όταν η προεπισκόπηση είναι έτοιμη για έλεγχο. Το τρισδιάστατο μοντέλο δημιουργείται μόνο αφού την εγκρίνεις.",
+  "Your next save tries again: you can keep editing.": "Η επόμενη αποθήκευση θα προσπαθήσει ξανά: μπορείς να συνεχίσεις την επεξεργασία.",
   "Your object": "Το αντικείμενό σου",
   "Your object is ready to position on the map.": "Το αντικείμενό σου είναι έτοιμο για τοποθέτηση στον χάρτη."
 }

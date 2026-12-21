@@ -217,7 +217,13 @@ export function MapEditor({
         {/* Generations go on after their modal closes: this tells the user when one is ready. */}
         <ModelGenerationNotifier onOpen={openGeneration} />
         {/* Tells the editor when visitors' routes follow the saved map. */}
-        <NavMeshBuildNotifier museumId={museumId} awaitedGeometry={awaitedGeometry} />
+        <NavMeshBuildNotifier
+          museumId={museumId}
+          awaitedGeometry={awaitedGeometry}
+          // The build may have failed: the next save sends the triangles
+          // again, which queues it anew (the server skips one already built).
+          onSlow={() => (sentGeometry.current = null)}
+        />
         <Box className="map-editor h-dvh">
           <Editor
             sidebarTabs={[

@@ -117,7 +117,6 @@
   "Shop": "Butik",
   "Sunday": "Søndag",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Modellen genereres ud fra genstandens navn, beskrivelse og billede. Kun genstandens ejer kan beskrive den anderledes.",
-  "They will update on their own: you can keep editing.": "De opdateres af sig selv: du kan fortsætte med at redigere.",
   "This object has its 3D model.": "Denne genstand har sin 3D-model.",
   "Thursday": "Torsdag",
   "Toilets": "Toiletter",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Uden ramme. Hvis du lader dem stå tomme, hænger den 80 cm høj, i fotoets proportioner.",
   "You can close this window: we will let you know when the model is ready.": "Du kan lukke dette vindue: vi giver besked, når modellen er klar.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Du kan lukke dette vindue: vi giver besked, når forhåndsvisningen er klar til gennemsyn. 3D-modellen laves først, når du har godkendt den.",
+  "Your next save tries again: you can keep editing.": "Næste gemning prøver igen: du kan blive ved med at redigere.",
   "Your object": "Din genstand",
   "Your object is ready to position on the map.": "Din genstand er klar til at blive placeret på kortet."
 }

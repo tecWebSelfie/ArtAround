@@ -392,14 +392,24 @@ Other shared files:
   and stair ends, since the floor connections come from those: a moved lift
   rebuilds with the same triangles. The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
-  (well-formed, at most 12 M characters), stores them in the hidden
+  (well-formed, at most 12 M characters); once the museum write succeeded,
+  `queueNavMeshBuild` stores them in the hidden
   `museum-nav-geometries` collection (one document per museum, apart from
   the museum's own 16 MB document) and queues `buildMuseumNavMeshes`
-  (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue. That queue
+  (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue, so a save
+  that fails keeps the previous triangles and build. That queue
   runs one job at a time on the whole server, and a newer save of the same
-  museum deletes its builds still waiting (`supersedes`). A save whose key
-  is already built queues nothing; one whose key is stored but whose build
-  failed queues it again. The job builds
+  museum deletes its builds still waiting, in the same request (not
+  Payload's `supersedes`, which deletes outside the transaction; no
+  concurrency key either, as Payload never runs a key again while a job
+  left `processing` by a killed server holds it). A save whose key is
+  already built and stored queues nothing, nor one whose build is waiting
+  or running (a build `processing` for over 10 minutes counts as dead and
+  is replaced); one whose key is stored but whose build failed queues it
+  again, and so does undoing a change whose build is still pending. The
+  editor sends the triangles only when their key changes, so once a wait
+  turns slow (3 minutes) it sends them again with the next save
+  (`onSlow`). The job builds
   both meshes and their floor connections (`visitorNavMeshes`) in a worker
   thread (`run-navmesh-worker.ts`, `src/scripts/navmesh-worker.ts`, bundled
   for the standalone as `scripts/standalone-navmesh-worker.mjs`; 4 GB heap),
@@ -412,8 +422,9 @@ Other shared files:
   `navMeshSource`, every 30 s once the build is slow). `navMesh`, `navMeshWheelchair` and `navMeshSource` are
   written by the job only. A `next dev` started before a new `autoRun`
   queue was added needs a restart to run it (`/api/payload-jobs/run?queue=navmesh`
-  runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts` and
-  `tests/e2e/mapeditor.e2e.spec.ts`.
+  runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts`,
+  `navmesh-build-queue.int.spec.ts`, `navmesh-build-notifier.int.spec.tsx`
+  and `tests/e2e/mapeditor.e2e.spec.ts`.
 - `src/features/tour-navigation/lib/doors.ts`: **the stored door is the truth.** A director
   closes a door in the map editor to say visitors can't go through it, so
   the 3D map, the 2D plan and the routes all follow the stored state.

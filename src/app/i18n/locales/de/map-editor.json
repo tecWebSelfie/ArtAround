@@ -117,7 +117,6 @@
   "Shop": "Shop",
   "Sunday": "Sonntag",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Das Modell wird aus Name, Beschreibung und Bild des Objekts generiert. Nur der Eigentümer des Objekts kann es anders beschreiben.",
-  "They will update on their own: you can keep editing.": "Sie aktualisieren sich von selbst: Du kannst weiter bearbeiten.",
   "This object has its 3D model.": "Dieses Objekt hat sein 3D-Modell.",
   "Thursday": "Donnerstag",
   "Toilets": "Toiletten",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Ohne Rahmen. Wenn du sie leer lässt, hängt es 80 cm hoch, in den Proportionen seines Fotos.",
   "You can close this window: we will let you know when the model is ready.": "Du kannst dieses Fenster schließen: Wir sagen dir Bescheid, wenn das Modell fertig ist.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Du kannst dieses Fenster schließen: Wir sagen dir Bescheid, wenn die Vorschau zur Prüfung bereit ist. Das 3D-Modell wird erst nach deiner Genehmigung erstellt.",
+  "Your next save tries again: you can keep editing.": "Das nächste Speichern versucht es erneut: Du kannst weiter bearbeiten.",
   "Your object": "Dein Objekt",
   "Your object is ready to position on the map.": "Dein Objekt kann jetzt auf der Karte platziert werden."
 }

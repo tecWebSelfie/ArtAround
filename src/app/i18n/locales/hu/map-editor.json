@@ -117,7 +117,6 @@
   "Shop": "Bolt",
   "Sunday": "Vasárnap",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "A modell a tárgy neve, leírása és képe alapján készül. Csak a tárgy tulajdonosa írhatja le másként.",
-  "They will update on their own: you can keep editing.": "Maguktól frissülnek: folytathatod a szerkesztést.",
   "This object has its 3D model.": "Ennek a tárgynak megvan a 3D-modellje.",
   "Thursday": "Csütörtök",
   "Toilets": "Mosdók",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Keret nélkül. Ha üresen hagyod őket, 80 cm magasan függ, a fénykép arányaiban.",
   "You can close this window: we will let you know when the model is ready.": "Bezárhatod ezt az ablakot: szólunk, amikor elkészül a modell.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Bezárhatod ezt az ablakot: szólunk, amikor az előnézet átnézhető. A 3D-modell csak a jóváhagyásod után készül el.",
+  "Your next save tries again: you can keep editing.": "A következő mentés újra megpróbálja: nyugodtan szerkessz tovább.",
   "Your object": "A tárgyad",
   "Your object is ready to position on the map.": "A tárgyad készen áll a térképen való elhelyezésre."
 }

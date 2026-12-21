@@ -117,7 +117,6 @@
   "Shop": "Winkel",
   "Sunday": "Zondag",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Het model wordt gegenereerd op basis van de naam, beschrijving en afbeelding van het object. Alleen de eigenaar van het object kan het anders beschrijven.",
-  "They will update on their own: you can keep editing.": "Ze worden vanzelf bijgewerkt: je kunt verder bewerken.",
   "This object has its 3D model.": "Dit object heeft zijn 3D-model.",
   "Thursday": "Donderdag",
   "Toilets": "Toiletten",
@@ -137,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Zonder lijst. Als je ze leeg laat, hangt het 80 cm hoog, in de verhoudingen van de foto.",
   "You can close this window: we will let you know when the model is ready.": "Je kunt dit venster sluiten: we laten het je weten als het model klaar is.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Je kunt dit venster sluiten: we laten het je weten als het voorbeeld klaar is om te bekijken. Het 3D-model wordt pas gemaakt nadat je het goedkeurt.",
+  "Your next save tries again: you can keep editing.": "De volgende keer opslaan probeert het opnieuw: je kunt verder bewerken.",
   "Your object": "Je object",
   "Your object is ready to position on the map.": "Je object is klaar om op de kaart te plaatsen."
 }
