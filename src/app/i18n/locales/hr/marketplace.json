@@ -14,6 +14,7 @@
   "noResultsHint": "Pokušaj s drugim pojmom ili očisti filtre.",
   "object": "Predmet",
   "objects": "Predmeti",
+  "objectsNoPrice": "Predmeti nemaju cijenu.",
   "paid": "Plaćeno",
   "price": "Cijena",
   "results_one": "{{count}} rezultat",

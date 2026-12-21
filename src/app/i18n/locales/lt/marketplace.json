@@ -14,6 +14,7 @@
   "noResultsHint": "Pabandyk kitą paiešką arba išvalyk filtrus.",
   "object": "Daiktas",
   "objects": "Daiktai",
+  "objectsNoPrice": "Objektai neturi kainos.",
   "paid": "Mokama",
   "price": "Kaina",
   "results_one": "{{count}} rezultatas",

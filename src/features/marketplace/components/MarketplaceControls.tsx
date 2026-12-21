@@ -43,6 +43,7 @@ export type MarketplaceLabels = {
   objects: string
   users: string
   usersNoPrice: string
+  objectsNoPrice: string
   price: string
   anyPrice: string
   free: string
@@ -277,7 +278,8 @@ function MarketplaceFilterPanel({
               />
               {(kind === 'users' || kind === 'objects') && (
                 <Text size="xs" c="dimmed">
-                  {labels.usersNoPrice}
+                  {/* Said of the kind chosen: objects read "Profiles don't have a price". */}
+                  {kind === 'users' ? labels.usersNoPrice : labels.objectsNoPrice}
                 </Text>
               )}
             </FilterField>

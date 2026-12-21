@@ -14,6 +14,7 @@
   "noResultsHint": "Kokeile toista hakua tai tyhjennä suodattimet.",
   "object": "Esine",
   "objects": "Esineet",
+  "objectsNoPrice": "Esineillä ei ole hintaa.",
   "paid": "Maksullinen",
   "price": "Hinta",
   "results_one": "{{count}} tulos",

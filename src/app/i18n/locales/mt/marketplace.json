@@ -14,6 +14,7 @@
   "noResultsHint": "Ipprova tfittxija oħra, jew neħħi l-filtri.",
   "object": "Oġġett",
   "objects": "Oġġetti",
+  "objectsNoPrice": "L-oġġetti m'għandhomx prezz.",
   "paid": "Bi ħlas",
   "price": "Prezz",
   "results_one": "{{count}} riżultat",

@@ -14,6 +14,7 @@
   "noResultsHint": "Spróbuj innego wyszukiwania lub wyczyść filtry.",
   "object": "Przedmiot",
   "objects": "Przedmioty",
+  "objectsNoPrice": "Obiekty nie mają ceny.",
   "paid": "Płatne",
   "price": "Cena",
   "results_one": "{{count}} wynik",

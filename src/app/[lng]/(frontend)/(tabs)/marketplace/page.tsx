@@ -167,6 +167,7 @@ export default async function Marketplace(props: {
     objects: t('objects'),
     users: t('users'),
     usersNoPrice: t('usersNoPrice'),
+    objectsNoPrice: t('objectsNoPrice'),
     price: t('price'),
     anyPrice: t('anyPrice'),
     free: t('free'),

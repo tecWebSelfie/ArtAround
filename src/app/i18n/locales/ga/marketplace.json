@@ -14,6 +14,7 @@
   "noResultsHint": "Bain triail as cuardach eile, nó glan na scagairí.",
   "object": "Réad",
   "objects": "Réada",
+  "objectsNoPrice": "Níl praghas ar réada.",
   "paid": "Íoctha",
   "price": "Praghas",
   "results_one": "{{count}} toradh",
