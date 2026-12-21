@@ -898,21 +898,29 @@ seventeenth. This is also the tour for class visits, with a final quiz.</p>`,
         prompt: 'Who wrote his name on the Bologna Polyptych?',
         correctAnswer: 'Giotto',
         wrong: ['Vitale da Bologna', 'Raphael', 'Guido Reni'],
+        explanation:
+          'The base of the central panel reads Opus Magistri Iocti de Florentia, “the work of Master Giotto of Florence”: a rare signature that worked almost like a brand for his workshop.',
       },
       {
         prompt: 'What lies at Saint Cecilia’s feet in Raphael’s painting?',
         correctAnswer: 'Broken musical instruments',
         wrong: ['A sword', 'A model of Bologna', 'A crown of flowers'],
+        explanation:
+          'Viols, a tambourine and cymbals lie broken at her feet: earthly music falls silent while Cecilia listens to the angels singing above.',
       },
       {
         prompt: 'What did the Carracci teach in their academy?',
         correctAnswer: 'Drawing from life',
         wrong: ['Goldsmith work', 'Sculpture in marble', 'Fresco restoration'],
+        explanation:
+          'Around 1582 Ludovico, Agostino and Annibale Carracci opened an academy in Bologna that taught drawing from life: real bodies and real light instead of Mannerist poses.',
       },
       {
         prompt: 'What has Saint William left on the floor in Guercino’s painting?',
         correctAnswer: 'His armour',
         wrong: ['His crown', 'A book', 'A musical instrument'],
+        explanation:
+          'William, duke of Aquitaine, gives up power and war to become a monk: his helmet and armour lie on the floor while a bishop dresses him in the habit.',
       },
     ],
   },

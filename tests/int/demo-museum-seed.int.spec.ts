@@ -68,6 +68,18 @@ describe('demo museum', () => {
     expect(TOURS.filter(({ quiz }) => quiz.length > 0)).toHaveLength(1)
   })
 
+  // Regression: the quiz intro promises "a short explanation" after each
+  // answer, yet the demo quiz showed only "Not quite.": its questions had none.
+  it('explains the answer of every demo quiz question', () => {
+    const questions = TOURS.flatMap((tour) => tour.quiz)
+    expect(questions.length).toBeGreaterThan(0)
+    // The prompts left without a real explanation: none.
+    const unexplained = questions
+      .filter((question) => question.explanation.trim().length <= 20)
+      .map(({ prompt }) => prompt)
+    expect(unexplained).toEqual([])
+  })
+
   it('differs by level and gives several items to some works in every tour', () => {
     const difficulty = new Map(
       OBJECTS.flatMap((object) => object.contents.map((c) => [c.title, c.difficulty] as const)),
