@@ -188,12 +188,17 @@ export function buildDirections(
   // and boards again in front of the same doors) is no leg of its own: the
   // ride goes on to the next floor (`RIDE_THROUGH`, as `routeRides` does).
   // Where a leg's ride to the next floor starts: the first sample of the
-  // ride its samples end with (a stair's run is sampled on the floor left).
-  const boarding = (leg: Leg) => {
+  // ride its samples end with (a stair's run is sampled on the floor left,
+  // so its last sample is near the top: a stair's foot is where it starts).
+  const boardingIndex = (leg: Leg) => {
     let index = leg.start + leg.samples.length - 1
     if (!riding[index]) return null
     while (index > leg.start && riding[index - 1]) index--
-    return along[index] ?? null
+    return index
+  }
+  const boarding = (leg: Leg) => {
+    const index = boardingIndex(leg)
+    return index === null ? null : (along[index] ?? null)
   }
   // A leg's length: up to where the next one starts (where its ride starts,
   // on another floor: the ride is no walk), or the end.
@@ -226,8 +231,9 @@ export function buildDirections(
     const previous = legs[index - 1]
     const left = previous?.floor
     if (previous && left && leg.floor && left.id !== leg.floor.id) {
-      // The ride began where the previous leg ended, on its floor.
-      const boarded = previous.samples.at(-1)!
+      // The ride began on the previous leg's floor, at its stair's foot or
+      // its lift's doors.
+      const boarded = samples[boardingIndex(previous) ?? -1] ?? previous.samples.at(-1)!
       return [
         {
           kind: 'floor',
