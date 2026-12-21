@@ -525,8 +525,11 @@ maintainer, 2026-12-11:
   `levelId` (`museum-rooms.ts`, `roomAt(rooms, point, levelId)`); a floor
   change is a `floor` step ("Take the stairs up to …", "Take the lift to …";
   the map's `LevelNode.name`, else "Ground floor"/"Floor N"), named after the
-  connector nearest where the route boards it; the room after it is entered
-  straight on. Progress along the route counts only the visitor's floor.
+  connection navcat actually took: `museumNavigationRoute` labels each path
+  point with `rides` (`'stairs'`/`'lift'` on the point that starts an
+  off-mesh ride, from the node's area via `connectionVia`), and the step
+  falls back to the connector nearest where the route boards only when a
+  route carries no labels; the room after it is entered straight on. Progress along the route counts only the visitor's floor.
 - **Nearest** service, exit and entrance rank by route length in 3D plus a
   lift's wait (`museumRouteLength`), unreachable ones last; tour order
   (`tour-order.ts`) finishes a floor before changing it; proximity notices
@@ -567,6 +570,35 @@ maintainer, 2026-12-11:
   (`museum-rooms.ts`) on a world point's height. No floor chosen, an item
   without a level, or a map with fewer than two floors match everything.
   Use them for any new per-floor filter rather than comparing ids by hand.
+
+#### Next steps (floors)
+
+Agreed with the maintainer on 2026-12-21, not done yet. Most code still
+tells floors apart by height (`sameStorey`, `RIDE_CLIMB`), which is right as
+long as floors stand at least a metre apart; the ride labels above are the
+first piece that reads navcat's own answer instead.
+
+1. Steps that could read `rides` next, one at a time, each with its spec:
+   the per-floor line (`pathOnFloor` in `use-shown-floor.ts`), progress
+   along the route (`use-route-guidance.ts`, `sampleRoute`), the next ride
+   ahead (`live-route.ts`), the lift's wait in `routeLengthOf`
+   (`navigation.ts`, now any climb under 0.5 m of run), and
+   `continuePastRide`, which could match the connection by id rather than
+   by height.
+2. A navcat area per floor (option "b"): mark each floor's polygons with
+   their own area at build time, so a path point's floor is the node's
+   area rather than its height. Needs a change to both navmesh builders and
+   every stored navmesh regenerated; it would also give the floor shown for
+   free.
+3. The lift's wait as a `QueryFilter.getCost` on `LIFT_AREA` (option "c"),
+   so navcat itself prefers stairs a few metres longer: a product decision
+   (how many metres is a lift's wait worth?) still to take.
+4. `circulationDiagnostics(nodes)` (public in
+   `@pascal-app/core/agent-operations`) lists rooms no stair or lift
+   reaches: show it as an editor warning before the director saves.
+5. Two navmesh pipelines build the same geometry: the seed's
+   `map-nav-geometry.ts` and the editor's `nav-geometry.ts`. Merging them
+   would keep stair obstacles and connections from drifting apart.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
