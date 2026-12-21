@@ -4,7 +4,7 @@
  * guidance and GPS progress (`use-route-guidance.ts`, `use-tour-navigation.ts`) read it.
  */
 
-import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { sameStorey } from '@/features/map/lib/levels'
 import type { PolygonPoint2D } from '@pascal-app/core'
 import {
   floorAtHeight,
@@ -75,7 +75,7 @@ export function sampleRoute(path: Vec3[]) {
       const t = step / count
       plan.push([ax + (bx - ax) * t, az + (bz - az) * t])
       // A ride stays on its starting floor until it arrives.
-      heights.push(Math.abs(by - ay) > RIDE_CLIMB ? ay : ay + (by - ay) * t)
+      heights.push(sameStorey(ay, by) ? ay + (by - ay) * t : ay)
     }
   }
   const last = path.at(-1)

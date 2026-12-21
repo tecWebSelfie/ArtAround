@@ -13,7 +13,7 @@ import {
   type Vec3,
 } from 'navcat'
 import { pathCorridor } from 'navcat/blocks'
-import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { sameStorey } from '@/features/map/lib/levels'
 import { museumNavigationRoute } from './navigation'
 
 /**
@@ -139,7 +139,7 @@ export function followRoute(navMesh: NavMesh, route: FollowedRoute, end: Vec3, l
     pathCorridor.movePosition(corridor, live, navMesh, DEFAULT_QUERY_FILTER) &&
     Math.hypot(corridor.position[0] - live[0], corridor.position[2] - live[2]) <= CORRIDOR_SLACK &&
     // Ending a floor away from the live position: the visitor rode a stair or lift.
-    Math.abs(corridor.position[1] - live[1]) <= RIDE_CLIMB
+    sameStorey(corridor.position[1], live[1])
   const followed = moved
     ? { points: route.points, nodes: corridor.path, from: corridor.position }
     : startRoute(navMesh, live, end)
@@ -176,7 +176,7 @@ export type Ride = { start: Vec3; end: Vec3 }
 function routeRides(points: Vec3[]): Ride[] {
   return points.flatMap((point, index) => {
     const next = points[index + 1]
-    return next && Math.abs(next[1] - point[1]) > RIDE_CLIMB ? [{ start: point, end: next }] : []
+    return next && !sameStorey(next[1], point[1]) ? [{ start: point, end: next }] : []
   })
 }
 
@@ -185,5 +185,5 @@ function routeRides(points: Vec3[]): Ride[] {
  * rides boarded on the visitor's floor, or null when the route stays on it.
  */
 export function nextRide(points: Vec3[], live: Vec3): Ride | null {
-  return routeRides(points).find(({ start }) => Math.abs(start[1] - live[1]) <= RIDE_CLIMB) ?? null
+  return routeRides(points).find(({ start }) => sameStorey(start[1], live[1])) ?? null
 }

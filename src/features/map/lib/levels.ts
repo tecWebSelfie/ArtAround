@@ -58,3 +58,15 @@ export const FLOOR_TOLERANCE = 0.3
  * ride detection and route ranking, so they always agree.
  */
 export const RIDE_CLIMB = 1
+
+/**
+ * Whether two heights lie on the same floor (`RIDE_CLIMB`): the one test
+ * every caller uses, so none drifts to `<` where the others say `<=`. It
+ * holds while floors stand more than a metre apart (Pascal's default is
+ * 2.5 m) and nothing walkable climbs a metre within a floor: Pascal has no
+ * ramp node and the navmesh climbs at most a step. Ramps would need it
+ * revisited (scripts/museum-maps/pinacoteca.ts notes the one still to add).
+ */
+export function sameStorey(a: number, b: number): boolean {
+  return Math.abs(a - b) <= RIDE_CLIMB
+}

@@ -6,7 +6,7 @@
  * Used by `use-tour-navigation`.
  */
 
-import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { sameStorey } from '@/features/map/lib/levels'
 import {
   distanceAlongPath,
   estimatePlanPoint,
@@ -106,7 +106,7 @@ export function useRouteGuidance({
       ? distanceAlongPath(
           samples,
           [live[0], live[2]],
-          (index) => Math.abs((heights[index] ?? live[1]) - live[1]) <= RIDE_CLIMB,
+          (index) => sameStorey(heights[index] ?? live[1], live[1]),
         )
       : null
   const gpsStep = progress ? stepAtDistance(steps, progress.distance) : null
