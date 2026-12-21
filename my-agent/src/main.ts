@@ -77,22 +77,20 @@ export default defineAgent({
         ttsInstances,
       }),
 
-      turnHandling: usesCloudInference()
-        ? {
-            // The LiveKit audio turn detector encodes the user's audio to predict the end
-            // of a turn (https://docs.livekit.io/agents/logic/turns/turn-detector/).
-            turnDetection: new inference.TurnDetector(),
-            // Adaptive interruptions tell a real interruption from a backchannel like
-            // "mhm", so the guide keeps talking through the latter.
-            interruption: { mode: 'adaptive' },
-            // Allow the LLM to generate a response while waiting for the end of turn
-            preemptiveGeneration: { enabled: true },
-          }
-        : {
-            turnDetection: 'vad',
-            interruption: { mode: 'vad' },
-            preemptiveGeneration: { enabled: true },
-          },
+      turnHandling: {
+        // Allow the LLM to generate a response while waiting for the end of turn
+        preemptiveGeneration: { enabled: true },
+        ...(usesCloudInference()
+          ? {
+              // The LiveKit audio turn detector encodes the user's audio to predict the end
+              // of a turn (https://docs.livekit.io/agents/logic/turns/turn-detector/).
+              turnDetection: new inference.TurnDetector(),
+              // Adaptive interruptions tell a real interruption from a backchannel like
+              // "mhm", so the guide keeps talking through the latter.
+              interruption: { mode: 'adaptive' as const },
+            }
+          : { turnDetection: 'vad' as const, interruption: { mode: 'vad' as const } }),
+      },
 
       // The visitor mutes by hand and may stay silent for minutes while reading or
       // talking to a friend: never prompt them (the app closes idle sessions itself).
@@ -105,9 +103,8 @@ export default defineAgent({
       expressive: true,
     });
 
-    const noiseModel = noiseCancellation();
-
     // Start the session, which initializes the voice pipeline and warms up the models
+    const noiseModel = noiseCancellation();
     await session.start({
       agent: createAgent(guide),
       room: ctx.room,
@@ -146,8 +143,8 @@ export default defineAgent({
 
 // Run the agent server
 // In `dev` on a laptop the worker shares the CPU with the browser and `next dev`:
-// under the default CPU load measure a busy machine marks it full, the server
-// skips it, and a guide room's one dispatch is lost (the visitor talks to
+// the LiveKit server, which picks workers by the load they report, skips a
+// busy one, and a guide room's one dispatch is lost (the visitor talks to
 // nobody). A single local developer is never a capacity problem, so `dev`
 // reports no load. LiveKit Cloud ignores a custom loadFunc anyway.
 const devMode = process.argv.includes('dev');

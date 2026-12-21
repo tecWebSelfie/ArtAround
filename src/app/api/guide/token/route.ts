@@ -15,8 +15,10 @@ import { z } from 'zod'
 
 const Body = z.object({ content_id: z.string().min(1).max(64), lng: z.string().max(16) })
 
-const error = (code: string, status: number) =>
-  NextResponse.json({ error: code }, { status, headers: { 'Cache-Control': 'no-store' } })
+/** Every answer is per visitor and per session: never cached. */
+const reply = (body: object, status = 200) =>
+  NextResponse.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+const error = (code: string, status: number) => reply({ error: code }, status)
 
 /**
  * Answers in LiveKit's endpoint format (`server_url`, `participant_token`),
@@ -28,10 +30,14 @@ const error = (code: string, status: number) =>
 export async function POST(request: Request) {
   // Each call starts an agent session, which is what the free plan counts.
   if (!allowRequest(request, 20)) return error('busy', 429)
-  const body = Body.safeParse(await request.json().catch(() => null))
+  // Neither needs the other: read the body and the session together.
+  const [raw, { payload, user }] = await Promise.all([
+    request.json().catch(() => null),
+    getSession(),
+  ])
+  const body = Body.safeParse(raw)
   if (!body.success) return error('invalid', 400)
   const lng = normalizeLocale(body.data.lng) ?? 'en'
-  const { payload, user } = await getSession()
   const state = await resolveLocalized(payload, {
     collection: 'contents',
     id: body.data.content_id,
@@ -48,10 +54,7 @@ export async function POST(request: Request) {
       title: state.doc.title ?? '',
       text: contentAudioText(state.doc),
     })
-    return NextResponse.json(
-      { server_url: serverUrl, participant_token: token },
-      { headers: { 'Cache-Control': 'no-store' } },
-    )
+    return reply({ server_url: serverUrl, participant_token: token })
   } catch (cause) {
     console.error('Could not start an audio guide session', cause)
     return error('unavailable', 503)

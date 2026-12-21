@@ -1,8 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Room, RoomEvent } from 'livekit-client'
-import { claimVoice, releaseVoice, type VoiceHolder } from '../lib/voice-slot'
+import type { Room } from 'livekit-client'
+import { useVoiceSlot } from '../lib/voice-slot'
 
 /**
  * The conversational audio guide of a content modal (docs/tour-navigation.md
@@ -22,9 +22,9 @@ import { claimVoice, releaseVoice, type VoiceHolder } from '../lib/voice-slot'
  *   nothing happens for `IDLE_MS`; the next unmute opens a new one.
  */
 
-export type GuidePhase = 'off' | 'connecting' | 'live' | 'error'
+type GuidePhase = 'off' | 'connecting' | 'live' | 'error'
 /** What the agent is doing, from its `lk.agent.state` attribute. */
-export type GuideAgentState = 'listening' | 'thinking' | 'speaking' | null
+type GuideAgentState = 'listening' | 'thinking' | 'speaking' | null
 
 export type AudioGuide = {
   phase: GuidePhase
@@ -49,27 +49,11 @@ const IDLE_MS = 5 * 60_000
 const AGENT_JOIN_MS = 10_000
 const ROOM_ATTEMPTS = 2
 
-/** Resolves true once an agent is in the room, false after `ms`. */
-function waitForAgent(room: Room, ms: number, joined: RoomEvent.ParticipantConnected) {
-  const present = () => [...room.remoteParticipants.values()].some((p) => p.isAgent)
-  if (present()) return Promise.resolve(true)
-  return new Promise<boolean>((resolve) => {
-    const done = (value: boolean) => {
-      clearTimeout(timer)
-      room.off(joined, onJoin)
-      resolve(value)
-    }
-    const onJoin = () => {
-      if (present()) done(true)
-    }
-    const timer = setTimeout(() => done(false), ms)
-    room.on(joined, onJoin)
-  })
-}
+const findAgent = (room: Room) => [...room.remoteParticipants.values()].find((p) => p.isAgent)
 
 /** Stops the agent mid-reply; a missing agent or a closed room just means nothing to stop. */
 function interruptAgent(current: Room) {
-  const agent = [...current.remoteParticipants.values()].find((p) => p.isAgent)
+  const agent = findAgent(current)
   if (!agent) return
   void current.localParticipant
     .performRpc({ destinationIdentity: agent.identity, method: 'interrupt', payload: '' })
@@ -84,26 +68,35 @@ type GuideListeners = {
 }
 
 /**
- * Asks for a new guide room and joins it (microphone still off), with
- * listeners for the guide's voice, state and transcriptions.
+ * Asks for a new guide room and joins it (microphone still off), with the
+ * listeners `listen` makes for it (guide state and transcriptions). Resolves
+ * once an agent is in the room (`agentJoined`) or after `AGENT_JOIN_MS`.
  */
-async function joinGuideRoom(contentId: string, lng: string, on: GuideListeners) {
-  const response = await fetch('/api/guide/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content_id: contentId, lng }),
-  })
+async function joinGuideRoom(
+  contentId: string,
+  lng: string,
+  listen: (room: Room) => GuideListeners,
+) {
+  // `livekit-client` is loaded on the first tap only (most visitors never
+  // open the guide), alongside the token request.
+  const [response, { Room, RoomEvent, Track }] = await Promise.all([
+    fetch('/api/guide/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content_id: contentId, lng }),
+    }),
+    import('livekit-client'),
+  ])
   if (!response.ok) throw new Error(`guide token: ${response.status}`)
   const { server_url, participant_token } = (await response.json()) as {
     server_url: string
     participant_token: string
   }
-  // Loaded on the first tap only: most visitors never open the guide.
-  const { Room, RoomEvent, Track } = await import('livekit-client')
   const next = new Room({
     publishDefaults: { stopMicTrackOnMute: true },
     audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   })
+  const on = listen(next)
   // The guide's voice: one hidden element per audio track, removed with it.
   next.on(RoomEvent.TrackSubscribed, (track) => {
     if (track.kind !== Track.Kind.Audio) return
@@ -130,7 +123,19 @@ async function joinGuideRoom(contentId: string, lng: string, on: GuideListeners)
     })
   })
   await next.connect(server_url, participant_token)
-  const agentJoined = await waitForAgent(next, AGENT_JOIN_MS, RoomEvent.ParticipantConnected)
+  if (findAgent(next)) return { room: next, agentJoined: true }
+  const agentJoined = await new Promise<boolean>((resolve) => {
+    const done = (value: boolean) => {
+      clearTimeout(timer)
+      next.off(RoomEvent.ParticipantConnected, onJoin)
+      resolve(value)
+    }
+    const onJoin = () => {
+      if (findAgent(next)) done(true)
+    }
+    const timer = setTimeout(() => done(false), AGENT_JOIN_MS)
+    next.on(RoomEvent.ParticipantConnected, onJoin)
+  })
   return { room: next, agentJoined }
 }
 
@@ -145,12 +150,19 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
   // Bumped by every end, so a connection still opening when the visitor
   // leaves doesn't come back to life afterwards.
   const generation = useRef(0)
-  const holder = useRef<VoiceHolder>({ stop: () => undefined })
+  // Losing the voice slot (Listen pressed) mutes and silences the guide.
+  const slot = useVoiceSlot(() => {
+    const current = room.current
+    if (!current) return
+    interruptAgent(current)
+    void current.localParticipant.setMicrophoneEnabled(false)
+    setMicOn(false)
+  })
 
   const end = useCallback(() => {
     generation.current++
     clearTimeout(idle.current)
-    releaseVoice(holder.current)
+    slot.release()
     const current = room.current
     room.current = null
     // Remove the guide's audio elements even if no unsubscribe event comes.
@@ -163,7 +175,7 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
     setPhase((phase) => (phase === 'error' ? phase : 'off'))
     setMicOn(false)
     setAgentState(null)
-  }, [])
+  }, [slot])
 
   const touch = useCallback(() => {
     clearTimeout(idle.current)
@@ -175,44 +187,26 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
     if (!current) return
     void current.localParticipant.setMicrophoneEnabled(false)
     setMicOn(false)
-    releaseVoice(holder.current)
+    slot.release()
     touch()
-  }, [touch])
+  }, [slot, touch])
 
-  // Losing the voice slot (Listen pressed) mutes and silences the guide.
-  // Set after render, where refs may be written.
-  useEffect(() => {
-    holder.current.stop = () => {
-      const current = room.current
-      if (!current) return
-      interruptAgent(current)
-      void current.localParticipant.setMicrophoneEnabled(false)
-      setMicOn(false)
-    }
-  }, [])
-
-  /** Listeners that act only while `current()` is the guide's room. */
-  const listeners = useCallback(
-    (current: () => { room: Room } | undefined): GuideListeners => {
-      const live = () => current() !== undefined && room.current === current()?.room
+  /** Listeners that act only while `next` is the guide's room. */
+  const listen = useCallback(
+    (next: Room): GuideListeners => {
+      const when =
+        <T>(set: (value: T) => void) =>
+        (value: T) => {
+          if (room.current !== next) return
+          set(value)
+          touch()
+        }
       return {
-        agentState: (state) => {
-          if (!live()) return
-          setAgentState(state)
-          touch()
-        },
-        heard: (text) => {
-          if (!live()) return
-          setHeard(text)
-          touch()
-        },
-        reply: (text) => {
-          if (!live()) return
-          setReply(text)
-          touch()
-        },
+        agentState: when(setAgentState),
+        heard: when(setHeard),
+        reply: when(setReply),
         disconnected: () => {
-          if (live()) end()
+          if (room.current === next) end()
         },
       }
     },
@@ -222,24 +216,21 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
   const connect = useCallback(async () => {
     const mine = ++generation.current
     setPhase('connecting')
-    claimVoice(holder.current)
+    slot.claim()
     try {
       let next: Room | null = null
-      for (let attempt = 1; attempt <= ROOM_ATTEMPTS && !next; attempt++) {
-        const candidate = await joinGuideRoom(
-          contentId,
-          lng,
-          listeners(() => candidate),
-        )
+      for (let attempt = 1; attempt <= ROOM_ATTEMPTS; attempt++) {
+        const candidate = await joinGuideRoom(contentId, lng, listen)
         if (mine !== generation.current) {
           void candidate.room.disconnect()
           return
         }
-        if (candidate.agentJoined) next = candidate.room
-        else {
-          console.warn(`Audio guide: no agent joined (attempt ${attempt})`)
-          void candidate.room.disconnect()
+        if (candidate.agentJoined) {
+          next = candidate.room
+          break
         }
+        console.warn(`Audio guide: no agent joined (attempt ${attempt})`)
+        void candidate.room.disconnect()
       }
       if (!next) throw new Error('no agent joined the guide room')
       room.current = next
@@ -256,18 +247,18 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
       end()
       setPhase('error')
     }
-  }, [contentId, lng, listeners, end, touch])
+  }, [contentId, lng, slot, listen, end, touch])
 
   const toggleMic = useCallback(() => {
     const current = room.current
     if (!current) return void connect()
     if (micOn) return mute()
-    claimVoice(holder.current)
+    slot.claim()
     interruptAgent(current)
     void current.localParticipant.setMicrophoneEnabled(true)
     setMicOn(true)
     touch()
-  }, [connect, micOn, mute, touch])
+  }, [connect, micOn, mute, slot, touch])
 
   // Closing the modal or changing step ends the session; so does hiding the page.
   useEffect(() => {

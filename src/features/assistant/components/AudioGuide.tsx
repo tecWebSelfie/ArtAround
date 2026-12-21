@@ -23,6 +23,13 @@ function LiveAudioGuide({ contentId }: { contentId: string }) {
   return <AudioGuideControls guide={useAudioGuide(contentId, lng)} />
 }
 
+/** Which headline the panel shows: what the guide is doing, or how to ask it something. */
+function headlineKind(micOn: boolean, agentState: Guide['agentState']) {
+  if (!micOn) return 'muted'
+  if (agentState === 'thinking' || agentState === 'speaking') return agentState
+  return 'listening'
+}
+
 /**
  * The mute toggle and what the guide heard and said, without LiveKit (stories
  * render it with a fixed `guide`).
@@ -34,13 +41,6 @@ function LiveAudioGuide({ contentId }: { contentId: string }) {
  * and the guide's reply as a plain paragraph (Same-Voice Rule: no bubbles,
  * no "AI", whole replies only).
  */
-/** Which headline the panel shows: what the guide is doing, or how to ask it something. */
-function headlineKind(micOn: boolean, agentState: Guide['agentState']) {
-  if (!micOn) return 'muted'
-  if (agentState === 'thinking' || agentState === 'speaking') return agentState
-  return 'listening'
-}
-
 export function AudioGuideControls({ guide }: { guide: Guide }) {
   const { t } = useTranslation('tour-navigation')
   const { phase, micOn, agentState, heard, reply } = guide

@@ -88,15 +88,10 @@ export function languageName(lng: string) {
  */
 export function guideInstructions(guide: GuideMetadata | null) {
   const language = guide ? languageName(guide.lng) : 'the language the visitor speaks';
-  const context = guide
-    ? dedent`
-        # The work in front of the visitor
-
-        Title: ${guide.title || 'untitled'}
-
-        ${guide.text}
-      `
-    : '# The work in front of the visitor\n\nNot known: ask which work they are looking at.';
+  const work = guide
+    ? `Title: ${guide.title || 'untitled'}\n\n${guide.text}`
+    : 'Not known: ask which work they are looking at.';
+  const context = `# The work in front of the visitor\n\n${work}`;
   return dedent`
     You are the museum's audio guide, talking with one visitor who stands in front of a work during a tour.
     Speak as a knowledgeable, warm guide. Never call yourself an AI, an assistant or a model.

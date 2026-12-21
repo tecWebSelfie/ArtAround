@@ -45,7 +45,11 @@ const MAX_TEXT_CHARS = 12_000
  * forgotten session doesn't keep the agent running.
  */
 export async function guideSession(request: Omit<GuideMetadata, 'voice'>) {
-  const metadata: GuideMetadata = { ...request, voice: speechVoice(request.lng) }
+  const metadata: GuideMetadata = {
+    ...request,
+    text: request.text.slice(0, MAX_TEXT_CHARS),
+    voice: speechVoice(request.lng),
+  }
   const { url, key, secret } = livekitConfig()
   const room = `guide-${randomBytes(9).toString('base64url')}`
   const identity = `visitor-${randomBytes(9).toString('base64url')}`
@@ -56,7 +60,7 @@ export async function guideSession(request: Omit<GuideMetadata, 'voice'>) {
     agents: [
       new RoomAgentDispatch({
         agentName: agentName(),
-        metadata: JSON.stringify({ ...metadata, text: metadata.text.slice(0, MAX_TEXT_CHARS) }),
+        metadata: JSON.stringify(metadata),
       }),
     ],
   })

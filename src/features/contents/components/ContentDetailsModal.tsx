@@ -69,9 +69,13 @@ export function ContentDetailsModalContent({
               color="gray"
             />
           ) : null}
-          {content.body ? <ContentAudioButton contentId={String(content.id)} /> : null}
-          {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
-          {content.body ? <AudioGuide contentId={String(content.id)} /> : null}
+          {content.body ? (
+            <>
+              <ContentAudioButton contentId={String(content.id)} />
+              {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
+              <AudioGuide contentId={String(content.id)} />
+            </>
+          ) : null}
         </Group>
       ) : null}
       {glance}

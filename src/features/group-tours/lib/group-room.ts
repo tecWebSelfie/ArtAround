@@ -161,7 +161,11 @@ export async function endGroupRoom(group: GroupRoom) {
     await service.deleteRoom(group.livekitName)
   } catch (error) {
     if (error instanceof ServerError && (error.code === 'not_found' || error.status === 404)) return
-    if ((await service.listRooms([group.livekitName])).length === 0) return
-    throw error
+    // A failed lookup keeps the delete's own error.
+    const gone = await service.listRooms([group.livekitName]).then(
+      (rooms) => rooms.length === 0,
+      () => false,
+    )
+    if (!gone) throw error
   }
 }

@@ -7,7 +7,7 @@
  */
 
 import { useParams } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 /**
  * Plays text as speech through `/api/speech` and measures how loud it is, so
@@ -79,5 +79,6 @@ export function useSpeech() {
   )
 
   useEffect(() => stop, [stop])
-  return { speak, stop, speaking, level }
+  // Stable between renders: it is the shared speech context's value.
+  return useMemo(() => ({ speak, stop, speaking, level }), [speak, stop, speaking])
 }
