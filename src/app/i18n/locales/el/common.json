@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "Τρισδιάστατο μοντέλο: {{title}}",
+  "A price is at most €9,999.99.": "Η μέγιστη τιμή είναι 9.999,99 €.",
+  "A price starts at €0.50.": "Η ελάχιστη τιμή είναι 0,50 €.",
   "All (museums)": "Όλα",
   "All museums": "Όλα τα μουσεία",
   "Are you at {{museum}}?": "Βρίσκεστε στο {{museum}};",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Γράψε ένα έγκυρο email.",
       "emailRequired": "Γράψε το email σου.",
+      "emailTaken": "Υπάρχει ήδη λογαριασμός με αυτό το email.",
       "firstNameRequired": "Γράψε το όνομά σου.",
       "generic": "Κάτι πήγε στραβά. Δοκίμασε ξανά.",
       "identifierRequired": "Γράψε το email ή το όνομα χρήστη σου.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Οι κωδικοί δεν ταιριάζουν.",
       "passwordRequired": "Γράψε τον κωδικό σου.",
       "passwordTooShort": "Χρησιμοποίησε τουλάχιστον 8 χαρακτήρες.",
+      "tooManyAttempts": "Πάρα πολλές προσπάθειες σύνδεσης. Δοκιμάστε ξανά σε ένα λεπτό.",
       "usernameInvalid": "Χρησιμοποίησε μόνο γράμματα, αριθμούς, τελείες, παύλες ή κάτω παύλες.",
       "usernameRequired": "Διάλεξε ένα όνομα χρήστη.",
-      "usernameTooShort": "Χρησιμοποίησε τουλάχιστον 3 χαρακτήρες."
+      "usernameTaken": "Αυτό το όνομα χρήστη χρησιμοποιείται ήδη.",
+      "usernameTooLong": "Χρησιμοποιήστε έως 30 χαρακτήρες.",
+      "usernameTooShort": "Χρησιμοποίησε τουλάχιστον 3 χαρακτήρες.",
+      "wrongCredentials": "Το όνομα χρήστη, το email ή ο κωδικός πρόσβασης είναι λάθος."
     },
     "firstName": "Όνομα",
     "haveAccount": "Έχεις ήδη λογαριασμό;",
@@ -36,11 +43,12 @@
     "signUpLink": "Δημιούργησε έναν",
     "signUpSubtitle": "Κράτα τις ξεναγήσεις, τις αγορές και τα αγαπημένα σου σε ένα μέρος.",
     "signUpTitle": "Δημιούργησε τον λογαριασμό σου",
+    "togglePassword": "Εμφάνιση ή απόκρυψη του κωδικού πρόσβασης",
     "username": "Όνομα χρήστη",
     "usernameHint": "Έτσι θα σε βλέπουν οι άλλοι εξερευνητές."
   },
   "Back": "Πίσω",
-  "Back to the navigator": "Πίσω στον πλοηγό",
+  "Back to the navigator": "Πίσω στο Navigator",
   "Change museum": "Αλλαγή μουσείου",
   "Clear search": "Εκκαθάριση αναζήτησης",
   "Close": "Κλείσιμο",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Για εκτύπωση: ο κωδικός που κατεβάζετε ανοίγει την εφαρμογή σε αυτό το μουσείο.",
   "Full screen": "Πλήρης οθόνη",
   "Go to photo {{current}}": "Μετάβαση στη φωτογραφία {{current}}",
-  "Go to the navigator": "Μετάβαση στον πλοηγό",
+  "Go to the navigator": "Μετάβαση στο Navigator",
   "Hide thumbnails": "Απόκρυψη μικρογραφιών",
   "Import a config file": "Εισαγωγή αρχείου ρυθμίσεων",
   "Language: {{name}}": "Γλώσσα: {{name}}",
@@ -70,7 +78,7 @@
     "Director": "Διευθυντής",
     "Main navigation": "Κύρια πλοήγηση",
     "Marketplace": "Marketplace",
-    "Navigator": "Πλοηγός",
+    "Navigator": "Navigator",
     "SignIn": "Σύνδεση",
     "Verified creator": "Επαληθευμένος δημιουργός"
   },

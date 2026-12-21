@@ -64,6 +64,7 @@
   "Loading objects…": "Načítání objektů…",
   "Loading preview…": "Načítání náhledu…",
   "Loading saved model…": "Načítání uloženého modelu…",
+  "Map editor": "Editor mapy",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint došly kredity na 3D modely. Požádej správce, aby nějaké přidal, a zkus to znovu.",
   "Model generation failed: {{name}}": "Model se nepodařilo vygenerovat: {{name}}",
   "Model preview": "Náhled modelu",

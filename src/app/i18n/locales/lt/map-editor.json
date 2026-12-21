@@ -64,6 +64,7 @@
   "Loading objects…": "Įkeliami objektai…",
   "Loading preview…": "Įkeliama peržiūra…",
   "Loading saved model…": "Įkeliamas išsaugotas modelis…",
+  "Map editor": "Žemėlapio redaktorius",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint baigėsi 3D modelių kreditai. Paprašyk administratoriaus jų pridėti ir bandyk dar kartą.",
   "Model generation failed: {{name}}": "Nepavyko sugeneruoti modelio: {{name}}",
   "Model preview": "Modelio peržiūra",

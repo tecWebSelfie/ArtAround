@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "Modello 3D di {{title}}",
+  "A price is at most €9,999.99.": "Il prezzo massimo è 9.999,99 €.",
+  "A price starts at €0.50.": "Il prezzo minimo è 0,50 €.",
   "All (museums)": "Tutti",
   "All museums": "Tutti i musei",
   "Are you at {{museum}}?": "Ti trovi qui: {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Inserisci un indirizzo email valido.",
       "emailRequired": "Inserisci la tua email.",
+      "emailTaken": "Esiste già un account con questa email.",
       "firstNameRequired": "Inserisci il tuo nome.",
       "generic": "Qualcosa è andato storto. Riprova.",
       "identifierRequired": "Inserisci la tua email o il tuo nome utente.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Le password non coincidono.",
       "passwordRequired": "Inserisci la tua password.",
       "passwordTooShort": "Usa almeno 8 caratteri.",
+      "tooManyAttempts": "Troppi tentativi di accesso. Riprova tra un minuto.",
       "usernameInvalid": "Usa solo lettere, numeri, punti, trattini o underscore.",
       "usernameRequired": "Scegli un nome utente.",
-      "usernameTooShort": "Usa almeno 3 caratteri."
+      "usernameTaken": "Questo nome utente è già in uso.",
+      "usernameTooLong": "Usa al massimo 30 caratteri.",
+      "usernameTooShort": "Usa almeno 3 caratteri.",
+      "wrongCredentials": "Nome utente, email o password non corretti."
     },
     "firstName": "Nome",
     "haveAccount": "Hai già un account?",
@@ -36,11 +43,12 @@
     "signUpLink": "Creane uno",
     "signUpSubtitle": "Salva tour, acquisti e preferiti in un unico posto.",
     "signUpTitle": "Crea il tuo account",
+    "togglePassword": "Mostra o nascondi la password",
     "username": "Nome utente",
     "usernameHint": "È così che gli altri esploratori ti vedranno."
   },
   "Back": "Indietro",
-  "Back to the navigator": "Torna al navigatore",
+  "Back to the navigator": "Torna al Navigator",
   "Change museum": "Cambia museo",
   "Clear search": "Cancella la ricerca",
   "Close": "Chiudi",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Per la stampa: il codice scaricato apre l’app in questo museo.",
   "Full screen": "Schermo intero",
   "Go to photo {{current}}": "Vai alla foto {{current}}",
-  "Go to the navigator": "Vai al navigatore",
+  "Go to the navigator": "Vai al Navigator",
   "Hide thumbnails": "Nascondi miniature",
   "Import a config file": "Importa un file di configurazione",
   "Language: {{name}}": "Lingua: {{name}}",

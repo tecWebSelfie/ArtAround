@@ -5,6 +5,7 @@
  * answer review, rate/share/retake). Rendered by `tour/[id]/quiz/result/[token]/page.tsx`.
  */
 
+import { RIGHT_TEXT_COLOR, WRONG_TEXT_COLOR } from '@/theme'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { tourQuizPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { BarChart } from '@mantine/charts'
@@ -27,10 +28,10 @@ import { ArrowRight, BookOpen, Check, RotateCcw, Share2, X } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams } from 'next/navigation'
-import { LfrsRating } from 'payload-lfrs/client'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QuizContentDrawer } from './QuizContentDrawer'
+import { TourRating } from './TourRating'
 
 export type QuizReviewItem =
   | { id: string; missing: true; correct: boolean }
@@ -154,12 +155,7 @@ export function QuizResult({
               <Title order={2} size="h4" id="quiz-rate">
                 {t('How was the tour?')}
               </Title>
-              <LfrsRating
-                targetCollection="tours"
-                targetDoc={tour.id}
-                max={5}
-                onAuthError={() => setNeedsLogin(true)}
-              />
+              <TourRating tourId={tour.id} onAuthError={() => setNeedsLogin(true)} />
               {needsLogin && (
                 <Text size="sm" c="dimmed">
                   {t('Sign in to rate this tour.')}
@@ -320,7 +316,7 @@ function ReviewEntry({
           <X size={18} color="var(--mantine-color-red-7)" aria-hidden />
         )}
         <Text size="sm">
-          <Text span fw={600} c={item.correct ? 'green.8' : 'red.8'}>
+          <Text span fw={600} c={item.correct ? RIGHT_TEXT_COLOR : WRONG_TEXT_COLOR}>
             {item.correct ? t('Right answer:') : t('Your answer:')}
           </Text>{' '}
           {item.yourAnswer ?? t('no answer')}
@@ -330,11 +326,7 @@ function ReviewEntry({
         <Group gap={6} wrap="nowrap" align="flex-start">
           <Check size={18} color="var(--mantine-color-green-7)" aria-hidden />
           <Text size="sm">
-            <Text
-              span
-              fw={600}
-              c="light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4))"
-            >
+            <Text span fw={600} c={RIGHT_TEXT_COLOR}>
               {t('Right answer:')}
             </Text>{' '}
             {item.correctAnswer}

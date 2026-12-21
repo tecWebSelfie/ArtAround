@@ -41,7 +41,7 @@ import { Line2 } from 'three/addons/lines/webgpu/Line2.js'
 import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
 import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
-import { resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
+import { isRouteUnavailable, resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
 import type { RouteRides } from '@/features/tour-navigation/lib/navigation'
 import { outlinedWorks } from '@/features/tour-navigation/lib/work-outlines'
 import { useMantineTheme } from '@mantine/core'
@@ -51,6 +51,7 @@ import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
 import { EntrancePins } from './EntrancePins'
 import { onLevelAt, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
 import { pathOnFloor, shownFloorFocus } from '../hooks/use-shown-floor'
+import { useRegistryRevision } from '../hooks/use-registry-revision'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -120,6 +121,12 @@ export type MuseumRoute = {
    * `start`, so a guessed entrance can't pass for the visitor.
    */
   position: Vec3 | null
+  /**
+   * The destination isn't on this map at all (a work of another museum, or
+   * one taken off it since a link was shared; a service nobody placed): no
+   * route can ever reach it.
+   */
+  destinationMissing?: boolean
 }
 
 /**
@@ -140,6 +147,7 @@ export function MuseumMap({
   path,
   destinationLabel,
   previewEntranceId,
+  nearestFrom,
   overlays,
   framing = { mode: 'route', nonce: 0 },
   ghostLabel,
@@ -174,6 +182,11 @@ export function MuseumMap({
    * nearest the destination). See `routeStart`.
    */
   previewEntranceId?: string | null
+  /**
+   * Where the nearest service or exit is measured from (`useNearestFrom`):
+   * the visitor's live position when they asked; the confirmed one if absent.
+   */
+  nearestFrom?: Vec3 | null
   /** The UI drawn over the map: the camera frames the journey between them. */
   overlays?: MapOverlays
   /**
@@ -221,21 +234,54 @@ export function MuseumMap({
   )
   useObjectClicks(onObjectClick)
 
+  // A route missing an end it should have (the confirmed entrance or work,
+  // the destination) is resolved again when new scene objects register: a
+  // marker's renderer can load after the scene says it is ready.
+  const [incomplete, setIncomplete] = useState(false)
+  const registryRevision = useRegistryRevision(incomplete)
   const route = useMemo(
     (): MuseumRoute | null =>
       ready && navMesh
-        ? resolveMuseumRoute(navMesh, { currentObjectId, destination, previewEntranceId })
+        ? resolveMuseumRoute(navMesh, {
+            currentObjectId,
+            destination,
+            previewEntranceId,
+            nearestFrom,
+          })
         : null,
-    [ready, navMesh, currentObjectId, destination, previewEntranceId],
+    // `registryRevision`: no input of the resolution, its trigger.
+    [
+      ready,
+      navMesh,
+      currentObjectId,
+      destination,
+      previewEntranceId,
+      nearestFrom,
+      registryRevision,
+    ],
   )
+  const missingEnd = Boolean(
+    route &&
+    ((currentObjectId && !route.confirmed) ||
+      (destination && !route.end && !route.destinationMissing)),
+  )
+  if (missingEnd !== incomplete) setIncomplete(missingEnd)
 
   useEffect(() => {
     onRouteChange?.(route)
   }, [route, onRouteChange])
 
+  // A map with no saved navmesh has no route to find: saying so beats
+  // "Finding your route" for ever.
+  const unavailable = isRouteUnavailable({
+    ready,
+    navMesh,
+    hasDestination: Boolean(destination),
+    route,
+  })
   useEffect(() => {
-    onRouteUnavailable?.(Boolean(route?.start && route.end && !route.path))
-  }, [route, onRouteUnavailable])
+    onRouteUnavailable?.(unavailable)
+  }, [unavailable, onRouteUnavailable])
 
   // Only what stands on the floor shown is drawn, as on the 2D plan: the
   // avatar, the destination and the route's stretch on another floor would

@@ -20,6 +20,7 @@ import { seedCatalog } from '../scripts/seed-catalog'
 import { seedMuseumCategories } from '../scripts/seed-categories'
 import { unsetStaleJoinValues } from '../scripts/seed-legacy-data'
 import { seedDemoMuseum } from '../scripts/seed-demo-museum'
+import { backfillDemoQuizExplanations } from '../scripts/seed-demo-quiz'
 import { backfillSubjectImages } from '@/tasks/importWikidataSubjects'
 
 /**
@@ -461,6 +462,10 @@ try {
   // the demo needs, and later runs leave the staff's edits alone.
   console.log('Seeding the demo museum...')
   await seedDemoMuseum(payload, { onlyIfMissing: true })
+  // A demo museum seeded before its quiz had explanations gets them now
+  // (only empty ones: the staff's wording stays).
+  const explained = await backfillDemoQuizExplanations(payload)
+  if (explained) console.log(`Demo quiz: ${explained} explanation(s) filled`)
 
   // Subjects imported before they had images get their Commons picture
   // (docs/subjects-and-wikidata.md). Online, unlike the demo import: Wikidata

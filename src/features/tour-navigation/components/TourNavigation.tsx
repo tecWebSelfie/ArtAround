@@ -37,6 +37,7 @@ import {
 } from './NavigationDock'
 import { FloorSwitch } from './FloorSwitch'
 import { pathOnFloor, useShownFloor } from '../hooks/use-shown-floor'
+import { useNearestFrom } from '../hooks/use-nearest-from'
 import { useFloorLabel } from '../hooks/use-floor-label'
 import { useCanScanQr } from '@/hooks/use-can-scan-qr'
 import { NavigationHeader } from './NavigationHeader'
@@ -165,6 +166,8 @@ export const TourNavigationPage = ({
     setFramedJourney(journeyKey)
     setFraming((current) => ({ mode: 'start', nonce: current.nonce + 1 }))
   }
+  // "Nearest" toilets or exit: from where the visitor is when they ask.
+  const nearestFrom = useNearestFrom(journeyKey, guidance.position)
   // The floor the map shows (3D and plan alike): the visitor's, or another
   // they chose to look at, until they re-centre or change floor.
   // (`guidance.position` already falls back to the route's start.)
@@ -243,6 +246,7 @@ export const TourNavigationPage = ({
               navMesh={navMesh}
               currentObjectId={currentObjectId}
               destination={destination}
+              nearestFrom={nearestFrom}
               position={guidance.position}
               path={guidance.path}
               destinationLabel={destinationLabel}

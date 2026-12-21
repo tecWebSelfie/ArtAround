@@ -13,7 +13,7 @@ import {
   type Vec3,
 } from 'navcat'
 import { pathCorridor } from 'navcat/blocks'
-import { sameStorey } from '@/features/map/lib/levels'
+import { RIDE_THROUGH, sameStorey } from '@/features/map/lib/levels'
 import { museumNavigationRoute, type RouteRides } from './navigation'
 
 /**
@@ -174,12 +174,33 @@ function continuePastRide(ahead: Vec3[], points: Vec3[]): Vec3[] {
 /** A stair or lift ride along a route: where it is boarded and left. */
 export type Ride = { start: Vec3; end: Vec3 }
 
-/** The rides of a route, in order: consecutive points on different floors. */
+/**
+ * The rides of a route, in order: consecutive points on different floors. A
+ * ride boarded again (almost) where the last one arrived, as a lift going
+ * past a floor does, extends it: one ride, from the first floor to the last.
+ */
 function routeRides(points: Vec3[]): Ride[] {
-  return points.flatMap((point, index) => {
+  const rides: (Ride & { arrived: number })[] = []
+  points.forEach((point, index) => {
     const next = points[index + 1]
-    return next && !sameStorey(next[1], point[1]) ? [{ start: point, end: next }] : []
+    if (!next || sameStorey(next[1], point[1])) return
+    const last = rides.at(-1)
+    if (last && walked(points, last.arrived, index) < RIDE_THROUGH) {
+      last.end = next
+      last.arrived = index + 1
+    } else rides.push({ start: point, end: next, arrived: index + 1 })
   })
+  return rides.map(({ start, end }) => ({ start, end }))
+}
+
+/** Metres walked in plan along `points` from index `from` to index `to`. */
+function walked(points: Vec3[], from: number, to: number) {
+  let metres = 0
+  for (let index = from; index < to; index++) {
+    const [a, b] = [points[index], points[index + 1]]
+    if (a && b) metres += Math.hypot(b[0] - a[0], b[2] - a[2])
+  }
+  return metres
 }
 
 /**

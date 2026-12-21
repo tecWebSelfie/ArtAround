@@ -6,7 +6,12 @@
  * `lib/nav-shared`, so keep them in sync through that file, not here.
  */
 
-import { NAV_ITEMS, useNavState, type NavAccount } from '@/features/shell/lib/nav-shared'
+import {
+  NAV_ITEMS,
+  useNavState,
+  WithCurrentQuery,
+  type NavAccount,
+} from '@/features/shell/lib/nav-shared'
 import { Avatar, Button, Center, Group, Stack, Text } from '@mantine/core'
 import { Compass, LogIn } from 'lucide-react'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
@@ -91,9 +96,20 @@ export const NavBar: React.FC<{ account: NavAccount | null }> = function ({ acco
           </Center>
         </Button>
       ) : (
-        <Button component={ProgressLink} href={signInHref} variant="subtle" h="auto" py={8} px={4}>
-          <ItemContent Icon={LogIn} label={t('SignIn')} />
-        </Button>
+        <WithCurrentQuery>
+          {(query) => (
+            <Button
+              component={ProgressLink}
+              href={signInHref(query)}
+              variant="subtle"
+              h="auto"
+              py={8}
+              px={4}
+            >
+              <ItemContent Icon={LogIn} label={t('SignIn')} />
+            </Button>
+          )}
+        </WithCurrentQuery>
       )}
     </Group>
   )

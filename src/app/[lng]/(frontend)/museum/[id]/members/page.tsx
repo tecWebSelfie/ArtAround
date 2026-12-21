@@ -10,6 +10,15 @@ import { getSession, requireUser } from '@/features/auth/lib/session'
 import { Container } from '@mantine/core'
 import type { Route } from 'next'
 import { redirect } from 'next/navigation'
+import { getT } from '@/i18n.server'
+import type { Metadata } from 'next'
+
+// Names the browser tab, which read just "Artaround" (WCAG 2.4.2): a fixed
+// title, so the metadata needs no read of its own.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('editing')
+  return { title: t('Staff') }
+}
 
 /**
  * Staff management for a museum, open to its curators and director. What

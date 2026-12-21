@@ -1,5 +1,6 @@
 import { GroupField } from 'payload'
 import { editorial } from '@/fields/editorial'
+import { webUrlField } from '@/fields/webUrl'
 
 export const TicketInfo: GroupField = {
   name: 'ticketInfo',
@@ -7,10 +8,6 @@ export const TicketInfo: GroupField = {
   required: false,
   fields: [
     editorial({ name: 'label', type: 'text', required: true }),
-    {
-      name: 'url',
-      type: 'text',
-      required: false,
-    },
+    webUrlField({ name: 'url', required: false }),
   ],
 }

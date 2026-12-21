@@ -64,6 +64,7 @@
   "Loading objects…": "Nalaganje predmetov …",
   "Loading preview…": "Nalaganje predogleda …",
   "Loading saved model…": "Nalaganje shranjenega modela …",
+  "Map editor": "Urejevalnik zemljevida",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint je zmanjkalo kreditov za 3D-modele. Prosi skrbnika, naj jih doda, nato poskusi znova.",
   "Model generation failed: {{name}}": "Ustvarjanje modela ni uspelo: {{name}}",
   "Model preview": "Predogled modela",

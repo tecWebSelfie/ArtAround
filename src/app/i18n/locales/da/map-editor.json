@@ -64,6 +64,7 @@
   "Loading objects…": "Indlæser genstande…",
   "Loading preview…": "Indlæser forhåndsvisning…",
   "Loading saved model…": "Indlæser gemt model…",
+  "Map editor": "Korteditor",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint er løbet tør for kreditter til 3D-modeller. Bed en administrator om at tilføje flere, og prøv så igen.",
   "Model generation failed: {{name}}": "Modellen kunne ikke genereres: {{name}}",
   "Model preview": "Forhåndsvisning af model",

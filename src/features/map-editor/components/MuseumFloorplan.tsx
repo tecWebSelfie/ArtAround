@@ -4,6 +4,7 @@ import { GHOST_OPACITY } from '@/features/tour-navigation/components/Avatar'
 import { isDoorNode, isDoorOpen } from '@/features/tour-navigation/lib/doors'
 import { planAzimuth } from '@/features/tour-navigation/lib/journey-view'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
+import { keepPlanInView } from '@/features/map-editor/lib/plan-in-view'
 import { groundLevelId } from '@/features/map-editor/museum-plugin/marker-hierarchy'
 import { levelOf } from '@/features/map/lib/levels'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
@@ -12,7 +13,7 @@ import { Box, Loader, useMantineTheme } from '@mantine/core'
 import { type AnyNode, useScene } from '@pascal-app/core'
 import { DoorClosed, Flag, PersonStanding, type LucideIcon } from 'lucide-react'
 import type { Vec3 } from 'navcat'
-import { lazy, Suspense, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
@@ -87,7 +88,12 @@ export function MuseumFloorplan({
   const levelId = shownLevelId ?? groundLevelId(nodes)
   const works = useWorks(nodes, catalog, levelId)
   const closedDoors = useClosedDoors(nodes, levelId)
-  const frame = useRef<HTMLDivElement>(null)
+  // State, not a ref: when the map is already loaded the frame and the layer
+  // mount in one commit, and the layer's layout effect runs before a ref
+  // would be attached; a callback ref re-runs it once the frame exists.
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null)
+  // A mouse drag never carries the plan off the map (`keepPlanInView`).
+  useEffect(() => (frame ? keepPlanInView(frame) : undefined), [frame])
   const loader = (
     <Box className="grid size-full place-items-center">
       <Loader size="sm" />
@@ -102,7 +108,7 @@ export function MuseumFloorplan({
     // Pascal's floor picker are off too: the floor shown is the navigation's
     // own (`FloorSwitch`), shared with the 3D map.
     <Box
-      ref={frame}
+      ref={setFrame}
       pos="absolute"
       inset={0}
       bg="var(--mantine-color-body)"
@@ -215,7 +221,7 @@ function PlanLayer({
   estimated,
   color,
 }: {
-  frame: React.RefObject<HTMLDivElement | null>
+  frame: HTMLDivElement | null
   works: Work[]
   closedDoors: ClosedDoor[]
   position: Vec3 | null
@@ -225,7 +231,7 @@ function PlanLayer({
 }) {
   const [layer] = useState(() => document.createElementNS('http://www.w3.org/2000/svg', 'g'))
   useLayoutEffect(() => {
-    const root = frame.current
+    const root = frame
     if (!root) return
     // The frame is watched for good (the plan may rebuild its SVG or scene
     // group, e.g. when the level changes), ignoring mutations inside the

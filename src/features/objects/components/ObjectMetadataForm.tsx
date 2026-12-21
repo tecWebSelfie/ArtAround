@@ -6,6 +6,7 @@
  * (`objects.update`). Rendered inside `EditableSection`; save helpers in `features/editing`.
  */
 
+import { WORK_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { payloadSdk } from '@/payload-sdk'
 import type { Object as MuseumObject } from '@/payload-types'
 import { Stack, TextInput, Textarea } from '@mantine/core'
@@ -74,7 +75,12 @@ export function ObjectMetadataForm({
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
       <Stack gap="sm">
-        <TextInput label={t('Name')} required {...form.getInputProps('name')} />
+        <TextInput
+          label={t('Name')}
+          required
+          maxLength={WORK_NAME_MAX_LENGTH}
+          {...form.getInputProps('name')}
+        />
         <CoverImageInput current={thumbnail} change={cover} onChange={setCover} />
         <Textarea label={t('Description')} maxLength={500} {...form.getInputProps('description')} />
         <WikidataInput

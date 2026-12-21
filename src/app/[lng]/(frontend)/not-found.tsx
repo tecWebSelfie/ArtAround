@@ -2,6 +2,7 @@ import { getT } from '@/i18n.server'
 import { Button, Container, Stack, Text, ThemeIcon, Title } from '@mantine/core'
 import { MapPinOff } from 'lucide-react'
 import type { Metadata } from 'next'
+import { APP_NAME } from '@/lib/app-name'
 
 /**
  * The site's own "page not found": rendered inside the frontend layout, so a
@@ -13,7 +14,10 @@ import type { Metadata } from 'next'
  * `Link` to Mantine's client `Button`): Next sends this file with every
  * route under the segment.
  */
-export const metadata: Metadata = { title: 'Page not found' }
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT()
+  return { title: t('Page not found') }
+}
 
 export default async function NotFound() {
   // `lng` is the request's language (route, then the proxy's header, then
@@ -22,6 +26,10 @@ export default async function NotFound() {
 
   return (
     <Container component="main" size="sm" py="xl" className="w-full">
+      {/* React hoists this into <head>. Next applies a nested not-found's
+          metadata to the server HTML only: once hydrated, the tab fell back
+          to the layout's bare "Artaround". */}
+      <title>{`${t('Page not found')} · ${APP_NAME}`}</title>
       <Stack align="center" gap="sm" ta="center">
         <ThemeIcon size={56} radius="xl" variant="light" color="gray">
           <MapPinOff size={28} aria-hidden />

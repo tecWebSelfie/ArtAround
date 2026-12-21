@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "Modèle 3D de {{title}}",
+  "A price is at most €9,999.99.": "Le prix maximum est de 9 999,99 €.",
+  "A price starts at €0.50.": "Le prix minimum est de 0,50 €.",
   "All (museums)": "Tous",
   "All museums": "Tous les musées",
   "Are you at {{museum}}?": "Vous êtes au {{museum}} ?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Saisis une adresse e-mail valide.",
       "emailRequired": "Saisis ton adresse e-mail.",
+      "emailTaken": "Un compte existe déjà avec cet e-mail.",
       "firstNameRequired": "Saisis ton prénom.",
       "generic": "Une erreur s’est produite. Réessaie.",
       "identifierRequired": "Saisis ton e-mail ou ton nom d’utilisateur.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Les mots de passe ne correspondent pas.",
       "passwordRequired": "Saisis ton mot de passe.",
       "passwordTooShort": "Utilise au moins 8 caractères.",
+      "tooManyAttempts": "Trop de tentatives de connexion. Réessayez dans une minute.",
       "usernameInvalid": "Utilise uniquement des lettres, des chiffres, des points, des tirets ou des tirets bas.",
       "usernameRequired": "Choisis un nom d’utilisateur.",
-      "usernameTooShort": "Utilise au moins 3 caractères."
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris.",
+      "usernameTooLong": "Utilisez 30 caractères au maximum.",
+      "usernameTooShort": "Utilise au moins 3 caractères.",
+      "wrongCredentials": "Le nom d'utilisateur, l'e-mail ou le mot de passe est incorrect."
     },
     "firstName": "Prénom",
     "haveAccount": "Tu as déjà un compte ?",
@@ -36,11 +43,12 @@
     "signUpLink": "Crées-en un",
     "signUpSubtitle": "Enregistre tes parcours, achats et favoris au même endroit.",
     "signUpTitle": "Crée ton compte",
+    "togglePassword": "Afficher ou masquer le mot de passe",
     "username": "Nom d’utilisateur",
     "usernameHint": "C’est ainsi que les autres explorateurs te verront."
   },
   "Back": "Retour",
-  "Back to the navigator": "Retour au navigateur",
+  "Back to the navigator": "Retour au Navigator",
   "Change museum": "Changer de musée",
   "Clear search": "Effacer la recherche",
   "Close": "Fermer",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Pour l’impression : le code téléchargé ouvre l’appli dans ce musée.",
   "Full screen": "Plein écran",
   "Go to photo {{current}}": "Aller à la photo {{current}}",
-  "Go to the navigator": "Aller au navigateur",
+  "Go to the navigator": "Aller au Navigator",
   "Hide thumbnails": "Masquer les miniatures",
   "Import a config file": "Importer un fichier de configuration",
   "Language: {{name}}": "Langue : {{name}}",
@@ -70,7 +78,7 @@
     "Director": "Directeur",
     "Main navigation": "Navigation principale",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigateur",
+    "Navigator": "Navigator",
     "SignIn": "Se connecter",
     "Verified creator": "Créateur vérifié"
   },

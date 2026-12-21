@@ -77,9 +77,13 @@ export function EditableSection({
       {/* `hideTitleFrom` only drops a bare label: with Edit or other owner
           actions (e.g. Delete for museum staff who can't edit) the header
           stays, since it carries them. */}
+      {/* Wraps: when the title and the owner's buttons don't fit one row
+          (a 320px phone, longer languages: Greek pushed the page 82px wider
+          than the screen), the buttons drop below, still at the trailing
+          edge (`ml-auto`). */}
       <Group
         justify="space-between"
-        wrap="nowrap"
+        wrap="wrap"
         hiddenFrom={canEdit || actions ? undefined : hideTitleFrom}
       >
         {/* h2: a section of its page, right under the page's h1 (an h3
@@ -96,7 +100,7 @@ export function EditableSection({
             {title}
           </Title>
         )}
-        <Group gap={4} wrap="nowrap" className="shrink-0">
+        <Group gap={4} wrap="nowrap" className="ml-auto shrink-0">
           {canEdit &&
             (iconOnly ? (
               <Tooltip label={label}>

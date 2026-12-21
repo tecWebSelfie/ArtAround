@@ -36,7 +36,7 @@ import { museumNavGeometry, sceneMounted } from '@/features/map/lib/utils'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
 import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
-import { Box, useComputedColorScheme } from '@mantine/core'
+import { Box, Title, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
@@ -230,7 +230,13 @@ export function MapEditor({
           // again, which queues it anew (the server skips one already built).
           onSlow={() => (sentGeometry.current = null)}
         />
-        <Box className="map-editor h-dvh">
+        {/* The page's main landmark and h1 (hidden: Pascal's own chrome titles
+            the screen), which the editor page lacked (axe: landmark-one-main,
+            page-has-heading-one). */}
+        <Box component="main" className="map-editor h-dvh">
+          <Title order={1} className="sr-only">
+            {t('Map editor')}
+          </Title>
           <Editor
             sidebarTabs={[
               {

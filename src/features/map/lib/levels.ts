@@ -60,6 +60,16 @@ export const FLOOR_TOLERANCE = 0.3
 export const RIDE_CLIMB = 1
 
 /**
+ * Metres walked between two rides below which they are one ride: a lift is
+ * one off-mesh connection per pair of consecutive floors, so a ride past a
+ * floor arrives there and boards again in front of the same doors. The
+ * directions tell it as one ride and the visitor confirms it once
+ * (`buildDirections`, `routeRides`). A stair to stair walk between two
+ * offset flights is longer and stays two rides.
+ */
+export const RIDE_THROUGH = 1.5
+
+/**
  * Whether two heights lie on the same floor (`RIDE_CLIMB`): the one test
  * every caller uses, so none drifts to `<` where the others say `<=`. It
  * holds while floors stand more than a metre apart (Pascal's default is

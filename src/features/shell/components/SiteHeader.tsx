@@ -12,7 +12,7 @@ import { Anchor, Avatar, Box, Button, Group, Text } from '@mantine/core'
 import { LogIn } from 'lucide-react'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useT } from 'next-i18next/client'
-import { NAV_ITEMS, useNavState, type NavAccount } from '../lib/nav-shared'
+import { NAV_ITEMS, useNavState, WithCurrentQuery, type NavAccount } from '../lib/nav-shared'
 import { APP_NAME } from '@/lib/app-name'
 import { BRAND_GRADIENT } from '@/theme'
 import classes from './SiteHeader.module.css'
@@ -118,14 +118,18 @@ export function SiteHeader({
               </Text>
             </Button>
           ) : (
-            <Button
-              component={ProgressLink}
-              href={signInHref}
-              variant="default"
-              leftSection={<LogIn size={16} aria-hidden />}
-            >
-              {t('SignIn')}
-            </Button>
+            <WithCurrentQuery>
+              {(query) => (
+                <Button
+                  component={ProgressLink}
+                  href={signInHref(query)}
+                  variant="default"
+                  leftSection={<LogIn size={16} aria-hidden />}
+                >
+                  {t('SignIn')}
+                </Button>
+              )}
+            </WithCurrentQuery>
           )}
         </Group>
       </Group>

@@ -80,7 +80,8 @@ export function CoverCard({
               className="relative h-full bg-linear-to-t from-black/75 via-black/15 to-transparent"
               p="sm"
             >
-              <Title order={3} size="h6" c="white" lineClamp={2}>
+              {/* Three lines: artwork titles run long, and two cut most of them. */}
+              <Title order={3} size="h6" c="white" lineClamp={3}>
                 {title}
               </Title>
               {children}

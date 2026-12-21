@@ -6,6 +6,7 @@
  * `tour/[id]/quiz` page. Guest side: `lib/group-quiz.ts`. Guide: docs/tour-quiz.md, docs/group-tours.md.
  */
 
+import { RIGHT_TEXT_COLOR } from '@/theme'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { useGroup, useGroupSettings } from '@/features/group-tours/components/GroupProvider'
 import { GroupRoom } from '@/features/group-tours/components/GroupRoom'
@@ -123,11 +124,7 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
     }
     if (isQuizHandedIn(attributes)) {
       return (
-        <Group
-          gap={4}
-          c="light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4))"
-          wrap="nowrap"
-        >
+        <Group gap={4} c={RIGHT_TEXT_COLOR} wrap="nowrap">
           <Check size={14} aria-hidden />
           <Text size="sm" inherit>
             {t('Finished')}

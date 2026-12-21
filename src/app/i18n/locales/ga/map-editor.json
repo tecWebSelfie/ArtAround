@@ -64,6 +64,7 @@
   "Loading objects…": "Réada á lódáil…",
   "Loading preview…": "Réamhamharc á lódáil…",
   "Loading saved model…": "Samhail shábháilte á lódáil…",
+  "Map editor": "Eagarthóir léarscáile",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Tá creidmheasanna Mint do shamhlacha 3D ídithe. Iarr ar riarthóir tuilleadh a chur leis, ansin bain triail eile as.",
   "Model generation failed: {{name}}": "Theip ar ghiniúint na samhla: {{name}}",
   "Model preview": "Réamhamharc na samhla",

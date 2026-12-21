@@ -64,6 +64,7 @@
   "Loading objects…": "Ladataan esineitä…",
   "Loading preview…": "Ladataan esikatselua…",
   "Loading saved model…": "Ladataan tallennettua mallia…",
+  "Map editor": "Karttaeditori",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mintin 3D-mallien krediitit ovat loppuneet. Pyydä ylläpitäjää lisäämään niitä ja yritä sitten uudelleen.",
   "Model generation failed: {{name}}": "Mallin luonti epäonnistui: {{name}}",
   "Model preview": "Mallin esikatselu",

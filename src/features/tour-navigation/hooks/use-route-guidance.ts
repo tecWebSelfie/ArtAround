@@ -22,7 +22,7 @@ import {
   type FollowedRoute,
   type Ride,
 } from '@/features/tour-navigation/lib/live-route'
-import { floorAtHeight, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { floorAtHeight, roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import {
   buildDirections,
   type DirectionStep,
@@ -77,18 +77,22 @@ export function useRouteGuidance({
   // Prefer the map's reachable pinned point; use the work's centre only
   // while no navmesh route/start has been resolved yet. An entrance only
   // guessed to preview the route is no pin: GPS never anchors on a guess.
-  // A ride confirmed on this route: the anchor moves to where it arrives.
-  // Cleared by a new map route (a new pin or destination), told by its
-  // values: a page refresh (TranslationPending) rebuilds an equal route as a
-  // new object, which must not undo the visitor's floor.
-  const key = useRouteKey(route)
-  const [relay, setRelay] = useState<{ key: string; at: Vec3 } | null>(null)
-  const relayed = relay && relay.key === key ? relay.at : null
+  // A ride confirmed since the pin: the anchor moves to where it arrives.
+  // Cleared by a new pin (`anchorScope`: another `at`, GPS source or museum),
+  // not by a new destination: a visitor who rode upstairs and then asks for
+  // the toilets is still upstairs. A string, so a page refresh
+  // (TranslationPending), which rebuilds an equal route as a new object,
+  // keeps it too.
+  const [relay, setRelay] = useState<{ scope: string; at: Vec3 } | null>(null)
+  const relayed = relay && relay.scope === anchorScope ? relay.at : null
   const pinned = relayed ?? (route ? route.position : null)
   const fallback = route ? null : (startPoint ?? null)
   const pin: PolygonPoint2D | null = pinned ? [pinned[0], pinned[2]] : fallback
   const estimate = useGpsEstimate(pin, fix, `${anchorScope}:${relayed?.join(',') ?? ''}`)
   const position = useLivePosition(estimate, relayed ?? route?.start ?? null, navMesh)
+  // The map route's identity by value (`useRouteKey`): a refresh that
+  // rebuilds an equal route keeps the corridor walked so far.
+  const key = useRouteKey(route)
   const path = useActivePath(route, key, position ?? relayed, navMesh)
   const live = position ?? relayed ?? route?.start ?? null
   /** The stair or lift the visitor is heading for on their floor, if any. */
@@ -99,12 +103,44 @@ export function useRouteGuidance({
     [path.full, rooms, route?.target, path.rides],
   )
   // One sampling for both: plan positions and the height (floor) of each.
-  const { plan: samples, heights } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
+  const {
+    plan: samples,
+    heights,
+    along,
+    riding,
+  } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
   // Only the visitor's floor: the route may pass under or over them.
+  // The room each sample is in, to match the visitor only to the route in
+  // the room they stand in: the closest point on the plan can lie behind a
+  // wall (the far side of a closed door the route goes round), a stretch
+  // they haven't walked yet, or one they have long left.
+  const sampleRooms = useMemo(
+    () =>
+      samples.map(
+        (sample, index) =>
+          roomAt(rooms.rooms, sample, floorAtHeight(rooms.floors ?? [], heights[index] ?? 0)?.id)
+            ?.id ?? null,
+      ),
+    [samples, heights, rooms],
+  )
+  const visitorRoom = live
+    ? (roomAt(rooms.rooms, [live[0], live[2]], floorAtHeight(rooms.floors ?? [], live[1])?.id)
+        ?.id ?? null)
+    : null
+  // Off the route's rooms (or in none), anywhere on the visitor's floor.
+  const inRoom = visitorRoom !== null && sampleRooms.includes(visitorRoom)
   const progress =
     live && samples.length > 1 && (position || relayed)
-      ? distanceAlongPath(samples, [live[0], live[2]], (index) =>
-          sameStorey(heights[index] ?? live[1], live[1]),
+      ? distanceAlongPath(
+          samples,
+          [live[0], live[2]],
+          (index) =>
+            sameStorey(heights[index] ?? live[1], live[1]) &&
+            (!inRoom || sampleRooms[index] === visitorRoom) &&
+            // Not a ride itself: a stair's run, sampled on the floor it
+            // leaves, lies on the plan over a floor nobody walks it on.
+            !riding[index - 1],
+          along,
         )
       : null
   const gpsStep = progress ? stepAtDistance(steps, progress.distance) : null
@@ -139,7 +175,7 @@ export function useRouteGuidance({
      * simulator arriving at its start): they now stand where it arrives.
      */
     confirmFloor: () => {
-      if (ride) setRelay({ key, at: ride.end })
+      if (ride) setRelay({ scope: anchorScope, at: ride.end })
     },
     /**
      * Whether `step` is the floor step of `ride`, the only one whose "I'm on
@@ -163,7 +199,7 @@ export function useRouteGuidance({
       // The simulator knows when it reaches the stair or lift: it rides it.
       const [x, z] = [from[0] + walked.east, from[2] - walked.north]
       if (ride && Math.hypot(x - ride.start[0], z - ride.start[2]) < RIDE_REACH) {
-        setRelay({ key, at: ride.end })
+        setRelay({ scope: anchorScope, at: ride.end })
       }
       return walked
     },
@@ -246,13 +282,17 @@ function useActivePath(
 ) {
   const [active, setActive] = useState<{
     key: string | null
+    navMesh: NavMesh | null
     followed: FollowedRoute | null
-  }>({ key: null, followed: null })
+  }>({ key: null, navMesh: null, followed: null })
   let followed = active.followed
-  if (active.key !== key) {
+  // A new navmesh starts over too: a corridor is a list of one navmesh's
+  // polygons, meaningless on another (the wheelchair route switched on
+  // arrives a render before the map's route found on it).
+  if (active.key !== key || active.navMesh !== navMesh) {
     followed =
       navMesh && route?.start && route.end ? startRoute(navMesh, route.start, route.end) : null
-    setActive({ key, followed })
+    setActive({ key, navMesh, followed })
   }
   // No route from the pin (pinned at the destination itself: a QR scanned at
   // the next stop) but the visitor has walked away from it: guide them back
@@ -267,7 +307,7 @@ function useActivePath(
     const back = startRoute(navMesh, position, route.end)
     if (back) {
       followed = back
-      setActive({ key, followed })
+      setActive({ key, navMesh, followed })
     }
   }
   const next =
@@ -275,9 +315,17 @@ function useActivePath(
       ? followRoute(navMesh, followed, route.end, position)
       : null
   // Kept in state, adjusted during render like the anchor above: the next
-  // render follows on from where this one got to, so it settles at once.
-  if (next && followed && next.route.from.some((value, index) => value !== followed.from[index])) {
-    setActive({ key, followed: next.route })
+  // render follows on from where this one got to, so it settles at once. A
+  // route searched again (new points) is kept even from the same spot:
+  // otherwise every render would search it again, each time with new
+  // points, new directions and one more render.
+  if (
+    next &&
+    followed &&
+    (next.route.points !== followed.points ||
+      next.route.from.some((value, index) => value !== followed.from[index]))
+  ) {
+    setActive({ key, navMesh, followed: next.route })
   }
   const full = next?.route.points ?? followed?.points ?? route?.path ?? null
   // The labels of the same points: from the route `full` was taken from.

@@ -3,6 +3,7 @@
 // Type only: `src/features/permissions/lib/visibility.ts` itself is server code (jose, node:crypto).
 import type { Visibility } from '@/features/permissions/lib/visibility'
 import { Input, SegmentedControl } from '@mantine/core'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -22,12 +23,17 @@ export function VisibilityInput({
   kind: 'content' | 'tour'
 }) {
   const { t } = useTranslation('editing')
+  // The wrapper's label and description name the radio group by id: a
+  // <label for> can't point at one, so it named nothing.
+  const id = useId()
   const privateDescription = {
     tour: t('Only you and the guests of your group visits can see this tour'),
     content: t('Only you and the guests of your group visits can read this content'),
   }
   return (
     <Input.Wrapper
+      id={id}
+      labelElement="div"
       label={t('Visibility')}
       description={
         value === 'private'
@@ -36,6 +42,8 @@ export function VisibilityInput({
       }
     >
       <SegmentedControl
+        aria-labelledby={`${id}-label`}
+        aria-describedby={`${id}-description`}
         mt={4}
         value={value}
         onChange={(next) => onChange(next as Visibility)}

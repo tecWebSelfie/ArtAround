@@ -15,6 +15,20 @@ import {
 import { notFound } from 'next/navigation'
 import { getPayload } from 'payload'
 import { QuizResult, type QuizReviewItem } from '@/features/quiz/components/QuizResult'
+import { getT } from '@/i18n.server'
+import type { Metadata } from 'next'
+
+// Names the tab after the tour (it read just "Artaround"); the quiz read is
+// cached per request, shared with the page.
+export async function generateMetadata({
+  params,
+}: PageProps<'/[lng]/tour/[id]/quiz/result/[token]'>): Promise<Metadata> {
+  const { lng, id } = await params
+  const quiz = getTourQuizForResult(id, lng)
+  const { t } = await getT('tour-quiz')
+  const found = await quiz
+  return found ? { title: `${t('Quiz results')} · ${found.tour.title}` } : {}
+}
 
 /**
  * Result of one attempt, addressed by its unguessable token so it can be

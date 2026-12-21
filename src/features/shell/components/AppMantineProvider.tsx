@@ -12,6 +12,8 @@ import {
   Drawer,
   MantineProvider,
   Modal,
+  Notification,
+  SegmentedControl,
   Textarea,
   type MantineProviderProps,
   type MantineThemeOverride,
@@ -26,7 +28,7 @@ import { useTranslation } from 'react-i18next'
  * the theme itself is plain data and still comes from the server
  * (`museumTheme`, so museum mode paints its colors on the first render).
  *
- * It also names every modal's and drawer's close button ("Close", in the
+ * It also names every modal's, drawer's and notification's close button ("Close", in the
  * visitor's language): Mantine's is an icon-only button, which screen readers
  * announced as an unnamed button wherever a dialog forgot to pass a label.
  * A dialog's own `closeButtonProps` still wins.
@@ -34,7 +36,8 @@ import { useTranslation } from 'react-i18next'
  * Text areas keep a fixed height and scroll inside: one that grows while the
  * visitor types pushes the rest of the form (and its save button) down. No
  * `autosize` in the app; a field sets its own `rows` when four lines don't
- * suit its text. Set here, not in `src/theme.ts`: `Component.extend` is not
+ * suit its text. Segmented controls' labels wrap, so none is wider than the
+ * screen. Set here, not in `src/theme.ts`: `Component.extend` is not
  * available in server components, which import that file.
  */
 export function AppMantineProvider({
@@ -51,7 +54,15 @@ export function AppMantineProvider({
         ...theme?.components,
         Modal: Modal.extend({ defaultProps: { closeButtonProps } }),
         Drawer: Drawer.extend({ defaultProps: { closeButtonProps } }),
+        // The same unnamed icon button closes every `notifications.show`.
+        Notification: Notification.extend({ defaultProps: { closeButtonProps } }),
         Textarea: Textarea.extend({ defaultProps: { rows: 4 } }),
+        // A segment's label wraps instead of widening the control: with
+        // Mantine's `nowrap` a longer language pushed a 320px phone's page
+        // sideways (Greek content choice, Maltese visit durations).
+        SegmentedControl: SegmentedControl.extend({
+          classNames: { root: 'max-w-full', label: 'whitespace-normal' },
+        }),
       },
     }
   }, [theme, close])

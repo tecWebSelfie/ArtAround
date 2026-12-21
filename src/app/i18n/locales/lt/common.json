@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D modelis: {{title}}",
+  "A price is at most €9,999.99.": "Didžiausia kaina – 9 999,99 €.",
+  "A price starts at €0.50.": "Mažiausia kaina – 0,50 €.",
   "All (museums)": "Visi",
   "All museums": "Visi muziejai",
   "Are you at {{museum}}?": "Ar esate {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Įvesk galiojantį el. pašto adresą.",
       "emailRequired": "Įvesk savo el. pašto adresą.",
+      "emailTaken": "Paskyra su šiuo el. paštu jau yra.",
       "firstNameRequired": "Įvesk savo vardą.",
       "generic": "Kažkas nepavyko. Bandyk dar kartą.",
       "identifierRequired": "Įvesk savo el. paštą arba naudotojo vardą.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Slaptažodžiai nesutampa.",
       "passwordRequired": "Įvesk savo slaptažodį.",
       "passwordTooShort": "Naudok bent 8 simbolius.",
+      "tooManyAttempts": "Per daug bandymų prisijungti. Bandykite dar kartą po minutės.",
       "usernameInvalid": "Naudok tik raides, skaičius, taškus, brūkšnelius arba pabraukimus.",
       "usernameRequired": "Pasirink naudotojo vardą.",
-      "usernameTooShort": "Naudok bent 3 simbolius."
+      "usernameTaken": "Šis naudotojo vardas jau užimtas.",
+      "usernameTooLong": "Naudokite ne daugiau kaip 30 simbolių.",
+      "usernameTooShort": "Naudok bent 3 simbolius.",
+      "wrongCredentials": "Neteisingas naudotojo vardas, el. paštas arba slaptažodis."
     },
     "firstName": "Vardas",
     "haveAccount": "Jau turi paskyrą?",
@@ -36,11 +43,12 @@
     "signUpLink": "Sukurk ją",
     "signUpSubtitle": "Laikyk savo turus, pirkinius ir mėgstamus vienoje vietoje.",
     "signUpTitle": "Susikurk paskyrą",
+    "togglePassword": "Rodyti arba slėpti slaptažodį",
     "username": "Naudotojo vardas",
     "usernameHint": "Taip tave matys kiti tyrinėtojai."
   },
   "Back": "Atgal",
-  "Back to the navigator": "Grįžti į navigatorių",
+  "Back to the navigator": "Grįžti į Navigator",
   "Change museum": "Keisti muziejų",
   "Clear search": "Išvalyti paiešką",
   "Close": "Uždaryti",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Spausdinti: atsisiųstas kodas atidaro programą šiame muziejuje.",
   "Full screen": "Visas ekranas",
   "Go to photo {{current}}": "Eiti į {{current}} nuotrauką",
-  "Go to the navigator": "Eiti į navigatorių",
+  "Go to the navigator": "Eiti į Navigator",
   "Hide thumbnails": "Slėpti miniatiūras",
   "Import a config file": "Importuoti konfigūracijos failą",
   "Language: {{name}}": "Kalba: {{name}}",
@@ -70,7 +78,7 @@
     "Director": "Direktorius",
     "Main navigation": "Pagrindinė navigacija",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigatorius",
+    "Navigator": "Navigator",
     "SignIn": "Prisijungti",
     "Verified creator": "Patvirtintas kūrėjas"
   },

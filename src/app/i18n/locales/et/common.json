@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D-mudel: {{title}}",
+  "A price is at most €9,999.99.": "Kõrgeim hind on 9999,99 €.",
+  "A price starts at €0.50.": "Madalaim hind on 0,50 €.",
   "All (museums)": "Kõik",
   "All museums": "Kõik muuseumid",
   "Are you at {{museum}}?": "Kas oled muuseumis {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Sisesta kehtiv e-posti aadress.",
       "emailRequired": "Sisesta oma e-posti aadress.",
+      "emailTaken": "Selle e-postiga konto on juba olemas.",
       "firstNameRequired": "Sisesta oma eesnimi.",
       "generic": "Midagi läks valesti. Proovi uuesti.",
       "identifierRequired": "Sisesta oma e-post või kasutajanimi.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Paroolid ei ühti.",
       "passwordRequired": "Sisesta oma parool.",
       "passwordTooShort": "Kasuta vähemalt 8 märki.",
+      "tooManyAttempts": "Liiga palju sisselogimiskatseid. Proovi minuti pärast uuesti.",
       "usernameInvalid": "Kasuta ainult tähti, numbreid, punkte, sidekriipse või alakriipse.",
       "usernameRequired": "Vali kasutajanimi.",
-      "usernameTooShort": "Kasuta vähemalt 3 märki."
+      "usernameTaken": "See kasutajanimi on juba võetud.",
+      "usernameTooLong": "Kasuta kõige rohkem 30 märki.",
+      "usernameTooShort": "Kasuta vähemalt 3 märki.",
+      "wrongCredentials": "Kasutajanimi, e-post või parool on vale."
     },
     "firstName": "Eesnimi",
     "haveAccount": "Sul on juba konto?",
@@ -36,11 +43,12 @@
     "signUpLink": "Loo konto",
     "signUpSubtitle": "Hoia oma tuurid, ostud ja lemmikud ühes kohas.",
     "signUpTitle": "Loo oma konto",
+    "togglePassword": "Näita või peida parool",
     "username": "Kasutajanimi",
     "usernameHint": "Nii näevad sind teised avastajad."
   },
   "Back": "Tagasi",
-  "Back to the navigator": "Tagasi navigaatorisse",
+  "Back to the navigator": "Tagasi Navigatori",
   "Change museum": "Vaheta muuseumi",
   "Clear search": "Tühjenda otsing",
   "Close": "Sulge",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Printimiseks: allalaaditud kood avab rakenduse selles muuseumis.",
   "Full screen": "Täisekraan",
   "Go to photo {{current}}": "Mine fotole {{current}}",
-  "Go to the navigator": "Mine navigaatorisse",
+  "Go to the navigator": "Mine Navigatori",
   "Hide thumbnails": "Peida pisipildid",
   "Import a config file": "Impordi seadistusfail",
   "Language: {{name}}": "Keel: {{name}}",
@@ -70,7 +78,7 @@
     "Director": "Direktor",
     "Main navigation": "Põhinavigatsioon",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigaator",
+    "Navigator": "Navigator",
     "SignIn": "Logi sisse",
     "Verified creator": "Kinnitatud autor"
   },

@@ -217,10 +217,12 @@ test.describe('Back navigation', () => {
     // shared page has filled with the earlier tests' pages.
     const page = await context.newPage()
     await page.goto(`${origin}/en/museum/${museumId}/navigation`, { timeout: 120_000 })
-    await page
-      .getByRole('group', { name: 'Museum navigation' })
-      .getByRole('link', { name: 'Leave the map' })
-      .click()
+    // The header is a named landmark (it was a group, outside every landmark).
+    const region = page.getByRole('region', { name: 'Museum navigation' })
+    // Implicit, from a named section: ARIA allows no explicit `region` role
+    // on a <header> (axe: aria-allowed-role).
+    await expect(region).not.toHaveAttribute('role', /.*/)
+    await region.getByRole('link', { name: 'Leave the map' }).click()
     await expect(page).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })
   })
 
