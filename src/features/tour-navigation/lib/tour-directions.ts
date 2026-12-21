@@ -75,7 +75,7 @@ export function sampleRoute(path: Vec3[]) {
       const t = step / count
       plan.push([ax + (bx - ax) * t, az + (bz - az) * t])
       // A ride stays on its starting floor until it arrives.
-      heights.push(t === 0 ? ay : Math.abs(by - ay) > RIDE_CLIMB ? ay : ay + (by - ay) * t)
+      heights.push(Math.abs(by - ay) > RIDE_CLIMB ? ay : ay + (by - ay) * t)
     }
   }
   const last = path.at(-1)
@@ -142,9 +142,8 @@ export function buildDirections(
     const current = legs.at(-1)
     // A new floor always starts a leg: it is entered straight on, after a
     // floor step (step 2 tells it by its floor differing from the previous).
-    if (current && floor && current.floor && floor.id !== current.floor.id) {
-      legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
-    } else if (!current || (room && room !== current.room && current.room !== null)) {
+    const newFloor = !!current?.floor && !!floor && floor.id !== current.floor.id
+    if (!current || newFloor || (room && room !== current.room && current.room !== null)) {
       legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
     } else {
       // The first leg can start outside a room and pick its name up later.

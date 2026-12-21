@@ -135,8 +135,7 @@ export async function POST(request: Request) {
       const nodes = mapNodes(museum.map)
       const map = museumRooms(nodes)
       const { rooms, objects: placed } = map
-      const pointOf = new Map(placed.map((entry) => [entry.objectId, entry.point]))
-      const levelOfObject = new Map(placed.map((entry) => [entry.objectId, entry.levelId]))
+      const placedById = new Map(placed.map((entry) => [entry.objectId, entry]))
 
       // 3. The museum's contents this visitor can read for free, with where they are.
       const objectIds = (museum.objects ?? []).map((entry) =>
@@ -169,8 +168,8 @@ export async function POST(request: Request) {
       // the same name ("Room 1 · First floor"): the preview, the voice
       // assistant and the model then tell the two apart.
       const candidates = freeCandidates(objects, (objectId) => {
-        const point = pointOf.get(objectId)
-        const room = point ? roomAt(rooms, point, levelOfObject.get(objectId)) : null
+        const entry = placedById.get(objectId)
+        const room = entry ? roomAt(rooms, entry.point, entry.levelId) : null
         if (!room) return null
         const floor = ambiguousRoomFloor(map, room)
         if (!floor) return room.name
@@ -220,8 +219,8 @@ export async function POST(request: Request) {
       const order = orderStops(
         fitted.map((stop) => ({
           id: stop.id,
-          point: pointOf.get(stop.objectId) ?? null,
-          levelId: levelOfObject.get(stop.objectId),
+          point: placedById.get(stop.objectId)?.point ?? null,
+          levelId: placedById.get(stop.objectId)?.levelId,
         })),
         rooms,
         entrance ? [entrance.position[0], entrance.position[2]] : null,

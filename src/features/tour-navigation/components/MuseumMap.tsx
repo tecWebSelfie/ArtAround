@@ -245,9 +245,13 @@ export function MuseumMap({
   const shownPaths = pathOnFloor(fullPath, floors ?? [], levelId ?? null)
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
-  let avatarLabel: string | null = t('You')
-  if (!route?.confirmed) avatarLabel = guest ? t('Entrance') : (ghostLabel ?? t('Are you here?'))
-  if (!route?.confirmed && entrancePins) avatarLabel = null
+  const avatarLabel = route?.confirmed
+    ? t('You')
+    : entrancePins
+      ? null
+      : guest
+        ? t('Entrance')
+        : (ghostLabel ?? t('Are you here?'))
   return (
     <MapViewer
       map={map}
