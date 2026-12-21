@@ -65,7 +65,7 @@ describe('commands that follow the navigation state', () => {
   // "Are there obstacles?" runs `wheelchair`: on a step-free route that same
   // command turned it off, sending the visitor over the stairs.
   it('never offers to turn on the step-free route already followed', () => {
-    const museum = { navMeshWheelchair: 'mesh' } as Partial<Museum> as Museum
+    const museum = { navMeshWheelchair: 'mesh' } as unknown as Museum
     expect(idsAt(base, '', museum)).toContain('wheelchair')
     const onRoute = idsAt(base, 'mobility=wheelchair', museum)
     expect(onRoute).not.toContain('wheelchair')
