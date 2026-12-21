@@ -131,7 +131,9 @@ export function DetailCover({
       radius="lg"
       pos="relative"
       h={`var(--detail-cover-height, ${height})`}
-      className="overflow-hidden"
+      // `isolate`: the Overlay's z-index (200) counts inside the cover only,
+      // so its buttons scroll under the site header (100).
+      className="isolate overflow-hidden"
     >
       {media}
 
