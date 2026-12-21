@@ -386,8 +386,14 @@ function NavigationStage({
         {plan}
         {/* The landing's scrim: over the map and its room names (z ≤ 10),
             under the entrance pins (27–29) and the controls (30); it takes
-            no pointer events, so the map still pans. */}
-        <div aria-hidden className={classes.landingScrim} data-on={landing || undefined} />
+            no pointer events, so the map still pans. It steps the map back
+            around the pins, darker towards the edges, fading with the
+            question. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-15 bg-[radial-gradient(ellipse_at_50%_50%,transparent_25%,rgb(0_0_0/0.38)_80%)] opacity-0 transition-opacity duration-320 ease-[cubic-bezier(0.16,1,0.3,1)] data-on:opacity-100 motion-reduce:transition-none"
+          data-on={landing || undefined}
+        />
         {/* Entrances on other floors: centred on the map's end edge, clear
             of the map tools (top start) and the dock (bottom centre). */}
         {floorEntrances && (

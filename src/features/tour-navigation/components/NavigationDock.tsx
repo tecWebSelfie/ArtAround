@@ -60,7 +60,7 @@ export function NavigationDock({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-center justify-center gap-(--mantine-spacing-xs) from-md:flex-nowrap ${classes.dock}`}
+      className={`flex flex-wrap items-center justify-center gap-(--mantine-spacing-xs) min-w-0 from-md:flex-nowrap`}
       style={DOCK_VARS}
     >
       <div
@@ -75,7 +75,7 @@ export function NavigationDock({
           {/* No card, so it opts back into the pointer itself: from md the
               footer lets clicks through to the map (`.footer`). */}
           <div className="pointer-events-auto flex shrink-0 from-md:order-first">{voice}</div>
-          {find && <div className={`flex shrink-0 ${classes.card} ${classes.group}`}>{find}</div>}
+          {find && <div className={`flex shrink-0 items-center ${classes.card}`}>{find}</div>}
         </>
       )}
     </div>

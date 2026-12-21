@@ -42,7 +42,7 @@ and cached build artifacts are not reliable handoff state.
   one) has pins; the others wait at the map's edge with their floor
   (`FloorEntrances.tsx`, floors from `entranceFloors` in `EntrancePins.tsx`), so a
   visitor who came in upstairs picks theirs there. The map dims around them
-  (`.landingScrim`) and the ghost drops its label. The prompt
+  (the scrim in `TourNavigation.tsx`) and the ghost drops its label. The prompt
   (`PositionPrompt.tsx`, `onMap`) shrinks to "Tap your entrance on the map",
   "Scan the QR code by a work" (only where `useCanScanQr`) and "Pick the work
   in front of you" (search). On the 2D plan or a map without placed entrances

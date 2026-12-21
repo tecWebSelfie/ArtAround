@@ -8,7 +8,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Box3, Vector3 } from 'three'
 import { levelOf } from '@/features/map/lib/levels'
-import classes from './navigation-desktop.module.css'
 
 /**
  * drei `Html`'s z-index range for the pins: above every map label (rooms up
@@ -16,6 +15,21 @@ import classes from './navigation-desktop.module.css'
  * controls layer (z-30 in `TourNavigation`).
  */
 const PIN_Z_RANGE: [number, number] = [29, 27]
+
+/**
+ * An entrance pin on the landing map: a pill like Mantine's `Button` (sm,
+ * radius xl), white with the museum colour's text, filled in the museum
+ * colour for the guessed entrance, the screen's one filled control. 44px
+ * tall: a touch target. It rises a little under a pointer that can hover.
+ */
+const ENTRANCE_PIN = [
+  'inline-flex min-h-11 cursor-pointer items-center gap-2 border-0 pr-[18px] pl-3.5 whitespace-nowrap',
+  'rounded-(--mantine-radius-xl) bg-(--mantine-color-white) text-(--mantine-color-museum-8) shadow-(--mantine-shadow-lg)',
+  'font-(family-name:--mantine-font-family) text-(length:--mantine-font-size-sm) leading-none font-semibold',
+  'data-guessed:bg-(--mantine-color-museum-8) data-guessed:text-(--mantine-color-white)',
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--mantine-color-museum-filled)',
+  'transition-transform duration-160 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5',
+].join(' ')
 
 /** Metres above an entrance's floor where its pin stands (about a door's height). */
 const PIN_HEIGHT = 2
@@ -76,7 +90,7 @@ export function entranceFloors(
  *
  * Buttons, not halo text: they are controls, the one exception to the
  * Halo-Not-Box Rule (DESIGN.md). Plain buttons styled with Mantine's tokens
- * (`.entrancePin`), not Mantine's `Button`: drei renders `Html` in a React
+ * (`ENTRANCE_PIN`), not Mantine's `Button`: drei renders `Html` in a React
  * root of its own, outside the MantineProvider, where Mantine components
  * throw.
  *
@@ -145,7 +159,7 @@ export function EntrancePins({
       >
         <button
           type="button"
-          className={classes.entrancePin}
+          className={ENTRANCE_PIN}
           data-guessed={guessed || undefined}
           onClick={() => onPick(pin.id)}
         >

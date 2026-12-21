@@ -11,7 +11,6 @@ import { useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DockButton } from './DockButton'
 import { NAVIGATION_ACTION_CLASS } from '../lib/navigation-touch'
-import classes from './navigation-desktop.module.css'
 
 export type NavigationServiceAction = {
   id: string
@@ -40,7 +39,7 @@ export type NavigationServiceAction = {
  * and, from md (a pointer that can hover), the tooltip.
  *
  * - Under the pointer or the keyboard a disc grows a little and a ring in its
- *   own color appears (`.service` in navigation-desktop.module.css); the
+ *   own color appears (`SERVICE_DISC`); the
  *   same ring stays while it is where the route leads (`aria-pressed`), and
  *   tapping it again returns to the tour route.
  * - The wheelchair route is a mode, not a place: it sits apart under a
@@ -50,6 +49,21 @@ export type NavigationServiceAction = {
  * for the column (`NavigationControls`' container query) the overlay hides it
  * and `NavigationServicesMenu` opens the same actions from one button.
  */
+/**
+ * A service's disc in its marker colour (`--service`, set on the button).
+ * Under the pointer (hover-capable devices only: Tailwind's `hover:`), the
+ * keyboard or `aria-pressed` it grows a little and rings itself in its own
+ * colour, the body colour first so the ring stands off the disc.
+ */
+// Full class names only (Tailwind finds them by scanning the source).
+const SERVICE_DISC = [
+  'grid size-10 place-items-center rounded-full bg-(--service) text-(--mantine-color-white)',
+  '[transition:scale_160ms_cubic-bezier(0.16,1,0.3,1),box-shadow_160ms_ease-out] motion-reduce:transition-none',
+  'group-aria-pressed/service:scale-110 group-aria-pressed/service:shadow-[0_0_0_3px_var(--mantine-color-body),0_0_0_5px_var(--service)]',
+  'group-focus-visible/service:scale-110 group-focus-visible/service:shadow-[0_0_0_3px_var(--mantine-color-body),0_0_0_5px_var(--service)]',
+  'group-hover/service:scale-110 group-hover/service:shadow-[0_0_0_3px_var(--mantine-color-body),0_0_0_5px_var(--service)]',
+].join(' ')
+
 export function NavigationServices({ actions }: { actions: NavigationServiceAction[] }) {
   const { t } = useTranslation('tour-navigation')
   const hover = useMatches({ base: false, md: true })
@@ -71,10 +85,10 @@ export function NavigationServices({ actions }: { actions: NavigationServiceActi
         aria-label={label}
         aria-pressed={active}
         onClick={onSelect}
-        className={classes.service}
+        className="group/service"
         style={{ '--service': `var(--mantine-color-${color}-filled)` } as CSSProperties}
       >
-        <span className={classes.serviceDisc}>
+        <span className={SERVICE_DISC}>
           <Icon size={20} strokeWidth={2.25} aria-hidden />
         </span>
       </ActionIcon>
