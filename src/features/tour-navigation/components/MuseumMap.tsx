@@ -50,6 +50,7 @@ import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
 import { EntrancePins } from './EntrancePins'
 import { onLevelAt, type Floor, type Room } from '@/features/museums/lib/museum-rooms'
 import { pathOnFloor, shownFloorFocus } from '../hooks/use-shown-floor'
+import { useRegistryRevision } from '../hooks/use-registry-revision'
 
 /** A destination flag is drawn at hero-glTF scale (~1.3 m); keep it knee-high. */
 const DESTINATION_FLAG_SCALE = 0.7
@@ -230,6 +231,11 @@ export function MuseumMap({
   )
   useObjectClicks(onObjectClick)
 
+  // A route missing an end it should have (the confirmed entrance or work,
+  // the destination) is resolved again when new scene objects register: a
+  // marker's renderer can load after the scene says it is ready.
+  const [incomplete, setIncomplete] = useState(false)
+  const registryRevision = useRegistryRevision(incomplete)
   const route = useMemo(
     (): MuseumRoute | null =>
       ready && navMesh
@@ -240,8 +246,23 @@ export function MuseumMap({
             nearestFrom,
           })
         : null,
-    [ready, navMesh, currentObjectId, destination, previewEntranceId, nearestFrom],
+    // `registryRevision`: no input of the resolution, its trigger.
+    [
+      ready,
+      navMesh,
+      currentObjectId,
+      destination,
+      previewEntranceId,
+      nearestFrom,
+      registryRevision,
+    ],
   )
+  const missingEnd = Boolean(
+    route &&
+    ((currentObjectId && !route.confirmed) ||
+      (destination && !route.end && !route.destinationMissing)),
+  )
+  if (missingEnd !== incomplete) setIncomplete(missingEnd)
 
   useEffect(() => {
     onRouteChange?.(route)
