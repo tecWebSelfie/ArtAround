@@ -22,7 +22,7 @@ import {
   type FollowedRoute,
   type Ride,
 } from '@/features/tour-navigation/lib/live-route'
-import type { MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { floorAtHeight, roomAt, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import {
   buildDirections,
   sampleRoute,
@@ -97,12 +97,33 @@ export function useRouteGuidance({
   // One sampling for both: plan positions and the height (floor) of each.
   const { plan: samples, heights } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
   // Only the visitor's floor: the route may pass under or over them.
+  // The room each sample is in, to match the visitor only to the route in
+  // the room they stand in: the closest point on the plan can lie behind a
+  // wall (the far side of a closed door the route goes round), a stretch
+  // they haven't walked yet, or one they have long left.
+  const sampleRooms = useMemo(
+    () =>
+      samples.map(
+        (sample, index) =>
+          roomAt(rooms.rooms, sample, floorAtHeight(rooms.floors ?? [], heights[index] ?? 0)?.id)
+            ?.id ?? null,
+      ),
+    [samples, heights, rooms],
+  )
+  const visitorRoom = live
+    ? (roomAt(rooms.rooms, [live[0], live[2]], floorAtHeight(rooms.floors ?? [], live[1])?.id)
+        ?.id ?? null)
+    : null
+  // Off the route's rooms (or in none), anywhere on the visitor's floor.
+  const inRoom = visitorRoom !== null && sampleRooms.includes(visitorRoom)
   const progress =
     live && samples.length > 1 && (position || relayed)
       ? distanceAlongPath(
           samples,
           [live[0], live[2]],
-          (index) => Math.abs((heights[index] ?? live[1]) - live[1]) <= RIDE_CLIMB,
+          (index) =>
+            Math.abs((heights[index] ?? live[1]) - live[1]) <= RIDE_CLIMB &&
+            (!inRoom || sampleRooms[index] === visitorRoom),
         )
       : null
   const gpsStep = progress ? stepAtDistance(steps, progress.distance) : null
