@@ -48,7 +48,7 @@
     "usernameHint": "Ovako će te vidjeti drugi istraživači."
   },
   "Back": "Natrag",
-  "Back to the navigator": "Natrag na navigator",
+  "Back to the navigator": "Natrag na Navigator",
   "Change museum": "Promijeni muzej",
   "Clear search": "Očisti pretragu",
   "Close": "Zatvori",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Za ispis: preuzeti kod otvara aplikaciju u ovom muzeju.",
   "Full screen": "Cijeli zaslon",
   "Go to photo {{current}}": "Idi na fotografiju {{current}}",
-  "Go to the navigator": "Idi na navigator",
+  "Go to the navigator": "Idi na Navigator",
   "Hide thumbnails": "Sakrij sličice",
   "Import a config file": "Uvezi konfiguracijsku datoteku",
   "Language: {{name}}": "Jezik: {{name}}",
@@ -77,7 +77,7 @@
     "Curator": "Kustos",
     "Director": "Ravnatelj",
     "Main navigation": "Glavna navigacija",
-    "Marketplace": "Tržnica",
+    "Marketplace": "Marketplace",
     "Navigator": "Navigator",
     "SignIn": "Prijava",
     "Verified creator": "Potvrđeni autor"

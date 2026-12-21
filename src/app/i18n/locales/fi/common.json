@@ -48,7 +48,7 @@
     "usernameHint": "Näin muut tutkimusmatkailijat näkevät sinut."
   },
   "Back": "Takaisin",
-  "Back to the navigator": "Takaisin navigaattoriin",
+  "Back to the navigator": "Takaisin Navigatoriin",
   "Change museum": "Vaihda museota",
   "Clear search": "Tyhjennä haku",
   "Close": "Sulje",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Tulostettavaksi: ladattu koodi avaa sovelluksen tässä museossa.",
   "Full screen": "Koko näyttö",
   "Go to photo {{current}}": "Siirry kuvaan {{current}}",
-  "Go to the navigator": "Siirry navigaattoriin",
+  "Go to the navigator": "Siirry Navigatoriin",
   "Hide thumbnails": "Piilota pikkukuvat",
   "Import a config file": "Tuo määritystiedosto",
   "Language: {{name}}": "Kieli: {{name}}",
@@ -77,8 +77,8 @@
     "Curator": "Kuraattori",
     "Director": "Johtaja",
     "Main navigation": "Päänavigaatio",
-    "Marketplace": "Kauppapaikka",
-    "Navigator": "Navigaattori",
+    "Marketplace": "Marketplace",
+    "Navigator": "Navigator",
     "SignIn": "Kirjaudu sisään",
     "Verified creator": "Vahvistettu tekijä"
   },

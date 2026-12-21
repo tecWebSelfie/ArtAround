@@ -48,7 +48,7 @@
     "usernameHint": "Takhle tě uvidí ostatní objevitelé."
   },
   "Back": "Zpět",
-  "Back to the navigator": "Zpět do navigátoru",
+  "Back to the navigator": "Zpět na Navigator",
   "Change museum": "Změnit muzeum",
   "Clear search": "Vymazat hledání",
   "Close": "Zavřít",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "K tisku: stažený kód otevře aplikaci v tomto muzeu.",
   "Full screen": "Celá obrazovka",
   "Go to photo {{current}}": "Přejít na fotografii {{current}}",
-  "Go to the navigator": "Přejít do navigátoru",
+  "Go to the navigator": "Přejít na Navigator",
   "Hide thumbnails": "Skrýt náhledy",
   "Import a config file": "Importovat konfigurační soubor",
   "Language: {{name}}": "Jazyk: {{name}}",
@@ -77,8 +77,8 @@
     "Curator": "Kurátor",
     "Director": "Ředitel",
     "Main navigation": "Hlavní navigace",
-    "Marketplace": "Tržiště",
-    "Navigator": "Navigátor",
+    "Marketplace": "Marketplace",
+    "Navigator": "Navigator",
     "SignIn": "Přihlásit se",
     "Verified creator": "Ověřený tvůrce"
   },

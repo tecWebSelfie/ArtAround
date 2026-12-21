@@ -48,7 +48,7 @@
     "usernameHint": "Takto ťa uvidia ostatní objavitelia."
   },
   "Back": "Späť",
-  "Back to the navigator": "Späť do navigátora",
+  "Back to the navigator": "Späť do Navigatora",
   "Change museum": "Zmeniť múzeum",
   "Clear search": "Vymazať vyhľadávanie",
   "Close": "Zavrieť",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Na tlač: stiahnutý kód otvorí aplikáciu v tomto múzeu.",
   "Full screen": "Celá obrazovka",
   "Go to photo {{current}}": "Prejsť na fotografiu {{current}}",
-  "Go to the navigator": "Prejsť do navigátora",
+  "Go to the navigator": "Prejsť do Navigatora",
   "Hide thumbnails": "Skryť miniatúry",
   "Import a config file": "Importovať konfiguračný súbor",
   "Language: {{name}}": "Jazyk: {{name}}",
@@ -77,8 +77,8 @@
     "Curator": "Kurátor",
     "Director": "Riaditeľ",
     "Main navigation": "Hlavná navigácia",
-    "Marketplace": "Trhovisko",
-    "Navigator": "Navigátor",
+    "Marketplace": "Marketplace",
+    "Navigator": "Navigator",
     "SignIn": "Prihlásiť sa",
     "Verified creator": "Overený tvorca"
   },

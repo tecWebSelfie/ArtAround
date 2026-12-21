@@ -48,7 +48,7 @@
     "usernameHint": "Nii näevad sind teised avastajad."
   },
   "Back": "Tagasi",
-  "Back to the navigator": "Tagasi navigaatorisse",
+  "Back to the navigator": "Tagasi Navigatori",
   "Change museum": "Vaheta muuseumi",
   "Clear search": "Tühjenda otsing",
   "Close": "Sulge",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Printimiseks: allalaaditud kood avab rakenduse selles muuseumis.",
   "Full screen": "Täisekraan",
   "Go to photo {{current}}": "Mine fotole {{current}}",
-  "Go to the navigator": "Mine navigaatorisse",
+  "Go to the navigator": "Mine Navigatori",
   "Hide thumbnails": "Peida pisipildid",
   "Import a config file": "Impordi seadistusfail",
   "Language: {{name}}": "Keel: {{name}}",
@@ -78,7 +78,7 @@
     "Director": "Direktor",
     "Main navigation": "Põhinavigatsioon",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigaator",
+    "Navigator": "Navigator",
     "SignIn": "Logi sisse",
     "Verified creator": "Kinnitatud autor"
   },

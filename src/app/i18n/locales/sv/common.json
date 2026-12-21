@@ -48,7 +48,7 @@
     "usernameHint": "Så här ser andra upptäckare dig."
   },
   "Back": "Tillbaka",
-  "Back to the navigator": "Tillbaka till navigatorn",
+  "Back to the navigator": "Tillbaka till Navigator",
   "Change museum": "Byt museum",
   "Clear search": "Rensa sökning",
   "Close": "Stäng",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "För utskrift: den nedladdade koden öppnar appen i det här museet.",
   "Full screen": "Helskärm",
   "Go to photo {{current}}": "Gå till foto {{current}}",
-  "Go to the navigator": "Gå till navigatorn",
+  "Go to the navigator": "Gå till Navigator",
   "Hide thumbnails": "Dölj miniatyrer",
   "Import a config file": "Importera en konfigurationsfil",
   "Language: {{name}}": "Språk: {{name}}",
@@ -77,7 +77,7 @@
     "Curator": "Intendent",
     "Director": "Chef",
     "Main navigation": "Huvudnavigering",
-    "Marketplace": "Marknadsplats",
+    "Marketplace": "Marketplace",
     "Navigator": "Navigator",
     "SignIn": "Logga in",
     "Verified creator": "Verifierad skapare"

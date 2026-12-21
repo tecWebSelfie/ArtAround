@@ -48,7 +48,7 @@
     "usernameHint": "Taip tave matys kiti tyrinėtojai."
   },
   "Back": "Atgal",
-  "Back to the navigator": "Grįžti į navigatorių",
+  "Back to the navigator": "Grįžti į Navigator",
   "Change museum": "Keisti muziejų",
   "Clear search": "Išvalyti paiešką",
   "Close": "Uždaryti",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Spausdinti: atsisiųstas kodas atidaro programą šiame muziejuje.",
   "Full screen": "Visas ekranas",
   "Go to photo {{current}}": "Eiti į {{current}} nuotrauką",
-  "Go to the navigator": "Eiti į navigatorių",
+  "Go to the navigator": "Eiti į Navigator",
   "Hide thumbnails": "Slėpti miniatiūras",
   "Import a config file": "Importuoti konfigūracijos failą",
   "Language: {{name}}": "Kalba: {{name}}",
@@ -78,7 +78,7 @@
     "Director": "Direktorius",
     "Main navigation": "Pagrindinė navigacija",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigatorius",
+    "Navigator": "Navigator",
     "SignIn": "Prisijungti",
     "Verified creator": "Patvirtintas kūrėjas"
   },

@@ -48,7 +48,7 @@
     "usernameHint": "Így látnak majd a többi felfedező."
   },
   "Back": "Vissza",
-  "Back to the navigator": "Vissza a navigátorhoz",
+  "Back to the navigator": "Vissza a Navigatorhoz",
   "Change museum": "Múzeum váltása",
   "Clear search": "Keresés törlése",
   "Close": "Bezárás",
@@ -61,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Nyomtatáshoz: a letöltött kód ebben a múzeumban nyitja meg az appot.",
   "Full screen": "Teljes képernyő",
   "Go to photo {{current}}": "Ugrás a(z) {{current}}. fotóra",
-  "Go to the navigator": "Ugrás a navigátorhoz",
+  "Go to the navigator": "Ugrás a Navigatorhoz",
   "Hide thumbnails": "Bélyegképek elrejtése",
   "Import a config file": "Konfigurációs fájl importálása",
   "Language: {{name}}": "Nyelv: {{name}}",
@@ -77,8 +77,8 @@
     "Curator": "Kurátor",
     "Director": "Igazgató",
     "Main navigation": "Fő navigáció",
-    "Marketplace": "Piactér",
-    "Navigator": "Navigátor",
+    "Marketplace": "Marketplace",
+    "Navigator": "Navigator",
     "SignIn": "Bejelentkezés",
     "Verified creator": "Ellenőrzött alkotó"
   },
