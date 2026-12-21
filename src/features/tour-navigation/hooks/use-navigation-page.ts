@@ -142,6 +142,7 @@ export function useNavigationPage({
       guidance.steps.length === 0 &&
       (currentObjectId === nextObjectId || startsAtEnd(route)),
     routeUnavailable,
+    stepFree: wheelchairRoute,
     hasDestination: Boolean(destination),
     hasSteps: guidance.steps.length > 0,
   })

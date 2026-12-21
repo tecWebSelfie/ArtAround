@@ -139,6 +139,14 @@ export const NoRoute: Story = {
   },
 }
 
+/** Stairs on the only way there, with the wheelchair route on. */
+export const NoStepFreeRoute: Story = {
+  args: { status: 'no-step-free-route', steps: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('No step-free route to this destination')).toBeVisible()
+  },
+}
+
 export const NeedsPosition: Story = {
   args: {
     status: 'no-position',

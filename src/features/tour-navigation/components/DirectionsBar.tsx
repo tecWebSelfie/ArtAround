@@ -132,7 +132,15 @@ function DirectionsLayout({
 
 /** What the strip shows instead of steps. */
 export type DirectionsStatus =
-  'complete' | 'no-position' | 'here' | 'unavailable' | 'no-destination' | 'loading'
+  | 'complete'
+  | 'no-position'
+  | 'here'
+  | 'unavailable'
+  // Only stairs lead there: the visitor learns it is about the wheelchair
+  // route, which they can switch off, not that the place can't be reached.
+  | 'no-step-free-route'
+  | 'no-destination'
+  | 'loading'
 
 /**
  * The navbar's directions space (most of its width, beside the assistant
@@ -203,6 +211,7 @@ export function DirectionsBar({
       complete: [t('Tour completed'), MapPinCheck],
       here: [t('You are at {{destination}}', { destination }), MapPinCheck],
       unavailable: [t('No route available between these objects'), MapPinOff],
+      'no-step-free-route': [t('No step-free route to this destination'), MapPinOff],
       loading: [t('Finding your route'), Navigation],
     }
     const [message, Icon] = (status && shown[status]) ?? [

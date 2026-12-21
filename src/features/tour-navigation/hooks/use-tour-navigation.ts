@@ -206,19 +206,22 @@ export function directionsStatus(state: {
   /** The confirmed position is the destination itself (e.g. a QR scanned at the next stop). */
   atDestination: boolean
   routeUnavailable: boolean
+  /** The route asked for avoids stairs: the usual one may still get there. */
+  stepFree?: boolean
   hasDestination: boolean
   hasSteps: boolean
 }): DirectionsStatus | null {
   if (state.complete) return 'complete'
+  const unavailable = state.stepFree ? 'no-step-free-route' : 'unavailable'
   // Not even the previewed route from an entrance reaches the destination
   // (closed doors on every way there): saying so beats asking where the
   // visitor is for a route that can't exist.
-  if (!state.positioned && state.routeUnavailable) return 'unavailable'
+  if (!state.positioned && state.routeUnavailable) return unavailable
   if (!state.positioned) return 'no-position'
   // There is no way to give from a place to itself: say where the visitor
   // is instead of searching a route forever.
   if (state.atDestination) return 'here'
-  if (state.routeUnavailable) return 'unavailable'
+  if (state.routeUnavailable) return unavailable
   if (!state.hasDestination) return 'no-destination'
   return state.hasSteps ? null : 'loading'
 }
