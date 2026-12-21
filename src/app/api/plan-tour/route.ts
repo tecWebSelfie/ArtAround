@@ -173,6 +173,8 @@ export async function POST(request: Request) {
         if (!room) return null
         const floor = ambiguousRoomFloor(map, room)
         if (!floor) return room.name
+        // Same rule as useFloorLabel (tour-navigation hooks), kept apart on
+        // purpose: change both together.
         const floorName =
           floor.name ??
           (floor.ordinal === 0
