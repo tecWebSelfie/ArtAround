@@ -9,6 +9,7 @@ import type { ExpansionRequest } from '@/features/content-expansion/lib/expansio
 import { useSharedSpeech } from '@/features/assistant/lib/speech-context'
 import { useSpeech } from '@/features/assistant/hooks/use-speech'
 import { expansionChunks } from '@/features/content-expansion/lib/read-aloud'
+import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
 
 /**
  * "Listen": plays the displayed base text or selected version in the page's language
@@ -64,6 +65,23 @@ function AudioControl({ url }: { url: string }) {
   // Aborted on unmount: a press still waiting for the audio must not start
   // it once the visitor has left the modal.
   const unmounted = useRef<AbortController | null>(null)
+  // False once the visitor's wish to listen is withdrawn (another voice took
+  // the slot) while the first press still waits for the audio.
+  const wanted = useRef(false)
+
+  /** Stops the recording or the expansions being read, keeping the position. */
+  const pause = () => {
+    wanted.current = false
+    if (readingExtras.current) {
+      readingExtras.current = false
+      speech.stop()
+    }
+    audio.current?.pause()
+    setState((state) => (state === 'playing' ? 'paused' : state))
+  }
+  // One voice at a time (`voice-slot.ts`): unmuting the audio guide pauses
+  // the recording here, and pressing Listen mutes the guide.
+  const slot = useVoiceSlot(pause)
 
   // Leaving the page or modal stops the voice, and any wait for it.
   useEffect(() => {
@@ -107,6 +125,10 @@ function AudioControl({ url }: { url: string }) {
     const signal = unmounted.current?.signal
     if (!signal) return
     setState('preparing')
+    // The press takes the voice now (muting the guide), so the last voice
+    // asked for wins even if the audio takes a while.
+    wanted.current = true
+    slot.claim()
     const ready = await audioReady(url, signal)
     if (signal.aborted) return
     if (!ready) {
@@ -117,6 +139,11 @@ function AudioControl({ url }: { url: string }) {
     // The stored audio done, the generated texts on screen follow.
     player.addEventListener('ended', () => void readExtras())
     audio.current = player
+    // The guide was unmuted meanwhile: ready, but it waits for the next press.
+    if (!wanted.current) {
+      setState('paused')
+      return
+    }
     await player.play().catch(() => undefined)
     if (signal.aborted) {
       player.pause()
@@ -128,29 +155,26 @@ function AudioControl({ url }: { url: string }) {
   const onClick = () => {
     const player = audio.current
     if (!player) return void prepare()
-    if (readingExtras.current) {
-      readingExtras.current = false
-      speech.stop()
+    // Reading the expansions, or the recording playing: pause.
+    if (readingExtras.current || !(player.paused || player.ended)) {
+      pause()
+      slot.release()
       setState('paused')
       return
     }
+    slot.claim()
     // Paused between expansion chunks: resume there instead of restarting the MP3.
     // (`ended` stays true only until the whole reading is over, see `readExtras`.)
     if (player.ended) return void readExtras()
-    if (player.paused) {
-      void player
-        .play()
-        .then(() => {
-          if (unmounted.current?.signal.aborted) player.pause()
-          else setState('playing')
-        })
-        .catch(() => {
-          if (!unmounted.current?.signal.aborted) setState('paused')
-        })
-    } else {
-      player.pause()
-      setState('paused')
-    }
+    void player
+      .play()
+      .then(() => {
+        if (unmounted.current?.signal.aborted) player.pause()
+        else setState('playing')
+      })
+      .catch(() => {
+        if (!unmounted.current?.signal.aborted) setState('paused')
+      })
   }
 
   const label = {

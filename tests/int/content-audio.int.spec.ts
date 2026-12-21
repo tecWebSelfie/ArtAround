@@ -70,8 +70,8 @@ describe('preparing the text', () => {
   })
 
   it('fingerprints the text, so an edit makes the audio stale', () => {
-    expect(audioTextHash('A text')).toBe(audioTextHash(' A text '))
-    expect(audioTextHash('A text')).not.toBe(audioTextHash('A new text'))
+    expect(audioTextHash('A text', 'en')).toBe(audioTextHash(' A text ', 'en'))
+    expect(audioTextHash('A text', 'en')).not.toBe(audioTextHash('A new text', 'en'))
   })
 
   it('times an MP3 from its frames', () => {
@@ -137,7 +137,7 @@ describe('generateContentAudio', () => {
       contents: {
         it: { title: 'A knight in motion', body: body('Few paintings move like this.') },
       },
-      audios: [{ id: 'a1', textHash: audioTextHash(text) }],
+      audios: [{ id: 'a1', textHash: audioTextHash(text, 'it') }],
     })
     expect(await generateContentAudio(upToDate.req, { contentId: 'c1', locale: 'it' })).toEqual({
       status: 'up-to-date',
@@ -168,7 +168,11 @@ describe('contents: queueContentAudio', () => {
       expect.objectContaining({
         task: 'generateContentAudio',
         // The text's hash ties a failed job to the text it failed on.
-        input: { contentId: 'c1', locale: 'en', textHash: audioTextHash(contentAudioText(doc)) },
+        input: {
+          contentId: 'c1',
+          locale: 'en',
+          textHash: audioTextHash(contentAudioText(doc), 'en'),
+        },
       }),
     )
     queue.mockClear()

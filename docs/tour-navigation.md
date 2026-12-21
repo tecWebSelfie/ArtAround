@@ -708,6 +708,70 @@ see `tests/e2e/README.tour-navigation.md`. Storybook's map stories need a GPU an
 are tagged `!test`; Storybook proxies `/api/assistant` and `/api/speech` to a local
 `pnpm dev` so the microphone button can be tried there too.
 
+## Audio guide (conversational, 2026-12)
+
+A content modal in tour navigation offers "Talk to the guide" beside
+"Listen": a live voice conversation with the LiveKit agent (`my-agent/`)
+about the work in front of the visitor. Research and the choices behind it:
+`reports/Audioguida conversazionale LiveKit.md` and
+`reports/Audioguida con muto e smuto.md`.
+
+- **Narration stays the MP3.** "Listen" plays the stored recording with the
+  microphone off; the agent is only for questions.
+- **One manual mute toggle**, like a live voice chat. The first tap connects
+  and opens the microphone; afterwards each tap mutes or unmutes. Muting is
+  never automatic. While muted the track is stopped (`stopMicTrackOnMute`),
+  so nothing a friend or a bystander says reaches the guide and the phone
+  leaves call mode for the recording. Unmuted, the visitor can interrupt
+  the guide by speaking.
+- **One voice at a time** (`src/features/assistant/lib/voice-slot.ts`):
+  unmuting pauses "Listen" and cuts the guide's current reply (agent RPC
+  `interrupt`); pressing "Listen" mutes the guide and cuts its reply, even
+  one it is still giving after the visitor muted it (the guide keeps the
+  slot until the session ends). Pressed while the guide connects, it opens
+  muted; the guide unmuted while "Listen" waits for its audio, the
+  recording stays paused until the next press.
+- **Session lifetime:** it ends when the modal closes or the step changes
+  (unmount), when the page is hidden, or after 5 minutes with no activity;
+  the next tap opens a new one. The agent never asks "are you still there?"
+  (`userAwayTimeout: null`) and doesn't greet.
+- **Groups:** every participant, host included, gets a personal guide room;
+  the group room's token still publishes no audio.
+- **Language:** the dispatch metadata carries the visitor's `lng` and the
+  native Fish Audio voice the app picks for it (`speechVoice`, the same one
+  as "Listen"; see **Voices** below). The agent's `guideSpeech`
+  (`my-agent/src/guide.ts`) is the one place that turns them into speech
+  settings: that voice for TTS and the language for Groq Whisper (the
+  plugin otherwise transcribes everything as English; Irish, which Groq
+  refuses, falls back to detection). AssemblyAI detects on its own.
+- **The map's voice assistant** (`/api/assistant`) stays separate.
+
+Code map: `AudioGuide` (`src/features/assistant/components/AudioGuide.tsx`,
+rendered by `ContentDetailsModalContent`, nothing outside tour navigation),
+`useAudioGuide` (lazy `livekit-client`, transcriptions from
+`lk.transcription`, agent state from `lk.agent.state`),
+`POST /api/guide/token` (`src/app/api/guide/token/route.ts`: reads the
+content as the visitor, so a locked paid text gets 403; creates a
+`guide-…` room whose dispatch metadata carries the localized text,
+`src/features/assistant/lib/guide-room.ts`), and in the agent
+`my-agent/src/guide.ts` (instructions) and `main.ts`.
+
+Running it locally: `pnpm services:start` (LiveKit dev server) and, in
+`my-agent/`, `pnpm dev` with `.env.local` pointing to `ws://localhost:7880`
+(devkey/secret) and the model keys. `GUIDE_NOISE_CANCELLATION` stays `off`
+locally (`quailVfS`, voice isolation, on LiveKit Cloud); without
+`LIVEKIT_INFERENCE_API_KEY`/`SECRET` the local agent uses plain VAD turns
+instead of the Cloud turn detector. The app picks the agent by
+`LIVEKIT_GUIDE_AGENT` (default `my-agent`).
+
+A room's agent dispatch is attempted once. The LiveKit server skips a worker
+that reports a busy CPU, which is common on a dev machine running Next and
+Storybook, so a room could stay without a guide. Two guards cover this: in
+`dev` the worker reports zero load (`loadFunc` in `my-agent/src/main.ts`),
+and the client waits 10 s for an agent and then retries once with a fresh
+room before showing "unavailable" (`joinGuideRoom` in `use-audio-guide.ts`,
+spec `tests/int/audio-guide-retry.int.spec.tsx`).
+
 ## Generated texts, planned tours and museum mode
 
 The visitor never sees a prompt or the word "AI": every feature below is a
@@ -752,6 +816,13 @@ ones only in their metadata (`generation` groups).
   and joined); the source audio's real length replaces the estimated
   `durationSeconds`. The route reads the body as the visitor, so a locked paid
   content has no audio either. Needs `FISH_API_KEY`.
+- **Voices**: Fish Audio has no language parameter and takes the accent from
+  the voice, so every language has a native "Fish Official" voice
+  (`speechVoice`, `src/features/ai/lib/speech-voices.ts`), used by the
+  read-aloud audio and by `/api/speech` (the browser sends the page's
+  `language`). The voice is part of `textHash`: changing one regenerates
+  that language's audio on the next listen. Irish and Maltese have no
+  Fish Audio voice and read in English; Slovenian uses the Croatian one.
 - **Simpler / Shorter / For children** (`ContentVersion`): `?level=`,
   `?seconds=` (half the original's length; the Spotlight command asks for 30),
   `?audience=children` replace the body with a saved or newly
