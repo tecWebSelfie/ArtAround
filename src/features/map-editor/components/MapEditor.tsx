@@ -136,6 +136,9 @@ export function MapEditor({
         // Doors are saved as stored (the director sets them with the door
         // panel's "Open" slider), and the navmesh reads those same fields.
         data: { map: scene, ...(changed ? { navGeometry: encodeNavGeometry(geometry) } : {}) },
+        // No `select` to trim the unused reply: Payload applies it before the
+        // afterChange hooks, which would then index and queue a museum
+        // without its fields.
       })
       if (changed) {
         sentGeometry.current = hash
