@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { toCanvas } from 'qrcode'
-import { expect } from 'storybook/test'
+import { expect, spyOn } from 'storybook/test'
 import { QrScanPage } from './QrScanPage'
 
 const meta = {
@@ -30,12 +30,11 @@ export const Default: Story = {
  */
 export const CameraBlocked: Story = {
   beforeEach: () => {
-    const original = navigator.mediaDevices.getUserMedia
-    navigator.mediaDevices.getUserMedia = () =>
-      Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))
-    return () => {
-      navigator.mediaDevices.getUserMedia = original
-    }
+    // A spy, not a copy of the method (unbound-method): restored afterwards.
+    const camera = spyOn(navigator.mediaDevices, 'getUserMedia').mockRejectedValue(
+      new DOMException('Permission denied', 'NotAllowedError'),
+    )
+    return () => camera.mockRestore()
   },
   play: async ({ canvas }) => {
     await expect(
@@ -50,8 +49,8 @@ export const CameraBlocked: Story = {
  * it. `value` is what the code holds.
  */
 function fakeCameraFilming(value: string) {
-  const original = navigator.mediaDevices.getUserMedia
-  navigator.mediaDevices.getUserMedia = async () => {
+  // A spy, not a copy of the method (unbound-method): restored afterwards.
+  const camera = spyOn(navigator.mediaDevices, 'getUserMedia').mockImplementation(async () => {
     const canvas = document.createElement('canvas')
     canvas.width = 640
     canvas.height = 480
@@ -69,10 +68,8 @@ function fakeCameraFilming(value: string) {
     const stream = canvas.captureStream(10)
     stream.getVideoTracks()[0]!.addEventListener('ended', () => clearInterval(timer))
     return stream
-  }
-  return () => {
-    navigator.mediaDevices.getUserMedia = original
-  }
+  })
+  return () => camera.mockRestore()
 }
 
 /**
