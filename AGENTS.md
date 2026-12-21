@@ -210,7 +210,10 @@ source language `en`, plus the other official EU languages
 - Don't run `oxlint`/`prettier` by hand: the pre-commit hook runs them on
   staged files; pre-push runs `pnpm typecheck`. `pnpm typecheck` and
   `pnpm dev` rewrite `src/payload-types.ts` unformatted: run
-  `npx prettier --write src/payload-types.ts` before committing. Lint
+  `pnpm exec prettier --write --ignore-path /dev/null src/payload-types.ts`
+  before committing (`.prettierignore` lists the file, so without
+  `--ignore-path` the command does nothing; the committed copy is
+  formatted). Lint
   warnings never block a commit, but simplify what they flag in code you
   touch. `pnpm lint:type-aware` (CI runs it) adds the type-aware rules; `pnpm typecheck` stays the only type check. Run tools
   from `node_modules/.bin` or `pnpm exec`, not `npx` (~9 s per start).
