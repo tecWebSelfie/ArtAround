@@ -37,22 +37,30 @@ export const emptyQuizDraft = (): QuizDraft => ({
   explanation: '',
 })
 
+/** The four answers are told apart by their text alone: two equal ones have no right choice. */
+const hasRepeatedAnswer = ({ correctAnswer, wrongAnswers }: QuizDraft) =>
+  new Set([correctAnswer, ...wrongAnswers].map((text) => text.trim().toLocaleLowerCase())).size <
+  wrongAnswers.length + 1
+
 /**
- * Form validation of `quiz`: every question needs its text and four answers.
- * `message` comes translated from the form (the extractor files a key under
- * the namespace of the `t` that reads it).
+ * Form validation of `quiz`: every question needs its text and four different
+ * answers. The messages come translated from the form (the extractor files a
+ * key under the namespace of the `t` that reads it). Not a rule of the
+ * collection: the automatic translations of two different answers may match,
+ * and saving them must not fail.
  */
 export const validateQuiz =
-  (message: string) =>
-  (quiz: QuizDraft[]): string | null =>
-    quiz.every(
+  (messages: { incomplete: string; repeated: string }) =>
+  (quiz: QuizDraft[]): string | null => {
+    const complete = quiz.every(
       (question) =>
         question.prompt.trim() &&
         question.correctAnswer.trim() &&
         question.wrongAnswers.every((answer) => answer.trim()),
     )
-      ? null
-      : message
+    if (!complete) return messages.incomplete
+    return quiz.some(hasRepeatedAnswer) ? messages.repeated : null
+  }
 
 /**
  * A quiz question the editor doesn't show (linked to contents, written in the

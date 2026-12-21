@@ -134,9 +134,10 @@ export function TourForm({
         value.length >= minStops
           ? null
           : t('A tour needs at least {{count}} stops', { count: minStops }),
-      quiz: validateQuiz(
-        t('Every question needs its text, the correct answer and three wrong answers'),
-      ),
+      quiz: validateQuiz({
+        incomplete: t('Every question needs its text, the correct answer and three wrong answers'),
+        repeated: t('The four answers of a question must all be different'),
+      }),
     },
   })
 
