@@ -1,8 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (tusa)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Tá {{count}} as {{total}} stad romhat fós. D'fhéadfadh roinnt ceisteanna a bheith fúthu.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._two": "Tá {{count}} as {{total}} stad romhat fós. D'fhéadfadh roinnt ceisteanna a bheith fúthu.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._few": "Tá {{count}} as {{total}} stad romhat fós. D'fhéadfadh roinnt ceisteanna a bheith fúthu.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._many": "Tá {{count}} as {{total}} stad romhat fós. D'fhéadfadh roinnt ceisteanna a bheith fúthu.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Tá {{count}} as {{total}} stad romhat fós. D'fhéadfadh roinnt ceisteanna a bheith fúthu.",
   "{{percent}}% of visitors got this right": "D'fhreagair {{percent}}% de na cuairteoirí é seo i gceart",
   "{{score}} correct answers out of {{total}}": "{{score}} freagra cheart as {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Tá {{unvisited}} as {{total}} stad romhat fós. D'fhéadfadh roinnt ceisteanna a bheith fúthu.",
   "At the end, your score and a link to share it.": "Ag an deireadh, do scór agus nasc chun é a roinnt.",
   "Back to the map": "Ar ais chuig an léarscáil",
   "Back to the navigator": "Ar ais chuig an nascleanaí",

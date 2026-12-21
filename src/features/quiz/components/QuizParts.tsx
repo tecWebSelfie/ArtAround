@@ -188,10 +188,11 @@ export function QuizIntro({
               icon={<TriangleAlert size={18} />}
               title={t('You have not seen every stop yet')}
             >
+              {/* `count` picks the plural form ("1 tappa", not "1 tappe"). */}
               {t(
-                '{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.',
+                '{{count}} of {{total}} stops are still ahead of you. Some questions may be about them.',
                 {
-                  unvisited,
+                  count: unvisited,
                   total: tour.stopCount,
                 },
               )}

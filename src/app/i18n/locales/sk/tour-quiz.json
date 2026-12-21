@@ -1,8 +1,14 @@
 {
   "{{band}} (you)": "{{band}} (ty)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Pred tebou je ešte {{count}} z {{total}} zastávok. Niektoré otázky sa ich môžu týkať.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._few": "Pred tebou je ešte {{count}} z {{total}} zastávok. Niektoré otázky sa ich môžu týkať.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._many": "Pred tebou je ešte {{count}} z {{total}} zastávok. Niektoré otázky sa ich môžu týkať.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Pred tebou je ešte {{count}} z {{total}} zastávok. Niektoré otázky sa ich môžu týkať.",
   "{{percent}}% of visitors got this right": "{{percent}} % návštevníkov odpovedalo správne",
   "{{score}} correct answers out of {{total}}": "Správne odpovede: {{score}} z {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Pred tebou je ešte {{unvisited}} z {{total}} zastávok. Niektoré otázky sa ich môžu týkať.",
   "At the end, your score and a link to share it.": "Na konci tvoje skóre a odkaz, ktorým ho môžeš zdieľať.",
   "Back to the map": "Späť na mapu",
   "Back to the navigator": "Späť do navigátora",

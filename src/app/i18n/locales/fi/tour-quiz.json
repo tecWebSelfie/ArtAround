@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (sinä)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}}/{{total}} kohdetta on vielä edessäsi. Osa kysymyksistä voi koskea niitä.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}}/{{total}} kohdetta on vielä edessäsi. Osa kysymyksistä voi koskea niitä.",
   "{{percent}}% of visitors got this right": "{{percent}} % kävijöistä vastasi oikein",
   "{{score}} correct answers out of {{total}}": "{{score}}/{{total}} oikeaa vastausta",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}}/{{total}} kohdetta on vielä edessäsi. Osa kysymyksistä voi koskea niitä.",
   "At the end, your score and a link to share it.": "Lopuksi näet pisteesi ja saat linkin niiden jakamiseen.",
   "Back to the map": "Takaisin karttaan",
   "Back to the navigator": "Takaisin navigaattoriin",

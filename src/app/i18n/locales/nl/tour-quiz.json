@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (jij)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Er liggen nog {{count}} van de {{total}} stops voor je. Sommige vragen kunnen daarover gaan.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Er liggen nog {{count}} van de {{total}} stops voor je. Sommige vragen kunnen daarover gaan.",
   "{{percent}}% of visitors got this right": "{{percent}}% van de bezoekers had dit goed",
   "{{score}} correct answers out of {{total}}": "{{score}} goede antwoorden van de {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Er liggen nog {{unvisited}} van de {{total}} stops voor je. Sommige vragen kunnen daarover gaan.",
   "At the end, your score and a link to share it.": "Aan het eind je score en een link om hem te delen.",
   "Back to the map": "Terug naar de kaart",
   "Back to the navigator": "Terug naar de navigator",

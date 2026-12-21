@@ -1,8 +1,13 @@
 {
   "{{band}} (you)": "{{band}} (tu)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Mai ai în față {{count}} din {{total}} opriri. Unele întrebări pot fi despre ele.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._few": "Mai ai în față {{count}} din {{total}} opriri. Unele întrebări pot fi despre ele.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Mai ai în față {{count}} din {{total}} opriri. Unele întrebări pot fi despre ele.",
   "{{percent}}% of visitors got this right": "{{percent}}% dintre vizitatori au răspuns corect",
   "{{score}} correct answers out of {{total}}": "{{score}} răspunsuri corecte din {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Mai ai în față {{unvisited}} din {{total}} opriri. Unele întrebări pot fi despre ele.",
   "At the end, your score and a link to share it.": "La final, scorul tău și un link ca să-l distribui.",
   "Back to the map": "Înapoi la hartă",
   "Back to the navigator": "Înapoi la navigator",

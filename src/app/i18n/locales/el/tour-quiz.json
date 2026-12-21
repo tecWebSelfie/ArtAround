@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (εσύ)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} από {{total}} στάσεις είναι ακόμα μπροστά σου. Κάποιες ερωτήσεις μπορεί να αφορούν αυτές.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} από {{total}} στάσεις είναι ακόμα μπροστά σου. Κάποιες ερωτήσεις μπορεί να αφορούν αυτές.",
   "{{percent}}% of visitors got this right": "Το {{percent}}% των επισκεπτών το βρήκε σωστά",
   "{{score}} correct answers out of {{total}}": "{{score}} σωστές απαντήσεις από {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} από {{total}} στάσεις είναι ακόμα μπροστά σου. Κάποιες ερωτήσεις μπορεί να αφορούν αυτές.",
   "At the end, your score and a link to share it.": "Στο τέλος, η βαθμολογία σου και ένας σύνδεσμος για να τη μοιραστείς.",
   "Back to the map": "Πίσω στον χάρτη",
   "Back to the navigator": "Πίσω στον πλοηγό",

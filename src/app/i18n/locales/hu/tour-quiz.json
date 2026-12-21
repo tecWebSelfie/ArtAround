@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (te)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Még {{count}} megálló vár rád (összesen {{total}}). Néhány kérdés ezekről is szólhat.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Még {{count}} megálló vár rád (összesen {{total}}). Néhány kérdés ezekről is szólhat.",
   "{{percent}}% of visitors got this right": "A látogatók {{percent}}%-a eltalálta",
   "{{score}} correct answers out of {{total}}": "{{total}} kérdésből {{score}} helyes válasz",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Még {{unvisited}} megálló vár rád (összesen {{total}}). Néhány kérdés ezekről is szólhat.",
   "At the end, your score and a link to share it.": "A végén megkapod a pontszámodat és egy linket a megosztásához.",
   "Back to the map": "Vissza a térképhez",
   "Back to the navigator": "Vissza a navigátorhoz",

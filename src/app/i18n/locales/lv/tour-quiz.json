@@ -1,8 +1,13 @@
 {
   "{{band}} (you)": "{{band}} (tu)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._zero": "Vēl priekšā {{count}} no {{total}} pieturām. Daži jautājumi var būt par tām.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Vēl priekšā {{count}} no {{total}} pieturām. Daži jautājumi var būt par tām.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Vēl priekšā {{count}} no {{total}} pieturām. Daži jautājumi var būt par tām.",
   "{{percent}}% of visitors got this right": "{{percent}}% apmeklētāju atbildēja pareizi",
   "{{score}} correct answers out of {{total}}": "{{score}} pareizas atbildes no {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Vēl priekšā {{unvisited}} no {{total}} pieturām. Daži jautājumi var būt par tām.",
   "At the end, your score and a link to share it.": "Beigās redzēsi savu rezultātu un saņemsi saiti, lai to kopīgotu.",
   "Back to the map": "Atpakaļ uz karti",
   "Back to the navigator": "Atpakaļ uz navigatoru",

@@ -1,8 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (int)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} minn {{total}} waqfiet għadhom quddiemek. Xi mistoqsijiet jistgħu jkunu dwarhom.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._two": "{{count}} minn {{total}} waqfiet għadhom quddiemek. Xi mistoqsijiet jistgħu jkunu dwarhom.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._few": "{{count}} minn {{total}} waqfiet għadhom quddiemek. Xi mistoqsijiet jistgħu jkunu dwarhom.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._many": "{{count}} minn {{total}} waqfiet għadhom quddiemek. Xi mistoqsijiet jistgħu jkunu dwarhom.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} minn {{total}} waqfiet għadhom quddiemek. Xi mistoqsijiet jistgħu jkunu dwarhom.",
   "{{percent}}% of visitors got this right": "{{percent}}% tal-viżitaturi wieġbu tajjeb",
   "{{score}} correct answers out of {{total}}": "{{score}} tweġibiet tajba minn {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} minn {{total}} waqfiet għadhom quddiemek. Xi mistoqsijiet jistgħu jkunu dwarhom.",
   "At the end, your score and a link to share it.": "Fl-aħħar, il-punteġġ tiegħek u link biex taqsmu.",
   "Back to the map": "Lura għall-mappa",
   "Back to the navigator": "Lura għan-navigatur",

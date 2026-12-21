@@ -1,8 +1,13 @@
 {
   "{{band}} (you)": "{{band}} (ti)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Još te čeka {{count}} od {{total}} stanica. Neka pitanja mogu biti o njima.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._few": "Još te čeka {{count}} od {{total}} stanica. Neka pitanja mogu biti o njima.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Još te čeka {{count}} od {{total}} stanica. Neka pitanja mogu biti o njima.",
   "{{percent}}% of visitors got this right": "{{percent}}% posjetitelja odgovorilo je točno",
   "{{score}} correct answers out of {{total}}": "{{score}} točnih odgovora od {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Još te čeka {{unvisited}} od {{total}} stanica. Neka pitanja mogu biti o njima.",
   "At the end, your score and a link to share it.": "Na kraju tvoj rezultat i poveznica da ga podijeliš.",
   "Back to the map": "Natrag na kartu",
   "Back to the navigator": "Natrag na navigator",

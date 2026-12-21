@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (du)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} von {{total}} Stationen liegen noch vor dir. Manche Fragen könnten sich darauf beziehen.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} von {{total}} Stationen liegen noch vor dir. Manche Fragen könnten sich darauf beziehen.",
   "{{percent}}% of visitors got this right": "{{percent}} % der Besucher lagen richtig",
   "{{score}} correct answers out of {{total}}": "{{score}} von {{total}} Antworten richtig",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} von {{total}} Stationen liegen noch vor dir. Manche Fragen könnten sich darauf beziehen.",
   "At the end, your score and a link to share it.": "Am Ende deine Punktzahl und ein Link zum Teilen.",
   "Back to the map": "Zurück zur Karte",
   "Back to the navigator": "Zurück zum Navigator",

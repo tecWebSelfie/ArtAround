@@ -1,8 +1,9 @@
 {
   "{{band}} (you)": "{{band}} (you)",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} of {{total}} stops is still ahead of you. Some questions may be about it.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them.",
   "{{percent}}% of visitors got this right": "{{percent}}% of visitors got this right",
   "{{score}} correct answers out of {{total}}": "{{score}} correct answers out of {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.",
   "At the end, your score and a link to share it.": "At the end, your score and a link to share it.",
   "Back to the map": "Back to the map",
   "Back to the navigator": "Back to the navigator",

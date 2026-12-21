@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (dig)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} af {{total}} stop ligger stadig foran dig. Nogle spørgsmål kan handle om dem.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} af {{total}} stop ligger stadig foran dig. Nogle spørgsmål kan handle om dem.",
   "{{percent}}% of visitors got this right": "{{percent}}% af de besøgende svarede rigtigt",
   "{{score}} correct answers out of {{total}}": "{{score}} rigtige svar ud af {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} af {{total}} stop ligger stadig foran dig. Nogle spørgsmål kan handle om dem.",
   "At the end, your score and a link to share it.": "Til sidst får du din score og et link til at dele den.",
   "Back to the map": "Tilbage til kortet",
   "Back to the navigator": "Tilbage til navigatoren",

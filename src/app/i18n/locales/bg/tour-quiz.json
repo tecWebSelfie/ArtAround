@@ -1,8 +1,12 @@
 {
   "{{band}} (you)": "{{band}} (ти)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Пред теб са още {{count}} от {{total}} спирки. Някои въпроси може да са за тях.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Пред теб са още {{count}} от {{total}} спирки. Някои въпроси може да са за тях.",
   "{{percent}}% of visitors got this right": "{{percent}}% от посетителите са отговорили правилно",
   "{{score}} correct answers out of {{total}}": "{{score}} верни отговора от {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Пред теб са още {{unvisited}} от {{total}} спирки. Някои въпроси може да са за тях.",
   "At the end, your score and a link to share it.": "Накрая — твоят резултат и линк, за да го споделиш.",
   "Back to the map": "Обратно към картата",
   "Back to the navigator": "Обратно към навигатора",
