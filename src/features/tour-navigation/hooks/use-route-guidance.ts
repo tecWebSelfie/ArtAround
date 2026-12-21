@@ -97,7 +97,7 @@ export function useRouteGuidance({
     [path.full, rooms, route?.target],
   )
   // One sampling for both: plan positions and the height (floor) of each.
-  const { plan: samples, heights } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
+  const { plan: samples, heights, along } = useMemo(() => sampleRoute(path.full ?? []), [path.full])
   // Only the visitor's floor: the route may pass under or over them.
   // The room each sample is in, to match the visitor only to the route in
   // the room they stand in: the closest point on the plan can lie behind a
@@ -126,6 +126,7 @@ export function useRouteGuidance({
           (index) =>
             Math.abs((heights[index] ?? live[1]) - live[1]) <= RIDE_CLIMB &&
             (!inRoom || sampleRooms[index] === visitorRoom),
+          along,
         )
       : null
   const gpsStep = progress ? stepAtDistance(steps, progress.distance) : null
