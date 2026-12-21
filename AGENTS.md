@@ -208,12 +208,10 @@ source language `en`, plus the other official EU languages
 - `AI_MOCK=true` swaps Groq and Fish Audio for mock models (CI, tests);
   never in a deployment.
 - Don't run `oxlint`/`prettier` by hand: the pre-commit hook runs them on
-  staged files; pre-push runs `pnpm typecheck`. `pnpm typecheck` and
-  `pnpm dev` rewrite `src/payload-types.ts` unformatted: run
-  `pnpm exec prettier --write --ignore-path /dev/null src/payload-types.ts`
-  before committing (`.prettierignore` lists the file, so without
-  `--ignore-path` the command does nothing; the committed copy is
-  formatted). Lint
+  staged files; pre-push runs `pnpm typecheck`. `src/payload-types.ts` is
+  committed exactly as Payload generates it (`pnpm generate:types`, also
+  `pnpm dev`), unformatted and listed in `.prettierignore`: never format
+  it, so a regeneration leaves a diff only when the schema changed. Lint
   warnings never block a commit, but simplify what they flag in code you
   touch. `pnpm lint:type-aware` (CI runs it) adds the type-aware rules; `pnpm typecheck` stays the only type check. Run tools
   from `node_modules/.bin` or `pnpm exec`, not `npx` (~9 s per start).

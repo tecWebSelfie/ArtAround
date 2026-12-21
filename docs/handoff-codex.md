@@ -69,10 +69,9 @@ External acceptance still needs evidence unavailable to this executor:
 
 ## Traps
 
-- `pnpm typecheck` rewrites `src/payload-types.ts` unformatted: format it
-  with `pnpm exec prettier --write --ignore-path /dev/null src/payload-types.ts`
-  before committing (`.prettierignore` lists it); preserve
-  real schema changes in the generated file.
+- `src/payload-types.ts` is committed exactly as Payload generates it,
+  unformatted (`.prettierignore` lists it): never format it; commit the
+  regenerated file only with real schema changes.
 - Never run `npx prettier --write tests/int/*.ts`: it reformats unrelated
   specs. lint-staged formats staged files at commit.
 - Creating `contents` through the Local API in TypeScript needs
