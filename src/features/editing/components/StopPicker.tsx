@@ -4,8 +4,8 @@ import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import { PaidMark } from '@/features/checkout/components/PaidMark'
-import { ProgressLink } from '@/components/mantine/ProgressLink'
 import type { TourCandidate } from '@/features/tours/lib/tour-form-values'
+import { matchesStopText } from '@/features/tours/lib/tour-picker'
 import {
   Combobox,
   ComboboxDropdown,
@@ -21,11 +21,16 @@ import {
   ThemeIcon,
   useCombobox,
 } from '@mantine/core'
-import { BookOpen, ChevronRight, Plus, Search } from 'lucide-react'
-import type { Route } from 'next'
+import { BookOpen, PenLine, Plus, Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+/** Rows shown before the way to the full search: a glance, not a list to scroll. */
+const QUICK_MATCHES = 5
+/** Values of the two action options; contents use their id. */
+const BROWSE = 'action:browse'
+const WRITE = 'action:write'
 
 /**
  * The tour editor's "add a stop" field: a searchable combobox over the
@@ -38,27 +43,35 @@ import { useTranslation } from 'react-i18next'
  * Built on Mantine's Combobox exactly like `ArtAroundGlobalSearch`
  * (the app's established rich-dropdown pattern), minus the server search:
  * the candidates arrive as props, and the query filters them locally.
+ *
+ * It answers quickly, with the first few matches; the last option leaves for
+ * the full contents search, carrying the text typed. When nothing matches that
+ * search would find nothing either (same rule, `matchesStopText`), so the list
+ * offers every content, or writing the missing one. These are options, not
+ * links in a footer: a listbox holds only options, and the arrow keys reach them.
  */
 export function StopPicker({
   candidates,
   onPick,
+  onBrowse,
+  onWrite,
   error,
 }: {
   /** What may still become a stop: not picked, not unavailable. */
   candidates: TourCandidate[]
   onPick: (id: string) => void
+  /** Leave for the full contents search, looking for `query` (may be empty). */
+  onBrowse: (query: string) => void
+  /** Leave to write a content titled `title`. */
+  onWrite: (title: string) => void
   /** The stops field's error (a tour needs its stops): shown by the field. */
   error?: ReactNode
 }) {
   const { t, i18n } = useTranslation('editing')
   const [query, setQuery] = useState('')
   const combobox = useCombobox()
-  const text = query.trim().toLowerCase()
-  const filtered = text
-    ? candidates.filter(({ title, objectName }) =>
-        `${title} ${objectName}`.toLowerCase().includes(text),
-      )
-    : candidates
+  const text = query.trim()
+  const filtered = candidates.filter((candidate) => matchesStopText(candidate, text))
   const lng = i18n.language
   // Literal `t()` calls so `i18next-cli extract` keeps the labels
   // (DIFFICULTY_LABEL_KEY is dynamic).
@@ -69,6 +82,8 @@ export function StopPicker({
       store={combobox}
       shadow="md"
       onOptionSubmit={(id) => {
+        if (id === BROWSE) return onBrowse(filtered.length > 0 ? text : '')
+        if (id === WRITE) return onWrite(text)
         onPick(id)
         // Ready for the next stop: the list reopens from the top.
         setQuery('')
@@ -89,14 +104,20 @@ export function StopPicker({
             combobox.openDropdown()
             combobox.updateSelectedOptionIndex()
           }}
+          // Enter picks the highlighted option (Mantine); with none it would
+          // submit the whole tour form from a search field.
+          onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
           onClick={() => combobox.openDropdown()}
           onFocus={() => combobox.openDropdown()}
           onBlur={() => combobox.closeDropdown()}
         />
       </ComboboxTarget>
       <ComboboxDropdown>
-        <ComboboxOptions>
-          {filtered.map((candidate) => (
+        {/* On a short screen the list itself scrolls (a listbox can't hold a
+            scroll box of its own) and the actions stay pinned to its foot, on
+            the dropdown's own background. */}
+        <ComboboxOptions className="max-h-[50svh] scroll-pb-24 overflow-y-auto bg-inherit">
+          {filtered.slice(0, QUICK_MATCHES).map((candidate) => (
             <ComboboxOption
               key={candidate.id}
               value={candidate.id}
@@ -110,56 +131,51 @@ export function StopPicker({
             </ComboboxOption>
           ))}
           {filtered.length === 0 && (
-            <ComboboxEmpty>{t('No contents available in this museum')}</ComboboxEmpty>
+            <ComboboxEmpty>
+              {text
+                ? t('No contents match “{{query}}”', { query: text })
+                : t('No contents available in this museum')}
+            </ComboboxEmpty>
           )}
+          <div className="sticky bottom-0 mt-1 border-t bg-inherit border-(--mantine-color-default-border) pt-1">
+            {candidates.length > 0 && (
+              <ActionOption value={BROWSE} icon={<Search size={16} aria-hidden />}>
+                {text && filtered.length > 0
+                  ? t('Search “{{query}}” in all contents', { query: text })
+                  : t('Browse contents')}
+              </ActionOption>
+            )}
+            {filtered.length === 0 && (
+              <ActionOption value={WRITE} icon={<PenLine size={16} aria-hidden />}>
+                {text ? t('Write “{{query}}”', { query: text }) : t('Write a new content')}
+              </ActionOption>
+            )}
+          </div>
         </ComboboxOptions>
       </ComboboxDropdown>
     </Combobox>
   )
 }
 
-/**
- * One of the two ways out of the stops section: a whole link row in the
- * shape of the app's `LinkRow`, because both destinations are pages the
- * author leaves for and returns from, not actions on this form.
- */
-export function PickerLinkRow({
-  href,
+/** An option that leaves the editor instead of adding a stop: icon and words, no picture. */
+function ActionOption({
+  value,
   icon,
-  color,
-  title,
-  subtitle,
-  onNavigate,
+  children,
 }: {
-  href: Route
+  value: string
   icon: ReactNode
-  color: string
-  title: string
-  subtitle: string
-  /** Runs as the author leaves in this tab (not on a new-tab click). */
-  onNavigate?: () => void
+  children: ReactNode
 }) {
   return (
-    <ProgressLink
-      href={href}
-      onNavigate={onNavigate}
-      className="-mx-2 block rounded-md px-2 py-1 text-inherit no-underline transition-colors hover:bg-(--mantine-color-default-hover)"
-    >
+    <ComboboxOption value={value} className="py-(--mantine-spacing-xs)">
       <Group gap="sm" wrap="nowrap">
-        <ThemeIcon size={56} radius="md" variant="light" color={color} className="shrink-0">
-          {icon}
-        </ThemeIcon>
-        <Stack gap={2} miw={0} className="flex-1">
-          <Text size="sm" fw={600} lineClamp={1}>
-            {title}
-          </Text>
-          <Text size="xs" c="dimmed" lineClamp={1}>
-            {subtitle}
-          </Text>
-        </Stack>
-        <ChevronRight size={18} className="shrink-0 text-(--mantine-color-dimmed)" aria-hidden />
+        {icon}
+        <Text size="sm" fw={600} truncate>
+          {children}
+        </Text>
       </Group>
-    </ProgressLink>
+    </ComboboxOption>
   )
 }
 

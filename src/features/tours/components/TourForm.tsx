@@ -27,6 +27,7 @@ import {
 import { VisibilityInput } from '@/features/editing/components/VisibilityInput'
 import { QuizEditor, validateQuiz, type KeptQuestion } from '@/features/quiz/components/QuizEditor'
 import { useProgressRouter } from '@/hooks/use-progress-router'
+import { stopSelection } from '@/features/tours/lib/stop-selection'
 import { saveTour } from '@/features/tours/lib/save-tour'
 import type { TourCandidate, TourValues } from '@/features/tours/lib/tour-form-values'
 import { TourStopsEditor } from './TourStopsEditor'
@@ -52,7 +53,7 @@ function initialStartEntrance(entrances: EntranceChoice[], saved?: string | null
  * flagged so the author can swap them — the purchase modal links here.
  * Customizing someone else's tour creates a new tour owned by the visitor.
  *
- * Adding stops: the quick select for a known title, or "Browse contents" /
+ * Adding stops: the quick field for a known title or work, or "Browse contents" /
  * "Write a new content", which leave for the contents search in picker mode
  * (`src/features/tours/lib/tour-picker.ts`) and come back with `?draft=1&add=<id>`. The
  * unsaved draft lives in sessionStorage meanwhile, so nothing typed is lost.
@@ -295,9 +296,11 @@ function useTourDraft(
     }
     // A draft saved before a field existed lacks it: the current values fill it in.
     const base = { ...form.getValues(), ...draft }
-    const added = searchParams.get(ADD_PARAM)
-    const contents = base.contents.filter(isCandidate)
-    if (added && isCandidate(added) && !contents.includes(added)) contents.push(added)
+    const added = (searchParams.get(ADD_PARAM) ?? '').split(',').filter(isCandidate)
+    const contents = [...new Set([...base.contents.filter(isCandidate), ...added])]
+    // Added: no longer waiting in the contents search.
+    const waiting = stopSelection.get(editorUrl).filter((id) => !added.includes(id))
+    stopSelection.save(editorUrl, waiting.length > 0 ? waiting : null)
     // Like the stops, the start entrance must still be one the editor offers
     // (staff may have removed it meanwhile), or the author couldn't see it.
     const startEntrance = initialStartEntrance(entrances, base.startEntrance)
@@ -321,6 +324,7 @@ function useTourDraft(
   }, [draftKey, cover.value])
   return () => {
     draftCovers.delete(draftKey)
+    stopSelection.save(editorUrl, null)
     try {
       sessionStorage.removeItem(draftKey)
     } catch {}

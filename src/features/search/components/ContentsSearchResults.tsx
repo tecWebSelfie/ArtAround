@@ -4,23 +4,23 @@
  */
 import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'
-import { backToTourHref, type TourPicker } from '@/features/tours/lib/tour-picker'
+import type { TourPicker } from '@/features/tours/lib/tour-picker'
 import type { Content, ContentImage } from '@/payload-types'
-import { LinkButton } from '@/components/mantine/LinkButton'
 import { Badge, Group, Text } from '@mantine/core'
-import { Check, Clock, Plus } from 'lucide-react'
+import { Check, Clock } from 'lucide-react'
 import type { Route } from 'next'
 
 import { DIFFICULTY_LABEL_KEY, DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import { SearchResultCard, SearchResultsGrid } from './SearchResultCard'
+import { StopToggle } from './StopSelection'
 import { formatDuration } from '@/lib/duration'
 
 /**
  * Contents search results. With a `picker` (the tour editor's "add a stop"
  * round trip, `src/features/tours/lib/tour-picker.ts`) every card also carries its tour
- * action: "Add to tour" back to the editor, or a static "In the tour" for
- * stops the draft already has. `lockedPrices` flags paid contents the
+ * action: an "Add to tour" toggle (`StopSelection.tsx`), or a static "In the
+ * tour" for stops the draft already has. `lockedPrices` flags paid contents the
  * visitor can't read, so the author sees the cost before adding one.
  */
 export const ContentsSearchResults = async ({
@@ -28,6 +28,7 @@ export const ContentsSearchResults = async ({
   lng,
   picker,
   lockedPrices,
+  objectNames,
 }: {
   /** Links each card to its page (`/{lng}/content/{id}`); omitted, cards are static. */
   lng?: string
@@ -35,6 +36,8 @@ export const ContentsSearchResults = async ({
   picker?: TourPicker | null
   /** Content id → price (cents) for contents locked to this visitor. */
   lockedPrices?: ReadonlyMap<string, number>
+  /** Content id → the work it is about, shown on the picker's cards. */
+  objectNames?: ReadonlyMap<string, string>
 }) => {
   const { t, lng: language } = await getT('search')
 
@@ -55,6 +58,11 @@ export const ContentsSearchResults = async ({
             title={content.title}
             href={lng ? (`/${lng}/content/${content.id}` as Route) : undefined}
           >
+            {objectNames?.has(content.id) && (
+              <Text size="xs" c="dimmed" lineClamp={1}>
+                {objectNames.get(content.id)}
+              </Text>
+            )}
             <Group gap="xs">
               <DifficultyBadge difficulty={content.difficulty}>
                 {t(DIFFICULTY_LABEL_KEY[content.difficulty])}
@@ -81,18 +89,7 @@ export const ContentsSearchResults = async ({
                   {t('In the tour')}
                 </Badge>
               ) : (
-                // LinkButton, not `Button component={Link}`: this is a server
-                // component, and a component can't be passed as a prop to a client one.
-                <LinkButton
-                  mt="xs"
-                  href={backToTourHref(picker.returnTo, content.id) as Route}
-                  color="teal"
-                  autoContrast
-                  leftSection={<Plus size={16} aria-hidden />}
-                  aria-label={t('Add {{title}} to the tour', { title: content.title })}
-                >
-                  {t('Add to tour')}
-                </LinkButton>
+                <StopToggle returnTo={picker.returnTo} id={content.id} title={content.title} />
               ))}
           </SearchResultCard>
         )
