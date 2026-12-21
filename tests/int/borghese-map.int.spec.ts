@@ -1,10 +1,7 @@
-import type { NavMesh, Vec3 } from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { levelElevations } from '@/features/map/lib/levels'
-import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
 import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
-import { generateMapNavMeshes, placeWorkItems } from '../../scripts/map-kit'
 import { createBorgheseMap } from '../../scripts/museum-maps/borghese'
+import { placeCatalogWorks, seedMapFixture } from '../helpers/seed-map'
 
 /**
  * The Borghese's seed map (`scripts/museum-maps/borghese.ts`): the three
@@ -14,22 +11,13 @@ import { createBorgheseMap } from '../../scripts/museum-maps/borghese'
  * entrance's steps stay out of a wheelchair route.
  */
 describe('the Borghese map', { timeout: 300_000 }, () => {
-  const { map, levels, spots } = createBorgheseMap()
-  const works = Object.keys(spots).map((key) => ({ key, id: `object-${key}`, name: key }))
-  placeWorkItems(map, levels, spots, works, 'seed-borghese')
-  const elevations = levelElevations(map.nodes)
-  const at = (level: keyof typeof levels, [x, z]: [number, number], y = 0.05): Vec3 => [
-    x,
-    (elevations.get(levels[level].id)?.baseY ?? 0) + y,
-    z,
-  ]
+  const seed = createBorgheseMap()
+  placeCatalogWorks(seed, 'borghese')
+  const { map, levels, spots } = seed
+  const { at, meshes, reachable } = seedMapFixture(map, levels)
   const main = at('ground', [15, -3.5], -0.45)
   const garden = at('ground', [8, 21])
   const services = at('basement', [15, 18])
-
-  const meshes = generateMapNavMeshes(map)
-  const reachable = (mesh: NavMesh, from: Vec3, to: Vec3) =>
-    museumNavigationPath(mesh, from, to) !== null
 
   it('joins the three floors by stair and lift', () => {
     expect(meshes.connections).toEqual({

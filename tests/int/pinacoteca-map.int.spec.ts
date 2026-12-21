@@ -1,17 +1,9 @@
-import {
-  createDefaultQueryFilter,
-  findPath,
-  FindPathResultFlags,
-  type NavMesh,
-  type Vec3,
-} from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { LIFT_FLAG } from '@/features/tour-navigation/lib/floor-connections'
-import { levelElevations, levelOf } from '@/features/map/lib/levels'
+import { levelOf } from '@/features/map/lib/levels'
 import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
 import { museumRooms, roomAt } from '@/features/museums/lib/museum-rooms'
-import { generateMapNavMeshes } from '../../scripts/map-kit'
 import { createPinacotecaMap } from '../../scripts/museum-maps/pinacoteca'
+import { seedMapFixture } from '../helpers/seed-map'
 
 /**
  * The Pinacoteca's seed map (`scripts/museum-maps/pinacoteca.ts`): its three
@@ -23,34 +15,18 @@ import { createPinacotecaMap } from '../../scripts/museum-maps/pinacoteca'
 
 describe('the Pinacoteca map', { timeout: 300_000 }, () => {
   const { map, levels, entrances } = createPinacotecaMap()
-  const elevations = levelElevations(map.nodes)
-  /** A level-local plan point as a world point on its floor. */
-  const at = (levelId: string, [x, z]: [number, number], y = 0.05): Vec3 => [
-    x,
-    (elevations.get(levelId)?.baseY ?? 0) + y,
-    z,
-  ]
+  const { elevations, at, meshes, reachable, withoutLift } = seedMapFixture(map, levels)
 
-  const porch = at(levels.ground.id, [20, -4.5], -0.55)
-  const accessible = at(levels.ground.id, [-1, 12])
-  const atrium = at(levels.ground.id, [10, 5])
-  const groundCorridor = at(levels.ground.id, [10, 13])
-  const bookshop = at(levels.ground.id, [37, 5], 0.35)
-  const sala2 = at(levels.first.id, [15, 5])
-  const sala3 = at(levels.first.id, [25, 5])
-  const basementCorridor = at(levels.basement.id, [10, 13])
-  const toilets = at(levels.basement.id, [13, 20])
-  const deposito = at(levels.basement.id, [28, 20])
-
-  const meshes = generateMapNavMeshes(map)
-  const reachable = (mesh: NavMesh, from: Vec3, to: Vec3) =>
-    museumNavigationPath(mesh, from, to) !== null
-  /** A walking route that leaves the lift out. */
-  const withoutLift = (from: Vec3, to: Vec3) => {
-    const filter = Object.assign(createDefaultQueryFilter(), { excludeFlags: LIFT_FLAG })
-    const result = findPath(meshes.pedestrian, from, to, [0.5, 0.6, 0.5], filter)
-    return Boolean(result.flags & FindPathResultFlags.COMPLETE_PATH)
-  }
+  const porch = at('ground', [20, -4.5], -0.55)
+  const accessible = at('ground', [-1, 12])
+  const atrium = at('ground', [10, 5])
+  const groundCorridor = at('ground', [10, 13])
+  const bookshop = at('ground', [37, 5], 0.35)
+  const sala2 = at('first', [15, 5])
+  const sala3 = at('first', [25, 5])
+  const basementCorridor = at('basement', [10, 13])
+  const toilets = at('basement', [13, 20])
+  const deposito = at('basement', [28, 20])
 
   it('stacks the basement, the ground floor and the galleries', () => {
     expect(
