@@ -8,7 +8,10 @@ import { expect, test } from '@playwright/test'
  */
 const origin = 'http://localhost:3000'
 
-test('the service badges of an Italian museum page are in Italian', async ({ page, request }) => {
+test('the service badges of an Italian museum page are named, in Italian', async ({
+  page,
+  request,
+}) => {
   test.setTimeout(180_000)
   const found = await request.get(
     `${origin}/api/museums?where[name][equals]=Pinacoteca Nazionale di Bologna&depth=0&limit=1`,
@@ -16,9 +19,12 @@ test('the service badges of an Italian museum page are in Italian', async ({ pag
   const museumId = ((await found.json()) as { docs: { id: string }[] }).docs[0]?.id
   expect(museumId, 'the Pinacoteca (pnpm seed)').toBeTruthy()
   await page.goto(`${origin}/it/museum/${museumId}`, { timeout: 120_000 })
-  await expect(page.getByRole('img', { name: 'Bagni' })).toBeVisible({ timeout: 60_000 })
-  await expect(page.getByRole('img', { name: 'Punto informazioni' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Toilets' })).toHaveCount(0)
+  // Visible names, without hovering. Regression: they were overlapping icon
+  // discs named only by a hover tooltip, so a phone showed no names at all.
+  const services = page.getByRole('list').filter({ has: page.getByText('Bagni', { exact: true }) })
+  await expect(services.getByText('Bagni', { exact: true })).toBeVisible({ timeout: 60_000 })
+  await expect(services.getByText('Punto informazioni', { exact: true })).toBeVisible()
+  await expect(services.getByText('Toilets', { exact: true })).toHaveCount(0)
 })
 
 /** The same for the map's 3D marker badges (their names and tooltips). */
