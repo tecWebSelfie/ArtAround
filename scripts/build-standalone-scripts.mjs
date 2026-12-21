@@ -86,6 +86,9 @@ const scripts = [
   { entry: 'src/scripts/search-reindex.ts', out: 'standalone-reindex.mjs' },
   // Read-aloud diagnostics, run by the boot script before the server.
   { entry: 'src/scripts/tts-check.ts', out: 'standalone-tts-check.mjs' },
+  // The navmesh job's worker thread, started by the server itself from
+  // `scripts/` under its working directory (src/features/tour-navigation/lib/run-navmesh-worker.ts).
+  { entry: 'src/scripts/navmesh-worker.ts', out: 'standalone-navmesh-worker.mjs' },
 ]
 
 await mkdir(standaloneScripts, { recursive: true })

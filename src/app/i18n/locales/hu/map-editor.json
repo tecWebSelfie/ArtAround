@@ -122,7 +122,12 @@
   "Toilets": "Mosdók",
   "Tuesday": "Kedd",
   "Type the title to look the work up.": "Írd be a címet a mű kereséséhez.",
+  "Updating visitor routes…": "A látogatói útvonalak frissítése…",
   "View on Wikidata": "Megtekintés a Wikidatán",
+  "Visitor routes are taking longer than usual": "A látogatói útvonalak a szokásosnál tovább tartanak",
+  "Visitor routes updated": "Látogatói útvonalak frissítve",
+  "Visitors keep the previous routes until the new ones are ready.": "A látogatók a korábbi útvonalakat használják, amíg az újak elkészülnek.",
+  "Visitors now find their way on the saved map.": "A látogatók mostantól a mentett térképen tájékozódnak.",
   "Wednesday": "Szerda",
   "What is it?": "Mi ez?",
   "What would you like to change?": "Mit szeretnél módosítani?",
@@ -131,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Keret nélkül. Ha üresen hagyod őket, 80 cm magasan függ, a fénykép arányaiban.",
   "You can close this window: we will let you know when the model is ready.": "Bezárhatod ezt az ablakot: szólunk, amikor elkészül a modell.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Bezárhatod ezt az ablakot: szólunk, amikor az előnézet átnézhető. A 3D-modell csak a jóváhagyásod után készül el.",
+  "Your next save tries again: you can keep editing.": "A következő mentés újra megpróbálja: nyugodtan szerkessz tovább.",
   "Your object": "A tárgyad",
   "Your object is ready to position on the map.": "A tárgyad készen áll a térképen való elhelyezésre."
 }

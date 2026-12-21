@@ -122,7 +122,12 @@
   "Toilets": "Toaleti",
   "Tuesday": "Utorak",
   "Type the title to look the work up.": "Upiši naslov da potražiš djelo.",
+  "Updating visitor routes…": "Ažuriranje ruta posjetitelja…",
   "View on Wikidata": "Pogledaj u Wikipodacima",
+  "Visitor routes are taking longer than usual": "Rute posjetitelja traju dulje nego inače",
+  "Visitor routes updated": "Rute posjetitelja ažurirane",
+  "Visitors keep the previous routes until the new ones are ready.": "Posjetitelji koriste prethodne rute dok nove ne budu spremne.",
+  "Visitors now find their way on the saved map.": "Posjetitelji se sada snalaze na spremljenoj karti.",
   "Wednesday": "Srijeda",
   "What is it?": "Što je to?",
   "What would you like to change?": "Što želiš promijeniti?",
@@ -131,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Bez okvira. Ako ih ostaviš praznima, visi 80 cm visoko, u omjeru fotografije.",
   "You can close this window: we will let you know when the model is ready.": "Možeš zatvoriti ovaj prozor: javit ćemo ti kad model bude spreman.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Možeš zatvoriti ovaj prozor: javit ćemo ti kad pregled bude spreman za provjeru. 3D model izrađuje se tek nakon što ga odobriš.",
+  "Your next save tries again: you can keep editing.": "Sljedeće spremanje pokušat će ponovno: možeš nastaviti uređivati.",
   "Your object": "Tvoj predmet",
   "Your object is ready to position on the map.": "Tvoj objekt je spreman za postavljanje na kartu."
 }

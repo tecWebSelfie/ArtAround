@@ -122,7 +122,12 @@
   "Toilets": "Toalete",
   "Tuesday": "Marți",
   "Type the title to look the work up.": "Scrie titlul ca să cauți opera.",
+  "Updating visitor routes…": "Se actualizează traseele vizitatorilor…",
   "View on Wikidata": "Vezi pe Wikidata",
+  "Visitor routes are taking longer than usual": "Traseele vizitatorilor durează mai mult decât de obicei",
+  "Visitor routes updated": "Traseele vizitatorilor au fost actualizate",
+  "Visitors keep the previous routes until the new ones are ready.": "Vizitatorii păstrează traseele anterioare până când cele noi sunt gata.",
+  "Visitors now find their way on the saved map.": "Acum vizitatorii se orientează pe harta salvată.",
   "Wednesday": "Miercuri",
   "What is it?": "Ce este?",
   "What would you like to change?": "Ce ai vrea să schimbi?",
@@ -131,6 +136,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Fără ramă. Dacă le lași goale, atârnă la 80 cm înălțime, în proporțiile fotografiei.",
   "You can close this window: we will let you know when the model is ready.": "Poți închide această fereastră: te anunțăm când modelul e gata.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Poți închide această fereastră: te anunțăm când previzualizarea e gata de verificat. Modelul 3D se creează doar după ce îl aprobi.",
+  "Your next save tries again: you can keep editing.": "Următoarea salvare va încerca din nou: poți continua să editezi.",
   "Your object": "Obiectul tău",
   "Your object is ready to position on the map.": "Obiectul tău este gata de poziționat pe hartă."
 }
