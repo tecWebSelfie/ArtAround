@@ -103,10 +103,8 @@ export function useRouteGuidance({
   // Only the visitor's floor: the route may pass under or over them.
   const progress =
     live && samples.length > 1 && (position || relayed)
-      ? distanceAlongPath(
-          samples,
-          [live[0], live[2]],
-          (index) => sameStorey(heights[index] ?? live[1], live[1]),
+      ? distanceAlongPath(samples, [live[0], live[2]], (index) =>
+          sameStorey(heights[index] ?? live[1], live[1]),
         )
       : null
   const gpsStep = progress ? stepAtDistance(steps, progress.distance) : null

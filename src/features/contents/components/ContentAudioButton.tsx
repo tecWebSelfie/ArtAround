@@ -1,13 +1,13 @@
 'use client'
 
-import { Button } from '@mantine/core'
-import { Pause, Volume2 } from 'lucide-react'
+import { Audio } from '@gfazioli/mantine-audio'
+import { ActionIcon, Button, Text, useMantineTheme } from '@mantine/core'
+import { RotateCcw, Volume2, X } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExpansionRequest } from '@/features/content-expansion/lib/expansion'
 import { useSharedSpeech } from '@/features/assistant/lib/speech-context'
-import { useSpeech } from '@/features/assistant/hooks/use-speech'
 import { expansionChunks } from '@/features/content-expansion/lib/read-aloud'
 import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
 
@@ -16,18 +16,32 @@ import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
  * (`/api/content-audio/[id]`, `src/features/contents/lib/content-audio.ts`). The first press
  * may have to wait while the audio is generated (or the translation it reads
  * is written): the button shows it is preparing and asks the server again
- * every few seconds. Then it toggles play and pause.
+ * every few seconds.
  *
- * After the stored audio, it goes on reading the "Tell me more" texts the
- * visitor has opened so far (`src/features/content-expansion/lib/read-aloud.ts`),
- * through the tour's shared speech player when there is one, so the assistant button
- * pulses and no two voices overlap.
+ * Once the audio is ready the button gives way to the audio-guide bar
+ * (`@gfazioli/mantine-audio`): back 10 seconds, play/pause, a draggable
+ * timeline with the times, and close. So a visitor who missed a sentence can
+ * go back and hear it again.
+ *
+ * After the stored audio, the same bar goes on reading the "Tell me more" texts
+ * the visitor has opened so far (`src/features/content-expansion/lib/read-aloud.ts`):
+ * each chunk is fetched from `/api/speech` and played as the bar's next track,
+ * so the visitor can rewind and pause it like the content's own audio. Starting
+ * the bar silences the tour's shared speech player, so no two voices overlap.
+ *
+ * One voice at a time with the conversational guide too (`voice-slot.ts`,
+ * docs/tour-navigation.md → Audio guide): the bar claims the slot whenever it
+ * plays, so pressing Listen or play mutes the guide, and unmuting the guide
+ * pauses the bar where it is (it stays open, ready to resume).
  *
  * Rendered only next to a readable body: a locked paid content has no audio
  * either (the route refuses it too).
  */
 
-type State = 'idle' | 'preparing' | 'playing' | 'paused' | 'unavailable'
+type State = 'idle' | 'preparing' | 'open' | 'unavailable'
+
+/** What the bar plays: the stored audio or one "Tell me more" chunk (`part`, 1-based). */
+type Track = { src: string; autoPlay: boolean; part?: { index: number; total: number } }
 
 /** How often, and for how long, to ask whether the audio is ready. */
 const POLL_MS = 3_000
@@ -54,72 +68,43 @@ export function ContentAudioButton({
 function AudioControl({ url }: { url: string }) {
   const { t } = useTranslation('tour-navigation')
   const [state, setState] = useState<State>('idle')
-  const audio = useRef<HTMLAudioElement | null>(null)
-  const ownSpeech = useSpeech()
-  const speech = useSharedSpeech() ?? ownSpeech
-  // Index of the next expansion chunk to read; reset when the MP3 restarts.
+  const [track, setTrack] = useState<Track | null>(null)
+  const speech = useSharedSpeech()
+  // The player defaults to blue: follow the theme's primary (the museum's, in museum mode).
+  const { primaryColor } = useMantineTheme()
+  // Index of the next expansion chunk to read; reset when the reading starts over.
   const nextChunk = useRef(0)
-  // True while the expansions are being read (pause/resume act on speech).
-  const readingExtras = useRef(false)
+  // Bumped on close: a chunk still being fetched for an older session is dropped.
+  const session = useRef(0)
+  // The bar's play state, held here so another voice can pause it (the
+  // player follows `playing` and reports its own play/pause back).
+  const [playing, setPlaying] = useState(false)
+  // False once another voice took the slot: a press still waiting for the
+  // audio, or the next chunk being fetched, then arrives paused.
+  const wanted = useRef(false)
+  const slot = useVoiceSlot(() => {
+    wanted.current = false
+    setPlaying(false)
+  })
 
   // Aborted on unmount: a press still waiting for the audio must not start
-  // it once the visitor has left the modal.
+  // it once the visitor has left the modal. (Unmounting the bar removes its
+  // `<audio>` element, which pauses it.)
   const unmounted = useRef<AbortController | null>(null)
-  // False once the visitor's wish to listen is withdrawn (another voice took
-  // the slot) while the first press still waits for the audio.
-  const wanted = useRef(false)
-
-  /** Stops the recording or the expansions being read, keeping the position. */
-  const pause = () => {
-    wanted.current = false
-    if (readingExtras.current) {
-      readingExtras.current = false
-      speech.stop()
-    }
-    audio.current?.pause()
-    setState((state) => (state === 'playing' ? 'paused' : state))
-  }
-  // One voice at a time (`voice-slot.ts`): unmuting the audio guide pauses
-  // the recording here, and pressing Listen mutes the guide.
-  const slot = useVoiceSlot(pause)
-
-  // Leaving the page or modal stops the voice, and any wait for it.
   useEffect(() => {
     const controller = new AbortController()
     unmounted.current = controller
-    return () => {
-      controller.abort()
-      audio.current?.pause()
-      readingExtras.current = false
-    }
+    return () => controller.abort()
   }, [])
 
-  /**
-   * Reads the expansions from `nextChunk` on, waiting for a step still being
-   * written; resolves once all are read or the visitor paused.
-   */
-  const readExtras = async () => {
-    readingExtras.current = true
-    setState('playing')
-    for (;;) {
-      const { chunks, pending } = expansionChunks()
-      if (!readingExtras.current || unmounted.current?.signal.aborted) return
-      if (nextChunk.current < chunks.length) {
-        const index = nextChunk.current
-        // `index < chunks.length`, so the chunk exists.
-        await speech.speak(chunks[index] ?? '').catch(() => undefined)
-        // A pause stops the player too: only a chunk heard to its end advances.
-        if (!readingExtras.current) return
-        nextChunk.current = index + 1
-      } else if (pending) await wait(500)
-      else break
-    }
-    readingExtras.current = false
-    nextChunk.current = 0
-    // Rewound: the next press starts over from the stored audio.
-    if (audio.current) audio.current.currentTime = 0
-    setState('paused')
-  }
+  // A chunk's object URL lives as long as it is the bar's track.
+  const src = track?.src
+  useEffect(
+    () => () => {
+      if (src?.startsWith('blob:')) URL.revokeObjectURL(src)
+    },
+    [src],
+  )
 
   const prepare = async () => {
     const signal = unmounted.current?.signal
@@ -135,54 +120,134 @@ function AudioControl({ url }: { url: string }) {
       setState('unavailable')
       return
     }
-    const player = new Audio(url)
-    // The stored audio done, the generated texts on screen follow.
-    player.addEventListener('ended', () => void readExtras())
-    audio.current = player
-    // The guide was unmuted meanwhile: ready, but it waits for the next press.
-    if (!wanted.current) {
-      setState('paused')
-      return
-    }
-    await player.play().catch(() => undefined)
-    if (signal.aborted) {
-      player.pause()
-      return
-    }
-    setState(player.paused ? 'paused' : 'playing')
+    speech?.stop()
+    nextChunk.current = 0
+    openTrack({ src: url, autoPlay: true })
+    setState('open')
   }
 
-  const onClick = () => {
-    const player = audio.current
-    if (!player) return void prepare()
-    // Reading the expansions, or the recording playing: pause.
-    if (readingExtras.current || !(player.paused || player.ended)) {
-      pause()
-      slot.release()
-      setState('paused')
-      return
+  /**
+   * The track after the one that just ended: the next "Tell me more" chunk,
+   * waiting for a step still being written, or, once all are read, the
+   * stored audio again, rewound and paused.
+   */
+  /** Shows `next` in the bar, playing it if asked and the voice is still ours. */
+  const openTrack = (next: Track) => {
+    setTrack(next)
+    setPlaying(next.autoPlay && wanted.current)
+  }
+
+  const playNext = async () => {
+    const signal = unmounted.current?.signal
+    const current = session.current
+    const stale = () => !signal || signal.aborted || session.current !== current
+    for (;;) {
+      const { chunks, pending } = expansionChunks()
+      if (stale()) return
+      const index = nextChunk.current
+      if (index < chunks.length) {
+        nextChunk.current = index + 1
+        const response = await fetch('/api/speech', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: chunks[index] }),
+          signal,
+        }).catch(() => null)
+        // A chunk that can't be spoken is skipped rather than ending the reading.
+        const blob = response?.ok ? await response.blob().catch(() => null) : null
+        if (stale()) return
+        if (!blob) continue
+        openTrack({
+          src: URL.createObjectURL(blob),
+          autoPlay: true,
+          part: { index: index + 1, total: chunks.length },
+        })
+        return
+      }
+      if (!pending) break
+      await wait(500)
     }
-    slot.claim()
-    // Paused between expansion chunks: resume there instead of restarting the MP3.
-    // (`ended` stays true only until the whole reading is over, see `readExtras`.)
-    if (player.ended) return void readExtras()
-    void player
-      .play()
-      .then(() => {
-        if (unmounted.current?.signal.aborted) player.pause()
-        else setState('playing')
-      })
-      .catch(() => {
-        if (!unmounted.current?.signal.aborted) setState('paused')
-      })
+    nextChunk.current = 0
+    openTrack({ src: url, autoPlay: false })
+  }
+
+  const close = () => {
+    session.current += 1
+    nextChunk.current = 0
+    wanted.current = false
+    slot.release()
+    setPlaying(false)
+    setTrack(null)
+    setState('idle')
+  }
+
+  if (state === 'open' && track) {
+    return (
+      <Audio
+        // A new track is a new `<audio>` element, started on mount when `playing`.
+        key={track.src}
+        src={track.src}
+        playing={playing}
+        onPlayChange={(now) => {
+          setPlaying(now)
+          // Playing (the play button too) takes the voice; a pause gives it back.
+          if (now) {
+            wanted.current = true
+            slot.claim()
+            speech?.stop()
+          } else slot.release()
+        }}
+        onEnded={() => void playNext()}
+        // No waveform or spectrum: skips decoding the file a second time.
+        disableWebAudio
+        variant="bordered"
+        color={primaryColor}
+        size="lg"
+        radius="lg"
+        w="100%"
+        role="group"
+        aria-label={t('Audio guide')}
+      >
+        {track.part ? (
+          <Text size="xs" c="dimmed">
+            {t('Tell me more: part {{index}} of {{total}}', track.part)}
+          </Text>
+        ) : null}
+        {/* Timeline on its own row: a phone-wide bar keeps it long enough to drag. */}
+        <Audio.Timeline sliderProps={{ thumbLabel: t('Position in the audio') }} />
+        <Audio.Controls>
+          <Audio.SkipButton
+            seconds={-10}
+            label={t('Back 10 seconds')}
+            icon={<RotateCcw size={20} aria-hidden />}
+          />
+          <Audio.PlayButton playLabel={t('Play')} pauseLabel={t('Pause')} />
+          <Audio.TimeDisplay
+            format="current/duration"
+            ff="text"
+            className="flex-1 tabular-nums"
+            ta="start"
+          />
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            radius="xl"
+            size="xl"
+            aria-label={t('Close the player')}
+            onClick={close}
+          >
+            <X size={20} aria-hidden />
+          </ActionIcon>
+        </Audio.Controls>
+      </Audio>
+    )
   }
 
   const label = {
     preparing: t('Preparing the audio'),
     unavailable: t('Audio not available'),
-    playing: t('Pause'),
     idle: t('Listen'),
-    paused: t('Listen'),
+    open: t('Listen'),
   }[state]
 
   return (
@@ -190,13 +255,10 @@ function AudioControl({ url }: { url: string }) {
       size="compact-sm"
       radius="xl"
       variant="light"
-      leftSection={
-        state === 'playing' ? <Pause size={14} aria-hidden /> : <Volume2 size={14} aria-hidden />
-      }
+      leftSection={<Volume2 size={14} aria-hidden />}
       loading={state === 'preparing'}
       disabled={state === 'unavailable'}
-      aria-pressed={state === 'playing'}
-      onClick={onClick}
+      onClick={() => void prepare()}
     >
       {label}
     </Button>

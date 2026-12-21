@@ -19,7 +19,8 @@ vi.mock('@/lib/livekit', () => ({
 
 const { endGroupRoom } = await import('@/features/group-tours/lib/group-room')
 const group = { livekitName: 'ABCD-0123abcd' } as Parameters<typeof endGroupRoom>[0]
-const unavailable = () => new ServerError('Unavailable', 'no response from servers', 503, 'unavailable')
+const unavailable = () =>
+  new ServerError('Unavailable', 'no response from servers', 503, 'unavailable')
 
 describe('endGroupRoom', () => {
   beforeEach(() => {

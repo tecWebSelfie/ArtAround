@@ -105,9 +105,7 @@ describe('the ride a direction names', () => {
       [9, 4, 5],
     ]
     const rides = [null, 'lift', null, null] as const
-    const floor = buildDirections(path, map, null, [...rides]).find(
-      (step) => step.kind === 'floor',
-    )
+    const floor = buildDirections(path, map, null, [...rides]).find((step) => step.kind === 'floor')
     expect(floor).toMatchObject({ kind: 'floor', via: 'lift' })
   })
 })

@@ -25,9 +25,8 @@ afterEach(() => {
 describe('the navmesh build notifier', () => {
   it('asks for the triangles again once a build is slow', async () => {
     vi.useFakeTimers()
-    const { NavMeshBuildNotifier } = await import(
-      '@/features/map-editor/components/NavMeshBuildNotifier'
-    )
+    const { NavMeshBuildNotifier } =
+      await import('@/features/map-editor/components/NavMeshBuildNotifier')
     const onSlow = vi.fn()
     render(
       <QueryClientProvider client={new QueryClient()}>

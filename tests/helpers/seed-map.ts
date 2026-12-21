@@ -3,7 +3,13 @@
  * a museum's map from `scripts/museum-maps/`, its floors' elevations, both
  * navmeshes as the seed builds them, and the route checks every spec asks.
  */
-import { createDefaultQueryFilter, findPath, FindPathResultFlags, type NavMesh, type Vec3 } from 'navcat'
+import {
+  createDefaultQueryFilter,
+  findPath,
+  FindPathResultFlags,
+  type NavMesh,
+  type Vec3,
+} from 'navcat'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { levelElevations } from '@/features/map/lib/levels'
 import { LIFT_FLAG } from '@/features/tour-navigation/lib/floor-connections'
@@ -17,11 +23,21 @@ type Levels = Record<string, { id: string }>
  * `object-<key>`), under the seed's map key `seed-<museum>`.
  */
 export function placeCatalogWorks(
-  { map, levels, spots }: { map: ParsedBuildJson; levels: Levels; spots: Parameters<typeof placeWorkItems>[2] },
+  {
+    map,
+    levels,
+    spots,
+  }: { map: ParsedBuildJson; levels: Levels; spots: Parameters<typeof placeWorkItems>[2] },
   museum: string,
 ) {
   const works = Object.keys(spots).map((key) => ({ key, id: `object-${key}`, name: key }))
-  placeWorkItems(map, levels as Parameters<typeof placeWorkItems>[1], spots, works, `seed-${museum}`)
+  placeWorkItems(
+    map,
+    levels as Parameters<typeof placeWorkItems>[1],
+    spots,
+    works,
+    `seed-${museum}`,
+  )
 }
 
 /** Builds the navmeshes of a seed map and the helpers its spec measures with. */

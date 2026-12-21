@@ -519,7 +519,10 @@ const queueNavMeshBuild: CollectionAfterChangeHook<Museum> = async ({ doc, req }
   delete req.context[ACCEPTED_NAV_GEOMETRY]
   const { encoded, hash } = accepted
   const museum = String(doc.id)
-  const builds = { taskSlug: { equals: 'buildMuseumNavMeshes' }, 'input.museumId': { equals: museum } }
+  const builds = {
+    taskSlug: { equals: 'buildMuseumNavMeshes' },
+    'input.museumId': { equals: museum },
+  }
   const staleBefore = new Date(Date.now() - STALE_BUILD_MS).toISOString()
   const [{ docs: stored }, { totalDocs: waiting }] = await Promise.all([
     req.payload.find({
@@ -539,7 +542,12 @@ const queueNavMeshBuild: CollectionAfterChangeHook<Museum> = async ({ doc, req }
           { completedAt: { exists: false } },
           { hasError: { not_equals: true } },
           // Queued, or running on a live server.
-          { or: [{ processing: { not_equals: true } }, { updatedAt: { greater_than: staleBefore } }] },
+          {
+            or: [
+              { processing: { not_equals: true } },
+              { updatedAt: { greater_than: staleBefore } },
+            ],
+          },
         ],
       },
       overrideAccess: true,
