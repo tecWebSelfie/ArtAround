@@ -86,7 +86,8 @@ type Story = StoryObj<typeof meta>
 export const WithComparison: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('You did better than 62% of visitors.')).toBeVisible()
-    await expect(canvas.getByRole('link', { name: 'Back to the navigator' })).toHaveAttribute(
+    // The product name stays capitalized in every language ("Navigator").
+    await expect(canvas.getByRole('link', { name: 'Back to the Navigator' })).toHaveAttribute(
       'href',
       '/en/navigator',
     )
