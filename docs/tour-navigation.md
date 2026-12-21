@@ -544,7 +544,11 @@ about the work in front of the visitor. Research and the choices behind it:
   the guide by speaking.
 - **One voice at a time** (`src/features/assistant/lib/voice-slot.ts`):
   unmuting pauses "Listen" and cuts the guide's current reply (agent RPC
-  `interrupt`); pressing "Listen" mutes the guide and cuts its reply.
+  `interrupt`); pressing "Listen" mutes the guide and cuts its reply, even
+  one it is still giving after the visitor muted it (the guide keeps the
+  slot until the session ends). Pressed while the guide connects, it opens
+  muted; the guide unmuted while "Listen" waits for its audio, the
+  recording stays paused until the next press.
 - **Session lifetime:** it ends when the modal closes or the step changes
   (unmount), when the page is hidden, or after 5 minutes with no activity;
   the next tap opens a new one. The agent never asks "are you still there?"

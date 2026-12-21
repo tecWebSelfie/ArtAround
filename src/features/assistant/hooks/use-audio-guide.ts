@@ -16,8 +16,10 @@ import { useVoiceSlot } from '../lib/voice-slot'
  *   leaves call mode and the Listen recording plays at full quality; while
  *   muted, nothing the visitor or a bystander says reaches the guide.
  * - Unmuting cuts a reply in progress (the agent's `interrupt` RPC) and takes
- *   the voice slot, which pauses the recording. Pressing Listen takes it back
- *   and mutes the guide. Muting is only ever manual.
+ *   the voice slot, which pauses the recording. The guide keeps the slot while
+ *   muted, as it may still be answering: pressing Listen takes it back, cuts
+ *   the reply and mutes the guide (or, while it connects, makes it open muted).
+ *   Muting is otherwise only ever manual.
  * - The session ends when the modal closes (unmount), the page is hidden or
  *   nothing happens for `IDLE_MS`; the next unmute opens a new one.
  */
@@ -150,8 +152,12 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
   // Bumped by every end, so a connection still opening when the visitor
   // leaves doesn't come back to life afterwards.
   const generation = useRef(0)
+  // Whether a connection still opening should open the microphone: Listen
+  // pressed meanwhile says no.
+  const micWanted = useRef(false)
   // Losing the voice slot (Listen pressed) mutes and silences the guide.
   const slot = useVoiceSlot(() => {
+    micWanted.current = false
     const current = room.current
     if (!current) return
     interruptAgent(current)
@@ -185,11 +191,12 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
   const mute = useCallback(() => {
     const current = room.current
     if (!current) return
+    // The slot stays taken: a muted guide may still be speaking its reply,
+    // which Listen must be able to cut.
     void current.localParticipant.setMicrophoneEnabled(false)
     setMicOn(false)
-    slot.release()
     touch()
-  }, [slot, touch])
+  }, [touch])
 
   /** Listeners that act only while `next` is the guide's room. */
   const listen = useCallback(
@@ -216,6 +223,7 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
   const connect = useCallback(async () => {
     const mine = ++generation.current
     setPhase('connecting')
+    micWanted.current = true
     slot.claim()
     try {
       let next: Room | null = null
@@ -237,8 +245,19 @@ export function useAudioGuide(contentId: string, lng: string): AudioGuide {
       // Allowed once the page had a tap; a browser that still blocks it plays
       // the guide's voice at the next tap instead.
       await next.startAudio().catch(() => undefined)
-      await next.localParticipant.setMicrophoneEnabled(true)
-      setMicOn(true)
+      // Ended meanwhile (modal closed, page hidden): stay ended.
+      if (mine !== generation.current) return
+      if (micWanted.current) {
+        await next.localParticipant.setMicrophoneEnabled(true)
+        if (mine !== generation.current) {
+          // The track opened after the room closed: let the microphone go.
+          void next.localParticipant.setMicrophoneEnabled(false)
+          return
+        }
+        // Listen may have been pressed while the microphone opened.
+        if (!micWanted.current) void next.localParticipant.setMicrophoneEnabled(false)
+        setMicOn(micWanted.current)
+      }
       setPhase('live')
       touch()
     } catch (error) {

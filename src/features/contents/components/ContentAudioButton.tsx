@@ -65,9 +65,13 @@ function AudioControl({ url }: { url: string }) {
   // Aborted on unmount: a press still waiting for the audio must not start
   // it once the visitor has left the modal.
   const unmounted = useRef<AbortController | null>(null)
+  // False once the visitor's wish to listen is withdrawn (another voice took
+  // the slot) while the first press still waits for the audio.
+  const wanted = useRef(false)
 
   /** Stops the recording or the expansions being read, keeping the position. */
   const pause = () => {
+    wanted.current = false
     if (readingExtras.current) {
       readingExtras.current = false
       speech.stop()
@@ -121,6 +125,10 @@ function AudioControl({ url }: { url: string }) {
     const signal = unmounted.current?.signal
     if (!signal) return
     setState('preparing')
+    // The press takes the voice now (muting the guide), so the last voice
+    // asked for wins even if the audio takes a while.
+    wanted.current = true
+    slot.claim()
     const ready = await audioReady(url, signal)
     if (signal.aborted) return
     if (!ready) {
@@ -131,7 +139,11 @@ function AudioControl({ url }: { url: string }) {
     // The stored audio done, the generated texts on screen follow.
     player.addEventListener('ended', () => void readExtras())
     audio.current = player
-    slot.claim()
+    // The guide was unmuted meanwhile: ready, but it waits for the next press.
+    if (!wanted.current) {
+      setState('paused')
+      return
+    }
     await player.play().catch(() => undefined)
     if (signal.aborted) {
       player.pause()
