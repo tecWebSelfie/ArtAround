@@ -285,18 +285,19 @@ export function buildDemoMuseumMap(objectIdByKey: Map<string, string>) {
  * older layout will not match and is left alone, as any staff edit would be.
  */
 export async function seedDemoMapIfIntact(payload: Payload): Promise<boolean> {
-  const [found, marker] = await Promise.all([
-    payload.find({
-      collection: 'museums',
-      where: { name: { equals: MUSEUM.name } },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    }),
-    readSeedMapState(payload, MAP_KEY),
-  ])
-  // The usual boot: this seed version already wrote the map, nothing to judge.
+  // The marker first: on the usual boot this seed version already wrote the
+  // map and there is nothing to judge, so the museum is never read.
+  const marker = await readSeedMapState(payload, MAP_KEY)
   if (marker && marker.mapVersion >= SEED_MAP_VERSION) return false
+  // Only the map is judged (and the id written back): not the two navmeshes.
+  const found = await payload.find({
+    collection: 'museums',
+    where: { name: { equals: MUSEUM.name } },
+    select: { map: true },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
   const museum = found.docs[0]
   if (!museum) return false
   const existingMap = validateBuildJson(museum.map).parsed

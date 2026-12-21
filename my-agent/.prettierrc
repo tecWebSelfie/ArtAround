@@ -8,5 +8,5 @@
   "importOrderSeparation": false,
   "importOrderSortSpecifiers": true,
   "importOrderParserPlugins": ["typescript"],
-  "plugins": ["@trivago/prettier-plugin-sort-imports"]
+  "plugins": ["./node_modules/@trivago/prettier-plugin-sort-imports/lib/src/index.js"]
 }

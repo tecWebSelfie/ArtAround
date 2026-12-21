@@ -118,7 +118,6 @@
   "Shop": "Siopa",
   "Sunday": "Dé Domhnaigh",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Ginfear an tsamhail ó ainm, cur síos agus íomhá an réada. Níl ach úinéir an réada in ann cur síos difriúil a dhéanamh air.",
-  "They will update on their own: you can keep editing.": "Nuashonrófar iad féin: is féidir leat leanúint ar aghaidh ag eagarthóireacht.",
   "This object has its 3D model.": "Tá a samhail 3D ag an réad seo.",
   "Thursday": "Déardaoin",
   "Toilets": "Leithris",
@@ -138,6 +137,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Gan an fráma. Má fhágann tú folamh iad, crochtar é 80 cm ar airde, i gcomhréir a ghrianghraif.",
   "You can close this window: we will let you know when the model is ready.": "Is féidir leat an fhuinneog seo a dhúnadh: cuirfimid in iúl duit nuair a bheidh an tsamhail réidh.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Is féidir leat an fhuinneog seo a dhúnadh: cuirfimid in iúl duit nuair a bheidh an réamhamharc réidh le hathbhreithniú. Ní chruthaítear an tsamhail 3D go dtí go bhfaomhann tú é.",
+  "Your next save tries again: you can keep editing.": "Déanfaidh an chéad sábháil eile iarracht arís: is féidir leat leanúint ar aghaidh ag eagarthóireacht.",
   "Your object": "Do réad",
   "Your object is ready to position on the map.": "Tá do réad réidh le suíomh ar an léarscáil."
 }

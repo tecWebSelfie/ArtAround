@@ -390,8 +390,14 @@ function NavigationStage({
         {plan}
         {/* The landing's scrim: over the map and its room names (z ≤ 10),
             under the entrance pins (27–29) and the controls (30); it takes
-            no pointer events, so the map still pans. */}
-        <div aria-hidden className={classes.landingScrim} data-on={landing || undefined} />
+            no pointer events, so the map still pans. It steps the map back
+            around the pins, darker towards the edges, fading with the
+            question. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-15 bg-[radial-gradient(ellipse_at_50%_50%,transparent_25%,rgb(0_0_0/0.38)_80%)] opacity-0 transition-opacity duration-320 ease-[cubic-bezier(0.16,1,0.3,1)] data-on:opacity-100 motion-reduce:transition-none"
+          data-on={landing || undefined}
+        />
         {/* Entrances on other floors: centred on the map's end edge, clear
             of the map tools (top start) and the dock (bottom centre). */}
         {floorEntrances && (
@@ -483,7 +489,10 @@ function NavigationFooter({
   // can still say they took the ride.
   const floorLabel = useFloorLabel()
   const shownStep = guidance.steps[guidance.current]
-  const floorStep = positioned && guidance.ride && shownStep?.kind === 'floor' ? shownStep : null
+  // Only the floor step of the ride ahead: one read ahead (›) names a floor
+  // `confirmFloor` would not put the visitor on.
+  const floorStep =
+    positioned && shownStep?.kind === 'floor' && guidance.confirms(shownStep) ? shownStep : null
   // "I'm by a work" only where the device can scan (a touch screen with a
   // camera); group guests lack the command, as the host leads.
   const scan = canScan ? command('scan') : undefined

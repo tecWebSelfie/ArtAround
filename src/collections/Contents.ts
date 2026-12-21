@@ -505,7 +505,7 @@ const queueContentAudio: CollectionAfterChangeHook<Content> = async ({
       input: {
         contentId: String(doc.id),
         locale: 'en',
-        textHash: audioTextHash(contentAudioText(doc)),
+        textHash: audioTextHash(contentAudioText(doc), 'en'),
       },
       queue: AUDIO_QUEUE,
       req,

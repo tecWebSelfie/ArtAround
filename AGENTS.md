@@ -30,6 +30,22 @@ Storybook instead: use it only if asked).
   approval for that specific run: propose the command and wait.
 - Build on existing worktree changes, preserving unrelated edits.
 
+## Project scope
+
+ArtAround is a project to test and present, not a production service. The
+goal is that each feature works in local tests and in the demo; the next
+presentation is on Tuesday 2026-12-22.
+
+- Stay on free plans (LiveKit Cloud Build, Typesense Cloud, AI providers'
+  free tiers). Never propose a paid upgrade to raise a quota.
+- Don't design for scale or production operations: concurrent-session caps,
+  monthly minutes, cold starts, SLAs and capacity planning are out of scope.
+  Mention a limit only if it would break a local test or the demo.
+- Compliance paperwork (DPIA, privacy reviews, vendor contracts) is out of
+  scope: don't propose it.
+- The technical constraints below still hold: they decide whether the demo
+  deploys at all.
+
 ## Deploy constraints (read first)
 
 Production imposes hard limits on every change ([Standalone
@@ -192,9 +208,10 @@ source language `en`, plus the other official EU languages
 - `AI_MOCK=true` swaps Groq and Fish Audio for mock models (CI, tests);
   never in a deployment.
 - Don't run `oxlint`/`prettier` by hand: the pre-commit hook runs them on
-  staged files; pre-push runs `pnpm typecheck`. `pnpm typecheck` and
-  `pnpm dev` rewrite `src/payload-types.ts` unformatted: run
-  `npx prettier --write src/payload-types.ts` before committing. Lint
+  staged files; pre-push runs `pnpm typecheck`. `src/payload-types.ts` is
+  committed exactly as Payload generates it (`pnpm generate:types`, also
+  `pnpm dev`), unformatted and listed in `.prettierignore`: never format
+  it, so a regeneration leaves a diff only when the schema changed. Lint
   warnings never block a commit, but simplify what they flag in code you
   touch. `pnpm lint:type-aware` (CI runs it) adds the type-aware rules; `pnpm typecheck` stays the only type check. Run tools
   from `node_modules/.bin` or `pnpm exec`, not `npx` (~9 s per start).

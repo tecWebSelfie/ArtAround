@@ -118,7 +118,6 @@
   "Shop": "Magazin",
   "Sunday": "Duminică",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Modelul va fi generat din numele, descrierea și imaginea obiectului. Doar proprietarul obiectului îl poate descrie altfel.",
-  "They will update on their own: you can keep editing.": "Se vor actualiza singure: poți continua editarea.",
   "This object has its 3D model.": "Acest obiect are modelul său 3D.",
   "Thursday": "Joi",
   "Toilets": "Toalete",
@@ -138,6 +137,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Fără ramă. Dacă le lași goale, atârnă la 80 cm înălțime, în proporțiile fotografiei.",
   "You can close this window: we will let you know when the model is ready.": "Poți închide această fereastră: te anunțăm când modelul e gata.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Poți închide această fereastră: te anunțăm când previzualizarea e gata de verificat. Modelul 3D se creează doar după ce îl aprobi.",
+  "Your next save tries again: you can keep editing.": "Următoarea salvare va încerca din nou: poți continua să editezi.",
   "Your object": "Obiectul tău",
   "Your object is ready to position on the map.": "Obiectul tău este gata de poziționat pe hartă."
 }

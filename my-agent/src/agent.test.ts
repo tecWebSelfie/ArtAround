@@ -22,7 +22,7 @@
 //   beforeEach(async () => {
 //     judgeLlm = new inference.LLM({ model: 'openai/gpt-4.1-mini' });
 //     session = new voice.AgentSession();
-//     await session.start({ agent: createAgent() });
+//     await session.start({ agent: createAgent(null) });
 //   });
 //
 //   afterEach(async () => {

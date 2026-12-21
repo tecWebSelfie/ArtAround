@@ -118,7 +118,6 @@
   "Shop": "Butik",
   "Sunday": "Söndag",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Modellen genereras utifrån föremålets namn, beskrivning och bild. Bara föremålets ägare kan beskriva det annorlunda.",
-  "They will update on their own: you can keep editing.": "De uppdateras av sig själva: du kan fortsätta redigera.",
   "This object has its 3D model.": "Det här föremålet har sin 3D-modell.",
   "Thursday": "Torsdag",
   "Toilets": "Toaletter",
@@ -138,6 +137,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Utan ram. Om du lämnar dem tomma hänger den 80 cm hög, i fotots proportioner.",
   "You can close this window: we will let you know when the model is ready.": "Du kan stänga det här fönstret: vi meddelar dig när modellen är klar.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Du kan stänga det här fönstret: vi meddelar dig när förhandsvisningen är klar att granska. 3D-modellen skapas först när du har godkänt den.",
+  "Your next save tries again: you can keep editing.": "Nästa sparning försöker igen: du kan fortsätta redigera.",
   "Your object": "Ditt föremål",
   "Your object is ready to position on the map.": "Ditt föremål är redo att placeras på kartan."
 }

@@ -1,17 +1,7 @@
-import {
-  createDefaultQueryFilter,
-  findPath,
-  FindPathResultFlags,
-  type NavMesh,
-  type Vec3,
-} from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { LIFT_FLAG } from '@/features/tour-navigation/lib/floor-connections'
-import { levelElevations } from '@/features/map/lib/levels'
-import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
 import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
-import { generateMapNavMeshes, placeWorkItems } from '../../scripts/map-kit'
 import { createNovecentoMap } from '../../scripts/museum-maps/novecento'
+import { placeCatalogWorks, seedMapFixture } from '../helpers/seed-map'
 
 /**
  * The Novecento's seed map (`scripts/museum-maps/novecento.ts`): three floors
@@ -19,26 +9,11 @@ import { createNovecentoMap } from '../../scripts/museum-maps/novecento'
  * cannot take a stair), every catalog work reachable from the main entrance.
  */
 describe('the Novecento map', { timeout: 300_000 }, () => {
-  const { map, levels, spots } = createNovecentoMap()
-  const works = Object.keys(spots).map((key) => ({ key, id: `object-${key}`, name: key }))
-  placeWorkItems(map, levels, spots, works, 'seed-novecento')
-  const elevations = levelElevations(map.nodes)
-  const at = (level: keyof typeof levels, [x, z]: [number, number], y = 0.05): Vec3 => [
-    x,
-    (elevations.get(levels[level].id)?.baseY ?? 0) + y,
-    z,
-  ]
+  const seed = createNovecentoMap()
+  placeCatalogWorks(seed, 'novecento')
+  const { map, levels, spots } = seed
+  const { at, meshes, reachable, withoutLift } = seedMapFixture(map, levels)
   const main = at('ground', [12, -1])
-
-  const meshes = generateMapNavMeshes(map)
-  const reachable = (mesh: NavMesh, from: Vec3, to: Vec3) =>
-    museumNavigationPath(mesh, from, to) !== null
-  /** A walking route that leaves the lift out. */
-  const withoutLift = (from: Vec3, to: Vec3) => {
-    const filter = Object.assign(createDefaultQueryFilter(), { excludeFlags: LIFT_FLAG })
-    const result = findPath(meshes.pedestrian, from, to, [0.5, 0.6, 0.5], filter)
-    return Boolean(result.flags & FindPathResultFlags.COMPLETE_PATH)
-  }
 
   it('joins the three floors by two stairs and one lift', () => {
     expect(meshes.connections).toEqual({

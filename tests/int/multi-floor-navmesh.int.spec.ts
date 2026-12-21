@@ -19,7 +19,11 @@ import {
   stairEnds,
 } from '@/features/tour-navigation/lib/floor-connections'
 import { mapNavigationMeshes } from '@/features/tour-navigation/lib/map-nav-geometry'
-import { museumNavigationPath, museumRouteLength } from '@/features/tour-navigation/lib/navigation'
+import {
+  museumNavigationPath,
+  museumNavigationRoute,
+  museumRouteLength,
+} from '@/features/tour-navigation/lib/navigation'
 import {
   museumNavMeshOptions,
   wheelchairNavMeshOptions,
@@ -207,6 +211,20 @@ describe('the two-floor prototype navmeshes', { timeout: 120_000 }, () => {
     expect(above.rerouted).toBe(true)
     expect(above.ahead!.every(([, y]) => y > 3)).toBe(true)
     expect(nextRide(above.route.points, ride.end)).toBeNull()
+  })
+
+  it('labels each ride with the connection navcat took', () => {
+    // Wheelchairs ride the lift: one label, on the point where it is boarded.
+    const lift = museumNavigationRoute(wheelchair, ground, upper)!
+    expect(lift.rides.filter(Boolean)).toEqual(['lift'])
+    const boarded = lift.rides.indexOf('lift')
+    expect(near(lift.points[boarded]!, TWO_FLOOR.liftLanding)).toBe(true)
+    // From the stair's foot to its head on foot, the flight is the way up.
+    const foot: Vec3 = [TWO_FLOOR.stairFoot[0], ground[1], TWO_FLOOR.stairFoot[1] + 0.5]
+    const head: Vec3 = [TWO_FLOOR.stairHead[0], upper[1], TWO_FLOOR.stairHead[1] + 0.5]
+    const stairs = museumNavigationRoute(pedestrian, foot, head)!
+    expect(stairs.rides.filter(Boolean)).toEqual(['stairs'])
+    expect(stairs.rides).toHaveLength(stairs.points.length)
   })
 
   it('ranks places by route, not by plan distance', () => {

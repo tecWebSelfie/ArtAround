@@ -175,7 +175,8 @@ function Segment({ fill, weight }: { fill: 'full' | 'half' | 'none'; weight: num
   return (
     <li
       aria-hidden
-      className={classes.segment}
+      // Filled up to the visitor: full behind, half on the leg they walk.
+      className="h-1 min-w-6 rounded-[2px] bg-(--mantine-color-default-border) data-[fill=full]:bg-(--mantine-color-museum-filled) data-[fill=half]:bg-[linear-gradient(90deg,var(--mantine-color-museum-filled)_50%,var(--mantine-color-default-border)_50%)]"
       data-fill={fill}
       style={{ flex: `${weight} 1 0` }}
     />
@@ -212,7 +213,12 @@ function TimelineItem({
         variant={current ? 'filled' : state === 'done' ? 'light' : 'default'}
         color={current ? 'museum.8' : state === 'done' ? 'museum' : 'gray'}
         autoContrast={current}
-        className={current ? classes.currentMarker : undefined}
+        // The current stop's marker is ringed in a tint of the museum colour.
+        className={
+          current
+            ? 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--mantine-color-museum-filled)_30%,transparent)]'
+            : undefined
+        }
       >
         {marker}
       </ThemeIcon>
@@ -234,7 +240,14 @@ function TimelineItem({
       </span>
     </>
   )
-  const itemClass = `${classes.stop} flex min-h-11 min-w-0 items-center gap-2 text-left`
+  // The current stop sits in a tinted, outlined pill; done stops are dimmed.
+  const itemClass = `flex min-h-11 min-w-0 items-center gap-2 rounded-full text-left ${
+    current
+      ? 'bg-(--mantine-color-museum-light) py-[3px] pr-3.5 pl-[3px] shadow-[inset_0_0_0_1px_var(--mantine-color-museum-outline)]'
+      : state === 'done'
+        ? 'opacity-65'
+        : ''
+  }`
   return (
     <li
       ref={ref}

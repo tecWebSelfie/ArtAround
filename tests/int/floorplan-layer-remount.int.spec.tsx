@@ -34,7 +34,7 @@ afterEach(cleanup)
 
 const plan = () => (
   <MantineProvider>
-    <MuseumFloorplan position={[1, 0, 1]} path={null} catalog={[]} roots={['site']} />
+    <MuseumFloorplan position={[1, 0, 1]} path={[]} catalog={[]} roots={['site']} />
   </MantineProvider>
 )
 const layerAttached = (container: HTMLElement) =>

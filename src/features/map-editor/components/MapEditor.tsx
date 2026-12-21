@@ -16,6 +16,7 @@ import {
   ObjectCatalogPanel,
   useObjectGeneration,
 } from '@/features/object-models/components/ObjectCatalogPanel'
+import { editorMuseumRead } from '@/features/map-editor/lib/editor-museum-read'
 import { MuseumCreationToolbar } from '@/features/map-editor/components/MuseumCreationToolbar'
 import { MuseumServicesPanel } from '@/features/map-editor/components/MuseumServicesPanel'
 import { MuseumServicesToolbar } from '@/features/map-editor/components/MuseumServicesToolbar'
@@ -106,6 +107,8 @@ export function MapEditor({
       payloadSdk.findByID({
         collection: 'museums',
         id: museumId,
+        // Only the scene and its build key, as the page prefetched them.
+        ...editorMuseumRead,
       }),
   })
 
@@ -133,6 +136,9 @@ export function MapEditor({
         // Doors are saved as stored (the director sets them with the door
         // panel's "Open" slider), and the navmesh reads those same fields.
         data: { map: scene, ...(changed ? { navGeometry: encodeNavGeometry(geometry) } : {}) },
+        // No `select` to trim the unused reply: Payload applies it before the
+        // afterChange hooks, which would then index and queue a museum
+        // without its fields.
       })
       if (changed) {
         sentGeometry.current = hash
@@ -217,7 +223,13 @@ export function MapEditor({
         {/* Generations go on after their modal closes: this tells the user when one is ready. */}
         <ModelGenerationNotifier onOpen={openGeneration} />
         {/* Tells the editor when visitors' routes follow the saved map. */}
-        <NavMeshBuildNotifier museumId={museumId} awaitedGeometry={awaitedGeometry} />
+        <NavMeshBuildNotifier
+          museumId={museumId}
+          awaitedGeometry={awaitedGeometry}
+          // The build may have failed: the next save sends the triangles
+          // again, which queues it anew (the server skips one already built).
+          onSlow={() => (sentGeometry.current = null)}
+        />
         {/* The page's main landmark and h1 (hidden: Pascal's own chrome titles
             the screen), which the editor page lacked (axe: landmark-one-main,
             page-has-heading-one). */}
