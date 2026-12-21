@@ -365,12 +365,12 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      `minStopsFor`) left, the form just asks for more stops.
      Adding stops, all in the timeline's last item (`StopPicker`): a quick field
      with the first five matches, whose last option carries the text typed to the
-     full search, or "Browse contents" → `/[lng]/search/contents`
+     full search, or "Browse all" → `/[lng]/search/contents`
      in picker mode (`?pick=tour&museum=&returnTo=&have=`: only the museum's
      exhibited contents, found by title or artwork with the field's own rule
      (`matchesStopText`), each with an "Add to tour" checkbox or "In the tour",
      locked ones priced; the ticked ones, kept in `stop-selection.ts`, join the
-     tour together) and "Write a new content" → `/[lng]/content/new?museum=&returnTo=`
+     tour together) and "Write a new one" → `/[lng]/content/new?museum=&returnTo=`
      (`&title=` when the field found nothing; object limited to the museum's exhibited ones). Both come back to the
      editor with `?draft=1&add=<id>,…`; the unsaved draft waits in sessionStorage.
      Leaving also marks the editor's own history entry with `?draft=1`, so the

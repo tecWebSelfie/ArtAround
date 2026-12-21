@@ -110,15 +110,14 @@ export const CarriesTheSearchOn: Story = {
 }
 
 export const NoMatch: Story = {
-  name: 'Nothing matches: browse everything or write it',
+  name: 'Nothing matches: write it',
   play: async ({ canvas, args }) => {
     const input = canvas.getByRole('combobox', { name: 'Add a stop' })
     await userEvent.type(input, 'guernica')
     const body = within(document.body)
     await body.findByText('No contents match “guernica”')
-    // The full search would find nothing either: it opens without the text.
-    await userEvent.click(body.getByRole('option', { name: 'Browse contents' }))
-    await expect(args.onBrowse).toHaveBeenCalledWith('')
+    // The full search would find nothing either: writing it is the one way on.
+    await expect(body.getAllByRole('option')).toHaveLength(1)
     await userEvent.click(body.getByRole('option', { name: 'Write a new content: “guernica”' }))
     await expect(args.onWrite).toHaveBeenCalledWith('guernica')
   },

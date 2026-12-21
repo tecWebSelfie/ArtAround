@@ -46,9 +46,10 @@ const WRITE = 'action:write'
  *
  * It answers quickly, with the first few matches; the last option leaves for
  * the full contents search, carrying the text typed. When nothing matches that
- * search would find nothing either (same rule, `matchesStopText`), so the list
- * offers every content, or writing the missing one. These are options, not
- * links in a footer: a listbox holds only options, and the arrow keys reach them.
+ * search would find nothing either (same rule, `matchesStopText`), so that
+ * option offers to write the missing content instead: one way on at a time. It
+ * is an option, not a link in a footer: a listbox holds only options, and the
+ * arrow keys reach it.
  */
 export function StopPicker({
   candidates,
@@ -82,7 +83,7 @@ export function StopPicker({
       store={combobox}
       shadow="md"
       onOptionSubmit={(id) => {
-        if (id === BROWSE) return onBrowse(filtered.length > 0 ? text : '')
+        if (id === BROWSE) return onBrowse(text)
         if (id === WRITE) return onWrite(text)
         onPick(id)
         // Ready for the next stop: the list reopens from the top.
@@ -138,15 +139,14 @@ export function StopPicker({
             </ComboboxEmpty>
           )}
           <div className="sticky bottom-0 mt-1 border-t bg-inherit border-(--mantine-color-default-border) pt-1">
-            {candidates.length > 0 && (
-              <ActionOption value={BROWSE} color="primary" icon={<Search size={16} aria-hidden />}>
-                {text && filtered.length > 0
+            {filtered.length > 0 ? (
+              <ActionOption value={BROWSE} icon={<Search size={14} aria-hidden />}>
+                {text
                   ? t('Search “{{query}}” in all contents', { query: text })
                   : t('Browse contents')}
               </ActionOption>
-            )}
-            {filtered.length === 0 && (
-              <ActionOption value={WRITE} color="teal" icon={<PenLine size={16} aria-hidden />}>
+            ) : (
+              <ActionOption value={WRITE} icon={<PenLine size={14} aria-hidden />}>
                 {text
                   ? t('Write a new content: “{{query}}”', { query: text })
                   : t('Write a new content')}
@@ -160,35 +160,33 @@ export function StopPicker({
 }
 
 /**
- * An option that leaves the editor instead of adding a stop. It must read as a
- * button among rows of contents: a tinted fill and words in the action's color
- * (primary to search, the contents' teal to write), and a trailing arrow for
- * "this takes you elsewhere", where a content's row shows a plus.
+ * The option that leaves the editor instead of adding a stop. It reads as a
+ * small button among rows of contents: as wide as its words, the primary's
+ * light fill (kept on hover: the darker one drops the words under 4.5:1), and
+ * an arrow for "this takes you elsewhere", where a content's row shows a plus.
+ * The keyboard highlight is the filled primary of every other option.
  */
 function ActionOption({
   value,
   icon,
-  color,
   children,
 }: {
   value: string
   icon: ReactNode
-  /** The theme color whose light variant it wears. */
-  color: 'primary' | 'teal'
   children: ReactNode
 }) {
   return (
     <ComboboxOption
       value={value}
-      className={`group mt-1 py-(--mantine-spacing-xs) ${ACTION_COLORS[color]} ${ACTION_HIGHLIGHT}`}
+      className="group w-fit max-w-full bg-(--mantine-primary-color-light) text-(--mantine-primary-color-light-color) hover:bg-(--mantine-primary-color-light) data-combobox-selected:bg-(--mantine-primary-color-filled) data-combobox-selected:text-(--mantine-primary-color-contrast)"
     >
-      <Group gap="sm" wrap="nowrap">
+      <Group gap={6} wrap="nowrap">
         {icon}
-        <Text size="sm" fw={600} lineClamp={2} className="flex-1">
+        <Text size="xs" fw={600} lineClamp={2}>
           {children}
         </Text>
         <ArrowRight
-          size={16}
+          size={14}
           aria-hidden
           className="shrink-0 transition-transform duration-150 ease-out group-hover:translate-x-0.5 group-data-combobox-selected:translate-x-0.5 motion-reduce:transition-none"
         />
@@ -196,19 +194,6 @@ function ActionOption({
     </ComboboxOption>
   )
 }
-
-/**
- * Mantine's light variant, also while hovered (its darker hover fill drops the
- * words under 4.5:1; the arrow moves instead). The keyboard highlight is the
- * filled primary of every other option.
- */
-const ACTION_COLORS = {
-  primary:
-    'bg-(--mantine-primary-color-light) text-(--mantine-primary-color-light-color) hover:bg-(--mantine-primary-color-light)',
-  teal: 'bg-(--mantine-color-teal-light) text-(--mantine-color-teal-light-color) hover:bg-(--mantine-color-teal-light)',
-}
-const ACTION_HIGHLIGHT =
-  'data-combobox-selected:bg-(--mantine-primary-color-filled) data-combobox-selected:text-(--mantine-primary-color-contrast)'
 
 /**
  * One option row, the shape of the navigator search's result rows: a 48px

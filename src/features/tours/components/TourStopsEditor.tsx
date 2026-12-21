@@ -402,32 +402,29 @@ function StopsTimeline({
             onWrite={(title) => leave(writeHref(title))}
             error={form.errors.contents}
           />
-          {/* The same ways out while the list is closed: buttons, since they are
-              actions of this step, but real links underneath. Quieter than the
-              field, the main way; teal is the contents' color, as on the
-              search page's own "Write a new content". Full width on phones. */}
-          <Group gap="xs" mt="sm">
+          {/* The same ways out while the list is closed: small neutral buttons
+              (real links underneath), side by side and quieter than the field
+              above, the main way. Short labels: the field already names what. */}
+          <Group gap="xs" mt="xs">
             <Button
               component={ProgressLink}
               href={browseHref()}
               onNavigate={keepDraftOnBack}
               variant="default"
-              leftSection={<Search size={16} aria-hidden />}
-              className="grow from-sm:grow-0"
+              size="xs"
+              leftSection={<Search size={14} aria-hidden />}
             >
-              {t('Browse contents')}
+              {t('Browse all')}
             </Button>
             <Button
               component={ProgressLink}
               href={writeHref()}
               onNavigate={keepDraftOnBack}
-              variant="light"
-              color="teal"
-              autoContrast
-              leftSection={<PenLine size={16} aria-hidden />}
-              className="grow from-sm:grow-0"
+              variant="default"
+              size="xs"
+              leftSection={<PenLine size={14} aria-hidden />}
             >
-              {t('Write a new content')}
+              {t('Write a new one')}
             </Button>
           </Group>
         </TimelineItem>
