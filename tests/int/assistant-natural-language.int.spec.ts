@@ -153,6 +153,24 @@ describe('natural-language voice commands', () => {
     expect(state.modelCalls).toBe(0)
   })
 
+  // A museum with hundreds of works offers more commands than one prompt
+  // takes: every voice request there was refused as invalid.
+  it('still answers in a museum with hundreds of works', async () => {
+    state.heard = 'E adesso?'
+    state.modelAnswer = { reply: 'Ok.', commandId: 'next-stop' }
+    const works = Array.from({ length: 900 }, (_, index) => ({
+      id: `object:${index}`,
+      label: `Work ${index}`,
+      description: 'Object',
+    }))
+
+    const { status, body } = await ask({ commands: [...TOUR_COMMANDS, ...works] })
+
+    expect(status).toBe(200)
+    expect(body.commandId).toBe('next-stop')
+    expect(state.systemPrompts[0]).not.toContain('object:899:')
+  })
+
   it('explains a fixed phrase whose command the navigation state does not offer', async () => {
     // "Cos'è questo?" with no work open: what-is-this is not in the list.
     state.heard = "Cos'è questo?"

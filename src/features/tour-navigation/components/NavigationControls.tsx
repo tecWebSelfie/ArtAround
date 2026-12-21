@@ -350,13 +350,14 @@ function useServiceActions({
     })
   }
   if (museum.navMeshWheelchair) {
+    const stepFree = search.get('mobility') === 'wheelchair'
     actions.push({
       id: 'wheelchair',
       label: t('Wheelchair route'),
       Icon: Accessibility,
       color: ACCESSIBILITY_COLOR,
-      active: search.get('mobility') === 'wheelchair',
-      onSelect: () => runId('wheelchair'),
+      active: stepFree,
+      onSelect: () => runId(stepFree ? 'standard-route' : 'wheelchair'),
       toggle: true,
     })
   }

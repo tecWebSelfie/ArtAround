@@ -404,8 +404,10 @@ function quickCommands(context: CommandContext, wheelchairAvailable: boolean) {
       href: destination('exit', 'nearest'),
       replace: true,
     })),
+    // Two ids, not one toggle: "are there obstacles?" asks for `wheelchair`,
+    // and on a step-free route it would have switched to the stairs.
     ...only(wheelchairAvailable, () => ({
-      id: 'wheelchair',
+      id: wheelchairOn ? 'standard-route' : 'wheelchair',
       label: wheelchairOn ? labels.standardRoute : labels.wheelchairRoute,
       description: labels.route,
       group: quick,

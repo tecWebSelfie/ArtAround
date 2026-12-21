@@ -22,6 +22,7 @@ const TOUR_COMMANDS = [
   'version:harder',
   'version:shorter',
   'wheelchair',
+  'standard-route',
 ].map((id) => ({ id }))
 
 describe('commands of a group guest', () => {
@@ -42,6 +43,7 @@ describe('commands of a group guest', () => {
       'version:harder',
       'version:shorter',
       'wheelchair',
+      'standard-route',
     ])
   })
 })

@@ -50,6 +50,7 @@ export const VOCABULARY: Vocabulary = [
       'cosa e questo',
       'what is this',
       'whats this',
+      'what s this',
       'what am i looking at',
     ],
   },
@@ -72,6 +73,8 @@ export const VOCABULARY: Vocabulary = [
       'troppo difficile',
       'piu semplice',
       'i dont understand',
+      'i don t understand',
+      'i do not understand',
       'too difficult',
       'simpler',
     ],
@@ -117,7 +120,8 @@ export const VOCABULARY: Vocabulary = [
   {
     // The step-free route is the answer the map can give: it avoids stairs.
     command: 'wheelchair',
-    unavailable: 'This museum has no step-free route on its map.',
+    unavailable:
+      'This museum has no step-free route on its map, or the route already avoids the stairs.',
     phrases: [
       'ci sono ostacoli',
       'ostacoli',

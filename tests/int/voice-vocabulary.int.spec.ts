@@ -41,6 +41,11 @@ describe('controlled vocabulary', () => {
     ["Per favore, chi è l'autore?", 'author'],
     ["Scusi, dov'è l'uscita?", 'exit:nearest'],
     ['Mi puoi dire qual è lo stile?', 'style'],
+    // As speech to text writes them: with the apostrophe, or the full words.
+    ["What's this?", 'what-is-this'],
+    ["I don't understand.", 'version:simpler'],
+    ['I don’t understand', 'version:simpler'],
+    ['I do not understand', 'version:simpler'],
   ])('"%s" runs %s', (said, command) => {
     expect(matchControlledCommand(said, ALL)).toEqual({ command, reason: null })
   })

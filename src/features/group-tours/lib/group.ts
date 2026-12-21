@@ -240,7 +240,7 @@ export function followHref(
 }
 
 /** Commands a group guest keeps besides `more:` and `version:` ones. */
-const GUEST_COMMANDS = new Set(['wheelchair', 'what-is-this', 'author', 'style'])
+const GUEST_COMMANDS = new Set(['wheelchair', 'standard-route', 'what-is-this', 'author', 'style'])
 
 /**
  * The navigation commands (buttons, Spotlight, voice) a group guest keeps. In
