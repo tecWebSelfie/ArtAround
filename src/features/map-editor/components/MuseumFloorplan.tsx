@@ -4,6 +4,7 @@ import { GHOST_OPACITY } from '@/features/tour-navigation/components/Avatar'
 import { isDoorNode, isDoorOpen } from '@/features/tour-navigation/lib/doors'
 import { planAzimuth } from '@/features/tour-navigation/lib/journey-view'
 import { showMapAzimuth } from '@/features/map/lib/map-azimuth'
+import { keepPlanInView } from '@/features/map-editor/lib/plan-in-view'
 import { groundLevelId } from '@/features/map-editor/museum-plugin/marker-hierarchy'
 import { levelOf } from '@/features/map/lib/levels'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
@@ -12,7 +13,7 @@ import { Box, Loader, useMantineTheme } from '@mantine/core'
 import { type AnyNode, useScene } from '@pascal-app/core'
 import { DoorClosed, Flag, PersonStanding, type LucideIcon } from 'lucide-react'
 import type { Vec3 } from 'navcat'
-import { lazy, Suspense, useId, useLayoutEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
@@ -88,6 +89,8 @@ export function MuseumFloorplan({
   // mount in one commit, and the layer's layout effect runs before a ref
   // would be attached; a callback ref re-runs it once the frame exists.
   const [frame, setFrame] = useState<HTMLDivElement | null>(null)
+  // A mouse drag never carries the plan off the map (`keepPlanInView`).
+  useEffect(() => (frame ? keepPlanInView(frame) : undefined), [frame])
   const loader = (
     <Box className="grid size-full place-items-center">
       <Loader size="sm" />
