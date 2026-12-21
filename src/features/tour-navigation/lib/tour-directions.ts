@@ -57,33 +57,41 @@ type Vec3 = [number, number, number]
 
 /**
  * Every half metre along the path, plus the end: its plan position [x, z]
- * (what progress along the route is measured on) and its world height (which
- * floor it is on). A stair or lift ride is one straight segment between two
- * floors, sampled like any other.
+ * (what progress along the route is measured on), its world height (which
+ * floor it is on) and the plan metres walked to it (`along`). A stair or lift
+ * ride is one straight segment between two floors, sampled like any other.
+ * Samples are at most half a metre apart, closer on a short segment (a
+ * corner), so distances come from `along`, never from counting samples.
  */
 export function sampleRoute(path: Vec3[]) {
   const plan: PolygonPoint2D[] = []
   const heights: number[] = []
+  const along: number[] = []
+  let walked = 0
   for (let index = 1; index < path.length; index++) {
     const a = path[index - 1]
     const b = path[index]
     if (!a || !b) continue
     const [ax, ay, az] = a
     const [bx, by, bz] = b
-    const count = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / SAMPLE_METRES))
+    const length = Math.hypot(bx - ax, bz - az)
+    const count = Math.max(1, Math.ceil(length / SAMPLE_METRES))
     for (let step = 0; step < count; step++) {
       const t = step / count
       plan.push([ax + (bx - ax) * t, az + (bz - az) * t])
+      along.push(walked + length * t)
       // A ride stays on its starting floor until it arrives.
       heights.push(t === 0 ? ay : Math.abs(by - ay) > RIDE_CLIMB ? ay : ay + (by - ay) * t)
     }
+    walked += length
   }
   const last = path.at(-1)
   if (last) {
     plan.push([last[0], last[2]])
     heights.push(last[1])
+    along.push(walked)
   }
-  return { plan, heights }
+  return { plan, heights, along }
 }
 
 /** Stairs or lift: the kind of connector with an end nearest `point` on floor `levelId`. */
@@ -124,7 +132,8 @@ export function buildDirections(
   target?: PolygonPoint2D | null,
 ): DirectionStep[] {
   if (!path || path.length < 2) return []
-  const { plan: samples, heights } = sampleRoute(path)
+  const { plan: samples, heights, along } = sampleRoute(path)
+  const total = along.at(-1) ?? 0
   const floorOf = (index: number) => floorAtHeight(map.floors ?? [], heights[index] ?? 0)
 
   // 1. Group consecutive samples by floor, then room. Samples outside any room
@@ -133,6 +142,8 @@ export function buildDirections(
     room: string | null
     floor: Floor | null
     samples: PolygonPoint2D[]
+    /** Index of its first sample, and the metres walked to it. */
+    start: number
     from: number
   }
   const legs: Leg[] = []
@@ -143,9 +154,9 @@ export function buildDirections(
     // A new floor always starts a leg: it is entered straight on, after a
     // floor step (step 2 tells it by its floor differing from the previous).
     if (current && floor && current.floor && floor.id !== current.floor.id) {
-      legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
+      legs.push({ room, floor, samples: [sample], start: index, from: along[index] ?? 0 })
     } else if (!current || (room && room !== current.room && current.room !== null)) {
-      legs.push({ room, floor, samples: [sample], from: index * SAMPLE_METRES })
+      legs.push({ room, floor, samples: [sample], start: index, from: along[index] ?? 0 })
     } else {
       // The first leg can start outside a room and pick its name up later.
       current.room ??= room
@@ -156,6 +167,8 @@ export function buildDirections(
   // A floor the route only passes through (a lift going past it: it arrives
   // and boards again in front of the same doors) is no leg of its own: the
   // ride goes on to the next floor (`RIDE_THROUGH`, as `routeRides` does).
+  // A leg's length: up to where the next one starts, or the end.
+  const lengthOf = (leg: Leg, index: number) => (legs[index + 1]?.from ?? total) - leg.from
   const passedThrough = (leg: Leg, index: number) => {
     const [before, after] = [legs[index - 1], legs[index + 1]]
     return (
@@ -164,7 +177,7 @@ export function buildDirections(
       leg.floor !== null &&
       before.floor?.id !== leg.floor.id &&
       after.floor?.id !== leg.floor.id &&
-      leg.samples.length * SAMPLE_METRES < RIDE_THROUGH
+      lengthOf(leg, index) < RIDE_THROUGH
     )
   }
   for (let index = legs.length - 2; index > 0; index--) {
@@ -174,7 +187,7 @@ export function buildDirections(
   // 2. One step per leg: the first has no turn, the others name the door
   // closest to where the room changed and the turn made to go through it.
   const steps: DirectionStep[] = legs.flatMap((leg, index): DirectionStep[] => {
-    const metres = Math.max(1, Math.round(leg.samples.length * SAMPLE_METRES))
+    const metres = Math.max(1, Math.round(lengthOf(leg, index)))
     if (index === 0) return [{ kind: 'start', room: leg.room, metres, from: leg.from }]
     const previous = legs[index - 1]
     const left = previous?.floor
@@ -187,7 +200,8 @@ export function buildDirections(
           via: connectorAt(map, left.id, boarded),
           to: leg.floor,
           direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
-          from: Math.max(0, leg.from - SAMPLE_METRES),
+          // Where the ride starts: the sample before the new floor's first.
+          from: along[leg.start - 1] ?? leg.from,
         },
         {
           kind: 'enter',
@@ -236,7 +250,6 @@ export function buildDirections(
       ? turnBetween(direction(beforeEnd, end), direction(end, target))
       : 'straight'
   // The arrival step takes over once the visitor is ARRIVE_METRES from the end.
-  const total = (samples.length - 1) * SAMPLE_METRES
   steps.push({ kind: 'arrive', side, from: Math.max(0, total - ARRIVE_METRES) })
   return steps
 }
