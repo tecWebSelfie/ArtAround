@@ -9,7 +9,7 @@ import {
   collectMuseumMarkers,
   placedEntrances,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { museumNavigationPath, museumRouteLength, objectNavigationPoint } from './navigation'
+import { museumNavigationPath, objectNavigationPoint, routeLengthOf } from './navigation'
 import { museumObjectId, type NavigationDestination } from './tour-navigation'
 import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
@@ -50,8 +50,17 @@ export function resolveMuseumRoute(
   const markers = collectMuseumMarkers(useScene.getState().nodes as Record<string, unknown>)
   // By route, not in plan: a service on the floor above is not 0 m away,
   // one the visitor can't reach (closed doors, no lift) is never nearest.
+  // Each path is asked of navcat once per resolution: ranking measures every
+  // candidate, the start is ranked twice (`startFrom`) and the winner's path
+  // is the one drawn, so the same query would otherwise run two or three times.
+  const paths = new Map<string, Vec3[] | null>()
+  const pathBetween = (from: Vec3, to: Vec3) => {
+    const key = `${from.join()}>${to.join()}`
+    if (!paths.has(key)) paths.set(key, museumNavigationPath(navMesh, from, to))
+    return paths.get(key) ?? null
+  }
   const distance = (from: Vec3 | null, to: Vec3) =>
-    from ? museumRouteLength(navMesh, from, to) : 0
+    from ? routeLengthOf(from, to, () => pathBetween(from, to)) : 0
 
   // The map node stores the Payload object ID; resolve its live mesh so
   // navigation uses world-space bounds, including parent transforms.
@@ -132,6 +141,6 @@ export function resolveMuseumRoute(
     confirmed,
     startEntranceId: entranceId ?? null,
     position: confirmed ? start : null,
-    path: start && end ? museumNavigationPath(navMesh, start, end) : null,
+    path: start && end ? pathBetween(start, end) : null,
   }
 }

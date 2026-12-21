@@ -61,8 +61,17 @@ const LIFT_WAIT_METRES = 20
  * ranking "the nearest toilets/exit/entrance", never for the metres shown.
  */
 export function museumRouteLength(mesh: NavMesh, start: Vec3, end: Vec3): number {
+  return routeLengthOf(start, end, () => museumNavigationPath(mesh, start, end))
+}
+
+/**
+ * `museumRouteLength` over a path the caller supplies (asked only when the
+ * two points differ), so a caller ranking many places can reuse each path
+ * query for drawing the winner (`resolveMuseumRoute`).
+ */
+export function routeLengthOf(start: Vec3, end: Vec3, path: () => Vec3[] | null): number {
   if (Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]) < 0.01) return 0
-  const points = museumNavigationPath(mesh, start, end)
+  const points = path()
   if (!points) return Number.POSITIVE_INFINITY
   let length = 0
   for (let index = 1; index < points.length; index++) {
