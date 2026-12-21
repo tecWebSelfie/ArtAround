@@ -5,7 +5,7 @@
 //  - A muted guide can still be speaking its reply: Listen must cut it.
 //  - Listen pressed while the guide is connecting: the guide opens muted.
 //  - The guide unmuted while Listen waits for its audio: the recording must
-//    not start over the guide once ready.
+//    not start over the guide once ready (the audio-guide bar opens paused).
 //  - The session ended while its last steps run: it must stay ended.
 // LiveKit's client, the token and audio routes and `Audio` are the boundary.
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
@@ -104,6 +104,7 @@ afterEach(() => {
   connectGate = null
   startAudioGate = null
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 const interrupts = (room: FakeRoom | undefined) =>
@@ -152,6 +153,13 @@ describe('voice slot handoff between the guide and Listen', () => {
 
   it('does not start the recording once ready if the guide took the voice meanwhile', async () => {
     vi.stubGlobal('Audio', FakeAudio)
+    // The audio-guide bar (PR #61) plays through its own <audio> element.
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      plays.push(this.src)
+      return Promise.resolve()
+    })
     const audioReady = deferred()
     stubRoutes(async () => {
       await audioReady.promise
@@ -169,7 +177,10 @@ describe('voice slot handoff between the guide and Listen', () => {
     const guide = await liveGuide()
     await vi.waitFor(() => expect(guide.result.current.phase).toBe('live'))
     await act(async () => audioReady.resolve())
-    await vi.waitFor(() => expect(screen.getByRole('button').getAttribute('aria-busy')).toBeNull())
+    // Ready: the bar opens, paused, since the guide holds the voice.
+    await vi.waitFor(() => expect(screen.getByRole('group')).toBeTruthy())
+    // Neither started by hand nor left to the browser's autoplay.
+    expect(document.querySelector('audio')?.autoplay).toBe(false)
 
     expect(plays).toEqual([])
     expect(guide.result.current.micOn).toBe(true)
