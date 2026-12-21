@@ -241,7 +241,8 @@ export function MuseumMap({
   // `levelId` is null on a one-floor map (`useShownFloor`): everything shows.
   const shownAt = onLevelAt(floors, levelId)
   const onShownFloor = (point: Vec3 | null | undefined) => !point || shownAt(point)
-  const shownPath = pathOnFloor(path ?? route?.path ?? null, floors ?? [], levelId ?? null)
+  const fullPath = path ?? route?.path ?? null
+  const shownPaths = pathOnFloor(fullPath, floors ?? [], levelId ?? null)
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
   let avatarLabel: string | null = t('You')
@@ -311,12 +312,17 @@ export function MuseumMap({
           )}
         </group>
       )}
-      {shownPath && shownPath.length > 1 && (
+      {shownPaths.map((stretch, index) => (
         <NavigationPath
-          points={trimPathStart(shownPath, PATH_START_CLEARANCE)}
+          // Stretches keep their order along the route.
+          key={index}
+          // Only the stretch where the route starts clears the avatar.
+          points={
+            stretch[0] === fullPath?.[0] ? trimPathStart(stretch, PATH_START_CLEARANCE) : stretch
+          }
           preview={!route?.confirmed}
         />
-      )}
+      ))}
     </MapViewer>
   )
 }

@@ -526,7 +526,7 @@ maintainer, 2026-12-11:
   above (`ShownLevel`, Pascal's level display) and draws only what stands on
   the floor shown: room names (`RoomLabels levelId`), work outlines
   (`outlinedWorks`), the avatar, the destination's flag and label, the
-  route's stretch (`pathOnFloor`), as the 2D plan does (story
+  route's stretches (`pathOnFloor`: every run on that floor, as a route can leave it and come back), as the 2D plan does (story
   `RoomLabelsOfTheShownFloor`). The camera follows the
   floor shown (`shownFloorFocus`, `FrameJourney`): another floor the
   journey crosses frames its stretch and destination there; one it never

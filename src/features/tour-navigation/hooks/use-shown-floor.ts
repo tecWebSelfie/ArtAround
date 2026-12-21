@@ -45,24 +45,31 @@ export function useShownFloor(floors: readonly Floor[], visitorAt: Vec3 | null) 
 }
 
 /**
- * The stretch of `path` on the floor `levelId`: the first run of points whose
- * height is on that floor, so the 2D plan draws only what lies on the floor
- * it shows (a route through a stair leaves a floor and goes on above). The
- * whole path on a map without levels.
+ * The stretches of `path` on the floor `levelId`: every run of points whose
+ * height is on that floor (at least two points each), so the 2D plan and the
+ * 3D map draw only what lies on the floor shown. A route can leave a floor
+ * and come back (a wheelchair route crossing on the floor below by lift), so
+ * there may be several. The whole path, as one stretch, on a map without
+ * levels; none without a path.
  */
 export function pathOnFloor(
   path: Vec3[] | null,
   floors: readonly Floor[],
   levelId: string | null,
-): Vec3[] | null {
-  if (!path || !levelId || floors.length < 2) return path
+): Vec3[][] {
+  if (!path) return []
+  if (!levelId || floors.length < 2) return path.length > 1 ? [path] : []
   const here = onLevelAt(floors, levelId)
-  const run: Vec3[] = []
-  for (const point of path) {
-    if (here(point)) run.push(point)
-    else if (run.length) break
+  const runs: Vec3[][] = []
+  let run: Vec3[] = []
+  for (const point of [...path, null]) {
+    if (point && here(point)) run.push(point)
+    else {
+      if (run.length > 1) runs.push(run)
+      run = []
+    }
   }
-  return run.length > 1 ? run : null
+  return runs
 }
 
 /**
@@ -85,7 +92,7 @@ export function shownFloorFocus(
   const shown = floors.find(({ id }) => id === levelId)
   if (!shown) return null
   const points = [
-    ...(pathOnFloor(route.path, floors, levelId) ?? []),
+    ...pathOnFloor(route.path, floors, levelId).flat(),
     ...(route.end && here(route.end) ? [route.end] : []),
   ]
   if (points.length) return points

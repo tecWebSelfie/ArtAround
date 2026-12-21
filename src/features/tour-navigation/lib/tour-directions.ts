@@ -163,22 +163,19 @@ export function buildDirections(
     if (previous && left && leg.floor && left.id !== leg.floor.id) {
       // The ride began where the previous leg ended, on its floor.
       const boarded = previous.samples.at(-1)!
+      const ride: DirectionStep = {
+        kind: 'floor',
+        via: connectorAt(map, left.id, boarded),
+        to: leg.floor,
+        direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
+        from: Math.max(0, leg.from - SAMPLE_METRES),
+      }
+      // Arriving in no room (an unzoned landing or hall): the ride is the
+      // step, as "Continue into" would name nothing.
+      if (!leg.room) return [ride]
       return [
-        {
-          kind: 'floor',
-          via: connectorAt(map, left.id, boarded),
-          to: leg.floor,
-          direction: leg.floor.baseY > left.baseY ? 'up' : 'down',
-          from: Math.max(0, leg.from - SAMPLE_METRES),
-        },
-        {
-          kind: 'enter',
-          room: leg.room ?? '',
-          door: null,
-          turn: 'straight',
-          metres,
-          from: leg.from,
-        },
+        ride,
+        { kind: 'enter', room: leg.room, door: null, turn: 'straight', metres, from: leg.from },
       ]
     }
     const entry = leg.samples[0]

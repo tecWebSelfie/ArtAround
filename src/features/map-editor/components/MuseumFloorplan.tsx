@@ -63,8 +63,11 @@ export function MuseumFloorplan({
   catalog: readonly { id: string; thumbnail?: string | null }[]
   /** Where the avatar stands: the live position, else the route's start. */
   position: Vec3 | null
-  /** The route still ahead. */
-  path: Vec3[] | null
+  /**
+   * The route still ahead on the floor shown: one polyline per stretch, as a
+   * route may leave the floor and come back (`pathOnFloor`).
+   */
+  path: Vec3[][]
   /**
    * The start is a guess (an entrance previewing the route), not the
    * visitor's confirmed position: drawn faded and dashed, as on the 3D map.
@@ -216,7 +219,7 @@ function PlanLayer({
   works: Work[]
   closedDoors: ClosedDoor[]
   position: Vec3 | null
-  path: Vec3[] | null
+  path: Vec3[][]
   estimated: boolean
   color: string
 }) {
@@ -250,7 +253,8 @@ function PlanLayer({
   }, [frame, layer])
   // One circular clip for every picture (object bounding box units).
   const clip = `plan-photo-${useId().replace(/:/g, '')}`
-  const end = path && path.length > 1 ? path.at(-1) : undefined
+  // The flag where the last stretch shown ends.
+  const end = path.at(-1)?.at(-1)
   return createPortal(
     <g pointerEvents="none">
       <defs>
@@ -299,20 +303,24 @@ function PlanLayer({
           />
         </g>
       ))}
-      {path && end && (
+      {end && (
         <>
-          <polyline
-            points={path.map(([x, , z]) => `${x},${z}`).join(' ')}
-            fill="none"
-            stroke={color}
-            strokeWidth={5}
-            vectorEffect="non-scaling-stroke"
-            // A preview from a guessed start: dashed (screen pixels, as the
-            // stroke does not scale).
-            strokeDasharray={estimated ? '10 9' : undefined}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {path.map((stretch, index) => (
+            <polyline
+              // Stretches keep their order along the route.
+              key={index}
+              points={stretch.map(([x, , z]) => `${x},${z}`).join(' ')}
+              fill="none"
+              stroke={color}
+              strokeWidth={5}
+              vectorEffect="non-scaling-stroke"
+              // A preview from a guessed start: dashed (screen pixels, as the
+              // stroke does not scale).
+              strokeDasharray={estimated ? '10 9' : undefined}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              />
+          ))}
           <Disc Icon={Flag} x={end[0]} z={end[2]} r={FLAG_RADIUS} color={color} />
         </>
       )}
