@@ -20,8 +20,9 @@ import type { Where } from 'payload'
 /**
  * The Fish Audio model of `/api/speech` and the contents' read-aloud audio:
  * S3, free under fair use. Chosen by ear (2026-12) over `s2.1-pro-free`, whose
- * reading of a content sounded flat, its sentences like a list; the LiveKit
- * agent picks its own (`my-agent/src/models/tts.ts`). Changing it makes every
+ * reading of a content sounded flat, its sentences like a list. The LiveKit
+ * agent sets the same model in its own code (`my-agent/src/models/tts.ts`):
+ * keep the two in step. Changing it makes every
  * stored audio stale (`audioTextHash`). The voice depends on the language:
  * `speechVoice` (src/features/ai/lib/speech-voices.ts).
  */
