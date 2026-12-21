@@ -14,9 +14,9 @@ import {
   MARKETPLACE_PAGE_SIZE,
 } from '@/features/marketplace/lib/marketplace'
 import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
-import config from '@/payload.config'
+import { asViewer, getSession } from '@/features/auth/lib/session'
 import { Container, SimpleGrid, Stack, Title } from '@mantine/core'
-import { getPayload, type TypedLocale } from 'payload'
+import type { TypedLocale } from 'payload'
 import type { Metadata, Route } from 'next'
 import { parsePageParam, redirectPastLastPage } from '@/lib/page-param'
 import {
@@ -106,14 +106,15 @@ export default async function Marketplace(props: {
 }) {
   const { lng } = await props.params
   const searchParams = await props.searchParams
-  // Payload and the museum-mode cookie are independent: started together.
-  const setup = Promise.all([getPayload({ config }), museumSearchMuseumId()])
+  // The visitor's session and the museum-mode cookie are independent: started
+  // together.
+  const setup = Promise.all([getSession(), asViewer(), museumSearchMuseumId()])
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;
   // the reads above were started first and keep loading meanwhile.
   // Difficulty names are shared with search (search.json), not duplicated here.
   const { t } = await getT('marketplace')
   const { t: ts } = await getT('search')
-  const [payload, museumId] = await setup
+  const [{ payload }, viewer, museumId] = await setup
 
   const query = (firstValue(searchParams.q) ?? '').trim()
   const kind = parseKind(firstValue(searchParams.kind))
@@ -137,6 +138,7 @@ export default async function Marketplace(props: {
   try {
     results = await getMarketplaceResults({
       payload,
+      viewer,
       locale: lng as TypedLocale,
       query,
       kind,
