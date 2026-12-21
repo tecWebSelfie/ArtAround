@@ -218,7 +218,7 @@
   "Who made it, and why?": "Кой я е създал и защо?",
   "Works near you": "Творби близо до вас",
   "You": "Вие",
-  "You are at {{destination}}": "Вие сте при {{destination}}",
+  "You are at {{destination}}": "Вие сте тук: {{destination}}",
   "You are here": "Ти си тук",
   "your destination": "дестинацията ти",
   "Your guide will lead you on": "Твоят екскурзовод те води напред",

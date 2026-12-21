@@ -223,7 +223,7 @@
   "Who made it, and why?": "Kas to radīja un kāpēc?",
   "Works near you": "Darbi jūsu tuvumā",
   "You": "Jūs",
-  "You are at {{destination}}": "Jūs esat pie {{destination}}",
+  "You are at {{destination}}": "Jūs esat šeit: {{destination}}",
   "You are here": "Tu esi šeit",
   "your destination": "tavs galamērķis",
   "Your guide will lead you on": "Tavs gids tevi vedīs tālāk",

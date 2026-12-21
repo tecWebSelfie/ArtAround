@@ -228,7 +228,7 @@
   "Who made it, and why?": "Kto je stworzył i dlaczego?",
   "Works near you": "Dzieła w pobliżu",
   "You": "Ty",
-  "You are at {{destination}}": "Jesteś przy {{destination}}",
+  "You are at {{destination}}": "Jesteś tutaj: {{destination}}",
   "You are here": "Jesteś tutaj",
   "your destination": "twój cel",
   "Your guide will lead you on": "Twój przewodnik poprowadzi cię dalej",

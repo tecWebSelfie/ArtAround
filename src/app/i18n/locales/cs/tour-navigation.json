@@ -228,7 +228,7 @@
   "Who made it, and why?": "Kdo ho vytvořil a proč?",
   "Works near you": "Díla ve vašem okolí",
   "You": "Vy",
-  "You are at {{destination}}": "Jste u {{destination}}",
+  "You are at {{destination}}": "Jste zde: {{destination}}",
   "You are here": "Jsi tady",
   "your destination": "tvůj cíl",
   "Your guide will lead you on": "Tvůj průvodce tě povede dál",

@@ -223,7 +223,7 @@
   "Who made it, and why?": "Tko ga je izradio i zašto?",
   "Works near you": "Djela u vašoj blizini",
   "You": "Vi",
-  "You are at {{destination}}": "Nalazite se kod {{destination}}",
+  "You are at {{destination}}": "Ovdje ste: {{destination}}",
   "You are here": "Ovdje si",
   "your destination": "tvoje odredište",
   "Your guide will lead you on": "Tvoj vodič vodi te dalje",

@@ -218,7 +218,7 @@
   "Who made it, and why?": "Kes selle tegi ja miks?",
   "Works near you": "Teosed sinu lähedal",
   "You": "Sina",
-  "You are at {{destination}}": "Oled teose {{destination}} juures",
+  "You are at {{destination}}": "Oled siin: {{destination}}",
   "You are here": "Sa oled siin",
   "your destination": "sinu sihtkoht",
   "Your guide will lead you on": "Sinu giid juhatab sind edasi",

@@ -223,7 +223,7 @@
   "Who made it, and why?": "Quem a fez, e porquê?",
   "Works near you": "Obras perto de si",
   "You": "Você",
-  "You are at {{destination}}": "Está em {{destination}}",
+  "You are at {{destination}}": "Está aqui: {{destination}}",
   "You are here": "Estás aqui",
   "your destination": "o teu destino",
   "Your guide will lead you on": "O teu guia leva-te em frente",
