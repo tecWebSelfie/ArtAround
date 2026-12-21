@@ -22,13 +22,14 @@ describe('keepPlanInView', () => {
     const pascal = vi.fn()
     svg.addEventListener('pointermove', pascal)
     const stop = keepPlanInView(frame)
-    const fire = (type: string, clientX: number, clientY: number, pointerId = 1) =>
-      svg.dispatchEvent(new MouseEvent(type, ({
-	bubbles: true,
-	clientX,
-	clientY,
-	pointerId
-})))
+    // A MouseEvent carrying the pointer's id: `MouseEventInit` has no
+    // `pointerId` (a type error, and dropped at runtime), and jsdom may lack
+    // PointerEvent, so the id is set on the event itself.
+    const fire = (type: string, clientX: number, clientY: number, pointerId = 1) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX, clientY })
+      Object.defineProperty(event, 'pointerId', { value: pointerId })
+      return svg.dispatchEvent(event)
+    }
     return { pascal, stop, fire }
   }
   afterEach(() => {
