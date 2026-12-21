@@ -3,6 +3,7 @@
 import { notifications } from '@mantine/notifications'
 import { PayloadSDKError } from '@payloadcms/sdk'
 import { useMutation } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 
@@ -39,6 +40,36 @@ export function errorMessage(error: unknown): string {
 }
 
 /**
+ * The server's refusals are English and their keys are that text: the ones a
+ * form can't foresee are translated here, the others are shown as they are.
+ */
+export function translateRefusal(t: TFunction<'editing'>, message: string): string {
+  // Refusals of `guardTourContents` (`src/collections/Tours.ts`), which quote titles.
+  const nonCommercial =
+    /^A tour with paid contents can't include .+ of other authors: (.+)\.$/.exec(message)
+  if (nonCommercial) {
+    return t(
+      "A tour with paid contents can't include non-commercial (NC) contents of other authors: {{list}}.",
+      { list: nonCommercial[1] },
+    )
+  }
+  const privateStops =
+    /^A public tour can't include private contents: (.+)\. Make the tour private/.exec(message)
+  if (privateStops) {
+    return t(
+      "A public tour can't include private contents: {{list}}. Make the tour private or the contents public.",
+      { list: privateStops[1] },
+    )
+  }
+  // t('You already have a content with this title.')
+  // t('A private content cannot be sold.')
+  // t('The text is too long.')
+  // t('Only verified creators, curators and directors of the museum can sell contents.')
+  // t('This content was bought or is used in public tours or other authors’ tours: it cannot become private.')
+  return t(message, { defaultValue: message })
+}
+
+/**
  * Mutation that shows a notification on failure, refreshes server data on
  * success and then runs `onSaved` (e.g. leave edit mode or navigate).
  */
@@ -56,16 +87,11 @@ export function useSave<TInput, TResult>(
       onSaved?.(result)
     },
     onError: (error) => {
-      // The server's validation messages are English and their keys are that
-      // text: the refusals the forms can't foresee are translated here.
-      // t('You already have a content with this title.')
-      // t('A private content cannot be sold.')
-      // t('The text is too long.')
       const message = errorMessage(error)
       notifications.show({
         color: 'red',
         title: t('Could not save'),
-        message: message && t(message, { defaultValue: message }),
+        message: message && translateRefusal(t, message),
       })
     },
   })
