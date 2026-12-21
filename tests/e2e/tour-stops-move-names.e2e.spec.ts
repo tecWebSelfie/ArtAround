@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { requireTourFixture } from '../helpers/tour-fixture'
 
 /**
  * Regression: in the tour editor each stop's arrows were all named "Move up"
@@ -34,6 +35,11 @@ test('the stop arrows name the stop they move', async ({ page }) => {
   }
 })
 
+// The two focus specs edit the fixture's tour, which has exactly two stops:
+// the first tour the API returns can be one another spec created, with more
+// stops (in CI its first stop was "Second stop"), where a move does not
+// reach the end and a second removal leaves a stop.
+
 // Regression: moving a stop with its arrow dropped the keyboard focus to the
 // page: at the route's end the pressed arrow becomes disabled, which blurs
 // it. Focus now stays on the moved stop, on the arrow that can still act.
@@ -44,9 +50,7 @@ test('moving a stop keeps the focus on it', async ({ page }) => {
     data: { username: 'dev', password: 'test' },
   })
   expect(login.status()).toBe(200)
-  const tours = await page.request.get(`${origin}/api/tours?limit=1&depth=0`)
-  const tour = ((await tours.json()) as { docs: { id: string }[] }).docs[0]
-  await page.goto(`${origin}/en/tour/${tour!.id}/edit`, { timeout: 240_000 })
+  await page.goto(`${origin}/en/tour/${requireTourFixture().tourId}/edit`, { timeout: 240_000 })
   const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
   await expect(remove.first()).toBeVisible({ timeout: 120_000 })
   const title = (await remove.first().getAttribute('aria-label'))!.replace(/^Remove /, '')
@@ -68,9 +72,7 @@ test('removing a stop keeps the focus in the stops', async ({ page }) => {
     data: { username: 'dev', password: 'test' },
   })
   expect(login.status()).toBe(200)
-  const tours = await page.request.get(`${origin}/api/tours?limit=1&depth=0`)
-  const tour = ((await tours.json()) as { docs: { id: string }[] }).docs[0]
-  await page.goto(`${origin}/en/tour/${tour!.id}/edit`, { timeout: 240_000 })
+  await page.goto(`${origin}/en/tour/${requireTourFixture().tourId}/edit`, { timeout: 240_000 })
   const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
   await expect(remove.nth(1)).toBeVisible({ timeout: 120_000 })
   const second = (await remove.nth(1).getAttribute('aria-label'))!
