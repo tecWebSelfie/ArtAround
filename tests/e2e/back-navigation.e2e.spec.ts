@@ -62,6 +62,32 @@ test.describe('Back navigation', () => {
     await expect(page.getByLabel('Title')).toHaveValue(marker, { timeout: 30_000 })
   })
 
+  // Leaving for a stop and coming back with the browser's Back (or a phone's
+  // back gesture) keeps the draft, as the pages' own ways back do. Before the
+  // fix the editor reopened empty and overwrote the stored draft.
+  for (const { link, destination } of [
+    { link: 'Browse contents', destination: /\/en\/search\/contents\?/ },
+    { link: 'Write a new content', destination: /\/en\/content\/new\?/ },
+  ]) {
+    test(`Back from "${link}" restores the new tour's draft`, async ({ context }) => {
+      const { museumId } = requireTourFixture()
+      test.setTimeout(180_000)
+      // The shared page's session, in a tab with only this visit in its history.
+      await context.addCookies(await page.context().cookies())
+      const tab = await context.newPage()
+      const marker = `Draft kept through Back: ${link}`
+      const editorUrl = `${origin}/en/tour/new?museum=${museumId}`
+      await tab.goto(editorUrl, { timeout: 120_000 })
+      await tab.getByLabel('Title').fill(marker)
+      await tab.getByRole('link', { name: link }).click()
+      await expect(tab).toHaveURL(destination, { timeout: 120_000 })
+      await tab.goBack()
+      // Restored, then the round-trip parameter is normalized away.
+      await expect(tab.getByLabel('Title')).toHaveValue(marker, { timeout: 30_000 })
+      await expect(tab).toHaveURL(editorUrl)
+    })
+  }
+
   // The share dialog takes one history entry of its own (`useCloseOnBack`):
   // Back (browser, Android, iOS swipe) closes it on the page it was opened
   // from, and only the next Back leaves. Before the fix, Back left the page

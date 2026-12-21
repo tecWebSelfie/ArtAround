@@ -6,7 +6,7 @@
  */
 
 import { formatPrice } from '@/features/checkout/lib/price'
-import { newStopHref, tourPickerHref } from '@/features/tours/lib/tour-picker'
+import { backToTourHref, newStopHref, tourPickerHref } from '@/features/tours/lib/tour-picker'
 import type { TourCandidate, TourValues } from '@/features/tours/lib/tour-form-values'
 import { DragDropProvider } from '@dnd-kit/react'
 import { isSortable, useSortable } from '@dnd-kit/react/sortable'
@@ -234,6 +234,10 @@ export function TourStopsEditor({
   const { t } = useTranslation('editing')
   const { lng } = useParams<{ lng: string }>()
   const museumId = museum.id
+  // The editor's own history entry gets the draft marker before leaving, so the
+  // browser's Back restores the draft like the pages' "Back to the tour" does
+  // (`useTourDraft` in `TourForm.tsx` reads it and cleans the URL again).
+  const keepDraftOnBack = () => window.history.replaceState(null, '', backToTourHref(returnTo))
   const selected = form.values.contents
   const lockedSelected = selected.filter((id) => byId.get(id)?.locked)
   const unavailableSelected = selected.filter((id) => byId.get(id)?.unavailable)
@@ -291,6 +295,7 @@ export function TourStopsEditor({
           href={tourPickerHref(lng, { museumId, returnTo, have: selected }) as Route}
           icon={<Search size={22} aria-hidden />}
           color="gray"
+          onNavigate={keepDraftOnBack}
           title={t('Browse contents')}
           subtitle={t('Every content on show at {{museum}}', { museum: museum.name })}
         />
@@ -298,6 +303,7 @@ export function TourStopsEditor({
           href={newStopHref(lng, { museumId, returnTo }) as Route}
           icon={<PenLine size={22} aria-hidden />}
           color="teal"
+          onNavigate={keepDraftOnBack}
           title={t('Write a new content')}
           subtitle={t('Write it now: it comes back here as a stop')}
         />

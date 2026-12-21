@@ -369,6 +369,8 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      priced) and "Write a new content" → `/[lng]/content/new?museum=&returnTo=`
      (object limited to the museum's exhibited ones). Both come back to the
      editor with `?draft=1&add=<id>`; the unsaved draft waits in sessionStorage.
+     Leaving also marks the editor's own history entry with `?draft=1`, so the
+     browser's Back restores the draft too.
      URL helpers and `returnTo` validation (tour editors only, no open
      redirect) live in `src/features/tours/lib/tour-picker.ts`.
    - `/[lng]/museum/new` — a super admin creates a museum (and is its
