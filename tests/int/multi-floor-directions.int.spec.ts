@@ -45,7 +45,9 @@ describe('directions across floors', () => {
     ]
     const steps = buildDirections(path, map)
     expect(steps.map((step) => step.kind)).toContain('floor')
-    for (const step of steps) if (step.kind === 'enter') expect(step.room).not.toBe('')
+    // No step may name a blank room: collect the rooms first so the expect is unconditional.
+    const rooms = steps.flatMap((step) => (step.kind === 'enter' ? [step.room] : []))
+    expect(rooms).not.toContain('')
   })
 })
 
