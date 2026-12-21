@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { http, HttpResponse } from 'msw'
-import { expect, userEvent, waitFor } from 'storybook/test'
+import { expect, spyOn, userEvent, waitFor } from 'storybook/test'
 import { useState } from 'react'
 import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
 import { ContentAudioButton } from './ContentAudioButton'
@@ -168,20 +168,25 @@ export const OneVoiceWithTheGuide: Story = {
   // The test browser refuses to play media: stand in for play/pause so the
   // bar's play state and events behave as in a visitor's browser.
   beforeEach: () => {
-    const { play, pause } = HTMLMediaElement.prototype
     const setPaused = (media: HTMLMediaElement, paused: boolean) => {
       Object.defineProperty(media, 'paused', { configurable: true, get: () => paused })
       media.dispatchEvent(new Event(paused ? 'pause' : 'play'))
     }
-    HTMLMediaElement.prototype.play = function () {
+    // Storybook's spies keep the originals and put them back on restore.
+    const play = spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
       setPaused(this, false)
       return Promise.resolve()
-    }
-    HTMLMediaElement.prototype.pause = function () {
+    })
+    const pause = spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
       setPaused(this, true)
-    }
+    })
     return () => {
-      Object.assign(HTMLMediaElement.prototype, { play, pause })
+      play.mockRestore()
+      pause.mockRestore()
     }
   },
   play: async ({ canvas }) => {
