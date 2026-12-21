@@ -88,6 +88,33 @@ export async function recordPurchaseFromSession(
 }
 
 /**
+ * Marks a purchase as refunded once its charge is refunded in full; a partial
+ * refund (a gesture, a price fix) keeps what was bought. The charge carries no
+ * Checkout Session id, so the row is found by its payment intent. A later
+ * visit to the success page can't bring the purchase back: the session's row
+ * already exists (`recordPurchaseFromSession`).
+ */
+export async function recordRefundFromCharge(
+  payload: Payload,
+  charge: Stripe.Charge,
+): Promise<{ refunded: number }> {
+  const paymentIntentId =
+    typeof charge.payment_intent === 'string' ? charge.payment_intent : charge.payment_intent?.id
+  if (!charge.refunded || !paymentIntentId) return { refunded: 0 }
+
+  const { docs } = await payload.update({
+    collection: PURCHASES_COLLECTION_SLUG,
+    where: {
+      and: [{ stripePaymentIntentID: { equals: paymentIntentId } }, { status: { equals: 'paid' } }],
+    },
+    data: { status: 'refunded' },
+    depth: 0,
+    overrideAccess: true,
+  })
+  return { refunded: docs.length }
+}
+
+/**
  * Safety net for when the webhook never arrives (e.g. local dev without
  * `stripe listen`, or a dropped delivery). Called from the success page:
  * re-reads the session from Stripe, verifies it belongs to `userId`, then

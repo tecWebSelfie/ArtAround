@@ -178,6 +178,11 @@ access (`overrideAccess` defaults to true). Spec:
   and `unlockedContents` (a snapshot of the visitable locked contents at
   purchase time: paid contents added to a tour later, or a stop that becomes
   available later, are not unlocked for free).
+  `checkout.session.async_payment_succeeded` does the same for payment methods
+  that confirm later.
+- `charge.refunded` (`src/hooks/onChargeRefunded.ts`): a full refund marks the
+  row `refunded`, found by its payment intent; a partial one keeps it. The
+  endpoint in Stripe's dashboard must be subscribed to all three events.
 - Ownership (`ownsContent`) = a `paid` purchase whose target is the content or
   whose `unlockedContents` contains it. Refunded/failed rows unlock nothing.
 - UI: the tour page's "Unlock" modal starts checkout for the tour; the sandbox

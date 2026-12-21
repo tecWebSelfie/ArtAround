@@ -147,7 +147,9 @@ solo in un contesto sicuro.
 
 - **Stripe (sandbox):** in Dashboard → Developers → Webhooks crea un endpoint
   `https://IL-NOSTRO-DOMINIO/api/stripe/webhooks` e copia il signing secret in
-  `STRIPE_WEBHOOKS_ENDPOINT_SECRET`. Senza webhook i pagamenti non sbloccano
+  `STRIPE_WEBHOOKS_ENDPOINT_SECRET`. Eventi da attivare:
+  `checkout.session.completed`, `checkout.session.async_payment_succeeded` e
+  `charge.refunded` (un rimborso totale blocca di nuovo i contenuti). Senza webhook i pagamenti non sbloccano
   i contenuti.
 - **LiveKit (tour di gruppo):** progetto su LiveKit Cloud, URL `wss://` e chiavi
   in `.env` (docs/group-tours.md). L'agente vocale in `my-agent/` è un servizio

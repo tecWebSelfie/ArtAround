@@ -82,6 +82,7 @@ import { SeedState } from './collections/SeedState'
 import { Tour, ToursThumbnails } from './collections/Tours'
 import { UserMuseumMembership, Users, UsersPropics } from './collections/Users'
 import { museumFunctionField } from './fields/MuseumFunction'
+import { onChargeRefunded } from './hooks/onChargeRefunded'
 import { onCheckoutCompleted } from './hooks/onCheckoutCompleted'
 
 const filename = fileURLToPath(import.meta.url)
@@ -219,6 +220,10 @@ const config = buildConfig({
       logs: true,
       webhooks: {
         'checkout.session.completed': onCheckoutCompleted,
+        // Bank debits and the like confirm days after the checkout, which then
+        // completes unpaid: this event is the only one that says "paid".
+        'checkout.session.async_payment_succeeded': onCheckoutCompleted,
+        'charge.refunded': onChargeRefunded,
       },
     }),
     formBuilderPlugin({
