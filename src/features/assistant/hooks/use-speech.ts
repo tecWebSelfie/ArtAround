@@ -6,6 +6,7 @@
  * tour navigation's spoken directions.
  */
 
+import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
@@ -15,6 +16,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  * without re-rendering the navigation page.
  */
 export function useSpeech() {
+  // The page's language picks the voice: Fish Audio reads every language with
+  // the accent of the voice, so the server needs it (src/features/ai/lib/speech-voices.ts).
+  const { lng } = useParams<{ lng?: string }>() ?? {}
   const [speaking, setSpeaking] = useState(false)
   const level = useRef(0)
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -38,7 +42,7 @@ export function useSpeech() {
       const response = await fetch('/api/speech', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, language: lng }),
         signal: controller.signal,
       })
       if (!response.ok) throw new Error('Speech unavailable')
@@ -71,7 +75,7 @@ export function useSpeech() {
       URL.revokeObjectURL(url)
       if (audio.current === player) stop()
     },
-    [stop],
+    [stop, lng],
   )
 
   useEffect(() => stop, [stop])
