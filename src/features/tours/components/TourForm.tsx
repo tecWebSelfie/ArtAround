@@ -139,10 +139,16 @@ export function TourForm({
     },
   })
 
-  const clearDraft = useTourDraft(form, editorUrl, (id) => byId.has(id), museum.entrances)
-
-  // Not in the form values: a picked file can't go into the sessionStorage draft.
+  // Not in the form values: a picked file can't go into the sessionStorage
+  // draft, so the draft keeps it in memory (`draftCovers`).
   const [cover, setCover] = useState<CoverChange>(null)
+  const clearDraft = useTourDraft(
+    form,
+    { value: cover, set: setCover },
+    editorUrl,
+    (id) => byId.has(id),
+    museum.entrances,
+  )
   const save = useSave(
     (values: TourValues) =>
       saveTour(values, {
@@ -249,12 +255,21 @@ function useEditorUrl() {
 }
 
 /**
- * The unsaved draft in sessionStorage while the author browses or writes
+ * The cover change of each unsaved draft, by draft key: the part of the draft
+ * sessionStorage can't hold (a `File`). Memory is enough, because the editor,
+ * the contents search and the content form are reached by client navigation;
+ * a full reload on the way drops the chosen picture, the rest of the draft stays.
+ */
+const draftCovers = new Map<string, CoverChange>()
+
+/**
+ * The unsaved draft in sessionStorage (its cover in `draftCovers`) while the author browses or writes
  * contents elsewhere, restored (with the picked content appended) on the way
  * back. Returns the function that drops it once the tour is saved.
  */
 function useTourDraft(
   form: UseFormReturnType<TourValues>,
+  cover: { value: CoverChange; set: (change: CoverChange) => void },
   editorUrl: string,
   isCandidate: (id: string) => boolean,
   entrances: EntranceChoice[],
@@ -287,6 +302,7 @@ function useTourDraft(
     // (staff may have removed it meanwhile), or the author couldn't see it.
     const startEntrance = initialStartEntrance(entrances, base.startEntrance)
     form.setValues({ ...base, contents, startEntrance })
+    cover.set(draftCovers.get(draftKey) ?? null)
     router.replace(editorUrl as Route, { scroll: false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -299,7 +315,12 @@ function useTourDraft(
       // Storage blocked: the round trip then keeps only the picked stop.
     }
   }, [draftKey, form.values])
+  // Runs after the restore above has read it, like the values' effect.
+  useEffect(() => {
+    draftCovers.set(draftKey, cover.value)
+  }, [draftKey, cover.value])
   return () => {
+    draftCovers.delete(draftKey)
     try {
       sessionStorage.removeItem(draftKey)
     } catch {}

@@ -88,6 +88,45 @@ test.describe('Back navigation', () => {
     })
   }
 
+  // The cover just chosen is a file, which the stored draft can't hold: before
+  // the fix it was gone after choosing a stop, whichever way the author returned.
+  test("the new tour's chosen cover survives leaving to add a stop", async ({ context }) => {
+    const { museumId } = requireTourFixture()
+    test.setTimeout(180_000)
+    await context.addCookies(await page.context().cookies())
+    const tab = await context.newPage()
+    const editorUrl = `${origin}/en/tour/new?museum=${museumId}`
+    await tab.goto(editorUrl, { timeout: 120_000 })
+    await tab.locator('input[type="file"]').setInputFiles({
+      name: 'cover.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    })
+    const removeCover = tab.getByRole('button', { name: 'Remove image' })
+    await expect(removeCover).toBeVisible()
+
+    await tab.getByRole('link', { name: 'Browse contents' }).click()
+    await tab.getByRole('link', { name: 'Back to the tour' }).click({ timeout: 120_000 })
+    await expect(tab).toHaveURL(editorUrl, { timeout: 60_000 })
+    await expect(removeCover).toBeVisible()
+
+    await tab.getByRole('link', { name: 'Write a new content' }).click()
+    await expect(tab).toHaveURL(/\/en\/content\/new\?/, { timeout: 120_000 })
+    await tab.goBack()
+    await expect(tab).toHaveURL(editorUrl, { timeout: 60_000 })
+    await expect(removeCover).toBeVisible()
+
+    // Cancel drops the draft, cover included: a new visit starts empty.
+    await tab.getByRole('button', { name: 'Cancel' }).click()
+    await expect(tab).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })
+    await tab.goBack()
+    await expect(tab.getByRole('heading', { name: 'New tour' })).toBeVisible({ timeout: 60_000 })
+    await expect(removeCover).toBeHidden()
+  })
+
   // The share dialog takes one history entry of its own (`useCloseOnBack`):
   // Back (browser, Android, iOS swipe) closes it on the page it was opened
   // from, and only the next Back leaves. Before the fix, Back left the page
