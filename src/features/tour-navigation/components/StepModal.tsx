@@ -75,6 +75,8 @@ export function StepModal({
           title={content.title}
           lightbox={false}
           height="clamp(120px, 26svh, 280px)"
+          // The stop's work whole, as the text describes it.
+          fit="contain"
         />
       )}
       <ContentVersion content={content}>

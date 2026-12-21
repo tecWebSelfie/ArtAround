@@ -154,6 +154,8 @@ export async function ObjectDetailsContent({
           model={isPopulated(object.model) ? object.model : null}
           title={object.name}
           lightbox={lightbox}
+          // The work whole, never cropped.
+          fit="contain"
         />
       </Box>
       <Title order={headingOrder} size={headingOrder === 1 ? 'h2' : 'h3'} textWrap="balance">

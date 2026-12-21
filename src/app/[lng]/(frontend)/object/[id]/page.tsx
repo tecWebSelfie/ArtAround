@@ -118,6 +118,8 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
               model={model}
               title={object.name}
               height="min(var(--site-pane-height), 640px)"
+              // The work whole, never cropped.
+              fit="contain"
             />
           </GridCol>
           <GridCol span={{ base: 12, md: 7 }}>

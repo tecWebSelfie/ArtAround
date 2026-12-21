@@ -137,7 +137,13 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
               span={{ base: 12, md: 5 }}
               className="from-md:sticky from-md:top-(--site-pane-top) from-md:[--detail-cover-height:min(var(--site-pane-height),640px)]"
             >
-              <DetailCover pictures={pictures} fallback="content" title={content.title} />
+              {/* An artwork is shown whole, never cropped (`fit`). */}
+              <DetailCover
+                pictures={pictures}
+                fallback="content"
+                title={content.title}
+                fit="contain"
+              />
             </GridCol>
             <GridCol span={{ base: 12, md: 7 }}>
               <Stack gap="md">
