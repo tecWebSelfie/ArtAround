@@ -43,15 +43,19 @@ test.describe('marketplace pages', () => {
     await expect(page).toHaveURL(/[?&]page=(?!999$)\d+$/, { timeout: 60_000 })
     const last = new URL(page.url()).searchParams.get('page')!
     expect(last).not.toBe('999')
-    // The page it lands on is the last button of the pagination.
-    await expect(page.locator('[data-active="true"]')).toHaveText(last)
+    // The page it lands on is the last button of the pagination. Only the
+    // visible one counts: the redirect can leave the page=999 render in the
+    // DOM, hidden, with its own active button (seen in CI).
+    await expect(page.locator('[data-active="true"]').filter({ visible: true })).toHaveText(last)
     await expect(page.getByRole('button', { name: String(Number(last) + 1) })).toHaveCount(0)
   })
 
   test('a fractional page is read as a whole page', async ({ page }) => {
     await page.goto(`${origin}/en/marketplace?page=1.5`)
     // Page 1: the first page button is the current one.
-    await expect(page.locator('[data-active="true"]', { hasText: /^1$/ })).toBeVisible({
+    await expect(
+      page.locator('[data-active="true"]', { hasText: /^1$/ }).filter({ visible: true }),
+    ).toBeVisible({
       timeout: 60_000,
     })
   })
