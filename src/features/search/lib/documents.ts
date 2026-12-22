@@ -22,8 +22,10 @@ import {
  *
  * This is the single projection used by the Payload hooks and by
  * `pnpm search:reindex`, so a normal save and a full rebuild always produce the
- * same shape. The index is deliberately English-only: result cards are
- * hydrated in the visitor's locale from the original documents.
+ * same shape. The row's own fields are English, so it doesn't depend on who
+ * saved last: result cards are hydrated in the visitor's locale from the
+ * original documents. The saved translations of the names go in the excerpt
+ * (`translatedNames`), so the words a visitor reads on a card also find it.
  */
 
 type SearchableDoc = {
@@ -45,7 +47,61 @@ function joinParts(...parts: Array<string | null | undefined>) {
   return parts
     .filter((part): part is string => Boolean(part && part.trim()))
     .join(' · ')
-    .slice(0, 2000)
+    .slice(0, EXCERPT_MAX_LENGTH)
+}
+
+/** Room for the works of a long tour in every language (about 8,000 characters for twelve). */
+const EXCERPT_MAX_LENGTH = 20_000
+
+/**
+ * The names behind a localized field read with `locale: 'all'`: English
+ * first, then the other languages, each spelling once.
+ */
+function namesInEveryLanguage(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (!value || typeof value !== 'object') return []
+  const { en, ...others } = value as Record<string, unknown>
+  const names = [en, ...Object.values(others)].flatMap((name) =>
+    typeof name === 'string' && name.trim() ? [name.trim()] : [],
+  )
+  return [...new Set(names)]
+}
+
+/**
+ * A document's own names in the languages it is already translated into, as
+ * search text (searched, never shown). With English alone, "raffaello" found
+ * nothing on the Italian site although the cards read "Raffaello e Bologna".
+ * A translation is a save of the document, so its hook refreshes the row.
+ */
+async function translatedNames({
+  payload,
+  collection,
+  id,
+  req,
+}: {
+  payload: Payload
+  collection: 'tours' | 'contents' | 'objects'
+  id: string
+  req?: PayloadRequest
+}) {
+  const { docs } = await payload.find({
+    collection,
+    where: { id: { equals: id } },
+    select: collection === 'objects' ? { name: true, artist: true } : { title: true },
+    depth: 0,
+    limit: 1,
+    pagination: false,
+    overrideAccess: true,
+    locale: 'all',
+    req,
+  })
+  const doc = docs[0] as { title?: unknown; name?: unknown; artist?: unknown } | undefined
+  // Without the English names: they are the row's own title and artist.
+  return joinParts(
+    ...[doc?.title, doc?.name, doc?.artist].flatMap((value) =>
+      namesInEveryLanguage(value).slice(1),
+    ),
+  )
 }
 
 function createdAtEpoch(value: unknown): number | undefined {
@@ -228,7 +284,8 @@ async function buildTourDocument({
   // (`withVisitableStops`): otherwise the price and duration filters
   // disagree with the tour once a paid stop stops being visitable.
   const stopIds = relationshipIds(withVisitableStops(tour).contents)
-  const [stops, subjectIds, works] = await Promise.all([
+  const [names, stops, subjectIds, works] = await Promise.all([
+    translatedNames({ payload, collection: 'tours', id: base.source_id, req }),
     tourStops({ payload, contentIds: stopIds, req }),
     subjectIdsOfContents({ payload, contentIds: stopIds, req }),
     worksText({ payload, contentIds: stopIds, req }),
@@ -239,7 +296,7 @@ async function buildTourDocument({
     ...base,
     title: tour.title,
     // The museum, then the works its stops show (`worksText`).
-    excerpt: joinParts(museum?.name, museum?.city, foreignCityNames(museum?.city), works),
+    excerpt: joinParts(museum?.name, museum?.city, foreignCityNames(museum?.city), works, names),
     // Descriptions only for public documents: a tour is never a paid body.
     description: tour.description || undefined,
     city: museum?.city || undefined,
@@ -314,7 +371,8 @@ async function buildUserDocument({
 
 /**
  * The works (objects) behind some contents, as search text: each work's name,
- * then the distinct artists. Tour and content rows carry it in their excerpt
+ * then the distinct artists, in English and in every language they are
+ * translated into. Tour and content rows carry it in their excerpt
  * (searched, never shown), so "Caravaggio" or "Boy with a Basket of Fruit"
  * finds the tours and contents that show the work (docs/search.md → "Works"
  * in tour and content rows). Catalog metadata only, never paid text. The
@@ -339,11 +397,20 @@ async function worksText({
     depth: 0,
     pagination: false,
     overrideAccess: true,
-    locale: 'en',
+    locale: 'all',
     req,
   })
-  const artists = [...new Set(docs.map((work) => work.artist?.trim()).filter(Boolean))]
-  return joinParts(...docs.map((work) => work.name), ...artists)
+  // The generated types describe one locale, not `locale: 'all'`.
+  const works = docs.map((work) => ({
+    names: namesInEveryLanguage(work.name),
+    artists: namesInEveryLanguage(work.artist),
+  }))
+  const all = [
+    ...works.flatMap(({ names }) => names.slice(0, 1)),
+    ...works.flatMap(({ artists }) => artists),
+    ...works.flatMap(({ names }) => names.slice(1)),
+  ]
+  return joinParts(...new Set(all))
 }
 
 export async function buildSearchDocument({
@@ -378,7 +445,8 @@ export async function buildSearchDocument({
       return buildTourDocument({ payload, req, base, tour: doc as unknown as Tour })
     case 'contents': {
       const content = doc as unknown as Content
-      const [museums, subjectIds, works] = await Promise.all([
+      const [names, museums, subjectIds, works] = await Promise.all([
+        translatedNames({ payload, collection: 'contents', id, req }),
         museumsForContent({ payload, contentIds: [id], req }),
         subjectIdsOfContents({ payload, contentIds: [id], req }),
         worksText({ payload, contentIds: [id], req }),
@@ -388,7 +456,7 @@ export async function buildSearchDocument({
         title: content.title,
         // Never the rich-text body: a paid text must not be matchable. The
         // work it is about is (`worksText`).
-        excerpt: joinParts(foreignCityNames(museums[0]?.city), works),
+        excerpt: joinParts(foreignCityNames(museums[0]?.city), works, names),
         city: museums[0]?.city || undefined,
         museum_id: museums.map((entry) => entry.id),
         museum_name: museums[0]?.name,
@@ -401,7 +469,10 @@ export async function buildSearchDocument({
     }
     case 'objects': {
       const object = doc as unknown as ArtObject
-      const museums = await museumsForObject({ payload, objectId: id, req })
+      const [names, museums] = await Promise.all([
+        translatedNames({ payload, collection: 'objects', id, req }),
+        museumsForObject({ payload, objectId: id, req }),
+      ])
       // The three ways a work names a subject (`src/collections/Objects.ts`).
       const subjectIds = [
         ...new Set([
@@ -413,7 +484,12 @@ export async function buildSearchDocument({
       return {
         ...base,
         title: object.name,
-        excerpt: joinParts(object.artist, museums[0]?.name, foreignCityNames(museums[0]?.city)),
+        excerpt: joinParts(
+          object.artist,
+          museums[0]?.name,
+          foreignCityNames(museums[0]?.city),
+          names,
+        ),
         description: object.description || undefined,
         city: museums[0]?.city || undefined,
         museum_id: museums.map((entry) => entry.id),

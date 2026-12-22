@@ -45,7 +45,12 @@ One document per source document, `id` = `{kind}_{sourceId}`
 | `museums`          | `museum`  | name, city, region                              |                                       |
 | `users`            | `user`    | full name, username                             |                                       |
 
-- Text is indexed in English (`locale: 'en'`) so matching stays stable; cards
+- The row's own fields are English (`locale: 'en'`), so they don't depend on who
+  saved last. The names of tours, contents and works (and their artists) in the
+  other languages they are already translated into go in the excerpt
+  (`translatedNames`, searched and never shown), so "raffaello" finds the card
+  that reads "Raffaello e Bologna". A translation is a save, so the hooks
+  refresh the row; rows written before this need a reindex. Cards
   are hydrated from Payload in the visitor's locale (`src/features/search/lib/hydrate.ts`
   and the routes' own hydration), so titles, prices and images stay correct.
 - A city is also found by its foreign names ("Rome", "Rom" for Roma,
