@@ -82,7 +82,7 @@ export async function loadContentDetails(
       : null
   })
 
-  const [object, objectMuseums, author, categories, tours, rightsMuseum, related] =
+  const [object, objectMuseums, subjects, author, categories, tours, rightsMuseum, related] =
     await Promise.all([
       objectRead,
       // The museum: a join the depth-0 localized read leaves as ids. (The
@@ -100,6 +100,17 @@ export async function loadContentDetails(
             })
             .catch(() => null)
         : null,
+      // The artist, style or event it was written about: the link lives on the
+      // subject (`subjects.contents`), so it is read backwards from there.
+      payload.find({
+        collection: 'subjects',
+        where: { contents: { in: [id] } },
+        select: { name: true, description: true },
+        locale,
+        depth: 0,
+        limit: 6,
+        ...viewer,
+      }),
       authorId
         ? payload
             .findByID({
@@ -180,6 +191,7 @@ export async function loadContentDetails(
   return {
     object: object && { ...object, thumbnail: objectThumbnail },
     museum: museum ?? null,
+    subjects: subjects.docs,
     author,
     rightsHolder: rightsMuseum?.name ?? (author ? displayName(author) : null),
     // `in` queries don't keep the authored order: restore it.

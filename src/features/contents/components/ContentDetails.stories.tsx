@@ -77,6 +77,23 @@ export const Full: Story = {
   },
 }
 
+/**
+ * A content about an artist, not a work: the page names the artist and links
+ * to them. It said nothing before, so a reader never learnt whom it was about.
+ */
+export const AboutAnArtist: Story = {
+  args: {
+    content: createContent({}),
+    author: mockUserAuthor,
+    subjects: [{ id: 'subject-1', name: 'Titian', description: 'Italian painter' }],
+  },
+  play: async ({ canvas }) => {
+    const link = await canvas.findByRole('link', { name: /Titian/ })
+    await expect(link.getAttribute('href')).toMatch(/\/subject\/subject-1$/)
+    await expect(canvas.queryByText('About the object')).toBeNull()
+  },
+}
+
 /** A free content whose object has no picture and nothing else around it. */
 export const Minimal: Story = {
   args: {

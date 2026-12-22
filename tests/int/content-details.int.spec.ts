@@ -114,6 +114,7 @@ describe('loadContentDetails pictures', () => {
     }
     contentId = must(contents[0])
     await create('objects', { name: `CD work ${suffix}`, contents, museums: [museum.id] })
+    await create('subjects', { kind: 'person', name: `CD artist ${suffix}`, contents: [contentId] })
     const tourThumbnail = await create('toursThumbnails', { alt: 'Tour' }, await png('tour'))
     const tour = await create('tours', {
       title: `CD tour ${suffix}`,
@@ -161,6 +162,11 @@ describe('loadContentDetails pictures', () => {
 
   it("gives the author's profile picture", () => {
     expect(details.author?.avatar).toMatchObject({ url: expect.stringContaining('propic') })
+  })
+
+  // Regression: a content about an artist never said which one.
+  it('names the artist, style or event it was written about', () => {
+    expect(details.subjects?.map(({ name }) => name)).toEqual([`CD artist ${suffix}`])
   })
 
   it("gives each tour's thumbnail", () => {
