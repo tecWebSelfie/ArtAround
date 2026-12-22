@@ -23,6 +23,10 @@ import { LanguageSwitcher } from '@/features/shell/components/LanguageSwitcher'
 import { TourProgress } from './TourProgress'
 import classes from './navigation-desktop.module.css'
 
+/** The header card's first row: the title, then the map's commands. */
+const TITLE_ROW =
+  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-(--mantine-spacing-xs) from-md:grid-cols-[1fr_minmax(0,auto)_1fr]'
+
 /**
  * The navigation's header. In a tour: its title (with the group badge), where
  * the visitor is in it, the way out, the progress and the author's notes for
@@ -67,46 +71,44 @@ export function NavigationHeader({
     // region). Implicit, from a named <section>: ARIA allows no explicit
     // `region` role on AppShellHeader's <header> (axe: aria-allowed-role).
     <section aria-label={t('Museum navigation')}>
-      {/* Top padding (and the notch's inset): the title no longer touches the
-        screen's edge, which made the bar read cramped. */}
-      <AppShellHeader
-        ref={ref}
-        // Tailwind, not Mantine's px/pb props (inline styles): from md the
-        // desktop stylesheet replaces this padding.
-        className={`rounded-b-xl px-(--mantine-spacing-xs) pb-(--mantine-spacing-xs) pt-[max(var(--mantine-spacing-xs),env(safe-area-inset-top))] ${classes.header}`}
-      >
-        {/* Below md the bar is the card; from md the bar turns transparent and
-          only this card floats over the map, sized to its content
+      <AppShellHeader ref={ref} className={classes.header}>
+        {/* The bar itself is transparent: only this card floats over the map
           (navigation-desktop.module.css). */}
         <div className={classes.card}>
           {tour ? (
-            <Stack gap="xs">
+            // A phone held sideways has no height to spare: title, progress
+            // and commands share one row there (the title row is `contents`),
+            // the notes under them.
+            <div className="flex flex-col gap-(--mantine-spacing-xs) phone-landscape:grid phone-landscape:grid-cols-[auto_minmax(0,1fr)_auto] phone-landscape:items-center">
               {/* In a group, the pill beside the title opens the group panel
             (GroupBadge). The trailing X leaves the tour (see `leave`): the
             visit can be resumed from the same URL, so leaving needs no
             confirm. */}
-              {/* Three columns, the outer two equal: the title stays centred on
-            the screen whatever the X's size. */}
-              <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs)">
-                {/* Left column empty: the floating site logo sits there. */}
-                <span aria-hidden />
-                <Stack gap={0} align="center" className="min-w-0">
-                  <Group justify="center" gap="xs" wrap="nowrap">
-                    <Title size="h5" ta="center" lineClamp={1}>
+              {/* From md three columns, the outer two equal: the title stays
+            centred on the screen whatever the X's size. On a phone the title
+            leads the row instead, with all the width the commands leave it. */}
+              <div className={`${TITLE_ROW} phone-landscape:contents`}>
+                <span aria-hidden className="hidden from-md:block" />
+                <Stack
+                  gap={0}
+                  className="min-w-0 items-start from-md:items-center phone-landscape:max-w-[14rem]"
+                >
+                  <Group gap="xs" wrap="nowrap" maw="100%">
+                    <Title size="h5" lineClamp={1}>
                       {tour.title}
                     </Title>
                     <GroupBadge />
                   </Group>
                   {/* One line: a long room name or locale never wraps the
                   header taller (the stepper repeats the stop number). */}
-                  <Text size="xs" c="dimmed" ta="center" truncate="end" maw="100%">
+                  <Text size="xs" c="dimmed" truncate="end" maw="100%">
                     {position}
                   </Text>
                 </Stack>
                 {/* The map's global commands, top right like a dashboard's: the
                 language (the site header, which carries it elsewhere, is
                 hidden over the map) and leaving the tour. */}
-                <Group gap={6} wrap="nowrap" className="justify-self-end">
+                <Group gap={6} wrap="nowrap" className="justify-self-end phone-landscape:order-1">
                   <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
                   <ActionIcon
                     component={ProgressLink}
@@ -123,23 +125,27 @@ export function NavigationHeader({
               </div>
               {/* The bar and the stops are one row (TourProgress): the
                 timeline's segments fill up to the visitor. */}
-              <TourProgress
-                contents={tour.contents}
-                step={step}
-                entranceLabel={entranceLabel}
-                hasQuiz={hasQuiz(tour)}
-              />
-              <LogisticNotes notes={notes} />
-            </Stack>
+              <div className="min-w-0">
+                <TourProgress
+                  contents={tour.contents}
+                  step={step}
+                  entranceLabel={entranceLabel}
+                  hasQuiz={hasQuiz(tour)}
+                />
+              </div>
+              <div className="col-span-full empty:hidden phone-landscape:order-2">
+                <LogisticNotes notes={notes} />
+              </div>
+            </div>
           ) : (
             // Free navigation: no progress to show, only where the visitor is.
             // Same three columns as a tour's header, the language and the X at
             // the end. The site header is hidden over the map, so this X is the
             // only way out (see `leave`).
-            <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs) pt-(--mantine-spacing-xs)">
-              <span aria-hidden />
-              <Stack gap={0} align="center" className="min-w-0">
-                <Title size="h5" ta="center">
+            <div className={TITLE_ROW}>
+              <span aria-hidden className="hidden from-md:block" />
+              <Stack gap={0} className="min-w-0 items-start from-md:items-center">
+                <Title size="h5" className="from-md:text-center">
                   {museumName}
                 </Title>
                 <Text size="xs" c="dimmed">

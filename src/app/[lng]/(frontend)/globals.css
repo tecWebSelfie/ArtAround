@@ -75,13 +75,17 @@
      navigator home). Not tablets: their screen is far taller than what
      such a page holds, and fitting it left a wide empty band;
    - phone-landscape: below md held sideways, where height is the scarce
-     side and stacked picture-over-caption blocks are laid out in a row. */
+     side and stacked picture-over-caption blocks are laid out in a row;
+   - dock-row: the map's navigation dock in one row (NavigationDock): from md,
+     and on anything held sideways. The same query sits in
+     navigation-desktop.module.css. */
 @custom-variant from-sm (@media (width >= 48em));
 @custom-variant from-md (@media (width >= 62em));
 @custom-variant below-md (@media (width < 62em));
 @custom-variant fit-screen (@media (width < 48em) and (orientation: portrait) and (height >= 36em));
 
 @custom-variant phone-landscape (@media (width < 62em) and (orientation: landscape));
+@custom-variant dock-row (@media (width >= 62em) or (orientation: landscape));
 
 /*
  * The tour identity (DESIGN.md → Colors): purple into orange, always blended

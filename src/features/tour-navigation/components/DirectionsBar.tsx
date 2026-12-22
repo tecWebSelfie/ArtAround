@@ -111,7 +111,7 @@ function DirectionsLayout({
       <div
         className={
           active
-            ? `grid ${dense ? 'min-h-11' : 'min-h-12'} grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 @min-[22rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]`
+            ? `grid ${dense ? 'min-h-11' : 'min-h-12'} grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 @min-[17rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]`
             : `flex gap-2 ${tall ? 'items-start' : 'items-center'}`
         }
       >
@@ -119,7 +119,7 @@ function DirectionsLayout({
         <div
           className={
             active
-              ? 'col-start-3 row-start-2 justify-self-end @min-[22rem]:col-start-4 @min-[22rem]:row-start-1'
+              ? 'col-start-3 row-start-2 justify-self-end @min-[17rem]:col-start-4 @min-[17rem]:row-start-1'
               : 'ml-auto shrink-0'
           }
         >
@@ -237,7 +237,7 @@ export function DirectionsBar({
       <DirectionsLayout active dense={dense} trailingControl={trailingControl}>
         <ActionIcon
           // Disabled at the first/last step: faded, without Mantine's gray tile.
-          className="row-start-2 data-disabled:bg-transparent data-disabled:opacity-40 @min-[22rem]:row-start-1"
+          className="row-start-2 data-disabled:bg-transparent data-disabled:opacity-40 @min-[17rem]:row-start-1"
           // Directions remain tappable while walking, including compact footers.
           size={44}
           variant="subtle"
@@ -252,7 +252,7 @@ export function DirectionsBar({
           onClick={open}
           aria-label={t('Show all directions')}
           aria-describedby="current-direction"
-          className="col-span-3 row-start-1 min-h-11 min-w-0 rounded-md px-1 py-0.5 @min-[22rem]:col-span-1 @min-[22rem]:col-start-2"
+          className="col-span-3 row-start-1 min-h-11 min-w-0 rounded-md px-1 py-0.5 @min-[17rem]:col-span-1 @min-[17rem]:col-start-2"
         >
           <Text size="xs" c="dimmed">
             {t('Step {{current}} of {{total}}', { current: current + 1, total: steps.length })}
@@ -262,7 +262,7 @@ export function DirectionsBar({
             id="current-direction"
             size="sm"
             fw={600}
-            className="wrap-anywhere @min-[22rem]:line-clamp-2"
+            className="wrap-anywhere @min-[17rem]:line-clamp-3 @min-[22rem]:line-clamp-2"
             aria-live="polite"
           >
             {sentence(step, destination)}
@@ -272,7 +272,7 @@ export function DirectionsBar({
           size={44}
           variant="subtle"
           color="gray"
-          className="col-start-2 row-start-2 justify-self-end data-disabled:bg-transparent data-disabled:opacity-40 @min-[22rem]:col-start-3 @min-[22rem]:row-start-1"
+          className="col-start-2 row-start-2 justify-self-end data-disabled:bg-transparent data-disabled:opacity-40 @min-[17rem]:col-start-3 @min-[17rem]:row-start-1"
           aria-label={t('Next step')}
           disabled={current === steps.length - 1}
           onClick={() => onCurrentChange(current + 1)}

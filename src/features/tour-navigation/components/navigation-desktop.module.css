@@ -1,10 +1,11 @@
 /*
- * Desktop (≥ md, 62em) composition of map navigation, shared by the tour and
- * free navigation (`TourNavigation.tsx`) and by the contextual modals
- * (`NavigationModal.tsx`). Every rule sits inside the md media query, so the
- * phone layout renders exactly as its own classes say.
+ * Composition of map navigation, shared by the tour and free navigation
+ * (`TourNavigation.tsx`) and by the contextual modals (`NavigationModal.tsx`).
+ * The floating cards are the same at every width (since 2026-12-22 on phones
+ * too); the docked side panel and the wide-screen placements sit inside the
+ * md media query.
  *
- * On a wide screen the map is the page: it runs under everything, edge to
+ * The map is the page: it runs under everything, edge to
  * edge, and the navigation's parts float over it as cards sized to their
  * content, never as bars across the whole width holding a narrow column
  * (Material's floating vs docked toolbars; Google Maps' 2024 directions
@@ -20,10 +21,94 @@
  * Why a CSS module, against AGENTS.md's "avoid CSS modules": these rules
  * compose several components from outside (`:root:has(.panelInner > *)
  * .footer`, Mantine's modal variables), which Tailwind can't say on one
- * element. Only that desktop composition lives here; a single piece's own
+ * element. Only that composition lives here; a single piece's own
  * look (service discs, timeline, entrance pins, landing scrim) is Tailwind
  * in its component (moved out on 2026-12-21).
  */
+
+/* The gap between the floating parts and the screen's edges. */
+:root {
+  --nav-gap: var(--mantine-spacing-xs);
+}
+
+/*
+ * The bars are not bars: the fixed header and footer keep their place (and
+ * their measured heights, which the overlay and the camera read) but are
+ * transparent and let the map through; only their cards take pointer events.
+ */
+.header,
+.footer {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* The insets keep the cards clear of a phone's notch and home indicator,
+   upright or sideways. */
+.header {
+  padding: max(var(--nav-gap), env(safe-area-inset-top))
+    max(var(--nav-gap), env(safe-area-inset-right)) 0 max(var(--nav-gap), env(safe-area-inset-left));
+}
+
+.footer {
+  padding: 0 max(var(--nav-gap), env(safe-area-inset-right))
+    max(var(--nav-gap), env(safe-area-inset-bottom)) max(var(--nav-gap), env(safe-area-inset-left));
+}
+
+/* `.step`: the directions alone, a card of their own while the dock is on
+   two rows; in one row `.walk` is the card around them and the way forward. */
+.card,
+.step {
+  pointer-events: auto;
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xl);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+/* The tour card, as wide as the dock under it. */
+.header .card {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+/* The dock's groups: one inset on every side (NavigationDock). */
+.footer .card,
+.footer .step {
+  padding: var(--dock-inset);
+}
+
+/* The landing's question reads as a card, not a tight group. */
+.footer .asking .step {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+/* The dock in one row: the `dock-row` variant of globals.css. */
+@media (min-width: 62em) or (orientation: landscape) {
+  .footer .walk {
+    pointer-events: auto;
+    padding: var(--dock-inset);
+    background: var(--mantine-color-body);
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--mantine-shadow-md);
+    /* As wide as the step and the way forward need, up to 46rem. */
+    flex: 0 1 46rem;
+  }
+
+  .footer .walk .step {
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .footer .asking {
+    flex-basis: 40rem;
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+}
 
 @media (min-width: $mantine-breakpoint-md) {
   :root {
@@ -43,77 +128,11 @@
     justify-content: center;
   }
 
-  /*
-   * The bars stop being bars: the fixed header and footer keep their place
-   * (and their measured heights, which the overlay and the camera read) but
-   * turn transparent and let the map through; only their card takes
-   * pointer events.
-   */
-  .header,
-  .footer {
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    pointer-events: none;
-  }
-
-  .header {
-    padding: var(--nav-gap) var(--nav-gap) 0;
-  }
-
-  .footer {
-    padding: 0 var(--nav-gap) var(--nav-gap);
-  }
-
-  .card {
-    pointer-events: auto;
-    background: var(--mantine-color-body);
-    border: 1px solid var(--mantine-color-default-border);
-    border-radius: var(--mantine-radius-xl);
-    box-shadow: var(--mantine-shadow-md);
-  }
-
-  .header .card {
-    padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-sm);
-  }
-
-  /* The dock's groups: one inset on every side (NavigationDock). */
-  .footer .card {
-    padding: var(--dock-inset);
-  }
-
-  /* The landing's question reads as a card, not a tight group. */
-  .footer .asking {
-    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-  }
-
-  /* The map under everything: no room kept for a footer bar that floats now. */
-  .stage {
-    padding-bottom: 0;
-  }
-
-  /* The tour card centred at the top, the directions centred at the bottom. */
+  /* Centred at the top. */
   .header .card {
     max-width: 48rem;
     margin-inline: auto;
-  }
-
-  /* The walk: as wide as the step and the way forward need, up to 46rem. */
-  .walk {
-    display: flex;
-    align-items: center;
-    gap: var(--mantine-spacing-xs);
-    flex: 0 1 46rem;
-  }
-
-  .asking {
-    flex-basis: 40rem;
-  }
-
-  /* Controls between the two cards' levels. */
-  .overlay {
-    bottom: var(--navigation-footer-height, 4rem);
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-md) var(--mantine-spacing-sm);
   }
 
   /*
