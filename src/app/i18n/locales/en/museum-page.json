@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "A PDF to print, one code per work on the map",
   "Accessibility": "Accessibility",
   "Accessible": "Accessible",
   "Accessible toilets": "Accessible toilets",
@@ -9,6 +10,7 @@
   "Closes soon": "Closes soon",
   "Contacts": "Contacts",
   "contents": "contents",
+  "Create": "Create",
   "Directions": "Directions",
   "Elevator": "Elevator",
   "Email": "Email",
@@ -18,6 +20,8 @@
   "Hide the week": "Hide the week",
   "info": "info",
   "Local time at the museum": "Local time at the museum",
+  "Manage": "Manage",
+  "Museum management": "Museum management",
   "News": "News",
   "No description available": "No description available",
   "Open now": "Open now",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "opens today at {{time}}",
   "opens tomorrow at {{time}}": "opens tomorrow at {{time}}",
   "Phone": "Phone",
+  "Pick the stops and the order of the visit": "Pick the stops and the order of the visit",
+  "Place works, services and entrances": "Place works, services and entrances",
   "Plan your visit": "Plan your visit",
   "Service animals welcome": "Service animals welcome",
   "Show more": "Show more",
@@ -33,8 +39,10 @@
   "Sign language": "Sign language",
   "Step-free entrance": "Step-free entrance",
   "Tactile paths": "Tactile paths",
+  "Tell the story of a work in this museum": "Tell the story of a work in this museum",
   "Tickets": "Tickets",
   "Tickets and prices": "Tickets and prices",
   "today": "today",
-  "Today": "Today"
+  "Today": "Today",
+  "Who works at the museum, and in which role": "Who works at the museum, and in which role"
 }

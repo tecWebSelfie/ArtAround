@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "Prinditav PDF, üks kood iga kaardil oleva teose kohta",
   "Accessibility": "Ligipääsetavus",
   "Accessible": "Ligipääsetav",
   "Accessible toilets": "Ligipääsetavad tualetid",
@@ -9,6 +10,7 @@
   "Closes soon": "Suletakse varsti",
   "Contacts": "Kontaktid",
   "contents": "sisu",
+  "Create": "Loo",
   "Directions": "Teejuhised",
   "Elevator": "Lift",
   "Email": "E-post",
@@ -18,6 +20,8 @@
   "Hide the week": "Peida nädal",
   "info": "info",
   "Local time at the museum": "Kohalik aeg muuseumis",
+  "Manage": "Halda",
+  "Museum management": "Muuseumi haldamine",
   "News": "Uudised",
   "No description available": "Kirjeldus puudub",
   "Open now": "Praegu avatud",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "avatakse täna kell {{time}}",
   "opens tomorrow at {{time}}": "avatakse homme kell {{time}}",
   "Phone": "Telefon",
+  "Pick the stops and the order of the visit": "Vali peatused ja külastuse järjekord",
+  "Place works, services and entrances": "Paiguta teosed, teenused ja sissepääsud",
   "Plan your visit": "Külastuse planeerimine",
   "Service animals welcome": "Abikoerad on oodatud",
   "Show more": "Näita rohkem",
@@ -33,8 +39,10 @@
   "Sign language": "Viipekeel",
   "Step-free entrance": "Trepivaba sissepääs",
   "Tactile paths": "Reljeefsed juhtteed",
+  "Tell the story of a work in this museum": "Jutusta selle muuseumi teose lugu",
   "Tickets": "Piletid",
   "Tickets and prices": "Piletid ja hinnad",
   "today": "täna",
-  "Today": "Täna"
+  "Today": "Täna",
+  "Who works at the museum, and in which role": "Kes muuseumis töötab ja mis rollis"
 }

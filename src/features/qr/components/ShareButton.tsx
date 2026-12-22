@@ -48,13 +48,11 @@ export function ShareButton({
   id,
   title,
   printMuseumId,
-  size = 'lg',
 }: {
   kind: ShareKind
   id: string
   title: string
   printMuseumId?: string | null
-  size?: 'xs' | 'lg'
 }) {
   const { t } = useTranslation('common')
   const { lng } = useParams<{ lng: string }>()
@@ -99,16 +97,8 @@ export function ShareButton({
   return (
     <>
       <Tooltip label={t('Share')}>
-        {/* `xs` sits beside the `xs` Edit/Delete buttons: `input-xs` is their
-            30 px height. Mantine's own `xs` icon (18 px) was below the 24 px
-            minimum touch target. */}
-        <ActionIcon
-          variant="default"
-          size={size === 'xs' ? 'input-xs' : size}
-          aria-label={t('Share')}
-          onClick={modal.open}
-        >
-          <Share2 size={size === 'lg' ? 18 : 14} aria-hidden />
+        <ActionIcon variant="default" size="lg" aria-label={t('Share')} onClick={modal.open}>
+          <Share2 size={18} aria-hidden />
         </ActionIcon>
       </Tooltip>
       {/* Title centred on the header: it grows to fill it, and an inline

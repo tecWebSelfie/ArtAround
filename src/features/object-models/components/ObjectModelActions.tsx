@@ -1,20 +1,22 @@
 'use client'
 
 /**
- * Object page: "Generate/Regenerate 3D model" button for the object's managers
- * (the route decides who sees it; the endpoint checks again). Rendered by
+ * Object page: the "Manage" button for the object's managers, with
+ * "Generate/Regenerate 3D model" among its tools (the route decides who sees it; the endpoint checks again). Rendered by
  * `object/[id]/page.tsx`; opens `ObjectModelGeneration`.
  */
 
 import { modelObjectOptions } from '@/features/object-models/lib/model-generation-client'
+import { ActionRow } from '@/components/mantine/ActionRow'
+import { useActionsPanel } from '@/components/mantine/ActionsPanel'
+import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import type { EditorViewer } from '@/features/map-editor/lib/editor-viewer'
 import type { Object as MuseumObject } from '@/payload-types'
-import { Button } from '@mantine/core'
 import { useModals } from '@mantine/modals'
 import { useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, Sparkles } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ModelGenerationNotifier } from './ModelGenerationNotifier'
 import { ObjectModelGeneration } from './ObjectModelGeneration'
@@ -30,10 +32,12 @@ import { ObjectModelGeneration } from './ObjectModelGeneration'
  */
 export function ObjectModelActions({
   objectId,
+  name,
   hasModel,
   viewer,
 }: {
   objectId: string
+  name: string
   hasModel: boolean
   viewer: EditorViewer
 }) {
@@ -41,7 +45,6 @@ export function ObjectModelActions({
   const modals = useModals()
   const client = useQueryClient()
   const router = useRouter()
-  const [opening, setOpening] = useState(false)
 
   const open = useCallback(
     (object: MuseumObject, regenerate = false) => {
@@ -59,34 +62,36 @@ export function ObjectModelActions({
   )
 
   async function openForObject() {
-    setOpening(true)
-    try {
-      // The source-locale document (the modal's prompt is its description).
-      // "Regenerate" opens straight on the form that replaces the model.
-      open(await client.query({ ...modelObjectOptions(objectId), staleTime: 0 }), hasModel)
-    } finally {
-      setOpening(false)
-    }
+    // The source-locale document (the modal's prompt is its description).
+    // "Regenerate" opens straight on the form that replaces the model.
+    open(await client.query({ ...modelObjectOptions(objectId), staleTime: 0 }), hasModel)
   }
 
   return (
     <>
-      <Button
-        variant="default"
-        loading={opening}
-        leftSection={
-          hasModel ? <RefreshCw size={16} aria-hidden /> : <Sparkles size={16} aria-hidden />
-        }
-        onClick={openForObject}
-        type="button"
-      >
-        {hasModel ? t('Regenerate 3D model') : t('Generate 3D model')}
-      </Button>
+      <ManageDocument collection="objects" id={objectId} name={name} canEdit>
+        <ModelRow hasModel={hasModel} onOpen={() => void openForObject()} />
+      </ManageDocument>
+      {/* Outside the panel: it must keep watching while the panel is closed. */}
       <ModelGenerationNotifier
         onOpen={(object) => open(object)}
         placeable={false}
         onModelSaved={() => router.refresh()}
       />
     </>
+  )
+}
+
+function ModelRow({ hasModel, onOpen }: { hasModel: boolean; onOpen: () => void }) {
+  const { t } = useTranslation('map-editor')
+  const { closeThen } = useActionsPanel()
+  const Icon = hasModel ? RefreshCw : Sparkles
+  return (
+    <ActionRow
+      icon={<Icon size={20} aria-hidden />}
+      title={hasModel ? t('Regenerate 3D model') : t('Generate 3D model')}
+      hint={t('With a preview to approve first')}
+      onClick={() => closeThen(onOpen)}
+    />
   )
 }

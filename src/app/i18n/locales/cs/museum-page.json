@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "PDF k tisku, jeden kód pro každé dílo na mapě",
   "Accessibility": "Přístupnost",
   "Accessible": "Bezbariérové",
   "Accessible toilets": "Bezbariérové toalety",
@@ -9,6 +10,7 @@
   "Closes soon": "Brzy zavírá",
   "Contacts": "Kontakty",
   "contents": "obsahy",
+  "Create": "Vytvořit",
   "Directions": "Navigovat",
   "Elevator": "Výtah",
   "Email": "E-mail",
@@ -18,6 +20,8 @@
   "Hide the week": "Skrýt týden",
   "info": "informace",
   "Local time at the museum": "Místní čas v muzeu",
+  "Manage": "Spravovat",
+  "Museum management": "Správa muzea",
   "News": "Novinky",
   "No description available": "Popis není k dispozici",
   "Open now": "Nyní otevřeno",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "otevírá dnes v {{time}}",
   "opens tomorrow at {{time}}": "otevírá zítra v {{time}}",
   "Phone": "Telefon",
+  "Pick the stops and the order of the visit": "Vyber zastávky a pořadí návštěvy",
+  "Place works, services and entrances": "Umísti díla, služby a vchody",
   "Plan your visit": "Plánování návštěvy",
   "Service animals welcome": "Asistenční psi vítáni",
   "Show more": "Zobrazit více",
@@ -33,8 +39,10 @@
   "Sign language": "Znakový jazyk",
   "Step-free entrance": "Bezbariérový vstup",
   "Tactile paths": "Hmatové pásy",
+  "Tell the story of a work in this museum": "Vyprávěj příběh díla z tohoto muzea",
   "Tickets": "Vstupenky",
   "Tickets and prices": "Vstupenky a ceny",
   "today": "dnes",
-  "Today": "Dnes"
+  "Today": "Dnes",
+  "Who works at the museum, and in which role": "Kdo v muzeu pracuje a v jaké roli"
 }

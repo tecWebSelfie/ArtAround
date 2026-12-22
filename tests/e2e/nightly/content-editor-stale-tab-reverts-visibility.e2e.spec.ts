@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { chooseFromManage } from '../../helpers/open-manage'
 import { requireTourFixture } from '../../helpers/tour-fixture'
 
 /**
  * Nightly QA 2026-12-09, flow editor with two tabs (area D). Medium.
  *
  * The content editor (`ContentEditForm`) loads a snapshot of the content when
- * "Edit" is pressed and its Save sends EVERY field of that snapshot back
+ * "Edit content" is pressed and its Save sends EVERY field of that snapshot back
  * (`title`, `difficulty`, `visibility`, `license`, `price`), with no
  * `updatedAt` / version check. So a second tab that was open before the
  * author made the content private silently makes it PUBLIC again (and it is
@@ -84,7 +85,7 @@ test('a stale second tab does not make a private content public again', async ({
     const open = async () => {
       const page = await context.newPage()
       await page.goto(`${origin}/en/content/${id}`)
-      await page.getByRole('button', { name: /^Edit/ }).first().click()
+      await chooseFromManage(page, /^Edit content/)
       await expect(page.getByRole('button', { name: 'Save' })).toBeVisible()
       // The form is loaded once the title field shows the stored value.
       await expect(page.getByLabel('Title')).toHaveValue(`qa stale ${stamp}`)
