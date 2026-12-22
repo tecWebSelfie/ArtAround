@@ -11,7 +11,8 @@ import { BackToNavigator } from '@/features/shell/components/BackToNavigator'
 import { ReadingProfile } from '@/features/group-tours/components/ReadingProfile'
 import { StartGroupButton } from '@/features/group-tours/components/StartGroupButton'
 import { ACCESSIBILITY_COLOR, TOUR_GRADIENT } from '@/theme'
-import { Badge, Button, Container, Group, Stack, Text, Timeline, Title } from '@mantine/core'
+import { Fact, FactList } from '@/components/mantine/FactList'
+import { Button, Container, Group, Stack, Text, Timeline, Title } from '@mantine/core'
 import { Accessibility, Baby, Clock, Footprints, MapPin, MapPinCheck, Play } from 'lucide-react'
 import type { ComponentProps, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,49 +50,35 @@ export function PlanPreview({
   return (
     <main className={PLAN_PAGE_CLASS}>
       <Container size="xs" py="xl">
-        <Stack gap="lg">
+        <Stack gap={24}>
           <BackToNavigator />
-          <Stack gap="xs">
+          <Stack gap="sm">
             <Title order={1} ref={headingRef} tabIndex={-1} className="outline-none">
               {plan.title}
             </Title>
-            {plan.description && <Text c="dimmed">{plan.description}</Text>}
+            {/* The lead line, as on the museum and tour pages. */}
+            {plan.description && <Text size="lg">{plan.description}</Text>}
             {/* At a glance, as on the tour page: the time and stops, and the
               answers the start will honour, so the visitor sees they were
               heard (icon + words, never color alone). */}
-            <Group gap="xs">
-              <Badge size="lg" variant="light" leftSection={<Clock size={14} aria-hidden />}>
+            <FactList>
+              <Fact icon={<Clock size={16} aria-hidden />}>
                 {t('About {{count}} minutes', { count: plan.totalMinutes })}
-              </Badge>
-              <Badge
-                size="lg"
-                variant="light"
-                color="gray"
-                leftSection={<MapPin size={14} aria-hidden />}
-              >
+              </Fact>
+              <Fact icon={<MapPin size={16} aria-hidden />}>
                 {t('{{count}} stops', { count: plan.stops.length })}
-              </Badge>
+              </Fact>
               {wheelchair && (
-                <Badge
-                  size="lg"
-                  variant="light"
-                  color={ACCESSIBILITY_COLOR}
-                  leftSection={<Accessibility size={14} aria-hidden />}
-                >
+                <Fact icon={<Accessibility size={16} aria-hidden />} color={ACCESSIBILITY_COLOR}>
                   {t('Step-free route')}
-                </Badge>
+                </Fact>
               )}
               {reader !== 'adult' && (
-                <Badge
-                  size="lg"
-                  variant="light"
-                  color="gray"
-                  leftSection={<Baby size={14} aria-hidden />}
-                >
+                <Fact icon={<Baby size={16} aria-hidden />}>
                   {t('Child aged {{age}}', { age: Number(reader) })}
-                </Badge>
+                </Fact>
               )}
-            </Group>
+            </FactList>
           </Stack>
           {/* Exposed as a list, so screen readers announce the number of stops. */}
           <Timeline active={plan.stops.length} bulletSize={22} lineWidth={2} role="list">
@@ -117,22 +104,25 @@ export function PlanPreview({
             ))}
           </Timeline>
           <ReadingProfile ages={ages} value={reader} onChange={onReaderChange} />
-          <Group grow>
-            <Button variant="default" size="md" onClick={onChange}>
-              {t('Change')}
-            </Button>
-            {/* The tour gradient: starting a tour (DESIGN.md → tour identity). */}
-            <Button
-              size="md"
-              variant="gradient"
-              gradient={TOUR_GRADIENT}
-              rightSection={<Play size={16} aria-hidden />}
-              onClick={onStart}
-            >
-              {t('Start the visit')}
-            </Button>
-          </Group>
-          <StartGroupButton tourId={plan.id} navigationQuery={navigationQuery} />
+          {/* The ways on, one group. */}
+          <Stack gap="sm">
+            <Group grow>
+              <Button variant="default" size="md" onClick={onChange}>
+                {t('Change')}
+              </Button>
+              {/* The tour gradient: starting a tour (DESIGN.md → tour identity). */}
+              <Button
+                size="md"
+                variant="gradient"
+                gradient={TOUR_GRADIENT}
+                rightSection={<Play size={16} aria-hidden />}
+                onClick={onStart}
+              >
+                {t('Start the visit')}
+              </Button>
+            </Group>
+            <StartGroupButton tourId={plan.id} navigationQuery={navigationQuery} />
+          </Stack>
         </Stack>
       </Container>
     </main>

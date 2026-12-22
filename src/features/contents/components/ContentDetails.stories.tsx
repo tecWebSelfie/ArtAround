@@ -9,15 +9,18 @@ import { serverComponentStory } from '@/mocks/server-component'
 import { mockTourMinimal, mockTourNoThumbnail, mockTourSecond } from '@/mocks/tour.mock'
 import { mockUserAuthor } from '@/mocks/user.mock'
 
+import { FactList } from '@/components/mantine/FactList'
 import { Stack } from '@mantine/core'
 import { ContentDetails, ContentGlance, type ContentDetailsProps } from './ContentDetails'
 
 // Async Server Components: resolved in a Storybook loader before render (see
-// serverComponentStory). The page shows the glance badges under the title and
+// serverComponentStory). The page shows the glance facts under the title and
 // the details below the text; the story stacks both.
 const ContentDetailsStory = serverComponentStory(async (props: ContentDetailsProps) => (
   <Stack gap="xl">
-    <ContentGlance content={props.content} categories={props.categories} />
+    <FactList>
+      <ContentGlance content={props.content} categories={props.categories} />
+    </FactList>
     <ContentDetails {...props} />
   </Stack>
 ))

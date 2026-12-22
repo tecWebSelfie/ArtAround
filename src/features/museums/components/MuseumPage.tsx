@@ -9,6 +9,7 @@ import { BackButton } from '@/features/shell/components/BackButton'
 import { ShareButton } from '@/features/qr/components/ShareButton'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { ArtaroundTabs } from '@/components/mantine/ArtaroundTabs'
+import { Fact, FactList } from '@/components/mantine/FactList'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { ObjectsCarousel } from '@/features/navigator/components/ObjectsCarousel'
 import { ToursCarousel } from '@/features/navigator/components/ToursCarousel'
@@ -17,14 +18,15 @@ import type { ReactNode } from 'react'
 import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'
 import { collectMuseumMarkers, mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { SERVICE_META } from '@/features/map-editor/museum-plugin/markers'
+import { SERVICE_META, type MarkerMeta } from '@/features/map-editor/museum-plugin/markers'
 import { SERVICE_TYPES } from '@/features/map-editor/museum-plugin/service-node'
 import { Museum, type MuseumThumbnail, type Tour } from '@/payload-types'
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import { Badge, Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
+import { Divider, Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
 import { Accessibility, Amphora, BadgeInfo, Compass, MapPin } from 'lucide-react'
 import type { Route } from 'next'
-import { MuseumEditActions, MuseumInfo } from './MuseumPageParts'
+import { MuseumActions } from './MuseumActions'
+import { MuseumInfo } from './MuseumPageParts'
 
 /**
  * What the visitor may do on this museum, computed server-side with `can()`
@@ -94,55 +96,78 @@ export default async function MuseumPage({
         </GridCol>
         {/* Identity and actions: the right pane on desktop. */}
         <GridCol span={{ base: 12, md: 7 }}>
-          <Stack>
-            <Stack gap={4}>
-              {/* The title row of the tour page: the name, and Share at its
-                  trailing edge (a link or code to the museum page; its
-                  curators and director also get the printable code, an
-                  entrance poster that opens the app in this museum). */}
-              <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-                <Title order={1} size="h2" textWrap="balance">
-                  {museum.name}
-                </Title>
-                <ShareButton
-                  kind="museum"
-                  id={museum.id}
-                  title={museum.name}
-                  printMuseumId={editing?.canManageMap ? museum.id : null}
-                />
-              </Group>
-              {museum.location?.city && (
-                <Group gap={4} c="dimmed" fz="sm">
-                  <MapPin size={14} aria-hidden />
-                  {museum.location.city}
+          {/* Two groups, a line between them: what this place is, then what
+              to do. */}
+          <Stack gap={20}>
+            <Stack gap={20}>
+              <Stack gap={4}>
+                {/* The title row of the tour page: the name, then Share (and the tools) at its
+                    trailing edge (a link or code to the museum page; its
+                    curators and director also get the printable code, an
+                    entrance poster that opens the app in this museum). */}
+                <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+                  <Title order={1} size="h2" textWrap="balance">
+                    {museum.name}
+                  </Title>
+                  <Group gap="xs" wrap="nowrap" className="shrink-0">
+                    <ShareButton
+                      kind="museum"
+                      id={museum.id}
+                      title={museum.name}
+                      printMuseumId={editing?.canManageMap ? museum.id : null}
+                    />
+                    {editing && (
+                      <MuseumActions
+                        museumId={museum.id}
+                        museumName={museum.name}
+                        editing={editing}
+                      />
+                    )}
+                  </Group>
                 </Group>
-              )}
+                {museum.location?.city && (
+                  <Group gap={4} c="dimmed" fz="sm">
+                    <MapPin size={14} aria-hidden />
+                    {museum.location.city}
+                  </Group>
+                )}
+              </Stack>
+              {/* The description opens what the museum offers: larger than the
+                  facts and nearer to them than to the name, so it reads as a
+                  lead line and not as one more row of the list. */}
+              <Stack gap="sm" className="empty:hidden">
+                {museum.shortDescription && <Text size="lg">{museum.shortDescription}</Text>}
+                {translationNotice}
+                <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
+              </Stack>
             </Stack>
-            <MuseumBadges museum={museum} accessibleLabel={t('Accessible')} />
+            {/* Closes what the museum is before the way in. Not under the
+                description: it would cut it from the services it opens. */}
             {navigationHref && (
-              // Primary color (museum blue by default) + compass: moving inside the museum (DESIGN.md →
-              // Buttons). The tour gradient is kept for what starts a tour.
-              <LinkButton
-                href={navigationHref}
-                color="museum.8"
-                autoContrast
-                leftSection={<Compass size={18} aria-hidden />}
-                w={{ base: '100%', sm: 'auto' }}
-              >
-                {t('Explore the map')}
-              </LinkButton>
+              <>
+                <Divider />
+                {/* Primary color (museum blue by default) + compass: moving inside the
+                    museum (DESIGN.md → Buttons). The tour gradient is kept for what
+                    starts a tour. */}
+                <LinkButton
+                  href={navigationHref}
+                  color="museum.8"
+                  autoContrast
+                  leftSection={<Compass size={18} aria-hidden />}
+                  className="from-sm:self-start"
+                >
+                  {t('Explore the map')}
+                </LinkButton>
+              </>
             )}
-            {editing && <MuseumEditActions museumId={museum.id} editing={editing} />}
-            <Text>{museum.shortDescription}</Text>
-            {translationNotice}
           </Stack>
         </GridCol>
       </Grid>
-      {/* Below md the tabs start a tier of their own: an extra `md` over the
+      {/* Below md the tabs start a tier of their own: an extra 24px over the
           page Stack's gap (the hero's `pb` gives the same from md). The
           Stack's own gap stays `md`: it is also the back row's. */}
       <ArtaroundTabs
-        className="below-md:mt-(--mantine-spacing-md)"
+        className="below-md:mt-6"
         defaultValue={openOnInfo ? t('info') : undefined}
         tabs={[
           {
@@ -182,11 +207,12 @@ export default async function MuseumPage({
   )
 }
 
-async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) {
+/** The museum's services and its accessibility claim, under its name and city. */
+async function MuseumServices(props: { museum: Museum; accessibleLabel: string }) {
   const { museum, accessibleLabel } = props
-  // `SERVICE_META.label` is the English fallback: the badges' tooltips and
-  // names read "Toilets" and "Info point" on every Italian page. The same
-  // translated names as the navigation's services (literal keys, extractable).
+  // `SERVICE_META.label` is the English fallback, which every Italian page
+  // would read. The same translated names as the navigation's services
+  // (literal keys, extractable).
   const { t } = await getT('tour-navigation')
   const serviceLabel: Record<(typeof SERVICE_TYPES)[number], string> = {
     bathrooms: t('Toilets'),
@@ -195,45 +221,25 @@ async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) 
     shop: t('Shop'),
   }
   // Services live in the saved map scene graph (Pascal `museum:service` nodes),
-  // not in a Payload field, so the page derives its badges from the map JSON.
+  // not in a Payload field, so the page derives them from the map JSON.
   const { services } = collectMuseumMarkers(mapNodes(museum.map))
-  const available = SERVICE_TYPES.filter((type) => services.some((node) => node.service === type))
+  const facts: Pick<MarkerMeta, 'Icon' | 'color' | 'label'>[] = SERVICE_TYPES.filter((type) =>
+    services.some((node) => node.service === type),
+  ).map((type) => ({ ...SERVICE_META[type], label: serviceLabel[type] }))
+  // Shown only when the museum declares itself accessible: a claim visitors
+  // with access needs rely on, never decoration.
+  if (museum.accessibility?.isAccessible)
+    facts.push({ Icon: Accessibility, color: ACCESSIBILITY_COLOR, label: accessibleLabel })
+  if (facts.length === 0) return null
 
-  // Visible labels, not icon discs with a hover tooltip: overlapped discs
-  // read as one blob, and a phone has no hover, so "which services?" had no
-  // answer there. Same light badges as the tour page's facts; a list, so
-  // assistive technology hears how many there are.
+  // Visible labels, not icons with a hover tooltip: a phone has no hover.
   return (
-    <Group component="ul" gap="xs" className="m-0 list-none p-0">
-      {available.map((type) => {
-        const { Icon, color } = SERVICE_META[type]
-        return (
-          <li key={type}>
-            <Badge
-              size="lg"
-              variant="light"
-              color={color}
-              leftSection={<Icon size={14} aria-hidden />}
-            >
-              {serviceLabel[type]}
-            </Badge>
-          </li>
-        )
-      })}
-      {/* Shown only when the museum declares itself accessible: the badge is
-          a claim visitors with access needs rely on, never decoration. */}
-      {museum.accessibility?.isAccessible && (
-        <li>
-          <Badge
-            size="lg"
-            variant="light"
-            color={ACCESSIBILITY_COLOR}
-            leftSection={<Accessibility size={14} aria-hidden />}
-          >
-            {accessibleLabel}
-          </Badge>
-        </li>
-      )}
-    </Group>
+    <FactList label={t('Services')}>
+      {facts.map(({ Icon, color, label }) => (
+        <Fact key={label} icon={<Icon size={16} aria-hidden />} color={color}>
+          {label}
+        </Fact>
+      ))}
+    </FactList>
   )
 }

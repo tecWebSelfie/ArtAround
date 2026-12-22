@@ -6,7 +6,7 @@ import { requireTourFixture, tourFixture } from '../helpers/tour-fixture'
  * real seeded tour): simulated GPS → directions step → nearby suggestion.
  * The voice turn is in voice-assistant.e2e.spec.ts (it needs its own browser).
  *
- * Needs `pnpm exec tsx scripts/seed-tour-navigation.ts` (writes the fixture
+ * Needs `pnpm seed:e2e` (writes the fixture
  * JSON read below) and a dev server with NEXT_PUBLIC_GPS_SIMULATOR=true. Fixture map: West hall (x 0–6)
  * holds Object 1; East hall (x 6–12) holds Objects 2 and 3. Object 3 carries
  * "Side discovery", the content that is not part of the tour.

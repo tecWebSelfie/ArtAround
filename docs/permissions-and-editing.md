@@ -316,7 +316,7 @@ Building blocks in `src/components/editing/` (Mantine + `@mantine/form` +
 TanStack Query; writes through the typed `payloadSdk`, then `router.refresh()`):
 `EditableSection` (view ⇄ form in place), `FormActions`, `useSave` +
 `errorMessage` (`saving.ts`), `RichTextInput`, `PriceInput`, `ObjectPicker`,
-`DeleteDocumentButton`, `LinkButton`, `MembersManager`, and `forms/*`.
+`ManageDocument`, `LinkButton`, `MembersManager`, and `forms/*`.
 Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
 A form refused by its own validation moves to the first field in error
 (`src/lib/show-first-error.ts`), and the long ones (content, tour, museum) ask
@@ -391,8 +391,10 @@ before a reload or a closed tab loses unsaved text (`useUnsavedWarning`).
      director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
      Removing someone, and appointing a director over the current one, ask first.
-   - Museum page actions: "Add objects to the map" (map editor, curator+),
-     "Add tour", "Add content", "Staff".
+   - Museum page actions (`MuseumActions.tsx`), one button in the title
+     row opening a panel: "Create" for any signed-in visitor ("New tour",
+     "New content"); "Manage" for curator+, which adds "Edit map" (map
+     editor), "Staff" and "QR labels".
    - Adding objects to a museum = placing them on its map. Besides the
      editor's own catalog panel, "Browse the catalog" opens
      `/[lng]/search/objects?pick=museum&museum=<id>` (map editors only): the
@@ -412,10 +414,13 @@ before a reload or a closed tab loses unsaved text (`useUnsavedWarning`).
    `bodyHTML` / `descriptionHTML`, converted server-side to Lexical by
    `richTextFromHtml` (`src/fields/richTextHtml.ts`, Payload's converter;
    jsdom is imported lazily — a top-level import breaks the Next bundle).
-4. **Delete** — `DeleteDocumentButton` (confirm modal) when
-   `can(collection, id, 'delete')`; contents and tours only. A content someone
-   bought (a purchase not refunded) can't be deleted by its author
-   (`guardBoughtDelete` in `Contents.ts`); museum moderation still can.
+4. **Manage** — `ManageDocument`, the one button of content, object and tour
+   pages for whoever may edit or delete (DESIGN.md → The One-Manage-Button
+   Rule): Edit (in place, or the tour editor), the object's 3D model, and
+   Delete (confirm modal) when `can(collection, id, 'delete')`, contents and
+   tours only. The museum page's counterpart is `MuseumActions`.
+   A content someone bought (a purchase not refunded) can't be deleted by its
+   author (`guardBoughtDelete` in `Contents.ts`); museum moderation still can.
 5. **Auth** — Payload's own REST auth (`/api/users/{login,logout,me}`,
    `POST /api/users`) through `src/lib/auth-client.ts`, mirrored into React by
    `AuthProvider` (frontend layout):

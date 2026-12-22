@@ -1,4 +1,5 @@
-import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
+import { DIFFICULTY_META } from '@/components/mantine/DifficultyBadge'
+import { Fact } from '@/components/mantine/FactList'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import { getT } from '@/i18n.server'
 import { formatRating } from '@/features/contents/lib/rating'
@@ -45,6 +46,7 @@ import {
   Palette,
   Route as RouteIcon,
   Star,
+  Tag,
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -114,10 +116,11 @@ export type ContentDetailsProps = {
 }
 
 /**
- * The content at a glance (difficulty, privacy, audience, rating, price or
- * unlocked, categories): rendered by the page right under the title and the
- * length, so the facts come before the text rather than after it. Icon +
- * label on every badge, never color alone.
+ * The content at a glance (difficulty, audience, rating, categories, then
+ * the states: private, price or unlocked): list items the page puts after the
+ * length, in the `FactList` under the title (`ContentDetailsModalContent`),
+ * so the facts come before the text. Facts are words with an icon; the
+ * states stay badges, which now stand out among them.
  */
 export async function ContentGlance({
   content,
@@ -132,55 +135,60 @@ export async function ContentGlance({
   }
   const ratingsCount = content.lfrs?.ratingsCount ?? 0
   const ratingsAverage = content.lfrs?.ratingsAverage
+  const DifficultyIcon = DIFFICULTY_META[content.difficulty].icon
   return (
-    <Group gap="xs">
-      <DifficultyBadge difficulty={content.difficulty} size="lg" variant="light">
+    <>
+      <Fact
+        icon={<DifficultyIcon size={16} aria-hidden />}
+        // The bare palette name ("red.9" → "red"): `Fact` picks the step.
+        color={DIFFICULTY_META[content.difficulty].color.split('.')[0]}
+      >
         {difficultyLabel[content.difficulty]}
-      </DifficultyBadge>
-      {/* Private: only its author and group-visit guests can read it. */}
-      {content.visibility === 'private' && (
-        <Badge size="lg" variant="light" color="gray" leftSection={<EyeOff size={14} />}>
-          {t('Private')}
-        </Badge>
-      )}
+      </Fact>
       {content.audience === 'children' && (
-        <Badge size="lg" variant="light" color="pink" leftSection={<Baby size={14} />}>
+        <Fact icon={<Baby size={16} aria-hidden />} color="pink">
           {t('For children')}
-        </Badge>
+        </Fact>
       )}
       {ratingsCount > 0 && ratingsAverage != null && (
-        <Badge
-          size="lg"
-          variant="light"
+        <Fact
+          icon={<Star size={16} fill="currentColor" aria-hidden />}
           color="yellow"
-          leftSection={<Star size={14} fill="currentColor" />}
-          aria-label={t('Rated {{rating}} out of 5', {
+          spoken={t('Rated {{rating}} out of 5', {
             rating: formatRating(ratingsAverage, lng),
           })}
-          className="tabular-nums"
         >
           {`${formatRating(ratingsAverage, lng)} (${ratingsCount})`}
-        </Badge>
+        </Fact>
+      )}
+      {categories.map((category) => (
+        <Fact key={category.id} icon={<Tag size={16} aria-hidden />}>
+          {category.name}
+        </Fact>
+      ))}
+      {/* Private: only its author and group-visit guests can read it. */}
+      {content.visibility === 'private' && (
+        <li>
+          <Badge size="lg" variant="light" color="gray" leftSection={<EyeOff size={14} />}>
+            {t('Private')}
+          </Badge>
+        </li>
       )}
       {/* A paid content shows its price while locked; once readable (bought,
-          or the visitor is its author or museum staff) it says so instead. */}
-      {/* Locked implies paid (`src/features/checkout/lib/price.ts`). */}
-      {isPaid(content) &&
-        (isLocked(content) ? (
-          <LockedPriceBadge price={content.price ?? 0} size="lg" />
-        ) : (
-          <Badge size="lg" variant="light" color="teal" leftSection={<LockOpen size={14} />}>
-            {t('Unlocked')}
-          </Badge>
-        ))}
-      {/* `default`: a bordered neutral chip with body-colored text (the gray
-          outline variant drew its label at 3.3:1). */}
-      {categories.map((category) => (
-        <Badge key={category.id} size="lg" variant="default">
-          {category.name}
-        </Badge>
-      ))}
-    </Group>
+          or the visitor is its author or museum staff) it says so instead.
+          Locked implies paid (`src/features/checkout/lib/price.ts`). */}
+      {isPaid(content) && (
+        <li>
+          {isLocked(content) ? (
+            <LockedPriceBadge price={content.price ?? 0} size="lg" />
+          ) : (
+            <Badge size="lg" variant="light" color="teal" leftSection={<LockOpen size={14} />}>
+              {t('Unlocked')}
+            </Badge>
+          )}
+        </li>
+      )}
+    </>
   )
 }
 

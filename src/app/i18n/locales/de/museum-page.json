@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "Ein PDF zum Drucken, ein Code pro Werk auf der Karte",
   "Accessibility": "Barrierefreiheit",
   "Accessible": "Barrierefrei",
   "Accessible toilets": "Barrierefreie Toiletten",
@@ -9,6 +10,7 @@
   "Closes soon": "Schließt bald",
   "Contacts": "Kontakt",
   "contents": "Inhalte",
+  "Create": "Erstellen",
   "Directions": "Route",
   "Elevator": "Aufzug",
   "Email": "E-Mail",
@@ -18,6 +20,8 @@
   "Hide the week": "Woche ausblenden",
   "info": "Info",
   "Local time at the museum": "Ortszeit im Museum",
+  "Manage": "Verwalten",
+  "Museum management": "Museumsverwaltung",
   "News": "Neuigkeiten",
   "No description available": "Keine Beschreibung verfügbar",
   "Open now": "Jetzt geöffnet",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "öffnet heute um {{time}}",
   "opens tomorrow at {{time}}": "öffnet morgen um {{time}}",
   "Phone": "Telefon",
+  "Pick the stops and the order of the visit": "Wähle die Stationen und die Reihenfolge des Besuchs",
+  "Place works, services and entrances": "Platziere Werke, Services und Eingänge",
   "Plan your visit": "Besuch planen",
   "Service animals welcome": "Assistenzhunde willkommen",
   "Show more": "Mehr anzeigen",
@@ -33,8 +39,10 @@
   "Sign language": "Gebärdensprache",
   "Step-free entrance": "Stufenloser Eingang",
   "Tactile paths": "Taktile Leitsysteme",
+  "Tell the story of a work in this museum": "Erzähle die Geschichte eines Werks in diesem Museum",
   "Tickets": "Tickets",
   "Tickets and prices": "Tickets und Preise",
   "today": "heute",
-  "Today": "Heute"
+  "Today": "Heute",
+  "Who works at the museum, and in which role": "Wer im Museum arbeitet und in welcher Rolle"
 }

@@ -9,7 +9,8 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('next/navigation', () => ({ useParams: () => ({ lng: 'it' }) }))
 vi.mock('@/features/tours/components/TourPageParts', () => ({
   TourFigures: () => null,
-  TourHeading: () => null,
+  // Holds the author's "Manage", beside the title.
+  TourHeading: ({ manage }: { manage: React.ReactNode }) => manage,
   TourStops: () => null,
 }))
 vi.mock('@/features/shell/components/BackButton', () => ({ BackButton: () => null }))
@@ -50,10 +51,12 @@ const href = (name: string) => screen.getAllByText(name)[0]?.closest('a')?.getAt
 /**
  * Regression: once a stop by another author had a price, the tour's author
  * found "Unlock" in the place of "Edit tour", and "Replace the paid contents"
- * opened a copy instead of their own tour.
+ * opened a copy instead of their own tour. Editing is now under "Manage".
  */
 it('lets the author edit a tour that holds a paid stop of someone else', async () => {
   show(true)
+  fireEvent.click(screen.getAllByText('Manage')[0]!)
+  await screen.findByText('Edit tour')
   expect(href('Edit tour')).toBe('/it/tour/tour1/edit')
   fireEvent.click(screen.getAllByText('Unlock for {{price}}')[0]!)
   await screen.findByText('Replace the paid contents')
@@ -62,7 +65,7 @@ it('lets the author edit a tour that holds a paid stop of someone else', async (
 
 it('still sends anyone else to their own copy', async () => {
   show(false)
-  expect(screen.queryByText('Edit tour')).toBeNull()
+  expect(screen.queryByText('Manage')).toBeNull()
   fireEvent.click(screen.getAllByText('Unlock for {{price}}')[0]!)
   await screen.findByText('Replace the paid contents')
   expect(href('Replace the paid contents')).toBe('/it/tour/new?from=tour1')

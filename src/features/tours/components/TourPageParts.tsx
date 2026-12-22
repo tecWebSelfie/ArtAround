@@ -6,8 +6,8 @@
  */
 
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
+import { Fact, FactList } from '@/components/mantine/FactList'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadge'
 import { formatRating } from '@/features/contents/lib/rating'
@@ -52,50 +52,47 @@ import { useTranslation } from 'react-i18next'
 /** Parts of the tour page (`TourPage.tsx`): its heading, figures and stops. */
 
 /**
- * The tour's title with its QR code and (for its author) delete, the byline
- * (museum, author), then the description and the translation notice. Two
- * steps of spacing: the title and its byline read as one heading unit,
- * tight; the description and the notice follow it as body text.
+ * The tour's title with its Share button and the
+ * byline (museum, author) right under it; then the description as a lead
+ * line, larger than the figures it opens and nearer to them than to the
+ * title (as on the museum page).
  */
 export function TourHeading({
   tour,
   museum,
   author,
-  canDelete,
   printMuseumId,
+  manage,
+  figures,
   translationNotice,
 }: {
   tour: Tour
   museum: { id: string; name: string } | null
   author: string | null | undefined
-  canDelete: boolean
   printMuseumId: string | null
+  /** "Manage", after Share (`ManageDocument`: nothing for who can't). */
+  manage: ReactNode
+  /** The tour at a glance (`TourFigures`). */
+  figures: ReactNode
   translationNotice: ReactNode
 }) {
   const { t } = useTranslation('tour-page')
   const { lng } = useParams<{ lng: string }>()
   return (
-    <Stack gap="sm">
+    <Stack gap={20}>
       <Stack gap={4}>
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
           <Title order={1} size="h2" textWrap="balance">
             {tour.title}
           </Title>
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs" wrap="nowrap" className="shrink-0">
             <ShareButton
               kind="tour"
               id={tour.id}
               title={tour.title}
               printMuseumId={printMuseumId}
             />
-            {canDelete && (
-              <DeleteDocumentButton
-                collection="tours"
-                id={tour.id}
-                name={tour.title}
-                redirectTo={`/${lng}/navigator` as Route}
-              />
-            )}
+            {manage}
           </Group>
         </Group>
         {(museum || author) && (
@@ -113,8 +110,8 @@ export function TourHeading({
               </Anchor>
             )}
             {/* Each part leads with its icon, as on the marketplace cards: a
-                "·" between them dangled at the end of the line whenever the
-                author wrapped below the museum (phones). */}
+                  "·" between them dangled at the end of the line whenever the
+                  author wrapped below the museum (phones). */}
             {author && (
               <Text size="sm" className="inline-flex items-center gap-1">
                 <UserRound size={14} aria-hidden />
@@ -124,16 +121,19 @@ export function TourHeading({
           </Group>
         )}
       </Stack>
-      {tour.description && <Text c="dimmed">{tour.description}</Text>}
-      {translationNotice}
+      <Stack gap="sm">
+        {tour.description && <Text size="lg">{tour.description}</Text>}
+        {translationNotice}
+        {figures}
+      </Stack>
     </Stack>
   )
 }
 
 /**
- * At a glance: what taking the tour asks of the visitor. Light badges, as in
- * the Plan my visit preview; each one names its figure in words beside the
- * icon (never color alone).
+ * At a glance: what taking the tour asks of the visitor, in words beside an
+ * icon (`FactList`), as in the Plan my visit preview. "Private" is a state, so
+ * it stays a badge.
  */
 export function TourFigures({
   summary,
@@ -146,59 +146,53 @@ export function TourFigures({
   const { t } = useTranslation('tour-page')
   const { lng } = useParams<{ lng: string }>()
   return (
-    <Group gap="xs">
+    <FactList>
       {summary.visitMinutes != null && (
-        <Badge size="lg" variant="light" leftSection={<Clock size={14} />}>
+        <Fact icon={<Clock size={16} aria-hidden />}>
           {t('About {{duration}}', {
             duration: formatUnit(summary.visitMinutes, 'minute', lng),
           })}
-        </Badge>
+        </Fact>
       )}
-      <Badge size="lg" variant="light" color="gray" leftSection={<MapPin size={14} />}>
+      <Fact icon={<MapPin size={16} aria-hidden />}>
         {t('{{count}} stops', { count: summary.stops })}
-      </Badge>
+      </Fact>
       {summary.distanceMeters != null && (
-        <Badge size="lg" variant="light" color="gray" leftSection={<Footprints size={14} />}>
+        <Fact icon={<Footprints size={16} aria-hidden />}>
           {t('{{distance}} on foot', {
             distance: formatUnit(summary.distanceMeters, 'meter', lng),
           })}
-        </Badge>
+        </Fact>
       )}
       {summary.wheelchairAccessible && (
-        <Badge
-          size="lg"
-          variant="light"
-          color={ACCESSIBILITY_COLOR}
-          leftSection={<Accessibility size={14} />}
-        >
+        <Fact icon={<Accessibility size={16} aria-hidden />} color={ACCESSIBILITY_COLOR}>
           {t('Step-free route')}
-        </Badge>
-      )}
-      {isPrivate && (
-        <Badge size="lg" variant="light" color="gray" leftSection={<EyeOff size={14} />}>
-          {t('Private')}
-        </Badge>
+        </Fact>
       )}
       {summary.quizQuestions > 0 && (
-        <Badge size="lg" variant="light" color="grape" leftSection={<ListChecks size={14} />}>
+        <Fact icon={<ListChecks size={16} aria-hidden />} color="grape">
           {t('Ends with a quiz')}
-        </Badge>
+        </Fact>
       )}
       {summary.rating && (
-        <Badge
-          size="lg"
-          variant="light"
+        <Fact
+          icon={<Star size={16} fill="currentColor" aria-hidden />}
           color="yellow"
-          leftSection={<Star size={14} fill="currentColor" />}
-          aria-label={t('Rated {{rating}} out of 5', {
+          spoken={t('Rated {{rating}} out of 5', {
             rating: formatRating(summary.rating.average, lng),
           })}
-          className="tabular-nums"
         >
           {`${formatRating(summary.rating.average, lng)} (${summary.rating.count})`}
-        </Badge>
+        </Fact>
       )}
-    </Group>
+      {isPrivate && (
+        <li>
+          <Badge size="lg" variant="light" color="gray" leftSection={<EyeOff size={14} />}>
+            {t('Private')}
+          </Badge>
+        </li>
+      )}
+    </FactList>
   )
 }
 
