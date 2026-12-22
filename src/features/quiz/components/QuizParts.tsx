@@ -30,6 +30,7 @@ import {
 } from '@mantine/core'
 import { ArrowLeft, ArrowRight, BookOpen, Check, ListChecks, TriangleAlert, X } from 'lucide-react'
 import type { Route } from 'next'
+import { useEffect, useRef } from 'react'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useTranslation } from 'react-i18next'
 import { type QuizFeedback } from '../lib/quiz-session'
@@ -276,9 +277,10 @@ export function QuizHeader({
             <X size={18} aria-hidden />
           </ActionIcon>
         )}
-        <Text fw={600} size="sm" truncate="end" flex={1}>
+        {/* The page's main heading, as on the intro and the result. */}
+        <Title order={1} fw={600} fz="sm" lh="sm" lineClamp={1} flex={1}>
           {title}
-        </Text>
+        </Title>
         <Text size="sm" c="dimmed" style={{ fontVariantNumeric: 'tabular-nums' }}>
           {t('Question {{current}} of {{total}}', {
             current: index + 1,
@@ -371,6 +373,15 @@ export function QuizQuestion({
   onReadContent: (contentId: string) => void
 }) {
   const promptId = `quiz-prompt-${question.id}`
+
+  // The button that led here is gone or disabled by now, and the focus with
+  // it: the keyboard and the screen reader go on from the new question.
+  // `preventScroll`, since moving to a question already scrolls to the top.
+  const prompt = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    prompt.current?.focus({ preventScroll: true })
+  }, [question.id])
+
   return (
     <>
       {question.image && (
@@ -379,7 +390,15 @@ export function QuizQuestion({
         </AspectRatio>
       )}
 
-      <Title order={2} size="h3" id={promptId} style={{ textWrap: 'balance' }}>
+      <Title
+        ref={prompt}
+        tabIndex={-1}
+        order={2}
+        size="h3"
+        id={promptId}
+        // Not a control: no focus ring around a heading.
+        style={{ textWrap: 'balance', outline: 'none' }}
+      >
         {question.prompt}
       </Title>
 

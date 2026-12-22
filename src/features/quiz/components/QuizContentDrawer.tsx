@@ -54,7 +54,7 @@ export function QuizContentDrawer({
   const current = state?.id === contentId ? state : null
   let body: ReactNode = (
     <Stack align="center" py="xl">
-      <Loader aria-label={t('Loading content')} />
+      <Loader role="status" aria-label={t('Loading content')} />
     </Stack>
   )
   if (current && 'error' in current) {
