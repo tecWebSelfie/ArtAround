@@ -92,7 +92,8 @@ function accessibilityContext(museum: Museum) {
  * Unnamed ones fall back to words that sit inside a sentence ("the exit"),
  * or, `standalone`, to a name that stands alone (the map's flag label: "Exit").
  * A type of service ("bathrooms") is the closest of its kind, which only the
- * route knows (`routedMarkerId`): until then several stay unnamed.
+ * route knows (`routedMarkerId`): until then, and when the museum gave the
+ * service no name, its kind names it ("Toilets").
  */
 export function useDestinationName(
   destination: NavigationDestination | null,
@@ -125,7 +126,16 @@ export function useDestinationName(
     services.find((node) => node.id === destination.target) ??
     ofKind.find((node) => node.id === routedMarkerId) ??
     (ofKind.length === 1 ? ofKind[0] : undefined)
-  return service?.name ?? (standalone ? t('Service') : t('the service'))
+  if (service?.name) return service.name
+  const kinds: Partial<Record<string, string>> = {
+    bathrooms: t('Toilets'),
+    food: t('Food'),
+    infoPoint: t('Info point'),
+    shop: t('Shop'),
+  }
+  return (
+    kinds[service?.service ?? destination.target] ?? (standalone ? t('Service') : t('the service'))
+  )
 }
 
 /**
