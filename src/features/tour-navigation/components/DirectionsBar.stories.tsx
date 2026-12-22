@@ -219,6 +219,31 @@ export const WhereAreYou: Story = {
   },
 }
 
+/**
+ * On a phone held sideways the answers share one row instead of stacking:
+ * stacked, the question left ~40px of the map it asks about.
+ */
+export const WhereAreYouSideways: Story = {
+  args: {
+    ...promptArgs([{ id: 'entrance-main', name: 'Main entrance' }]),
+  },
+  parameters: {
+    viewport: {
+      options: {
+        sideways: { name: 'Phone held sideways', styles: { width: '740px', height: '340px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'sideways' } },
+  render: (args) => <DirectionsBar {...args} />,
+  play: async ({ canvas }) => {
+    const rows = ['Start from Main entrance', 'Pick the work in front of you'].map(
+      (name) => canvas.getByRole('button', { name }).getBoundingClientRect().top,
+    )
+    await expect(rows[1]).toBe(rows[0])
+  },
+}
+
 /** Several entrances: one button per entrance, so the visitor says which one. */
 export const WhereAreYouSeveralEntrances: Story = {
   args: promptArgs([

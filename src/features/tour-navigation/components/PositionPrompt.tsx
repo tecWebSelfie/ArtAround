@@ -101,53 +101,61 @@ export function PositionPrompt({
           <ChevronDown size={18} aria-hidden />
         </ActionIcon>
       </Group>
-      {!onMap && ordered.length > 0 && (
-        <div role="group" aria-label={t('Entrances')} className={answers}>
-          {ordered.map((entrance) => (
+      {/* Entrances above, the other ways below; on a phone held sideways one
+          grid holds them all in a row, so the map stays in view. */}
+      <div className="flex flex-col gap-(--mantine-spacing-sm) phone-landscape:grid phone-landscape:grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] phone-landscape:gap-(--mantine-spacing-xs)">
+        {!onMap && ordered.length > 0 && (
+          <div
+            role="group"
+            aria-label={t('Entrances')}
+            className={`${answers} phone-landscape:contents`}
+          >
+            {ordered.map((entrance) => (
+              <Button
+                key={entrance.id}
+                size="sm"
+                radius="xl"
+                fullWidth
+                // The light ones take the palette, not the fixed "museum.8" shade:
+                // with that shade their hovered label failed contrast.
+                color={entrance === guessed ? 'museum.8' : 'museum'}
+                variant={entrance === guessed ? 'filled' : 'light'}
+                autoContrast={entrance === guessed}
+                leftSection={<DoorOpen size={16} aria-hidden />}
+                onClick={() => onEntrance(entrance.id)}
+                className={action}
+              >
+                {t('Start from {{entrance}}', { entrance: entrance.name })}
+              </Button>
+            ))}
+          </div>
+        )}
+        <div className={`${answers} phone-landscape:contents`}>
+          {scan && (
             <Button
-              key={entrance.id}
               size="sm"
               radius="xl"
               fullWidth
-              // The light ones take the palette, not the fixed "museum.8" shade:
-              // with that shade their hovered label failed contrast.
-              color={entrance === guessed ? 'museum.8' : 'museum'}
-              variant={entrance === guessed ? 'filled' : 'light'}
-              autoContrast={entrance === guessed}
-              leftSection={<DoorOpen size={16} aria-hidden />}
-              onClick={() => onEntrance(entrance.id)}
+              variant="default"
+              leftSection={<ScanQrCode size={16} aria-hidden />}
+              onClick={onScan}
               className={action}
             >
-              {t('Start from {{entrance}}', { entrance: entrance.name })}
+              {t('Scan the QR code by a work')}
             </Button>
-          ))}
-        </div>
-      )}
-      <div className={answers}>
-        {scan && (
+          )}
           <Button
             size="sm"
             radius="xl"
             fullWidth
             variant="default"
-            leftSection={<ScanQrCode size={16} aria-hidden />}
-            onClick={onScan}
+            leftSection={<Search size={16} aria-hidden />}
+            onClick={onSearch}
             className={action}
           >
-            {t('Scan the QR code by a work')}
+            {t('Pick the work in front of you')}
           </Button>
-        )}
-        <Button
-          size="sm"
-          radius="xl"
-          fullWidth
-          variant="default"
-          leftSection={<Search size={16} aria-hidden />}
-          onClick={onSearch}
-          className={action}
-        >
-          {t('Pick the work in front of you')}
-        </Button>
+        </div>
       </div>
     </Stack>
   )

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, fn, screen, userEvent } from 'storybook/test'
+import { expect, fn, screen, userEvent, waitFor } from 'storybook/test'
 import { FloorSwitch } from './FloorSwitch'
 
 // The floor switch over the map: a menu button naming the floor shown, the
@@ -61,5 +61,32 @@ export const OneFloor: Story = {
   args: { floors: FLOORS.slice(0, 1) },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('button')).toBeNull()
+  },
+}
+
+/**
+ * More floors than fit below the button (a phone held sideways has room for
+ * three): the list stays on screen and scrolls, so every floor can be tapped.
+ */
+export const MoreFloorsThanRoom: Story = {
+  args: {
+    floors: Array.from({ length: 40 }, (_, i) => ({
+      id: `f${i}`,
+      name: `Floor ${i}`,
+      ordinal: i,
+      baseY: i * 4,
+    })),
+    shownId: 'f0',
+    visitorId: 'f0',
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /^Floors:/ }))
+    const menu = await screen.findByRole('menu')
+    await waitFor(() => {
+      const { top, bottom } = menu.getBoundingClientRect()
+      expect(top).toBeGreaterThanOrEqual(0)
+      expect(bottom).toBeLessThanOrEqual(window.innerHeight)
+    })
+    await expect(getComputedStyle(menu).overflowY).toBe('auto')
   },
 }
