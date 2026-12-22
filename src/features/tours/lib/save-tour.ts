@@ -15,6 +15,7 @@ import {
   type KeptQuestion,
   type QuizDraft,
 } from '@/features/quiz/components/QuizEditor'
+import { isStepFreeCopy } from './tour-copy'
 import type { TourValues } from './tour-form-values'
 
 /**
@@ -28,6 +29,7 @@ export async function saveTour(
     tourId,
     museumId,
     visitCopyOf,
+    stepFreeStops,
     cover,
     thumbnail,
     savedQuiz,
@@ -36,6 +38,8 @@ export async function saveTour(
     tourId?: string
     museumId: string
     visitCopyOf: string | null
+    /** The stops of the step-free tour being copied, if it is one. */
+    stepFreeStops?: string[]
     cover: CoverChange
     thumbnail?: CurrentImage | null
     /** The quiz as stored when the form opened, to tell what changed. */
@@ -71,7 +75,14 @@ export async function saveTour(
     const withQuiz = { ...data, quiz: { questions: quiz.questions } }
     return await (tourId
       ? payloadSdk.update({ collection: 'tours', id: tourId, data: withQuiz })
-      : payloadSdk.create({ collection: 'tours', data: { ...withQuiz, visitCopyOf } }))
+      : payloadSdk.create({
+          collection: 'tours',
+          data: {
+            ...withQuiz,
+            visitCopyOf,
+            wheelchairAccessible: isStepFreeCopy(values.contents, stepFreeStops),
+          },
+        }))
   } catch (error) {
     // No tour lists the questions just created: don't leave them behind.
     await quiz.discard()

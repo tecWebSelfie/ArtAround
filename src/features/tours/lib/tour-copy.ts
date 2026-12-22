@@ -48,3 +48,12 @@ export function copiedDirections(source: Pick<Tour, 'directions'>, kept: string[
     Object.entries(directionsByStop(source)).filter(([id]) => keptIds.has(id)),
   )
 }
+
+/**
+ * Whether a copy is step-free: it is when the original is and the copy adds no
+ * stop to it (a new one may be up some stairs). `stepFreeStops` is undefined
+ * when nothing step-free is being copied. A copy used to lose the badge, and
+ * its map then led a visitor in a wheelchair over the stairs.
+ */
+export const isStepFreeCopy = (stops: string[], stepFreeStops: string[] | undefined) =>
+  Boolean(stepFreeStops && stops.every((stop) => stepFreeStops.includes(stop)))

@@ -1,6 +1,6 @@
 {
-  "{{count}} h_one": "{{count}} óra",
-  "{{count}} h_other": "{{count}} óra",
+  "{{count}} h_one": "{{count, number}} óra",
+  "{{count}} h_other": "{{count, number}} óra",
   "{{count}} min_one": "{{count}} perc",
   "{{count}} min_other": "{{count}} perc",
   "{{count}} min read_one": "{{count}} perc olvasás",

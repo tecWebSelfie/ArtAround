@@ -1,6 +1,6 @@
 {
-  "{{count}} h_one": "{{count}} u",
-  "{{count}} h_other": "{{count}} u",
+  "{{count}} h_one": "{{count, number}} u",
+  "{{count}} h_other": "{{count, number}} u",
   "{{count}} min_one": "{{count}} min",
   "{{count}} min_other": "{{count}} min",
   "{{count}} min read_one": "{{count}} min lezen",

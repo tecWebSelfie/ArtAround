@@ -1,6 +1,6 @@
 {
-  "{{count}} h_one": "{{count}} ч",
-  "{{count}} h_other": "{{count}} ч",
+  "{{count}} h_one": "{{count, number}} ч",
+  "{{count}} h_other": "{{count, number}} ч",
   "{{count}} min_one": "{{count}} мин",
   "{{count}} min_other": "{{count}} мин",
   "{{count}} min read_one": "{{count}} мин четене",

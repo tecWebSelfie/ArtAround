@@ -1,8 +1,8 @@
 {
-  "{{count}} h_one": "{{count}} h",
-  "{{count}} h_few": "{{count}} h",
-  "{{count}} h_many": "{{count}} h",
-  "{{count}} h_other": "{{count}} h",
+  "{{count}} h_one": "{{count, number}} h",
+  "{{count}} h_few": "{{count, number}} h",
+  "{{count}} h_many": "{{count, number}} h",
+  "{{count}} h_other": "{{count, number}} h",
   "{{count}} min_one": "{{count}} min",
   "{{count}} min_few": "{{count}} min",
   "{{count}} min_many": "{{count}} min",

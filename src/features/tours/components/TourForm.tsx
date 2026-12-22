@@ -65,6 +65,7 @@ export function TourForm({
   initial,
   thumbnail,
   visitCopyOf = null,
+  stepFreeStops,
   minStops = minStopsFor({ visitCopyOf }),
   cancelHref,
   keptQuestions = [],
@@ -85,6 +86,8 @@ export function TourForm({
    * visibility choice, and the copy's start page once saved.
    */
   visitCopyOf?: string | null
+  /** Copying a step-free tour: its stops, which keep the copy step-free (`isStepFreeCopy`). */
+  stepFreeStops?: string[]
   /**
    * The stops this tour needs (`minStopsFor`, the rule the collection
    * validates): the edit page passes the stored tour's; a new tour needs
@@ -151,6 +154,7 @@ export function TourForm({
         tourId,
         museumId: museum.id,
         visitCopyOf,
+        stepFreeStops,
         cover,
         thumbnail,
         savedQuiz: initial?.quiz ?? [],

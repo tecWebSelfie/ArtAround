@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { copiedDirections, copyableStops } from '@/features/tours/lib/tour-copy'
+import { copiedDirections, copyableStops, isStepFreeCopy } from '@/features/tours/lib/tour-copy'
 
 /**
  * What a copy of someone's tour (`/tour/new?from=`) starts with: only the
@@ -60,5 +60,15 @@ describe('copiedDirections', () => {
       ],
     }
     expect(copiedDirections(source as never, ['b'])).toEqual({ b: 'Right' })
+  })
+})
+
+// Regression: customizing a step-free tour lost the badge, and with it the
+// wheelchair route its map opened on.
+describe('isStepFreeCopy', () => {
+  it('stays step-free while the copy only drops or reorders stops', () => {
+    expect(isStepFreeCopy(['c', 'a'], ['a', 'b', 'c'])).toBe(true)
+    expect(isStepFreeCopy(['a', 'new'], ['a', 'b', 'c'])).toBe(false)
+    expect(isStepFreeCopy(['a'], undefined)).toBe(false)
   })
 })
