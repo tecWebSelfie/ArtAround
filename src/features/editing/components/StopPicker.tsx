@@ -52,6 +52,7 @@ export function StopPicker({
   error?: ReactNode
 }) {
   const { t, i18n } = useTranslation('editing')
+  const { t: tSearch } = useTranslation('search')
   const [query, setQuery] = useState('')
   const combobox = useCombobox()
   const filtered = candidates.filter(({ title, objectName }) =>
@@ -108,7 +109,12 @@ export function StopPicker({
             </ComboboxOption>
           ))}
           {filtered.length === 0 && (
-            <ComboboxEmpty>{t('No contents available in this museum')}</ComboboxEmpty>
+            <ComboboxEmpty>
+              {/* A search with no match is not a museum with nothing to add. */}
+              {candidates.length > 0
+                ? tSearch('Nothing matches “{{query}}”.', { query: query.trim() })
+                : t('No contents available in this museum')}
+            </ComboboxEmpty>
           )}
         </ComboboxOptions>
       </ComboboxDropdown>
