@@ -127,7 +127,9 @@ video publishing.
   reach the container's IP. The group e2e tests check the server first
   (`tests/helpers/livekit.ts`) and fail at once when it is down.
 - Production: a LiveKit Cloud project; set `LIVEKIT_URL` (`wss://…`), `LIVEKIT_API_KEY`
-  and `LIVEKIT_API_SECRET`. An HTTPS site can't open `ws://`.
+  and `LIVEKIT_API_SECRET`. An HTTPS site can't open `ws://`. A room created there is
+  not in the list of rooms at once, unlike on the local server: `createGroupRoom` waits
+  for it before giving the code out.
 
 ## Verification status
 
