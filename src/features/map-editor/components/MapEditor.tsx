@@ -32,7 +32,7 @@ import {
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry } from '@/features/map/lib/utils'
-import { saveSceneOnExit, sceneBuilt } from '@/features/map-editor/lib/save-scene'
+import { saveSceneOnExit, sceneBuilt, untilClosed } from '@/features/map-editor/lib/save-scene'
 import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
 import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
@@ -99,7 +99,7 @@ export function MapEditor({
       setSceneLoaded(true)
     }
   }, [])
-  const { data: museum, isLoading, isError } = useEditedMuseum(museumId)
+  const { data: museum, isLoading, isError, rememberMap } = useEditedMuseum(museumId)
 
   // Draws one frame of the 3D viewer, for a save made while only the plan shows.
   const drawHiddenFrame = useRef<(() => void) | null>(null)
@@ -114,10 +114,13 @@ export function MapEditor({
     mutationFn: async (scene: ParsedBuildJson) => {
       // Scene JSON loads before the renderer has built navigation geometry:
       // wait for the loader, then for every node's meshes (sceneBuilt).
-      await sceneReady.current.promise
-      await sceneBuilt(() => {
-        if (!isViewVisible(useEditor.getState(), VIEW_3D)) drawHiddenFrame.current?.()
+      const due = await untilClosed(async () => {
+        await sceneReady.current.promise
+        await sceneBuilt(() => {
+          if (!isViewVisible(useEditor.getState(), VIEW_3D)) drawHiddenFrame.current?.()
+        })
       })
+      if (!due) return
       const geometry = buildingNavGeometry()
       sentGeometry.current ??= museum?.navMeshSource ?? null
       // Encoded only when the build key changed: most autosaves send the map alone.
@@ -255,6 +258,7 @@ export function MapEditor({
             onLoad={handleLoad}
             onLoaderChange={handleLoaderChange}
             onSave={async (scene, options) => {
+              rememberMap(scene as ParsedBuildJson)
               // `keepalive` marks Pascal's last save, as the editor goes away.
               if (options?.keepalive) await saveSceneOnExit(museumId, scene as ParsedBuildJson)
               else await mutateAsync(scene as ParsedBuildJson)

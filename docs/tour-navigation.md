@@ -393,7 +393,9 @@ Other shared files:
   (`navBuildKey`) hashes the triangles together with the map's lift landings
   and stair ends, since the floor connections come from those: a moved lift
   rebuilds with the same triangles. The save made while leaving the editor
-  sends the map alone (`saveSceneOnExit`): its meshes are already going. The museum's
+  sends the map alone (`saveSceneOnExit`): its meshes are already going. It is
+  the last one: a save still waiting for the scene is dropped (`untilClosed`),
+  and a return with the browser's Back starts from it (`useEditedMuseum`). The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
   (well-formed, at most 12 M characters), stores them in the hidden
   `museum-nav-geometries` collection (one document per museum, apart from

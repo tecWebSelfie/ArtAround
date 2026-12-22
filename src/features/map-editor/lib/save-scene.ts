@@ -27,6 +27,20 @@ export async function sceneBuilt(drawHiddenFrame: () => void, timeoutMs?: number
   }
 }
 
+/** The closing saves sent so far (`saveSceneOnExit`). */
+let exitSaves = 0
+
+/**
+ * Runs a save's wait and tells whether the save is still due: not if the
+ * editor closed meanwhile, since its last save holds a newer map and this one,
+ * sent after it, would put the older map back.
+ */
+export async function untilClosed(wait: () => Promise<void>) {
+  const before = exitSaves
+  await wait()
+  return exitSaves === before
+}
+
 /** Browsers refuse a `keepalive` request over 64 KiB; the rest is the envelope. */
 const KEEPALIVE_LIMIT = 60 * 1024
 
@@ -38,6 +52,7 @@ const KEEPALIVE_LIMIT = 60 * 1024
  * whose build key then differs from the stored one.
  */
 export async function saveSceneOnExit(museumId: string, map: ParsedBuildJson) {
+  exitSaves += 1
   // `keepalive` lets the request outlive a closed tab, when the map fits.
   const keepalive = new Blob([JSON.stringify(map)]).size <= KEEPALIVE_LIMIT
   await payloadSdk.update({ collection: 'museums', id: museumId, data: { map } }, { keepalive })
