@@ -5,6 +5,7 @@
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
+import { pictureSrc } from '@/lib/picture'
 import type { Tour } from '@/payload-types'
 
 import { SearchResultCard, SearchResultsGrid } from './SearchResultCard'
@@ -28,7 +29,7 @@ export const ToursSearchResults = async ({
         const thumbnail = isPopulated(tour.thumbnail) ? tour.thumbnail : null
         return (
           <SearchResultCard
-            imageUrl={thumbnail?.url}
+            imageUrl={pictureSrc(thumbnail, 'card')}
             imageAlt={thumbnail?.alt ?? tour.title}
             title={tour.title}
             href={lng ? (`/${lng}/tour/${tour.id}` as Route) : undefined}

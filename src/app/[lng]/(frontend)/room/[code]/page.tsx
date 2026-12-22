@@ -11,6 +11,7 @@ import { nullIfMissing } from '@/lib/null-if-missing'
 import { getT } from '@/i18n.server'
 import type { Metadata } from 'next'
 import { cache } from 'react'
+import { pictureSrc } from '@/lib/picture'
 
 /**
  * The room behind a code, read once per request (metadata and page share it).
@@ -79,6 +80,7 @@ export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]
   // Recheck current access for the host; a stale room code is not an entitlement.
   const startAccess = tour ? await getTourStartAccessById(payload, tour.id) : null
   const thumbnail = tour && typeof tour.thumbnail === 'object' ? tour.thumbnail : null
+  const thumbnailUrl = pictureSrc(thumbnail, 'card')
 
   return (
     <GroupRoomPage
@@ -95,7 +97,7 @@ export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]
               museumId: tourMuseumId(tour),
               title: tour.title,
               childrenAges: plannedChildrenAges(tour.generation?.request),
-              thumbnail: thumbnail?.url ? { url: thumbnail.url, alt: thumbnail.alt } : null,
+              thumbnail: thumbnailUrl ? { url: thumbnailUrl, alt: thumbnail?.alt ?? '' } : null,
               canStart: startAccess?.canStart ?? false,
             }
           : null

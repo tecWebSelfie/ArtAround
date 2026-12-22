@@ -13,6 +13,7 @@ import { Divider, Image, Title } from '@mantine/core'
 import { Clock, MapPin, Pencil, Play } from 'lucide-react'
 import { summarizeTour } from '@/features/tours/lib/tour-summary'
 import { formatUnit } from '@/lib/duration'
+import { pictureSrc } from '@/lib/picture'
 import { KIND_FALLBACK } from '@/components/mantine/kind-fallback'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { tourCopyPath, tourFirstStopPath } from '@/features/tour-navigation/lib/tour-navigation'
@@ -43,7 +44,7 @@ export default async function NavigationPage({ tour, lng }: { tour: Tour; lng: s
       h="100%"
       w="100%"
       className="rounded-full"
-      src={tourThumbnail.url}
+      src={pictureSrc(tourThumbnail, 'cover') ?? undefined}
       alt={tourThumbnail.alt ?? ''}
     />
   ) : (

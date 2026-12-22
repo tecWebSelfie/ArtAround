@@ -4,6 +4,7 @@
  */
 import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'
+import { pictureSrc } from '@/lib/picture'
 import { backToTourHref, type TourPicker } from '@/features/tours/lib/tour-picker'
 import type { Content, ContentImage } from '@/payload-types'
 import { LinkButton } from '@/components/mantine/LinkButton'
@@ -50,7 +51,7 @@ export const ContentsSearchResults = async ({
         return (
           <SearchResultCard
             variant="content"
-            imageUrl={thumbnail?.url}
+            imageUrl={pictureSrc(thumbnail, 'card')}
             imageAlt={thumbnail?.alt ?? content.title}
             title={content.title}
             href={lng ? (`/${lng}/content/${content.id}` as Route) : undefined}

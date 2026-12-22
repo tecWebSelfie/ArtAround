@@ -5,6 +5,7 @@
 import type { Route } from 'next'
 import { getT } from '@/i18n.server'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
+import { pictureSrc } from '@/lib/picture'
 import { placeOnMapHref, type MuseumPicker } from '@/features/museums/lib/museum-picker'
 import type { Object as PayloadObject } from '@/payload-types'
 import { LinkButton } from '@/components/mantine/LinkButton'
@@ -54,7 +55,7 @@ export const ObjectsSearchResults = async ({
         )
         return (
           <SearchResultCard
-            imageUrl={thumbnail?.url}
+            imageUrl={pictureSrc(thumbnail, 'card')}
             imageAlt={thumbnail?.alt ?? object.name}
             title={object.name}
             description={object.description}
