@@ -8,12 +8,14 @@
 import { createFishAudio } from '@ai-sdk/fish-audio'
 import { createGroq } from '@ai-sdk/groq'
 import type { LanguageModel, SpeechModel, TranscriptionModel } from 'ai'
+import { groqFetch, TEXT_MODEL } from './groq-fallback'
 
 /**
  * The one place the server picks its AI models: Groq for text and speech to
  * text, Fish Audio for text to speech. Every route and task asks here instead
  * of building its own provider; the translator plugin (src/plugins/autoTranslate.ts)
- * has its own OpenAI-compatible client but shares TEXT_MODEL.
+ * has its own OpenAI-compatible client but shares TEXT_MODEL and its fallback
+ * for an exhausted quota (`groq-fallback.ts`).
  *
  * `AI_MOCK=true` swaps them for the AI SDK's own mock models (`ai/test`,
  * see src/features/ai/lib/ai-mock.ts): deterministic answers, no API keys, no cost. The
@@ -32,11 +34,9 @@ if (AI_MOCKED) {
   )
 }
 
-/** The language model behind expansions, tour planning and the assistant. */
-export const TEXT_MODEL = 'openai/gpt-oss-120b'
 const TRANSCRIPTION_MODEL = 'whisper-large-v3-turbo'
 
-const groq = createGroq({ apiKey: process.env.GROQ_API_KEY })
+const groq = createGroq({ apiKey: process.env.GROQ_API_KEY, fetch: groqFetch })
 // `FISH_API_KEY` is the name the LiveKit agent (`my-agent`) already uses.
 const fishAudio = createFishAudio({ apiKey: process.env.FISH_API_KEY })
 

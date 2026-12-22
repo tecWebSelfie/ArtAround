@@ -44,8 +44,10 @@ import { useParams } from 'next/navigation'
 import { type ComponentProps, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
+import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
-import { StopPicker, PickerLinkRow } from '@/features/editing/components/StopPicker'
+import { StopPicker } from '@/features/editing/components/StopPicker'
+import { useProgressRouter } from '@/hooks/use-progress-router'
 import {
   StartEntranceItem,
   type EntranceChoice,
@@ -259,12 +261,6 @@ export function TourStopsEditor({
   returnTo: string
 }) {
   const { t } = useTranslation('editing')
-  const { lng } = useParams<{ lng: string }>()
-  const museumId = museum.id
-  // The editor's own history entry gets the draft marker before leaving, so the
-  // browser's Back restores the draft like the pages' "Back to the tour" does
-  // (`useTourDraft` in `TourForm.tsx` reads it and cleans the URL again).
-  const keepDraftOnBack = () => window.history.replaceState(null, '', backToTourHref(returnTo))
   const selected = form.values.contents
   const lockedSelected = selected.filter((id) => byId.get(id)?.locked)
   const unavailableSelected = selected.filter((id) => byId.get(id)?.unavailable)
@@ -313,28 +309,14 @@ export function TourStopsEditor({
           </Stack>
         </Alert>
       )}
-      <StopsTimeline form={form} candidates={candidates} byId={byId} entrances={entrances} />
-      {/* When the quick picker doesn't have it: the two roads out, whole
-          rows in the app's link-row shape (they leave and come back with a
-          picked or freshly written stop, `?draft=1&add=<id>`). */}
-      <Stack gap="xs" mt="xs">
-        <PickerLinkRow
-          href={tourPickerHref(lng, { museumId, returnTo, have: selected }) as Route}
-          icon={<Search size={22} aria-hidden />}
-          color="gray"
-          onNavigate={keepDraftOnBack}
-          title={t('Browse contents')}
-          subtitle={t('Every content on show at {{museum}}', { museum: museum.name })}
-        />
-        <PickerLinkRow
-          href={newStopHref(lng, { museumId, returnTo }) as Route}
-          icon={<PenLine size={22} aria-hidden />}
-          color="teal"
-          onNavigate={keepDraftOnBack}
-          title={t('Write a new content')}
-          subtitle={t('Write it now: it comes back here as a stop')}
-        />
-      </Stack>
+      <StopsTimeline
+        form={form}
+        candidates={candidates}
+        byId={byId}
+        entrances={entrances}
+        museumId={museum.id}
+        returnTo={returnTo}
+      />
     </Stack>
   )
 }
@@ -357,15 +339,33 @@ function StopsTimeline({
   candidates,
   byId,
   entrances,
+  museumId,
+  returnTo,
 }: {
   form: UseFormReturnType<TourValues>
   candidates: TourCandidate[]
   byId: Map<string, TourCandidate>
   entrances: EntranceChoice[]
+  museumId: string
+  returnTo: string
 }) {
   const { t } = useTranslation('editing')
   const { lng } = useParams<{ lng: string }>()
+  const router = useProgressRouter()
   const selected = form.values.contents
+  // The two ways out: they come back with the stops picked or freshly
+  // written (`?draft=1&add=<id>,…`).
+  const browseHref = (query?: string) =>
+    tourPickerHref(lng, { museumId, returnTo, have: selected }, query) as Route
+  const writeHref = (title?: string) => newStopHref(lng, { museumId, returnTo }, title) as Route
+  // The editor's own history entry gets the draft marker before leaving, so the
+  // browser's Back restores the draft like the pages' "Back to the tour" does
+  // (`useTourDraft` in `TourForm.tsx` reads it and cleans the URL again).
+  const keepDraftOnBack = () => window.history.replaceState(null, '', backToTourHref(returnTo))
+  const leave = (href: Route) => {
+    keepDraftOnBack()
+    router.push(href)
+  }
   // A removed stop takes its focused Remove button with it, which dropped
   // the keyboard focus to the page. After a removal, focus the Remove of the
   // stop now in its place (or the one before), else the "Add a stop" picker.
@@ -499,8 +499,35 @@ function StopsTimeline({
               (candidate) => !candidate.unavailable && !selected.includes(candidate.id),
             )}
             onPick={(id) => form.setFieldValue('contents', [...selected, id])}
+            onBrowse={(query) => leave(browseHref(query))}
+            onWrite={(title) => leave(writeHref(title))}
             error={form.errors.contents}
           />
+          {/* The same ways out while the list is closed: small neutral buttons
+              (real links underneath), side by side and quieter than the field
+              above, the main way. Short labels: the field already names what. */}
+          <Group gap="xs" mt="xs">
+            <Button
+              component={ProgressLink}
+              href={browseHref()}
+              onNavigate={keepDraftOnBack}
+              variant="default"
+              size="xs"
+              leftSection={<Search size={14} aria-hidden />}
+            >
+              {t('Browse all')}
+            </Button>
+            <Button
+              component={ProgressLink}
+              href={writeHref()}
+              onNavigate={keepDraftOnBack}
+              variant="default"
+              size="xs"
+              leftSection={<PenLine size={14} aria-hidden />}
+            >
+              {t('Write a new one')}
+            </Button>
+          </Group>
         </TimelineItem>
       </Timeline>
     </DragDropProvider>

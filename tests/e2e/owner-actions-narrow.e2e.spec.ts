@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test'
  * section title stayed on the title's row whatever the language: in Greek
  * ("Επεξεργασία", "Διαγραφή") they pushed the content page 82px wider than
  * the screen, so the page scrolled sideways and Delete sat off screen.
+ * They are now behind one "Manage" button, which must fit too.
  */
 const origin = 'http://localhost:3000'
 
@@ -23,8 +24,9 @@ for (const lng of ['el', 'hu']) {
     const [content] = ((await contents.json()) as { docs: { id: string }[] }).docs
     await page.goto(`${origin}/${lng}/content/${content!.id}`)
 
-    const edit = page.getByRole('button', { name: /^(Επεξεργασία|Szerkesztés)/ }).first()
-    await expect(edit).toBeVisible()
+    // By its role in the page: "Manage" is worded per language.
+    const manage = page.getByRole('main').locator('button[aria-haspopup="dialog"]').first()
+    await expect(manage).toBeVisible()
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

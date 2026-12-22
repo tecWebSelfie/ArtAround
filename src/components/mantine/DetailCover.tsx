@@ -140,7 +140,9 @@ export function DetailCover({
       radius="lg"
       pos="relative"
       h={`var(--detail-cover-height, ${height})`}
-      className="overflow-hidden"
+      // `isolate`: the Overlay's z-index (200) counts inside the cover only,
+      // so its buttons scroll under the site header (100).
+      className="isolate overflow-hidden"
       // The bands beside or above a whole picture: a quiet neutral, not the
       // card's surface colour, so they read as a mount, not as a gap.
       bg={

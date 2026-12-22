@@ -159,7 +159,7 @@ Those who manage the object (its owner or a super admin, the `objects`
 update rule) can replace a generated model with the interactive flow:
 "Regenerate model" in the modal and on its catalog tile in the editor, and
 "Regenerate 3D model" (or "Generate 3D model" when it has none) on the object
-page (`ObjectModelActions`, which also mounts the notifier there). Those
+page (`ObjectModelActions`, under "Manage"; it also mounts the notifier there). Those
 entry points open straight on the form. While the new model is generated
 and reviewed, the saved one stays in place (and on the map): the modal shows
 it only as a small "Current model", without actions, beside the form or the

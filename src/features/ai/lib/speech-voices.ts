@@ -43,7 +43,10 @@ export const SPEECH_VOICES: Readonly<Record<string, string>> = {
   ga: ENGLISH_VOICE, // no Irish voice
   hr: CROATIAN_VOICE,
   hu: '96d99cfe0a5a409b92a5a948e74811a9', // Réka (hu-HU)
-  it: 'ef02f46e6a7540759f9d767d7e22c2e5', // Chiara (it-IT)
+  // Francesca, an expressive narrating voice, chosen by ear (2026-12) over
+  // Chiara (ef02f46e6a7540759f9d767d7e22c2e5), a voice for assistants that
+  // read a content flatly.
+  it: '28a7077ac7714bea90d7b27eb2a0484b', // Francesca (it-IT)
   lt: '73d08f408a2241bb9818122534e1b176', // Gabija (lt-LT)
   lv: '2f4d87e859694084bf21a9ed838bd5ea', // Elīna (lv-LV)
   mt: ENGLISH_VOICE, // no Maltese voice

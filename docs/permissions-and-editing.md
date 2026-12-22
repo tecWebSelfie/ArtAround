@@ -310,7 +310,7 @@ Building blocks in `src/components/editing/` (Mantine + `@mantine/form` +
 TanStack Query; writes through the typed `payloadSdk`, then `router.refresh()`):
 `EditableSection` (view ⇄ form in place), `FormActions`, `useSave` +
 `errorMessage` (`saving.ts`), `RichTextInput`, `PriceInput`, `ObjectPicker`,
-`DeleteDocumentButton`, `LinkButton`, `MembersManager`, and `forms/*`.
+`ManageDocument`, `LinkButton`, `MembersManager`, and `forms/*`.
 Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
 
 1. **Inline metadata editing** (`EditableSection` on detail pages):
@@ -363,12 +363,16 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      by the visitor or another author's private content (the copy's author is
      the visitor), and their directions. With none (or fewer than
      `minStopsFor`) left, the form just asks for more stops.
-     Adding stops: a quick select, or "Browse contents" → `/[lng]/search/contents`
+     Adding stops, all in the timeline's last item (`StopPicker`): a quick field
+     with the first five matches, whose last option carries the text typed to the
+     full search, or "Browse all" → `/[lng]/search/contents`
      in picker mode (`?pick=tour&museum=&returnTo=&have=`: only the museum's
-     exhibited contents, each with "Add to tour" or "In the tour", locked ones
-     priced) and "Write a new content" → `/[lng]/content/new?museum=&returnTo=`
-     (object limited to the museum's exhibited ones). Both come back to the
-     editor with `?draft=1&add=<id>`; the unsaved draft waits in sessionStorage.
+     exhibited contents, found by title or artwork with the field's own rule
+     (`matchesStopText`), each with an "Add to tour" checkbox or "In the tour",
+     locked ones priced; the ticked ones, kept in `stop-selection.ts`, join the
+     tour together) and "Write a new one" → `/[lng]/content/new?museum=&returnTo=`
+     (`&title=` when the field found nothing; object limited to the museum's exhibited ones). Both come back to the
+     editor with `?draft=1&add=<id>,…`; the unsaved draft waits in sessionStorage.
      Leaving also marks the editor's own history entry with `?draft=1`, so the
      browser's Back restores the draft too. The chosen cover, a file, waits in
      memory (`draftCovers` in `TourForm.tsx`): only a full reload drops it.
@@ -377,8 +381,10 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    - `/[lng]/museum/new` — a super admin creates a museum (and is its
      director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
-   - Museum page actions: "Add objects to the map" (map editor, curator+),
-     "Add tour", "Add content", "Staff".
+   - Museum page actions (`MuseumActions.tsx`), one button in the title
+     row opening a panel: "Create" for any signed-in visitor ("New tour",
+     "New content"); "Manage" for curator+, which adds "Edit map" (map
+     editor), "Staff" and "QR labels".
    - Adding objects to a museum = placing them on its map. Besides the
      editor's own catalog panel, "Browse the catalog" opens
      `/[lng]/search/objects?pick=museum&museum=<id>` (map editors only): the
@@ -398,8 +404,11 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    `bodyHTML` / `descriptionHTML`, converted server-side to Lexical by
    `richTextFromHtml` (`src/fields/richTextHtml.ts`, Payload's converter;
    jsdom is imported lazily — a top-level import breaks the Next bundle).
-4. **Delete** — `DeleteDocumentButton` (confirm modal) when
-   `can(collection, id, 'delete')`; contents and tours only.
+4. **Manage** — `ManageDocument`, the one button of content, object and tour
+   pages for whoever may edit or delete (DESIGN.md → The One-Manage-Button
+   Rule): Edit (in place, or the tour editor), the object's 3D model, and
+   Delete (confirm modal) when `can(collection, id, 'delete')`, contents and
+   tours only. The museum page's counterpart is `MuseumActions`.
 5. **Auth** — Payload's own REST auth (`/api/users/{login,logout,me}`,
    `POST /api/users`) through `src/lib/auth-client.ts`, mirrored into React by
    `AuthProvider` (frontend layout):

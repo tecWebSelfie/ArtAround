@@ -1,13 +1,13 @@
 import { Agent, llm } from '@livekit/agents';
 import { type GuideMetadata, guideInstructions } from './guide.ts';
-import { createGPTOSS, createMuseSpark1_3 } from './models/llm.ts';
+import { createGPTOSS20B, createGPTOSS120B } from './models/llm.ts';
 
 // The ArtAround audio guide, built with the functional `Agent.create` API
 export function createAgent(guide: GuideMetadata | null) {
   // Factories run here (after dotenv) so .env.local keys are visible.
   // Fail-fast: a missing/empty key throws the plugin's own error and aborts
   // startup — no degraded sessions with silently skipped providers.
-  const llms = [createGPTOSS(), createMuseSpark1_3()];
+  const llms = [createGPTOSS120B(), createGPTOSS20B()];
 
   return Agent.create({
     // The audio guide's instructions (src/guide.ts), built from the content

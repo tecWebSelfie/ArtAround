@@ -50,8 +50,8 @@ test.describe('Back navigation', () => {
     const marker = 'Draft kept through Cancel'
     await page.goto(`${origin}/en/tour/${tourId}/edit`, { timeout: 120_000 })
     await page.getByLabel('Title').fill(marker)
-    // "Write a new content" is a Mantine Button rendered as a Link: role link.
-    await page.getByRole('link', { name: 'Write a new content' }).click()
+    // "Write a new one" is a Mantine Button rendered as a Link: role link.
+    await page.getByRole('link', { name: 'Write a new one' }).click()
     await expect(page).toHaveURL(/\/en\/content\/new\?/, { timeout: 120_000 })
     await page.getByRole('button', { name: 'Cancel' }).click()
     // Back on the editor with the draft restored (?draft=1, then normalized
@@ -66,8 +66,8 @@ test.describe('Back navigation', () => {
   // back gesture) keeps the draft, as the pages' own ways back do. Before the
   // fix the editor reopened empty and overwrote the stored draft.
   for (const { link, destination } of [
-    { link: 'Browse contents', destination: /\/en\/search\/contents\?/ },
-    { link: 'Write a new content', destination: /\/en\/content\/new\?/ },
+    { link: 'Browse all', destination: /\/en\/search\/contents\?/ },
+    { link: 'Write a new one', destination: /\/en\/content\/new\?/ },
   ]) {
     test(`Back from "${link}" restores the new tour's draft`, async ({ context }) => {
       const { museumId } = requireTourFixture()
@@ -108,12 +108,12 @@ test.describe('Back navigation', () => {
     const removeCover = tab.getByRole('button', { name: 'Remove image' })
     await expect(removeCover).toBeVisible()
 
-    await tab.getByRole('link', { name: 'Browse contents' }).click()
+    await tab.getByRole('link', { name: 'Browse all' }).click()
     await tab.getByRole('link', { name: 'Back to the tour' }).click({ timeout: 120_000 })
     await expect(tab).toHaveURL(editorUrl, { timeout: 60_000 })
     await expect(removeCover).toBeVisible()
 
-    await tab.getByRole('link', { name: 'Write a new content' }).click()
+    await tab.getByRole('link', { name: 'Write a new one' }).click()
     await expect(tab).toHaveURL(/\/en\/content\/new\?/, { timeout: 120_000 })
     await tab.goBack()
     await expect(tab).toHaveURL(editorUrl, { timeout: 60_000 })
