@@ -16,7 +16,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { ImagePlus, Trash2 } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -47,6 +47,7 @@ export function CoverImageInput({
   onChange: (change: CoverChange) => void
 }) {
   const { t } = useTranslation('editing')
+  const emptyField = useRef<() => void>(null)
   // A blob URL for the picked file's preview, derived from the file and
   // revoked when replaced or unmounted.
   const pickedUrl = useMemo(
@@ -60,7 +61,17 @@ export function CoverImageInput({
   return (
     <Input.Wrapper label={t('Cover image')} labelElement="div">
       <Box pos="relative" w="100%" maw="30rem">
-        <FileButton accept="image/*" onChange={(file) => file && onChange(file)}>
+        <FileButton
+          accept="image/*"
+          resetRef={emptyField}
+          onChange={(file) => {
+            if (!file) return
+            onChange(file)
+            // Left in the field, the same file could not be chosen again after
+            // "Remove image": the browser reports only a changed value.
+            emptyField.current?.()
+          }}
+        >
           {(props) => (
             <UnstyledButton
               {...props}
