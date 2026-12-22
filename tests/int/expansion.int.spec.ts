@@ -149,3 +149,24 @@ describe('/api/expand body: links line, then text', () => {
     })
   })
 })
+
+// Regression: the model also writes *italics* for foreign words and titles,
+// and visitors read (and heard) the asterisks.
+describe('italics', () => {
+  it('renders them as emphasis, alone or beside bold', () => {
+    expect(inlineParts('On the base—*Opus Magistri*—is **his** *name*.')).toEqual([
+      { type: 'text', text: 'On the base—', bold: false },
+      { type: 'text', text: 'Opus Magistri', bold: false, italic: true },
+      { type: 'text', text: '—is ', bold: false },
+      { type: 'text', text: 'his', bold: true },
+      { type: 'text', text: ' ', bold: false },
+      { type: 'text', text: 'name', bold: false, italic: true },
+      { type: 'text', text: '.', bold: false },
+    ])
+    expect(speakableText('The *Opus* of Giotto')).toBe('The Opus of Giotto')
+  })
+
+  it('leaves a lone asterisk or a multiplication alone', () => {
+    expect(speakableText('2 * 3 * 4 metres*')).toBe('2 * 3 * 4 metres*')
+  })
+})

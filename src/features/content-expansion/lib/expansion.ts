@@ -97,24 +97,27 @@ export function linkedIds(markdown: string) {
 }
 
 export type InlinePart =
-  | { type: 'text'; text: string; bold: boolean }
+  | { type: 'text'; text: string; bold: boolean; italic?: true }
   | { type: 'link'; text: string; kind: 'object' | 'content'; id: string }
 
 /**
- * Splits one paragraph into text, bold and link parts for rendering. Only the
- * two inline marks above exist, so a small scanner is enough (no markdown
- * library in the browser).
+ * Splits one paragraph into text, bold, italic and link parts for rendering.
+ * Only the inline marks above are asked for, plus the `*italics*` models add
+ * unasked to titles and foreign words, so a small scanner is enough (no
+ * markdown library in the browser). Italics hug their words: "2 * 3 * 4" has none.
  */
 export function inlineParts(paragraph: string): InlinePart[] {
   const parts: InlinePart[] = []
-  const pattern = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(\/(object|content)\/([A-Za-z0-9_-]+)\)/g
+  const pattern =
+    /\*\*([^*]+)\*\*|\*([^\s*](?:[^*]*[^\s*])?)\*|\[([^\]]+)\]\(\/(object|content)\/([A-Za-z0-9_-]+)\)/g
   let last = 0
   for (const match of paragraph.matchAll(pattern)) {
     if (match.index > last) {
       parts.push({ type: 'text', text: paragraph.slice(last, match.index), bold: false })
     }
-    const [, boldText, linkText, kind, id] = match
+    const [, boldText, italicText, linkText, kind, id] = match
     if (boldText) parts.push({ type: 'text', text: boldText, bold: true })
+    else if (italicText) parts.push({ type: 'text', text: italicText, bold: false, italic: true })
     else if (linkText && id) {
       parts.push({ type: 'link', text: linkText, kind: kind as 'object' | 'content', id })
     }

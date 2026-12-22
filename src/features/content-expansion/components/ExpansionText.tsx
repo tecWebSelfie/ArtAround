@@ -195,6 +195,7 @@ export function ExpansionText({
       )
     }
     if (part.type === 'text' && part.bold) return <strong key={key}>{part.text}</strong>
+    if (part.type === 'text' && part.italic) return <em key={key}>{part.text}</em>
     return <span key={key}>{part.text}</span>
   }
   const linked = expansion.done
