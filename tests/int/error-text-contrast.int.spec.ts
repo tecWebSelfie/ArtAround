@@ -25,7 +25,7 @@ describe.each([
   ['dark', resolved.dark, DEFAULT_THEME.colors.dark[6]],
 ])('error text on the %s theme', (_scheme, variables, background) => {
   it.each(['--mantine-color-error', '--mantine-color-red-text'])('%s is AA', (name) => {
-    const hex = hexOf(variables[name])
+    const hex = hexOf((variables as Record<string, string>)[name])
     expect(hex).not.toBe('')
     expect(contrast(hex, background)).toBeGreaterThanOrEqual(4.5)
   })
