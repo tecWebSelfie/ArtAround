@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Accesibilitate",
   "Accessible": "Accesibil",
   "Accessible toilets": "Toalete accesibile",
@@ -9,6 +10,7 @@
   "Closes soon": "Se închide în curând",
   "Contacts": "Contact",
   "contents": "conținuturi",
+  "Create": "",
   "Directions": "Traseu",
   "Elevator": "Lift",
   "Email": "E-mail",
@@ -18,6 +20,8 @@
   "Hide the week": "Ascunde săptămâna",
   "info": "info",
   "Local time at the museum": "Ora locală la muzeu",
+  "Manage": "",
+  "Museum management": "",
   "News": "Noutăți",
   "No description available": "Nicio descriere disponibilă",
   "Open now": "Deschis acum",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "se deschide azi la {{time}}",
   "opens tomorrow at {{time}}": "se deschide mâine la {{time}}",
   "Phone": "Telefon",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Planificarea vizitei",
   "Service animals welcome": "Câinii de asistență sunt bineveniți",
   "Show more": "Arată mai mult",
@@ -33,8 +39,10 @@
   "Sign language": "Limbaj semne",
   "Step-free entrance": "Intrare fără trepte",
   "Tactile paths": "Trasee tactile",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Bilete",
   "Tickets and prices": "Bilete și prețuri",
   "today": "azi",
-  "Today": "Azi"
+  "Today": "Azi",
+  "Who works at the museum, and in which role": ""
 }

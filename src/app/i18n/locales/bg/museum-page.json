@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Достъпност",
   "Accessible": "Достъпен",
   "Accessible toilets": "Достъпни тоалетни",
@@ -9,6 +10,7 @@
   "Closes soon": "Затваря скоро",
   "Contacts": "Контакти",
   "contents": "съдържания",
+  "Create": "",
   "Directions": "Как да стигнете",
   "Elevator": "Асансьор",
   "Email": "Имейл",
@@ -18,6 +20,8 @@
   "Hide the week": "Скрий седмицата",
   "info": "инфо",
   "Local time at the museum": "Местно време в музея",
+  "Manage": "",
+  "Museum management": "",
   "News": "Новини",
   "No description available": "Няма налично описание",
   "Open now": "Отворено сега",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "отваря днес в {{time}}",
   "opens tomorrow at {{time}}": "отваря утре в {{time}}",
   "Phone": "Телефон",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Планиране на посещението",
   "Service animals welcome": "Кучета помощници са добре дошли",
   "Show more": "Покажи още",
@@ -33,8 +39,10 @@
   "Sign language": "Жестов език",
   "Step-free entrance": "Вход без стъпала",
   "Tactile paths": "Тактилни пътеки",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Билети",
   "Tickets and prices": "Билети и цени",
   "today": "днес",
-  "Today": "Днес"
+  "Today": "Днес",
+  "Who works at the museum, and in which role": ""
 }

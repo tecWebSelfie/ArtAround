@@ -17,14 +17,15 @@ import type { ReactNode } from 'react'
 import { getT } from '@/i18n.server'
 import { filterPopulated } from '@/lib/is-populated'
 import { collectMuseumMarkers, mapNodes } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { SERVICE_META } from '@/features/map-editor/museum-plugin/markers'
+import { SERVICE_META, type MarkerMeta } from '@/features/map-editor/museum-plugin/markers'
 import { SERVICE_TYPES } from '@/features/map-editor/museum-plugin/service-node'
 import { Museum, type MuseumThumbnail, type Tour } from '@/payload-types'
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import { Badge, Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
+import { Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
 import { Accessibility, Amphora, BadgeInfo, Compass, MapPin } from 'lucide-react'
 import type { Route } from 'next'
-import { MuseumEditActions, MuseumInfo } from './MuseumPageParts'
+import { MuseumActions } from './MuseumActions'
+import { MuseumInfo } from './MuseumPageParts'
 
 /**
  * What the visitor may do on this museum, computed server-side with `can()`
@@ -118,23 +119,30 @@ export default async function MuseumPage({
                 </Group>
               )}
             </Stack>
-            <MuseumBadges museum={museum} accessibleLabel={t('Accessible')} />
-            {navigationHref && (
-              // Primary color (museum blue by default) + compass: moving inside the museum (DESIGN.md →
-              // Buttons). The tour gradient is kept for what starts a tour.
-              <LinkButton
-                href={navigationHref}
-                color="museum.8"
-                autoContrast
-                leftSection={<Compass size={18} aria-hidden />}
-                w={{ base: '100%', sm: 'auto' }}
-              >
-                {t('Explore the map')}
-              </LinkButton>
-            )}
-            {editing && <MuseumEditActions museumId={museum.id} editing={editing} />}
+            {/* What it is, what it offers, then what to do: the description
+                and the services are facts, the one row of buttons the actions. */}
             <Text>{museum.shortDescription}</Text>
             {translationNotice}
+            <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
+            {/* Wraps when a long language or a narrow phone can't hold both. */}
+            <Group gap="xs">
+              {navigationHref && (
+                // Primary color (museum blue by default) + compass: moving inside the museum (DESIGN.md →
+                // Buttons). The tour gradient is kept for what starts a tour.
+                <LinkButton
+                  href={navigationHref}
+                  color="museum.8"
+                  autoContrast
+                  leftSection={<Compass size={18} aria-hidden />}
+                  className="min-w-fit flex-1 from-sm:flex-none"
+                >
+                  {t('Explore the map')}
+                </LinkButton>
+              )}
+              {editing && (
+                <MuseumActions museumId={museum.id} museumName={museum.name} editing={editing} />
+              )}
+            </Group>
           </Stack>
         </GridCol>
       </Grid>
@@ -182,11 +190,16 @@ export default async function MuseumPage({
   )
 }
 
-async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) {
+/**
+ * The museum's services and its accessibility claim: facts, so plain words
+ * with a colored icon. Filled pills read as buttons beside the real ones, and
+ * nothing happens on a tap.
+ */
+async function MuseumServices(props: { museum: Museum; accessibleLabel: string }) {
   const { museum, accessibleLabel } = props
-  // `SERVICE_META.label` is the English fallback: the badges' tooltips and
-  // names read "Toilets" and "Info point" on every Italian page. The same
-  // translated names as the navigation's services (literal keys, extractable).
+  // `SERVICE_META.label` is the English fallback, which every Italian page
+  // would read. The same translated names as the navigation's services
+  // (literal keys, extractable).
   const { t } = await getT('tour-navigation')
   const serviceLabel: Record<(typeof SERVICE_TYPES)[number], string> = {
     bathrooms: t('Toilets'),
@@ -195,45 +208,39 @@ async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) 
     shop: t('Shop'),
   }
   // Services live in the saved map scene graph (Pascal `museum:service` nodes),
-  // not in a Payload field, so the page derives its badges from the map JSON.
+  // not in a Payload field, so the page derives them from the map JSON.
   const { services } = collectMuseumMarkers(mapNodes(museum.map))
-  const available = SERVICE_TYPES.filter((type) => services.some((node) => node.service === type))
+  const facts: Pick<MarkerMeta, 'Icon' | 'color' | 'label'>[] = SERVICE_TYPES.filter((type) =>
+    services.some((node) => node.service === type),
+  ).map((type) => ({ ...SERVICE_META[type], label: serviceLabel[type] }))
+  // Shown only when the museum declares itself accessible: a claim visitors
+  // with access needs rely on, never decoration.
+  if (museum.accessibility?.isAccessible)
+    facts.push({ Icon: Accessibility, color: ACCESSIBILITY_COLOR, label: accessibleLabel })
+  if (facts.length === 0) return null
 
-  // Visible labels, not icon discs with a hover tooltip: overlapped discs
-  // read as one blob, and a phone has no hover, so "which services?" had no
-  // answer there. Same light badges as the tour page's facts; a list, so
-  // assistive technology hears how many there are.
+  // Visible labels, not icons with a hover tooltip (a phone has no hover); a
+  // named list, so assistive technology hears what it is and how long.
   return (
-    <Group component="ul" gap="xs" className="m-0 list-none p-0">
-      {available.map((type) => {
-        const { Icon, color } = SERVICE_META[type]
-        return (
-          <li key={type}>
-            <Badge
-              size="lg"
-              variant="light"
-              color={color}
-              leftSection={<Icon size={14} aria-hidden />}
-            >
-              {serviceLabel[type]}
-            </Badge>
-          </li>
-        )
-      })}
-      {/* Shown only when the museum declares itself accessible: the badge is
-          a claim visitors with access needs rely on, never decoration. */}
-      {museum.accessibility?.isAccessible && (
-        <li>
-          <Badge
-            size="lg"
-            variant="light"
-            color={ACCESSIBILITY_COLOR}
-            leftSection={<Accessibility size={14} aria-hidden />}
-          >
-            {accessibleLabel}
-          </Badge>
-        </li>
-      )}
+    <Group
+      component="ul"
+      aria-label={t('Services')}
+      className="m-0 list-none gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-xs) p-0"
+    >
+      {facts.map(({ Icon, color, label }) => (
+        <Group component="li" key={label} gap={6} wrap="nowrap">
+          <Icon
+            size={16}
+            aria-hidden
+            className="shrink-0"
+            // The marker's color is data: inline, a step readable per scheme.
+            style={{
+              color: `light-dark(var(--mantine-color-${color}-7), var(--mantine-color-${color}-4))`,
+            }}
+          />
+          <Text size="sm">{label}</Text>
+        </Group>
+      ))}
     </Group>
   )
 }

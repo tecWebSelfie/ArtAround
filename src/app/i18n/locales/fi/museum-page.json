@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Esteettömyys",
   "Accessible": "Esteetön",
   "Accessible toilets": "Esteettömät WC:t",
@@ -9,6 +10,7 @@
   "Closes soon": "Sulkeutuu pian",
   "Contacts": "Yhteystiedot",
   "contents": "sisällöt",
+  "Create": "",
   "Directions": "Reittiohjeet",
   "Elevator": "Hissi",
   "Email": "Sähköposti",
@@ -18,6 +20,8 @@
   "Hide the week": "Piilota viikko",
   "info": "tiedot",
   "Local time at the museum": "Paikallinen aika museossa",
+  "Manage": "",
+  "Museum management": "",
   "News": "Uutiset",
   "No description available": "Kuvausta ei ole saatavilla",
   "Open now": "Avoinna nyt",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "aukeaa tänään klo {{time}}",
   "opens tomorrow at {{time}}": "aukeaa huomenna klo {{time}}",
   "Phone": "Puhelin",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Käynnin suunnittelu",
   "Service animals welcome": "Avustajakoirat tervetulleita",
   "Show more": "Näytä lisää",
@@ -33,8 +39,10 @@
   "Sign language": "Viittomakieli",
   "Step-free entrance": "Esteetön sisäänkäynti",
   "Tactile paths": "Kohokuvioidut opasteet",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Liput",
   "Tickets and prices": "Liput ja hinnat",
   "today": "tänään",
-  "Today": "Tänään"
+  "Today": "Tänään",
+  "Who works at the museum, and in which role": ""
 }

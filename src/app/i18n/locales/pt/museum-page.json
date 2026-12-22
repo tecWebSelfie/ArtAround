@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Acessibilidade",
   "Accessible": "Acessível",
   "Accessible toilets": "Casas de banho acessíveis",
@@ -9,6 +10,7 @@
   "Closes soon": "Fecha em breve",
   "Contacts": "Contactos",
   "contents": "conteúdos",
+  "Create": "",
   "Directions": "Como chegar",
   "Elevator": "Elevador",
   "Email": "E-mail",
@@ -18,6 +20,8 @@
   "Hide the week": "Ocultar a semana",
   "info": "info",
   "Local time at the museum": "Hora local do museu",
+  "Manage": "",
+  "Museum management": "",
   "News": "Novidades",
   "No description available": "Sem descrição disponível",
   "Open now": "Aberto agora",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "abre hoje às {{time}}",
   "opens tomorrow at {{time}}": "abre amanhã às {{time}}",
   "Phone": "Telefone",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Planear a visita",
   "Service animals welcome": "Animais de assistência admitidos",
   "Show more": "Mostrar mais",
@@ -33,8 +39,10 @@
   "Sign language": "Língua gestual",
   "Step-free entrance": "Entrada sem degraus",
   "Tactile paths": "Percursos táteis",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Bilhetes",
   "Tickets and prices": "Bilhetes e preços",
   "today": "hoje",
-  "Today": "Hoje"
+  "Today": "Hoje",
+  "Who works at the museum, and in which role": ""
 }

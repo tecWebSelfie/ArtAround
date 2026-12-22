@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Pristupačnost",
   "Accessible": "Pristupačno",
   "Accessible toilets": "Pristupačni toaleti",
@@ -9,6 +10,7 @@
   "Closes soon": "Uskoro se zatvara",
   "Contacts": "Kontakti",
   "contents": "sadržaji",
+  "Create": "",
   "Directions": "Upute za dolazak",
   "Elevator": "Dizalo",
   "Email": "E-pošta",
@@ -18,6 +20,8 @@
   "Hide the week": "Sakrij tjedan",
   "info": "info",
   "Local time at the museum": "Lokalno vrijeme u muzeju",
+  "Manage": "",
+  "Museum management": "",
   "News": "Novosti",
   "No description available": "Opis nije dostupan",
   "Open now": "Sada otvoreno",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "otvara se danas u {{time}}",
   "opens tomorrow at {{time}}": "otvara se sutra u {{time}}",
   "Phone": "Telefon",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Planiranje posjeta",
   "Service animals welcome": "Psi pomagači su dobrodošli",
   "Show more": "Prikaži više",
@@ -33,8 +39,10 @@
   "Sign language": "Znakovni jezik",
   "Step-free entrance": "Ulaz bez stepenica",
   "Tactile paths": "Taktilne staze",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Ulaznice",
   "Tickets and prices": "Ulaznice i cijene",
   "today": "danas",
-  "Today": "Danas"
+  "Today": "Danas",
+  "Who works at the museum, and in which role": ""
 }

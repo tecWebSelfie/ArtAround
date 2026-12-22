@@ -381,8 +381,10 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    - `/[lng]/museum/new` — a super admin creates a museum (and is its
      director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
-   - Museum page actions: "Add objects to the map" (map editor, curator+),
-     "Add tour", "Add content", "Staff".
+   - Museum page actions (`MuseumActions.tsx`), one button beside "Explore the
+     map" opening a panel: "Create" for any signed-in visitor ("New tour",
+     "New content"); "Manage" for curator+, which adds "Edit map" (map
+     editor), "Staff" and "QR labels".
    - Adding objects to a museum = placing them on its map. Besides the
      editor's own catalog panel, "Browse the catalog" opens
      `/[lng]/search/objects?pick=museum&museum=<id>` (map editors only): the

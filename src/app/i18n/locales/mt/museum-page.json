@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Aċċessibbiltà",
   "Accessible": "Aċċessibbli",
   "Accessible toilets": "Toilets aċċessibbli",
@@ -9,6 +10,7 @@
   "Closes soon": "Jagħlaq dalwaqt",
   "Contacts": "Kuntatti",
   "contents": "kontenuti",
+  "Create": "",
   "Directions": "Direzzjonijiet",
   "Elevator": "Lift",
   "Email": "Email",
@@ -18,6 +20,8 @@
   "Hide the week": "Aħbi l-ġimgħa",
   "info": "info",
   "Local time at the museum": "Il-ħin lokali fil-mużew",
+  "Manage": "",
+  "Museum management": "",
   "News": "Aħbarijiet",
   "No description available": "L-ebda deskrizzjoni disponibbli",
   "Open now": "Miftuħ issa",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "jiftaħ illum: {{time}}",
   "opens tomorrow at {{time}}": "jiftaħ għada: {{time}}",
   "Phone": "Telefon",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Ippjana ż-żjara",
   "Service animals welcome": "Annimali ta' assistenza milqugħa",
   "Show more": "Uri aktar",
@@ -33,8 +39,10 @@
   "Sign language": "Lingwa tas-sinjali",
   "Step-free entrance": "Daħla mingħajr taraġ",
   "Tactile paths": "Mogħdijiet tattili",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Biljetti",
   "Tickets and prices": "Biljetti u prezzijiet",
   "today": "illum",
-  "Today": "Illum"
+  "Today": "Illum",
+  "Who works at the museum, and in which role": ""
 }

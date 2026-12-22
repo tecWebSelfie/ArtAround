@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Prístupnosť",
   "Accessible": "Bezbariérové",
   "Accessible toilets": "Bezbariérové toalety",
@@ -9,6 +10,7 @@
   "Closes soon": "Čoskoro zatvára",
   "Contacts": "Kontakty",
   "contents": "obsahy",
+  "Create": "",
   "Directions": "Navigovať",
   "Elevator": "Výťah",
   "Email": "E-mail",
@@ -18,6 +20,8 @@
   "Hide the week": "Skryť týždeň",
   "info": "informácie",
   "Local time at the museum": "Miestny čas v múzeu",
+  "Manage": "",
+  "Museum management": "",
   "News": "Novinky",
   "No description available": "Popis nie je k dispozícii",
   "Open now": "Teraz otvorené",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "otvára dnes o {{time}}",
   "opens tomorrow at {{time}}": "otvára zajtra o {{time}}",
   "Phone": "Telefón",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Plánovanie návštevy",
   "Service animals welcome": "Asistenčné psy vítané",
   "Show more": "Zobraziť viac",
@@ -33,8 +39,10 @@
   "Sign language": "Posunkový jazyk",
   "Step-free entrance": "Bezbariérový vstup",
   "Tactile paths": "Hmatové pásy",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Vstupenky",
   "Tickets and prices": "Vstupenky a ceny",
   "today": "dnes",
-  "Today": "Dnes"
+  "Today": "Dnes",
+  "Who works at the museum, and in which role": ""
 }

@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "",
   "Accessibility": "Toegankelijkheid",
   "Accessible": "Toegankelijk",
   "Accessible toilets": "Toegankelijke toiletten",
@@ -9,6 +10,7 @@
   "Closes soon": "Sluit binnenkort",
   "Contacts": "Contact",
   "contents": "content",
+  "Create": "",
   "Directions": "Routebeschrijving",
   "Elevator": "Lift",
   "Email": "E-mail",
@@ -18,6 +20,8 @@
   "Hide the week": "Week verbergen",
   "info": "info",
   "Local time at the museum": "Lokale tijd bij het museum",
+  "Manage": "",
+  "Museum management": "",
   "News": "Nieuws",
   "No description available": "Geen beschrijving beschikbaar",
   "Open now": "Nu open",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "opent vandaag om {{time}}",
   "opens tomorrow at {{time}}": "opent morgen om {{time}}",
   "Phone": "Telefoon",
+  "Pick the stops and the order of the visit": "",
+  "Place works, services and entrances": "",
   "Plan your visit": "Bezoek plannen",
   "Service animals welcome": "Hulphonden welkom",
   "Show more": "Meer tonen",
@@ -33,8 +39,10 @@
   "Sign language": "Gebarentaal",
   "Step-free entrance": "Drempelvrije ingang",
   "Tactile paths": "Geleidelijnen",
+  "Tell the story of a work in this museum": "",
   "Tickets": "Tickets",
   "Tickets and prices": "Tickets en prijzen",
   "today": "vandaag",
-  "Today": "Vandaag"
+  "Today": "Vandaag",
+  "Who works at the museum, and in which role": ""
 }
