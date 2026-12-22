@@ -22,7 +22,7 @@ import { SERVICE_META, type MarkerMeta } from '@/features/map-editor/museum-plug
 import { SERVICE_TYPES } from '@/features/map-editor/museum-plugin/service-node'
 import { Museum, type MuseumThumbnail, type Tour } from '@/payload-types'
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import { Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
+import { Divider, Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
 import { Accessibility, Amphora, BadgeInfo, Compass, MapPin } from 'lucide-react'
 import type { Route } from 'next'
 import { MuseumActions } from './MuseumActions'
@@ -96,10 +96,9 @@ export default async function MuseumPage({
         </GridCol>
         {/* Identity and actions: the right pane on desktop. */}
         <GridCol span={{ base: 12, md: 7 }}>
-          {/* Two groups, 24px apart: what this place is, then what to do.
-              The gap between them is twice any gap inside, so each reads as
-              its own section without a divider. */}
-          <Stack gap={24}>
+          {/* Two groups, a line between them: what this place is, then what
+              to do. */}
+          <Stack gap={20}>
             <Stack gap={20}>
               <Stack gap={4}>
                 {/* The title row of the tour page: the name, and Share at its
@@ -133,6 +132,10 @@ export default async function MuseumPage({
                 <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
               </Stack>
             </Stack>
+            {/* Closes what the museum is before what to do there. Not under the
+                description: it would cut it from the services it opens. Without a map to
+                explore or rights to edit there is nothing to separate. */}
+            {(navigationHref || editing) && <Divider />}
             {/* Wraps when a long language or a narrow phone can't hold both. */}
             <Group gap="xs">
               {navigationHref && (
