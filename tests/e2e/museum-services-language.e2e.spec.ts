@@ -27,7 +27,11 @@ test('the service badges of an Italian museum page are named, in Italian', async
   await expect(services.getByText('Toilets', { exact: true })).toHaveCount(0)
 })
 
-/** The same for the map's 3D marker badges (their names and tooltips). */
+/**
+ * The same for the map's 3D marker badges (their names and tooltips). Read on
+ * the information point: the map opens on the ground floor and shows only its
+ * markers (`useOnShownFloor`), while the toilets are downstairs.
+ */
 test("the museum map's marker badges are in Italian", async ({ page, request }) => {
   test.setTimeout(240_000)
   const found = await request.get(
@@ -36,9 +40,14 @@ test("the museum map's marker badges are in Italian", async ({ page, request }) 
   const museumId = ((await found.json()) as { docs: { id: string }[] }).docs[0]?.id
   expect(museumId, 'the Pinacoteca (pnpm seed)').toBeTruthy()
   await page.goto(`${origin}/it/museum/${museumId}/navigation`, { timeout: 120_000 })
-  await expect(page.locator('span[title="Bagni"]').first()).toBeAttached({ timeout: 90_000 })
+  await expect(page.locator('span[title="Punto informazioni"]').first()).toBeAttached({
+    timeout: 90_000,
+  })
   // An image to assistive technology, which a bare span with a name is not.
-  await expect(page.getByRole('img', { name: 'Bagni' }).first()).toBeAttached()
+  // Hidden ones count: the map hides a label that overlaps another.
+  await expect(
+    page.getByRole('img', { name: 'Punto informazioni', includeHidden: true }).first(),
+  ).toBeAttached()
   await expect(page.locator('span[title="Uscita"]').first()).toBeAttached()
-  await expect(page.locator('span[title="Toilets"], span[title="Exit"]')).toHaveCount(0)
+  await expect(page.locator('span[title="Info point"], span[title="Exit"]')).toHaveCount(0)
 })

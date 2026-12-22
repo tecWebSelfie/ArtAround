@@ -44,7 +44,8 @@ test.describe('marketplace pages', () => {
     const last = new URL(page.url()).searchParams.get('page')!
     expect(last).not.toBe('999')
     // The page it lands on is the last button of the pagination.
-    await expect(page.locator('[data-active="true"]')).toHaveText(last)
+    // (The price and kind filters mark their choice with data-active too.)
+    await expect(page.locator('button[aria-current="page"]')).toHaveText(last)
     await expect(page.getByRole('button', { name: String(Number(last) + 1) })).toHaveCount(0)
   })
 

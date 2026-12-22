@@ -16,8 +16,8 @@ test('a detail page opened from a scrolled page starts at its top; Back restores
 }) => {
   const { tourId } = requireTourFixture()
   test.setTimeout(180_000)
-  // Short window: the tour page's stop list scrolls.
-  await page.setViewportSize({ width: 1024, height: 600 })
+  // Short window: the fixture's two stops already fit in 600px.
+  await page.setViewportSize({ width: 1024, height: 300 })
   await page.goto(`${origin}/en/tour/${tourId}`, { timeout: 120_000 })
   const stops = page.locator(`a[href^="/en/content/"]`)
   await expect(stops.first()).toBeVisible({ timeout: 60_000 })

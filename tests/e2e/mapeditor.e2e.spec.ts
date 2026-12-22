@@ -49,7 +49,13 @@ test('map editor sends the walkable triangles and recovers from a rejected save'
   })
   await page.route('**/api/museums/*', async (route) => {
     if (route.request().method() !== 'PATCH') return route.continue()
-    saves.push(route.request().postDataJSON())
+    const save = route.request().postDataJSON() as (typeof saves)[number]
+    // While the 3D scene is not built (slow software WebGL) the map goes alone
+    // (`mapSaver`): refused, so that the first save counted has both.
+    if (!saves.length && !save.navGeometry) {
+      return route.fulfill({ status: 503, json: { errors: [{ message: 'Scene not built' }] } })
+    }
+    saves.push(save)
     if (saves.length === 1) {
       await heldSave
       return route.fulfill({ status: 503, json: { errors: [{ message: 'Save unavailable' }] } })
@@ -66,8 +72,10 @@ test('map editor sends the walkable triangles and recovers from a rejected save'
     await page.waitForTimeout(2000)
 
     const started = Date.now()
-    await page.keyboard.press('Control+s')
-    await expect.poll(() => saves.length, { timeout: 30_000 }).toBe(1)
+    await expect(async () => {
+      await page.keyboard.press('Control+s')
+      await expect.poll(() => saves.length, { timeout: 10_000 }).toBe(1)
+    }).toPass({ timeout: 90_000 })
     const collectionAndDispatchMs = Date.now() - started
     // The poll above guarantees the first save arrived.
     const saved = must(saves[0])
