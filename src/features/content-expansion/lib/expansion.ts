@@ -91,6 +91,19 @@ export function keepKnownLinks(markdown: string, known: ReadonlySet<string>) {
   )
 }
 
+/** A link still being written, or cut there, at the end of a text: `[Bronze B](/content/6b`. */
+const UNFINISHED_LINK = /\[([^\]]*)(?:\]\([^)]*|\])?$/
+
+/**
+ * Whether a generated text stops halfway: the model broke off inside a link or
+ * a sentence. A text like that must not be saved, or every later visitor gets
+ * it. Closing quotes, brackets and bold marks may follow the last full stop.
+ */
+export function isCutShort(markdown: string) {
+  const text = markdown.trim()
+  return UNFINISHED_LINK.test(text) || !/[.!?…;:][\s"'»”’“)\]*_]*$/.test(text)
+}
+
 /** IDs of the entities a text links to, in order of first mention. */
 export function linkedIds(markdown: string) {
   return [...new Set([...markdown.matchAll(LINK)].map((match) => match[3]))]
@@ -137,7 +150,8 @@ export function inlineParts(paragraph: string): InlinePart[] {
 export function finishedParagraphs(text: string, done: boolean) {
   const paragraphs = text.split(/\n\s*\n/).map((paragraph) => paragraph.trim())
   if (!done) paragraphs.pop()
-  return paragraphs.filter(Boolean)
+  // A text that broke off inside a link shows the link's words, never its code.
+  return paragraphs.map((text) => text.replace(UNFINISHED_LINK, '$1')).filter(Boolean)
 }
 
 /** Paragraph → plain words for speech (links and bold read as their text). */

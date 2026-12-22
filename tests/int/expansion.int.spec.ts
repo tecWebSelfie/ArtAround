@@ -3,6 +3,7 @@ import { must } from '@/lib/must'
 import {
   finishedParagraphs,
   inlineParts,
+  isCutShort,
   keepKnownLinks,
   linkedIds,
   linksLine,
@@ -40,6 +41,30 @@ describe('expansion text', () => {
       'text',
     ])
     expect(speakableText(first)).toBe('The Long Neck is a Madonna and a fake.')
+  })
+})
+
+// Regression: the model once broke off inside a link; the piece was saved and
+// shown to every visitor, link code included.
+describe('a text the model did not finish', () => {
+  it.each([
+    ['inside a link', 'He is younger than [Bronze B](/content/6b'],
+    ["inside a link's name", 'He is younger than [Bronze'],
+    ['inside a sentence', 'He is younger than his'],
+  ])('is recognized when it stops %s', (_, cut) => expect(isCutShort(cut)).toBe(true))
+
+  it.each([
+    'He holds a shield.',
+    'He is younger than [Bronze B](/content/6b1a).',
+    'It is called **calm strength.**',
+    'They called it “the Philosopher.”',
+    'Look at his eyes!\n',
+  ])('is not confused with a finished one: %s', (whole) => expect(isCutShort(whole)).toBe(false))
+
+  it("shows the link's words, never its code", () => {
+    expect(finishedParagraphs('He is younger than [Bronze B](/content/6b', true)).toEqual([
+      'He is younger than Bronze B',
+    ])
   })
 })
 

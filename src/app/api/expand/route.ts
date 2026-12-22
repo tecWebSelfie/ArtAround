@@ -7,6 +7,7 @@
 
 import config from '@/payload.config'
 import {
+  isCutShort,
   keepKnownLinks,
   linksLine,
   type ExpansionLink,
@@ -162,7 +163,9 @@ export async function POST(request: Request) {
   const editorConfig = await editorConfigFactory.default({ config: payload.config })
   if (existing?.body) {
     const markdown = convertLexicalToMarkdown({ data: existing.body, editorConfig })
-    return new Response(linksLine(links) + markdown, { headers })
+    // One saved when the model broke off halfway is written again below, and
+    // replaced (`saveExpansion` updates `existing`).
+    if (!isCutShort(markdown)) return new Response(linksLine(links) + markdown, { headers })
   }
 
   // The saved text (step 5) is served to every later visitor, so it may only
@@ -207,7 +210,9 @@ export async function POST(request: Request) {
     }),
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
-    onEnd: async ({ text }) => {
+    // One the model didn't finish is only for this visitor: the next one asks again.
+    onEnd: async ({ text, finishReason }) => {
+      if (finishReason !== 'stop' || isCutShort(text)) return
       if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return
