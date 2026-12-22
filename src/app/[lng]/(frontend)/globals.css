@@ -75,13 +75,17 @@
      navigator home). Not tablets: their screen is far taller than what
      such a page holds, and fitting it left a wide empty band;
    - phone-landscape: below md held sideways, where height is the scarce
-     side and stacked picture-over-caption blocks are laid out in a row. */
+     side and stacked picture-over-caption blocks are laid out in a row;
+   - dock-row: the map's navigation dock in one row (NavigationDock): from md,
+     and on anything held sideways. The same query sits in
+     navigation-desktop.module.css. */
 @custom-variant from-sm (@media (width >= 48em));
 @custom-variant from-md (@media (width >= 62em));
 @custom-variant below-md (@media (width < 62em));
 @custom-variant fit-screen (@media (width < 48em) and (orientation: portrait) and (height >= 36em));
 
 @custom-variant phone-landscape (@media (width < 62em) and (orientation: landscape));
+@custom-variant dock-row (@media (width >= 62em) or (orientation: landscape));
 
 /*
  * The tour identity (DESIGN.md → Colors): purple into orange, always blended
@@ -271,7 +275,9 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* Darker than shadcn's 0.556, which is 4.2:1 on the grey of Pascal's
+     segmented controls (map editor): 4.5:1 is the least for its 12px text. */
+  --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -742,6 +748,41 @@
 .map-editor [data-surface='icon-rail'] div:has(> button > span > img[src$='/icons/plugins.webp']),
 .map-editor button:has(> span > img[src$='/icons/plugins.webp']) {
   display: none;
+}
+
+/* Map editor, phones: Pascal draws its inspectors with no background or place
+   of their own there, because it puts them in a bottom sheet portaled to
+   <body>. The room's (and an opening's in the floor) skips that sheet and lay
+   see-through over the whole map, under the toolbars. So an inspector still
+   inside the editor with Pascal's phone class gets the sheet from here: over
+   the lower part of the map, the room itself in view above it. The close
+   button (`RoomPanelClose`) sits on its corner and shows only with it. */
+.map-editor {
+  --room-sheet-height: 55%;
+}
+.map-editor [data-editor-inspector].bg-transparent {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 60;
+  height: var(--room-sheet-height);
+  border-radius: 1rem 1rem 0 0;
+  background-color: var(--sidebar);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.24);
+}
+/* The room's name leaves the corner to the close button. */
+.map-editor [data-editor-inspector].bg-transparent [data-panel-scroll] > :first-child {
+  padding-inline-end: 4rem;
+}
+.map-editor .room-panel-close {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  bottom: calc(var(--room-sheet-height) - 44px - 0.5rem);
+  z-index: 61;
+  display: none;
+}
+.map-editor:has([data-editor-inspector].bg-transparent) .room-panel-close {
+  display: flex;
+  pointer-events: auto;
 }
 
 /* Development only: TanStack Query's devtools button floats top-left

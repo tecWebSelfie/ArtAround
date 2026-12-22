@@ -166,7 +166,12 @@ and cached build artifacts are not reliable handoff state.
   app, a page of another museum only offers the switch (`MuseumModeOffer`).
 
 Desktop (≥ Mantine `md`, 62em; `museum/[id]/navigation/navigation-desktop.module.css`):
-the same routes and close/guest rules, recomposed. Contextual content, object and step
+the same routes and close/guest rules, recomposed. The floating cards over a
+full-bleed map are the same on phones (since 2026-12-22): there the dock is
+one card of two rows held upright (directions, then voice · way forward · find)
+and one row held sideways (the `dock-row` variant). The phone's header shows the
+current stop over a segmented bar; a tap drops down the list of all the stops
+(`StopsDropdown` in `TourProgress.tsx`). Contextual content, object and step
 modals (`NavigationModal`) dock as a full-height right-side panel (16px from the top and
 the bottom), with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
 draggable; the tour card, the dock and the controls re-centre in the map it leaves
@@ -433,10 +438,10 @@ Other shared files:
   garage doors in `operationState` (0 to 1); a leafless `opening` is always
   passable (`isDoorOpen`, with Pascal's own thresholds: half the swing, 85%).
   In the map editor (Pascal 1.0.7+) a director sets both with the door
-  panel's **Open** slider, which writes the node: swing doors in degrees
+  panel's **How far open** slider (`DoorPanel`), which writes the node: swing doors in degrees
   (0 to 90°, so from 45° on the door counts as open), every other kind as a
   percentage (from 85%). That is the way to close a room: select its door,
-  drag **Open** to 0. The action menu's Open/Close, `E` in first person and
+  drag **How far open** to 0. The action menu's Open/Close, `E` in first person and
   the "swap hinge/swing side" actions only preview the door (Pascal keeps it
   in `useInteractive.doors` and never writes the node), so nothing here reads
   them: what the slider stores, saved with the map, is what visitors get.
@@ -551,9 +556,7 @@ maintainer, 2026-12-11:
   floor frames the journey as usual. A floor step's "I'm on
   floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) takes
   the lead's stead on whichever floor step is shown, so a visitor whose
-  position is stale can still confirm it: on a phone it floats over the map,
-  bottom centre, above the dock; from md it sits in the walk card beside the
-  step, where "I'm here" goes.
+  position is stale can still confirm it.
 - The seed's museum maps are multi-floor: the demo Pinacoteca and all six
   catalog museums have builders in `scripts/museum-maps/`; their stairs must
   cross no wall of either floor they join
@@ -758,7 +761,9 @@ content as the visitor, so a locked paid text gets 403; creates a
 
 Running it locally: `pnpm services:start` (LiveKit dev server) and, in
 `my-agent/`, `pnpm dev` with `.env.local` pointing to `ws://localhost:7880`
-(devkey/secret) and the model keys. `GUIDE_NOISE_CANCELLATION` stays `off`
+(devkey/secret) and the model keys. `GUIDE_GROQ_API_KEY` is the guide's own
+Groq account (LLM and Whisper), so conversations don't spend the app's quota;
+left empty, the guide shares `GROQ_API_KEY`. `GUIDE_NOISE_CANCELLATION` stays `off`
 locally (`quailVfS`, voice isolation, on LiveKit Cloud); without
 `LIVEKIT_INFERENCE_API_KEY`/`SECRET` the local agent uses plain VAD turns
 instead of the Cloud turn detector. The app picks the agent by

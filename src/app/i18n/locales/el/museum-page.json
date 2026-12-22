@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "PDF για εκτύπωση, ένας κωδικός για κάθε έργο στον χάρτη",
   "Accessibility": "Προσβασιμότητα",
   "Accessible": "Προσβάσιμο",
   "Accessible toilets": "Προσβάσιμες τουαλέτες",
@@ -9,6 +10,7 @@
   "Closes soon": "Κλείνει σύντομα",
   "Contacts": "Επικοινωνία",
   "contents": "περιεχόμενα",
+  "Create": "Δημιουργία",
   "Directions": "Οδηγίες μετάβασης",
   "Elevator": "Ανελκυστήρας",
   "Email": "Email",
@@ -18,6 +20,8 @@
   "Hide the week": "Απόκρυψη εβδομάδας",
   "info": "πληροφορίες",
   "Local time at the museum": "Τοπική ώρα στο μουσείο",
+  "Manage": "Διαχείριση",
+  "Museum management": "Διαχείριση μουσείου",
   "News": "Νέα",
   "No description available": "Δεν υπάρχει διαθέσιμη περιγραφή",
   "Open now": "Ανοιχτό τώρα",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "ανοίγει σήμερα στις {{time}}",
   "opens tomorrow at {{time}}": "ανοίγει αύριο στις {{time}}",
   "Phone": "Τηλέφωνο",
+  "Pick the stops and the order of the visit": "Διάλεξε τις στάσεις και τη σειρά της επίσκεψης",
+  "Place works, services and entrances": "Τοποθέτησε έργα, υπηρεσίες και εισόδους",
   "Plan your visit": "Σχεδιασμός επίσκεψης",
   "Service animals welcome": "Επιτρέπονται σκύλοι βοήθειας",
   "Show more": "Περισσότερα",
@@ -33,8 +39,10 @@
   "Sign language": "Νοηματική γλώσσα",
   "Step-free entrance": "Είσοδος χωρίς σκαλιά",
   "Tactile paths": "Απτικοί οδηγοί",
+  "Tell the story of a work in this museum": "Πες την ιστορία ενός έργου αυτού του μουσείου",
   "Tickets": "Εισιτήρια",
   "Tickets and prices": "Εισιτήρια και τιμές",
   "today": "σήμερα",
-  "Today": "Σήμερα"
+  "Today": "Σήμερα",
+  "Who works at the museum, and in which role": "Ποιοι εργάζονται στο μουσείο και με ποιον ρόλο"
 }

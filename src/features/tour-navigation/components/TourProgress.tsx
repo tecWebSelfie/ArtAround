@@ -6,7 +6,20 @@
  */
 
 import { Tour } from '@/payload-types'
-import { Scroller, Text, ThemeIcon, Tooltip, UnstyledButton } from '@mantine/core'
+import {
+  Popover,
+  ScrollArea,
+  Scroller,
+  Text,
+  ThemeIcon,
+  Timeline,
+  TimelineItem as MantineTimelineItem,
+  Tooltip,
+  UnstyledButton,
+  VisuallyHidden,
+  useMatches,
+} from '@mantine/core'
+import { useDisclosure, useMounted } from '@mantine/hooks'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import {
   tourContentPath,
@@ -16,7 +29,7 @@ import {
   withNavigationValue,
 } from '@/features/tour-navigation/lib/tour-navigation'
 import { formatDuration } from '@/lib/duration'
-import { Check, Flag, ListChecks } from 'lucide-react'
+import { Check, ChevronDown, Flag, ListChecks } from 'lucide-react'
 import { useIsGroupGuest } from '@/features/group-tours/components/GroupProvider'
 import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,7 +48,7 @@ const SEGMENT_FILL = { done: 'full', current: 'half', todo: 'none' } as const
  * stops named in order, joined by segments as long as the stop they lead to
  * takes to read, filled up to the visitor (the leg in progress half way), so
  * the bar and the stops are one row and "how much is left" reads at a
- * glance. The current stop is the only filled marker, larger and ringed, in
+ * glance. The current stop is the only filled marker, a little larger, in
  * a tinted outlined pill with its name bold; done stops step back (a check,
  * dimmed), the ones ahead stay neutral.
  *
@@ -55,6 +68,10 @@ const SEGMENT_FILL = { done: 'full', current: 'half', todo: 'none' } as const
  * visited were dropped before navigation (`visitableTour`), so the row
  * never shows a greyed or "skipped" stop. A long tour scrolls sideways, the
  * current stop kept in view.
+ *
+ * Below md there is no width for a row of names: only the current stop shows,
+ * over a bar with a segment per stop, and a tap drops down the whole list
+ * (`StopsDropdown`).
  */
 export function TourProgress({
   contents,
@@ -75,9 +92,15 @@ export function TourProgress({
   const { t } = useTranslation('tour-navigation')
   const guest = useIsGroupGuest()
 
+  // The row (from md) or the drop-down (below): both are in the server's HTML,
+  // CSS showing the right one, so nothing jumps on load; once mounted only
+  // that one stays, and every stop's name is on the page once.
+  const mounted = useMounted()
+  const wide = useMatches({ base: false, md: true })
+  // Also when the row appears (`wide`: a tablet turned sideways).
   useEffect(() => {
     activeStep.current?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' })
-  }, [step])
+  }, [step, wide])
 
   const openStart = () =>
     // "Start" means "back to the plain tour route": it clears the chosen
@@ -100,86 +123,265 @@ export function TourProgress({
     )
   const openQuiz = () => router.push(tourQuizPath(lng, tourId, step, search.toString()))
 
-  const stopState = (index: number): StopState =>
-    index < step ? 'done' : index === step ? 'current' : 'todo'
   const complete = step >= contents.length
-  // Its length: the stop's reading time (a short stop, a short segment),
-  // between 1 and 5 shares of the row.
-  const weight = (seconds: number | null | undefined) => 1 + Math.min((seconds ?? 0) / 120, 4)
+  const stops: ProgressStop[] = [
+    {
+      key: 'start',
+      state: 'done',
+      marker: <Check size={14} strokeWidth={3} aria-hidden />,
+      label: t('Start'),
+      detail: entranceLabel,
+      onSelect: guest ? undefined : openStart,
+    },
+    ...contents.map((content, index): ProgressStop => {
+      const id = typeof content === 'string' ? content : content.id
+      const state = index < step ? 'done' : index === step ? 'current' : 'todo'
+      const seconds = typeof content === 'object' ? content.durationSeconds : null
+      return {
+        key: id,
+        state,
+        marker:
+          state === 'done' ? (
+            <Check size={14} strokeWidth={3} aria-hidden />
+          ) : (
+            <Text span size="xs" fw={700}>
+              {index + 1}
+            </Text>
+          ),
+        label: typeof content === 'string' ? `${index + 1}` : content.title,
+        // Only the stop's length: what the visitor weighs against the time
+        // they have left. Difficulty is theirs to choose (reading options),
+        // so it is left off this tight row.
+        detail: seconds ? formatDuration(seconds, lng) : undefined,
+        onSelect: guest ? undefined : () => openStop(id),
+        leg: {
+          fill: SEGMENT_FILL[state],
+          // Its length: the stop's reading time (a short stop, a short
+          // segment), between 1 and 5 shares of the row.
+          weight: 1 + Math.min((seconds ?? 0) / 120, 4),
+        },
+      }
+    }),
+    // The quiz when the tour has one (selectable), else "End".
+    {
+      key: 'end',
+      state: complete ? 'current' : 'todo',
+      marker: hasQuiz ? <ListChecks size={14} aria-hidden /> : <Flag size={14} aria-hidden />,
+      label: hasQuiz ? t('Quiz') : t('End'),
+      onSelect: hasQuiz && !guest ? openQuiz : undefined,
+      leg: { fill: complete ? 'full' : 'none', weight: 1 },
+    },
+  ]
 
   return (
-    <Scroller
-      controlSize={44}
-      classNames={{ content: classes.progressTrack }}
-      // Mantine labels its arrows "Scroll left"/"Scroll right" in English:
-      // name the stops they reveal, in the visitor's language.
-      startControlProps={{ 'aria-label': t('Earlier stops') }}
-      endControlProps={{ 'aria-label': t('Later stops') }}
-    >
-      <ol
-        aria-label={t('Tour progress')}
-        className="m-0 flex min-w-full list-none items-center gap-2 p-0"
-      >
-        <TimelineItem
-          state="done"
-          marker={<Check size={14} strokeWidth={3} aria-hidden />}
-          label={t('Start')}
-          detail={entranceLabel}
-          onSelect={guest ? undefined : openStart}
-        />
-        {contents.map((content, index) => {
-          const id = typeof content === 'string' ? content : content.id
-          const state = stopState(index)
-          const seconds = typeof content === 'object' ? content.durationSeconds : null
-          return (
-            <Fragment key={id}>
-              <Segment fill={SEGMENT_FILL[state]} weight={weight(seconds)} />
-              <TimelineItem
-                ref={state === 'current' ? activeStep : undefined}
-                state={state}
-                marker={
-                  state === 'done' ? (
-                    <Check size={14} strokeWidth={3} aria-hidden />
-                  ) : (
-                    <Text span size="xs" fw={700}>
-                      {index + 1}
-                    </Text>
-                  )
-                }
-                label={typeof content === 'string' ? `${index + 1}` : content.title}
-                // Only the stop's length: what the visitor weighs against
-                // the time they have left. Difficulty is theirs to choose
-                // (reading options), so it is left off this tight row.
-                detail={seconds ? formatDuration(seconds, lng) : undefined}
-                onSelect={guest ? undefined : () => openStop(id)}
-              />
-            </Fragment>
-          )
-        })}
-        <Segment fill={complete ? 'full' : 'none'} weight={1} />
-        {/* The quiz when the tour has one (selectable), else "End". */}
-        <TimelineItem
-          ref={complete ? activeStep : undefined}
-          state={complete ? 'current' : 'todo'}
-          marker={hasQuiz ? <ListChecks size={14} aria-hidden /> : <Flag size={14} aria-hidden />}
-          label={hasQuiz ? t('Quiz') : t('End')}
-          onSelect={hasQuiz && !guest ? openQuiz : undefined}
-        />
-      </ol>
-    </Scroller>
+    <>
+      {(!mounted || !wide) && (
+        <div className="from-md:hidden">
+          <StopsDropdown stops={stops} />
+        </div>
+      )}
+      {(!mounted || wide) && (
+        <div className="hidden from-md:block">
+          <Scroller
+            controlSize={44}
+            classNames={{ content: classes.progressTrack }}
+            // Mantine labels its arrows "Scroll left"/"Scroll right" in English:
+            // name the stops they reveal, in the visitor's language.
+            startControlProps={{ 'aria-label': t('Earlier stops') }}
+            endControlProps={{ 'aria-label': t('Later stops') }}
+          >
+            <ol
+              aria-label={t('Tour progress')}
+              className="m-0 flex min-w-full list-none items-center gap-2 p-0"
+            >
+              {stops.map(({ key, leg, ...stop }) => (
+                <Fragment key={key}>
+                  {leg && (
+                    <li
+                      aria-hidden
+                      className={`min-w-6 ${SEGMENT_CLASS}`}
+                      data-fill={leg.fill}
+                      style={{ flex: `${leg.weight} 1 0` }}
+                    />
+                  )}
+                  <TimelineItem ref={stop.state === 'current' ? activeStep : undefined} {...stop} />
+                </Fragment>
+              ))}
+            </ol>
+          </Scroller>
+        </div>
+      )}
+    </>
   )
 }
 
-/** The leg between two stops: its length the reading time, its fill the progress. */
-function Segment({ fill, weight }: { fill: 'full' | 'half' | 'none'; weight: number }) {
+/** One stop (or bookend) of the tour, as the row and the drop-down both show it. */
+type ProgressStop = {
+  key: string
+  state: StopState
+  marker: ReactNode
+  label: string
+  /** The reading time, or the start entrance. */
+  detail?: string
+  /** Opens it; absent where nothing can be opened ("End", a group guest). */
+  onSelect?: () => void
+  /** The leg that leads to it: how much of it is walked, how long it is. */
+  leg?: { fill: 'full' | 'half' | 'none'; weight: number }
+}
+
+/** A leg's bar, filled up to the visitor: full behind, half on the leg they walk. */
+const SEGMENT_CLASS =
+  'h-1 rounded-[2px] bg-(--mantine-color-default-border) data-[fill=full]:bg-(--mantine-color-museum-filled) data-[fill=half]:bg-[linear-gradient(90deg,var(--mantine-color-museum-filled)_50%,var(--mantine-color-default-border)_50%)]'
+
+/**
+ * The phone's progress: the current stop across the card, over a bar with one
+ * segment per stop (how far along at a glance), and, on a tap, every stop in
+ * a list that drops from it, open at the current one. The list is the same
+ * vertical timeline as "Directions to …" (DirectionsBar).
+ */
+function StopsDropdown({ stops }: { stops: ProgressStop[] }) {
+  const { t } = useTranslation('tour-navigation')
+  const [opened, { toggle, close }] = useDisclosure(false)
+  const active = stops.findIndex(({ state }) => state === 'current')
+  const current = stops[active]
+  if (!current) return null
   return (
-    <li
-      aria-hidden
-      // Filled up to the visitor: full behind, half on the leg they walk.
-      className="h-1 min-w-6 rounded-[2px] bg-(--mantine-color-default-border) data-[fill=full]:bg-(--mantine-color-museum-filled) data-[fill=half]:bg-[linear-gradient(90deg,var(--mantine-color-museum-filled)_50%,var(--mantine-color-default-border)_50%)]"
-      data-fill={fill}
-      style={{ flex: `${weight} 1 0` }}
-    />
+    <Popover
+      opened={opened}
+      onDismiss={close}
+      width="target"
+      position="bottom"
+      offset={8}
+      radius="lg"
+      shadow="md"
+      trapFocus
+      returnFocus
+    >
+      <Popover.Target>
+        <UnstyledButton
+          onClick={toggle}
+          className="flex w-full flex-col gap-2 rounded-(--mantine-radius-lg)"
+        >
+          <span className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-full bg-(--mantine-color-museum-light) py-1 pr-3 pl-2 shadow-[inset_0_0_0_1px_var(--mantine-color-museum-outline)]">
+            <StopMarker state="current">{current.marker}</StopMarker>
+            <span className="min-w-0 flex-1">
+              <Text size="sm" fw={700} truncate>
+                {current.label}
+              </Text>
+              {current.detail && (
+                <Text size="xs" c="dimmed" truncate>
+                  {current.detail}
+                </Text>
+              )}
+            </span>
+            <VisuallyHidden>{t('All the stops')}</VisuallyHidden>
+            <ChevronDown
+              size={18}
+              aria-hidden
+              className={`shrink-0 transition-transform motion-reduce:transition-none ${opened ? 'rotate-180' : ''}`}
+            />
+          </span>
+          <span aria-hidden className="flex w-full gap-0.5 px-2">
+            {stops.map(
+              ({ key, leg }) =>
+                leg && (
+                  <span
+                    key={key}
+                    className={`min-w-0 ${SEGMENT_CLASS}`}
+                    data-fill={leg.fill}
+                    style={{ flex: `${leg.weight} 1 0` }}
+                  />
+                ),
+            )}
+          </span>
+        </UnstyledButton>
+      </Popover.Target>
+      <Popover.Dropdown p={0} aria-label={t('All the stops')}>
+        {/* Leaves the dock in sight; a long tour scrolls inside. */}
+        <ScrollArea.Autosize mah="min(55dvh, 28rem)" type="auto">
+          <div className="px-(--mantine-spacing-md) py-(--mantine-spacing-sm)">
+            <Timeline active={active} bulletSize={24} lineWidth={2} color="museum">
+              {stops.map((stop) => (
+                <DropdownStop key={stop.key} stop={stop} onClose={close} />
+              ))}
+            </Timeline>
+          </div>
+        </ScrollArea.Autosize>
+      </Popover.Dropdown>
+    </Popover>
+  )
+}
+
+/** One stop of the drop-down: its whole row opens it and closes the list. */
+function DropdownStop({
+  stop: { state, marker, label, detail, onSelect },
+  onClose,
+  ...timeline
+}: {
+  stop: ProgressStop
+  onClose: () => void
+}) {
+  const current = state === 'current'
+  // The list opens where the visitor is.
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (current) ref.current?.scrollIntoView({ block: 'center' })
+  }, [current])
+  const body = (
+    <>
+      <Text size="sm" fw={current ? 700 : 500} c={state === 'done' ? 'dimmed' : undefined} lh={1.3}>
+        {label}
+      </Text>
+      {detail && (
+        <Text size="xs" c="dimmed">
+          {detail}
+        </Text>
+      )}
+    </>
+  )
+  // 44px rows around the timeline's own spacing (The Navigation Reach Rule).
+  const row = 'block min-h-11 w-full'
+  return (
+    <MantineTimelineItem
+      // The timeline hands each item its place in the list (active, line).
+      {...timeline}
+      ref={ref}
+      bullet={marker}
+      mt={0}
+      aria-current={current ? 'step' : undefined}
+      data-state={state}
+    >
+      {onSelect ? (
+        <UnstyledButton
+          className={row}
+          onClick={() => {
+            onClose()
+            onSelect()
+          }}
+        >
+          {body}
+        </UnstyledButton>
+      ) : (
+        <div className={row}>{body}</div>
+      )}
+    </MantineTimelineItem>
+  )
+}
+
+/** A stop's round marker: filled for the current one, a light check once done. */
+function StopMarker({ state, children }: { state: StopState; children: ReactNode }) {
+  const current = state === 'current'
+  return (
+    <ThemeIcon
+      size={current ? 28 : 24}
+      radius="xl"
+      variant={current ? 'filled' : state === 'done' ? 'light' : 'default'}
+      color={current ? 'museum.8' : state === 'done' ? 'museum' : 'gray'}
+      autoContrast={current}
+      className="shrink-0"
+    >
+      {children}
+    </ThemeIcon>
   )
 }
 
@@ -198,30 +400,11 @@ function TimelineItem({
   onSelect,
 }: {
   ref?: React.Ref<HTMLLIElement>
-  state: StopState
-  marker: ReactNode
-  label: string
-  detail?: string
-  onSelect?: () => void
-}) {
+} & Omit<ProgressStop, 'key' | 'leg'>) {
   const current = state === 'current'
   const body = (
     <>
-      <ThemeIcon
-        size={current ? 32 : 24}
-        radius="xl"
-        variant={current ? 'filled' : state === 'done' ? 'light' : 'default'}
-        color={current ? 'museum.8' : state === 'done' ? 'museum' : 'gray'}
-        autoContrast={current}
-        // The current stop's marker is ringed in a tint of the museum colour.
-        className={
-          current
-            ? 'shadow-[0_0_0_4px_color-mix(in_srgb,var(--mantine-color-museum-filled)_30%,transparent)]'
-            : undefined
-        }
-      >
-        {marker}
-      </ThemeIcon>
+      <StopMarker state={state}>{marker}</StopMarker>
       <span className="min-w-0">
         {/* The current stop keeps more of its name; the others yield first. */}
         <Text
@@ -240,10 +423,11 @@ function TimelineItem({
       </span>
     </>
   )
-  // The current stop sits in a tinted, outlined pill; done stops are dimmed.
+  // The current stop sits in a tinted, outlined pill, its marker as far from
+  // the pill's side as from its top (28px in 44px); done stops are dimmed.
   const itemClass = `flex min-h-11 min-w-0 items-center gap-2 rounded-full text-left ${
     current
-      ? 'bg-(--mantine-color-museum-light) py-[3px] pr-3.5 pl-[3px] shadow-[inset_0_0_0_1px_var(--mantine-color-museum-outline)]'
+      ? 'bg-(--mantine-color-museum-light) py-1 pr-4 pl-2 shadow-[inset_0_0_0_1px_var(--mantine-color-museum-outline)]'
       : state === 'done'
         ? 'opacity-65'
         : ''

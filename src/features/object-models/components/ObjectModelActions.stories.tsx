@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test'
 import { ModelGenerationProviders } from '../../../../.storybook/model-generation-providers'
 import { modelGenerationHandlers } from '@/mocks/model-generation.mock'
 import { ObjectModelActions } from './ObjectModelActions'
@@ -19,7 +19,11 @@ const meta = {
       </ModelGenerationProviders>
     ),
   ],
-  args: { objectId: 'catalog-object', viewer: { id: 'user-001', isSuperAdmin: true } },
+  args: {
+    objectId: 'catalog-object',
+    name: 'Anfora',
+    viewer: { id: 'user-001', isSuperAdmin: true },
+  },
 } satisfies Meta<typeof ObjectModelActions>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -28,7 +32,9 @@ export const RegenerateGeneratedModel: Story = {
   args: { hasModel: true },
   parameters: { msw: { handlers: modelGenerationHandlers('ready') } },
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Regenerate 3D model' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Manage' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Regenerate 3D model/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Anfora' })).toBeNull())
     // Straight to the form that replaces the model.
     const dialog = await within(document.body).findByRole('dialog')
     await expect(
@@ -44,7 +50,9 @@ export const GenerateMissingModel: Story = {
   args: { hasModel: false },
   parameters: { msw: { handlers: modelGenerationHandlers() } },
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Generate 3D model' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Manage' }))
+    await userEvent.click(await screen.findByRole('button', { name: /^Generate 3D model/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Anfora' })).toBeNull())
     const dialog = await within(document.body).findByRole('dialog')
     await expect(
       within(dialog).findByRole('button', { name: 'Generate preview' }),

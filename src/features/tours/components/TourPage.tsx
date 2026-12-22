@@ -19,6 +19,7 @@ import {
   tourMuseumId,
   tourStartPath,
 } from '@/features/tour-navigation/lib/tour-navigation'
+import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import { MuseumModeOffer } from '@/features/museums/components/MuseumModeOffer'
 import { BackButton } from '@/features/shell/components/BackButton'
 import type { Content, Difficulty, Tour } from '@/payload-types'
@@ -106,8 +107,6 @@ export default function TourPage({
     medium: t('Medium'),
     hard: t('Hard'),
   }
-  // Authors edit their tour; anyone else customizes a copy of it.
-  const editHref = canEdit ? tourEditPath(lng, tour.id) : tourCopyPath(lng, tour.id)
   // The tour's start page, inside its museum's navigation.
   const startHref = tourStartPath(lng, tourMuseumId(tour), tour.id)
 
@@ -140,23 +139,38 @@ export default function TourPage({
                 mah={{ md: 'var(--site-pane-height)' }}
                 className="min-[62em]:overflow-y-auto"
               >
-                <Stack gap="lg">
-                  {museumOffer && <MuseumModeOffer museum={museumOffer} />}
-                  {/* Always a cover, height-capped: the tour gradient stands in
-                    when there is no picture, and the title and badges stay in
-                    view. */}
-                  <DetailCover pictures={[cover]} fallback="tour" title={tour.title} />
+                {/* 24px between its groups, as on the museum page; the cover
+                  sits closer to the title it illustrates, which also keeps
+                  "Start tour" on a laptop's first screen. */}
+                <Stack gap={24}>
+                  <Stack gap="lg">
+                    {museumOffer && <MuseumModeOffer museum={museumOffer} />}
+                    {/* Always a cover, height-capped: the tour gradient stands in
+                      when there is no picture, and the title and figures stay in
+                      view. */}
+                    <DetailCover pictures={[cover]} fallback="tour" title={tour.title} />
 
-                  <TourHeading
-                    tour={tour}
-                    museum={museum}
-                    author={author}
-                    canDelete={canDelete}
-                    printMuseumId={printMuseumId}
-                    translationNotice={translationNotice}
-                  />
-
-                  <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
+                    <TourHeading
+                      tour={tour}
+                      museum={museum}
+                      author={author}
+                      printMuseumId={printMuseumId}
+                      manage={
+                        <ManageDocument
+                          collection="tours"
+                          id={tour.id}
+                          name={tour.title}
+                          canEdit={canEdit}
+                          editHref={tourEditPath(lng, tour.id)}
+                          deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+                        />
+                      }
+                      figures={
+                        <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
+                      }
+                      translationNotice={translationNotice}
+                    />
+                  </Stack>
 
                   {/* The Thumb-Reach Rule: on phones the way forward lives in the
                     64px footer; from md the same pair sits inline here, right
@@ -165,7 +179,7 @@ export default function TourPage({
                   <ActionFooter size="sm" inlineFrom="md">
                     <TourActions
                       price={price}
-                      editHref={editHref}
+                      copyHref={tourCopyPath(lng, tour.id)}
                       canEdit={canEdit}
                       startHref={summary.stops > 0 ? startHref : null}
                       onUnlock={() => setPurchaseOpen(true)}
@@ -263,18 +277,18 @@ function StartTourButton({ startHref }: { startHref: Route | null }) {
 
 /**
  * The tour's actions, shared by the phone footer and desktop summary pane:
- * unlock or edit/customize, plus "Start tour" only for entitled readers or
+ * unlock or customize, plus "Start tour" only for entitled readers or
  * the tour owner.
  */
 function TourActions({
   price,
-  editHref,
+  copyHref,
   canEdit,
   startHref,
   onUnlock,
 }: {
   price: number
-  editHref: Route
+  copyHref: Route
   canEdit: boolean
   /** `tourStartPath(…)`: the tour's start page inside its museum's navigation; null when no stop can be visited. */
   startHref: Route | null
@@ -300,16 +314,20 @@ function TourActions({
           {t('Unlock for {{price}}', { price: formatPrice(price, lng) })}
         </Button>
       ) : (
-        <Button
-          {...FOOTER_BUTTON}
-          component={ProgressLink}
-          href={editHref}
-          color="orange"
-          variant="light"
-          leftSection={<Pencil size={16} />}
-        >
-          {canEdit ? t('Edit tour') : t('Customize tour')}
-        </Button>
+        !canEdit && (
+          // Anyone but its author customizes a copy; the author's "Edit tour"
+          // is under "Manage", with their other tools.
+          <Button
+            {...FOOTER_BUTTON}
+            component={ProgressLink}
+            href={copyHref}
+            color="orange"
+            variant="light"
+            leftSection={<Pencil size={16} />}
+          >
+            {t('Customize tour')}
+          </Button>
+        )
       )}
       {/* Locked paid stops: only buying or replacing them is offered, except
           to the owner, who may walk their own tour. */}

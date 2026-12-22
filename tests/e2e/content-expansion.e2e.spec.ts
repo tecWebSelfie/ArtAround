@@ -11,7 +11,7 @@ import { requireTourFixture, tourFixture } from '../helpers/tour-fixture'
  * - "Plan my visit" from the form to the preview;
  * - "Change museum" by importing a museum config file.
  *
- * Needs `pnpm exec tsx scripts/seed-tour-navigation.ts` and a dev server.
+ * Needs `pnpm seed:e2e` and a dev server.
  * Set `E2E_SCREENSHOTS=<dir>` to keep a screenshot of each screen.
  */
 const expect = baseExpect.configure({ timeout: 60_000 })

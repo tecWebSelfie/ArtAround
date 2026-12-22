@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 
-import { expect } from 'storybook/test'
+import { expect, screen, userEvent, waitFor } from 'storybook/test'
 
 import {
   mockMuseumClosed,
@@ -10,8 +10,9 @@ import {
   mockMuseumWithServices,
 } from '@/mocks/museum.mock'
 import type { Museum } from '@/payload-types'
+import type { Route } from 'next'
 
-import MuseumPage from './MuseumPage'
+import MuseumPage, { type MuseumEditing } from './MuseumPage'
 import { serverComponentStory } from '@/mocks/server-component'
 import { expectBackRowGap } from '@/mocks/back-row-gap'
 
@@ -19,7 +20,20 @@ import { expectBackRowGap } from '@/mocks/back-row-gap'
 // Flat Museum args keep one control per field in the addon panel.
 // The wrapper maps them back to the component's { museum } props,
 // so MuseumPage.tsx itself stays a correct App Router Server Component.
-const MuseumPageStory = serverComponentStory((props: Museum) => MuseumPage({ museum: props }))
+// `editing` says who is looking (absent: a signed-out visitor).
+const MuseumPageStory = serverComponentStory(
+  ({ editing, ...museum }: Museum & { editing?: MuseumEditing }) =>
+    MuseumPage({ museum, editing, navigationHref: '/en/museum/m/navigation' as Route }),
+)
+
+/** Someone signed in, without a role in the museum. */
+const visitorAuthor: MuseumEditing = {
+  lng: 'en',
+  canEditDetails: false,
+  canManageMap: false,
+  isSignedIn: true,
+  source: { ...mockMuseumWithServices, descriptionHTML: '' },
+}
 
 const meta = {
   title: 'Frontend/Museum/MuseumPage',
@@ -56,4 +70,45 @@ export const Closed: Story = {
 
 export const WithServices: Story = {
   args: { ...mockMuseumWithServices },
+  play: async ({ canvas }) => {
+    // Facts in a named list, never buttons; a signed-out visitor gets no tools.
+    await expect(canvas.findByRole('list', { name: 'Services' })).resolves.toBeTruthy()
+    await expect(canvas.queryByRole('button', { name: 'Toilets' })).toBeNull()
+    await expect(canvas.queryByRole('button', { name: /^(Manage|Create)$/ })).toBeNull()
+  },
+}
+
+/** Any signed-in visitor can create, and sees nothing of the museum's management. */
+export const VisitorAuthor: Story = {
+  args: { ...mockMuseumWithServices, editing: visitorAuthor },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Create' }))
+    const panel = await screen.findByRole('dialog', { name: mockMuseumWithServices.name })
+    await waitFor(() => expect(panel).toBeVisible())
+    // Regression: "Add content" dropped the museum, so the form's object
+    // picker listed every museum's works.
+    for (const [name, path] of [
+      [/^New tour/, 'tour/new'],
+      [/^New content/, 'content/new'],
+    ] as const) {
+      await expect(screen.getByRole('link', { name })).toHaveAttribute(
+        'href',
+        `/en/${path}?museum=${mockMuseumWithServices.id}`,
+      )
+    }
+    await expect(screen.queryByText('Museum management')).toBeNull()
+  },
+}
+
+/** Curators and the director: creating and managing, in two named groups. */
+export const Curator: Story = {
+  args: { ...mockMuseumWithServices, editing: { ...visitorAuthor, canManageMap: true } },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Manage' }))
+    await expect(screen.findByRole('heading', { name: 'Create' })).resolves.toBeTruthy()
+    await expect(screen.getByRole('heading', { name: 'Museum management' })).toBeTruthy()
+    await expect(screen.getByRole('link', { name: /^Edit map/ })).toBeTruthy()
+    await expect(screen.getByRole('link', { name: /^Staff/ })).toBeTruthy()
+    await expect(screen.getByRole('link', { name: /^QR labels/ })).toHaveAttribute('download')
+  },
 }

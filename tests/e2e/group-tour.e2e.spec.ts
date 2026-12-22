@@ -25,7 +25,7 @@ import { prepareSoftwareWebGL } from '../helpers/software-webgl'
  *   guest follows → host opens a stop, guest can't close it → host closes →
  *   host leads into the quiz → guest answers → host ends it and sees the score.
  *
- * Needs `pnpm exec tsx scripts/seed-tour-navigation.ts` (it adds a 2-question
+ * Needs `pnpm seed:e2e` (it adds a 2-question
  * quiz) and a dev server. Set `E2E_SCREENSHOTS=<dir>` to keep screenshots.
  */
 const expect = baseExpect.configure({ timeout: 60_000 })

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { chooseFromManage } from '../helpers/open-manage'
 
 /**
  * Regression: a notification's close button (Mantine's icon-only
@@ -29,7 +30,7 @@ test("a notification's close button is named in the page's language", async ({ p
       : route.continue(),
   )
   await page.goto(`${origin}/it/content/${content!.id}`, { timeout: 240_000 })
-  await page.getByRole('button', { name: 'Modifica Contenuto' }).click()
+  await chooseFromManage(page, /^Modifica il contenuto/, 'Gestisci')
   await page.getByRole('button', { name: 'Salva' }).click()
   const notification = page.locator('.mantine-Notification-root')
   await expect(notification).toBeVisible()

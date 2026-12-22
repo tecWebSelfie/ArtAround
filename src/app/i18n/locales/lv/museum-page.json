@@ -1,4 +1,5 @@
 {
+  "A PDF to print, one code per work on the map": "Drukājams PDF, viens kods katram darbam kartē",
   "Accessibility": "Pieejamība",
   "Accessible": "Pieejams",
   "Accessible toilets": "Pielāgotas tualetes",
@@ -9,6 +10,7 @@
   "Closes soon": "Drīz slēgs",
   "Contacts": "Kontakti",
   "contents": "saturs",
+  "Create": "Izveidot",
   "Directions": "Maršruts",
   "Elevator": "Lifts",
   "Email": "E-pasts",
@@ -18,6 +20,8 @@
   "Hide the week": "Paslēpt nedēļu",
   "info": "informācija",
   "Local time at the museum": "Vietējais laiks muzejā",
+  "Manage": "Pārvaldīt",
+  "Museum management": "Muzeja pārvaldība",
   "News": "Jaunumi",
   "No description available": "Apraksts nav pieejams",
   "Open now": "Pašlaik atvērts",
@@ -26,6 +30,8 @@
   "opens today at {{time}}": "atver šodien plkst. {{time}}",
   "opens tomorrow at {{time}}": "atver rīt plkst. {{time}}",
   "Phone": "Tālrunis",
+  "Pick the stops and the order of the visit": "Izvēlies pieturas un apmeklējuma secību",
+  "Place works, services and entrances": "Izvieto darbus, pakalpojumus un ieejas",
   "Plan your visit": "Apmeklējuma plānošana",
   "Service animals welcome": "Asistējošie suņi gaidīti",
   "Show more": "Rādīt vairāk",
@@ -33,8 +39,10 @@
   "Sign language": "Zīmju valoda",
   "Step-free entrance": "Ieeja bez pakāpieniem",
   "Tactile paths": "Taktilie ceļi",
+  "Tell the story of a work in this museum": "Izstāsti par kādu šī muzeja darbu",
   "Tickets": "Biļetes",
   "Tickets and prices": "Biļetes un cenas",
   "today": "šodien",
-  "Today": "Šodien"
+  "Today": "Šodien",
+  "Who works at the museum, and in which role": "Kas strādā muzejā un kādā lomā"
 }

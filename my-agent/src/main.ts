@@ -49,7 +49,7 @@ export default defineAgent({
   },
   entry: async (ctx) => {
     // Factories are instantiated here (after dotenv.config above) so
-    // .env.local keys (GROQ_API_KEY, ASSEMBLYAI_API_KEY, FISH_API_KEY, ...) are visible.
+    // .env.local keys (GUIDE_GROQ_API_KEY, ASSEMBLYAI_API_KEY, FISH_API_KEY, ...) are visible.
     // Fail-fast: a missing/empty key throws the plugin's own error and aborts
     // startup — no degraded sessions with silently skipped providers.
     // Order is cost intent: Groq Whisper primary (permanent free tier, no card),

@@ -5,7 +5,7 @@
  */
 
 import type { CollectionConfig, CollectionSlug, Config, Endpoint, PayloadHandler } from 'payload'
-import { TEXT_MODEL } from '@/features/ai/lib/ai-models'
+import { groqFetch, TEXT_MODEL } from '@/features/ai/lib/groq-fallback'
 import OpenAI from 'openai'
 import {
   collectionLevel,
@@ -86,8 +86,10 @@ export function autoTranslatePlugin({
           client: new OpenAI({
             baseURL: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
             apiKey: process.env.GROQ_API_KEY || '',
+            // Out of quota: the smaller model translates instead.
+            fetch: groqFetch,
           }),
-          // The same model as the AI routes (src/features/ai/lib/ai-models.ts).
+          // The same model as the AI routes (src/features/ai/lib/groq-fallback.ts).
           model: TEXT_MODEL,
           sampling: { temperature: 0 },
           // json_schema has per-model property ceilings; json_object is safer
