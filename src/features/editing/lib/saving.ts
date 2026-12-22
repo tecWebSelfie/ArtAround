@@ -1,5 +1,6 @@
 'use client'
 
+import { fetchCurrentUser } from '@/lib/auth-client'
 import { notifications } from '@mantine/notifications'
 import { PayloadSDKError } from '@payloadcms/sdk'
 import { useMutation } from '@tanstack/react-query'
@@ -71,6 +72,17 @@ export function translateRefusal(t: TFunction<'editing'>, message: string): stri
 }
 
 /**
+ * Whether a save was refused because the visitor is no longer signed in (the
+ * session ends on its own while a long text is being written). Payload answers
+ * that with the same 403 as a missing right, "You are not allowed to perform
+ * this action", so the session is asked for.
+ */
+async function sessionExpired(error: unknown): Promise<boolean> {
+  if (!(error instanceof PayloadSDKError) || ![401, 403].includes(error.status)) return false
+  return !(await fetchCurrentUser())
+}
+
+/**
  * Mutation that shows a notification on failure, refreshes server data on
  * success and then runs `onSaved` (e.g. leave edit mode or navigate).
  */
@@ -87,8 +99,12 @@ export function useSave<TInput, TResult>(
       router.refresh()
       onSaved?.(result)
     },
-    onError: (error) => {
-      const message = errorMessage(error)
+    onError: async (error) => {
+      const message = (await sessionExpired(error))
+        ? t(
+            'Your session has expired. Sign in again in another tab, then save: what you wrote is still here.',
+          )
+        : errorMessage(error)
       notifications.show({
         color: 'red',
         title: t('Could not save'),
