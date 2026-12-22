@@ -115,10 +115,13 @@ export async function labelSheet({
   codes,
   museum,
   hint,
+  empty,
 }: {
   codes: QrSheetCode[]
   museum: string
   hint: string
+  /** Said instead of the labels when there are none: a blank page looks broken. */
+  empty: string
 }) {
   const qrs = await Promise.all(codes.map((code) => qrPath(code.url)))
   return (
@@ -128,6 +131,7 @@ export async function labelSheet({
         <Text style={[styles.museum, { marginBottom: 12 }]} fixed>
           {museum}
         </Text>
+        {codes.length === 0 && <Text style={styles.hint}>{empty}</Text>}
         <View style={styles.grid}>
           {codes.map((code, index) => (
             <View key={code.url} style={styles.label} wrap={false}>

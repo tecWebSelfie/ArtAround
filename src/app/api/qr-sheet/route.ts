@@ -68,6 +68,7 @@ export async function GET(request: NextRequest) {
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('common', { lng })
+  const { t: tObjects } = await getT('objects-carousel', { lng })
   const { payload, user } = await session
   const viewer = { user, overrideAccess: false } as const
   // The public origin, not the proxy-facing one a phone cannot open
@@ -102,6 +103,8 @@ export async function GET(request: NextRequest) {
       const sheet = await labelSheet({
         museum: museum.name,
         hint,
+        // A museum whose map is still empty.
+        empty: tObjects('No objects available'),
         codes: docs.map((object) => ({
           url: printedCodeUrl(origin, `object/${object.id}`, id),
           title: object.name,
