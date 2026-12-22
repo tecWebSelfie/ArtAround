@@ -19,7 +19,7 @@ const TOUR = '/it/tour/0123456789abcdef01234567'
 /** The visitor loaded `landing` from outside, then browsed to `now`. */
 function offered(landing: string, now: string) {
   vi.spyOn(performance, 'getEntriesByType').mockReturnValue([
-    { name: new URL(landing, location.origin).href } as PerformanceEntry,
+    { name: new URL(landing, location.origin).href } as PerformanceNavigationTiming,
   ])
   history.replaceState(null, '', now)
   const { queryByRole } = render(
