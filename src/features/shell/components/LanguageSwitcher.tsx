@@ -77,6 +77,9 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
       store={combobox}
       width={220}
       position="bottom-end"
+      // Never past the screen's edge: on a phone held sideways the last
+      // languages were below it, under a fixed header that doesn't scroll.
+      middlewares={{ size: { padding: 8 } }}
       onOptionSubmit={(value) => {
         combobox.closeDropdown()
         if (value !== language) switchLocale(value)
@@ -112,7 +115,7 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
           </span>
         </UnstyledButton>
       </Combobox.Target>
-      <Combobox.Dropdown>
+      <Combobox.Dropdown className="flex flex-col">
         <Combobox.Search
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
@@ -123,7 +126,7 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
           placeholder={t('Search a language')}
           aria-label={t('Search a language')}
         />
-        <Combobox.Options mah={300} className="overflow-y-auto">
+        <Combobox.Options mah={300} className="min-h-0 overflow-y-auto">
           {options.length ? (
             options.map((option) => (
               <Combobox.Option
