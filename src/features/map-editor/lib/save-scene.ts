@@ -7,24 +7,23 @@
 import { sceneMounted } from '@/features/map/lib/utils'
 import { payloadSdk } from '@/payload-sdk'
 import type { ParsedBuildJson } from '@pascal-app/core'
-import { useViewer } from '@pascal-app/viewer'
+
+/** How often the hidden viewer draws while a save waits for it. */
+const HIDDEN_FRAME_MS = 50
 
 /**
- * Waits for the scene's meshes with the 3D viewer drawing. Pascal pauses its
- * frames while only the 2D plan is on screen, and those frames build the
- * walls and slabs `sceneMounted` waits for: a map drawn in 2D was sent a
- * minute later, at the timeout, and lost if the page was closed before.
- * `view3dVisible` is read after the wait: the director may have opened the 3D
- * view meanwhile, and pausing it again would freeze it.
+ * Waits for the scene's meshes. Pascal pauses the 3D viewer's frames while
+ * only the 2D plan is on screen, and those frames build the walls and slabs
+ * `sceneMounted` waits for: a map drawn in 2D was sent a minute later, at the
+ * timeout, and lost if the page was closed before. `drawHiddenFrame`
+ * (`HiddenSceneFrames`) draws one frame when the viewer is paused.
  */
-export async function sceneBuilt(view3dVisible: () => boolean, timeoutMs?: number) {
-  const { renderPaused, setRenderPaused } = useViewer.getState()
-  if (!renderPaused) return sceneMounted(timeoutMs)
-  setRenderPaused(false)
+export async function sceneBuilt(drawHiddenFrame: () => void, timeoutMs?: number) {
+  const timer = setInterval(drawHiddenFrame, HIDDEN_FRAME_MS)
   try {
     await sceneMounted(timeoutMs)
   } finally {
-    setRenderPaused(!view3dVisible())
+    clearInterval(timer)
   }
 }
 

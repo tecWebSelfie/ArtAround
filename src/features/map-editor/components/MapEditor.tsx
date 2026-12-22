@@ -33,6 +33,7 @@ import {
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry } from '@/features/map/lib/utils'
 import { saveSceneOnExit, sceneBuilt } from '@/features/map-editor/lib/save-scene'
+import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
 import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
@@ -110,6 +111,8 @@ export function MapEditor({
       }),
   })
 
+  // Draws one frame of the 3D viewer, for a save made while only the plan shows.
+  const drawHiddenFrame = useRef<(() => void) | null>(null)
   // The build key (`navBuildKey`) last sent to the server, starting from the
   // one the stored navmeshes come from: a save that matches it (no walkable
   // surface, stair or lift changed) sends only the map.
@@ -122,7 +125,9 @@ export function MapEditor({
       // Scene JSON loads before the renderer has built navigation geometry:
       // wait for the loader, then for every node's meshes (sceneBuilt).
       await sceneReady.current.promise
-      await sceneBuilt(() => isViewVisible(useEditor.getState(), VIEW_3D))
+      await sceneBuilt(() => {
+        if (!isViewVisible(useEditor.getState(), VIEW_3D)) drawHiddenFrame.current?.()
+      })
       const geometry = buildingNavGeometry()
       sentGeometry.current ??= museum?.navMeshSource ?? null
       // Encoded only when the build key changed: most autosaves send the map alone.
@@ -255,6 +260,7 @@ export function MapEditor({
                 </>
               ) : null
             }
+            viewerSceneSlot={<HiddenSceneFrames drawRef={drawHiddenFrame} />}
             isLoading={false}
             onLoad={handleLoad}
             onLoaderChange={handleLoaderChange}

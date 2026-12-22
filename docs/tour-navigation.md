@@ -385,7 +385,7 @@ Other shared files:
   empty (`sceneMounted`: a mounted wall gets its geometry a few frames later,
   and on slow machines the first save sent the floor without its walls; the
   museum markers set `dirtyTracking: false`, as nothing ever clears them;
-  `sceneBuilt` keeps the 3D viewer drawing meanwhile, since Pascal pauses it
+  `sceneBuilt` draws the frames itself while Pascal pauses the 3D viewer
   behind the 2D plan) and
   sends them with the map as `navGeometry`, compact float32/uint32 base64
   (`nav-geometry-codec.ts`), only when their build key differs from the last
