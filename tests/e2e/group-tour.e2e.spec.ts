@@ -300,10 +300,12 @@ test('private results, a late guest in Italian, and the host reloading', async (
   await expect(guest).toHaveURL(/\/navigation\/tour\/[^/]+\/0\?/)
   // Clicks before hydration are lost: click until the host's modal opens.
   await expect(async () => {
-    if (!(await host.getByRole('dialog').isVisible())) {
+    // The stop's own dialog: a phone's list of stops is a dialog too.
+    const stop = host.getByRole('dialog').getByRole('button', { name: 'Close' })
+    if (!(await stop.isVisible())) {
       await openNextStop(host, { timeout: 5_000 })
     }
-    await expect(host.getByRole('dialog')).toBeVisible({ timeout: 1_000 })
+    await expect(stop).toBeVisible({ timeout: 1_000 })
   }).toPass()
   await expect(guest.getByRole('dialog')).toBeVisible()
   expect(interruptedToken).toBe(true)
