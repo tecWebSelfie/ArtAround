@@ -34,6 +34,7 @@ export function useNearbySuggestions({
   notify = true,
   rooms,
   point,
+  levelId = null,
   catalog,
   tourContentIds,
   onOpen,
@@ -44,6 +45,8 @@ export function useNearbySuggestions({
   notify?: boolean
   rooms: MuseumRooms
   point: PolygonPoint2D | null
+  /** The visitor's floor: `point` also lies in the rooms above and below. */
+  levelId?: string | null
   catalog: NavigationCatalogObject[]
   tourContentIds: ReadonlySet<string>
   onOpen: (suggestion: NearbySuggestion) => void
@@ -72,6 +75,7 @@ export function useNearbySuggestions({
     const { room, suggestions } = nearbySuggestions({
       map: rooms,
       point,
+      levelId,
       catalog,
       tourContentIds,
       alreadySuggested: suggested.current,
@@ -131,7 +135,7 @@ export function useNearbySuggestions({
         </Stack>
       ),
     })
-  }, [enabled, notify, rooms, point, catalog, tourContentIds, t])
+  }, [enabled, notify, rooms, point, levelId, catalog, tourContentIds, t])
 
   return history
 }

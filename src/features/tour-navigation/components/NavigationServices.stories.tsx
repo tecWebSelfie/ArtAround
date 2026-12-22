@@ -55,6 +55,11 @@ export const ChooseService: Story = {
     await expect(exit).toHaveAttribute('aria-pressed', 'false')
     await userEvent.click(exit)
     await expect(args.actions[0]!.onSelect).toHaveBeenCalledOnce()
+    // Regression: the button clipped the ring that says a service is active,
+    // so the wheelchair route looked the same on and off.
+    await expect(canvas.getByRole('button', { name: 'Wheelchair route' })).toHaveStyle({
+      overflow: 'visible',
+    })
     // The rail stays: choosing a destination doesn't hide the others.
     await expect(canvas.getByRole('button', { name: 'Wheelchair route' })).toBeVisible()
   },

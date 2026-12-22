@@ -6,6 +6,7 @@
  * the editable Info section; docs/museum-location.md.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { MuseumAddressAutocomplete } from '@/features/museums/components/MuseumAddressAutocomplete'
 import { MuseumLocationMap } from '@/features/museums/components/MuseumLocationMap'
@@ -22,7 +23,7 @@ import { useForm, type UseFormReturnType } from '@mantine/form'
 import { useEditableSection } from '@/features/editing/components/EditableSection'
 import { FormActions } from '@/features/editing/components/FormActions'
 import { RichTextInput } from '@/features/editing/components/RichTextInput'
-import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
+import { SOURCE_LOCALE, useSave, useUnsavedWarning } from '@/features/editing/lib/saving'
 import { useTranslation } from 'react-i18next'
 import type { CSSProperties } from 'react'
 
@@ -89,8 +90,10 @@ export function MuseumMetadataForm({
     close,
   )
 
+  useUnsavedWarning(!save.isSuccess && form.isDirty())
+
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="sm">
         <TextInput
           label={t('Name')}

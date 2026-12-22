@@ -259,13 +259,25 @@ export const commonsImageUrl = (file: string, width = 1024) =>
   )}?width=${width}`
 
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const IMAGE_MAX_BYTES = 5 * 1024 * 1024
+/** The reference's width, and the heaviest one sent to Mint. */
+const REFERENCE_WIDTH = 1024
+const REFERENCE_MAX_BYTES = 5 * 1024 * 1024
+/**
+ * A texture is re-encoded here, so it may weigh more: Commons answers with
+ * the original itself, uncompressed further, when it is no wider than asked.
+ */
+const TEXTURE_MAX_BYTES = 25 * 1024 * 1024
 
 /**
  * The picture's bytes (Mint can't be relied on to fetch Commons itself), at
  * `width` (1024 for a reference, larger for a flat work's own texture).
  */
-export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetch, width = 1024) {
+export async function downloadCommonsImage(
+  file: string,
+  fetchImpl: Fetch = fetch,
+  width = REFERENCE_WIDTH,
+) {
+  const maxBytes = width > REFERENCE_WIDTH ? TEXTURE_MAX_BYTES : REFERENCE_MAX_BYTES
   const response = await fetchImpl(commonsImageUrl(file, width), {
     headers: { 'User-Agent': WIKIMEDIA_USER_AGENT },
     signal: AbortSignal.timeout(15_000),
@@ -273,7 +285,7 @@ export async function downloadCommonsImage(file: string, fetchImpl: Fetch = fetc
   const contentType = response.headers.get('content-type')?.split(';')[0]?.trim() ?? ''
   if (!response.ok || !IMAGE_TYPES.includes(contentType)) return null
   const bytes = Buffer.from(await response.arrayBuffer())
-  return bytes.byteLength > IMAGE_MAX_BYTES ? null : { bytes, contentType }
+  return bytes.byteLength > maxBytes ? null : { bytes, contentType }
 }
 
 /** The text added to Mint's prompt: what the work is, per Wikidata. */

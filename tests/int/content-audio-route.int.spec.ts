@@ -28,6 +28,11 @@ vi.mock('@/features/auth/lib/session', () => ({
     },
   }),
 }))
+const translations = vi.hoisted(() => ({ request: vi.fn() }))
+vi.mock('@/features/translation/lib/localized', async (original) => ({
+  ...(await original<typeof import('@/features/translation/lib/localized')>()),
+  requestTranslations: translations.request,
+}))
 vi.mock('@/lib/rate-limit', () => ({ allowRequest: () => true }))
 const { GET } = await import('@/app/api/content-audio/[id]/route')
 const version = {
@@ -81,6 +86,29 @@ describe('personal read-aloud access and caching', () => {
   it('waits for the requested version instead of reading the base', async () => {
     api.find.mockResolvedValue({ docs: [] })
     expect(await (await invoke(versionQuery)).json()).toEqual({ status: 'translating' })
+    expect(api.queue).not.toHaveBeenCalled()
+  })
+  // "Listen" on a text with no Italian version kept the visitor waiting two
+  // minutes for a translation that nobody was making (no AI key), and never
+  // asked for it again when the first attempt had failed.
+  it.each([
+    [true, 202, 'translating'],
+    [false, 503, 'unavailable'],
+  ])('waits for a translation only if one is coming (%s)', async (coming, code, status) => {
+    translations.request.mockResolvedValue(coming)
+    api.findByID.mockResolvedValueOnce(content).mockResolvedValueOnce({ title: 'Work', body: null })
+    const response = await GET(new Request('http://localhost/api/content-audio/c0?locale=it'), {
+      params: Promise.resolve({ id: 'c0' }),
+    })
+    expect(response.status).toBe(code)
+    expect(await response.json()).toEqual({ status })
+    expect(translations.request).toHaveBeenCalledWith(
+      expect.anything(),
+      'contents',
+      ['c0'],
+      'it',
+      expect.objectContaining({ urgent: true }),
+    )
     expect(api.queue).not.toHaveBeenCalled()
   })
   it('can read a localized version before the base translation exists', async () => {

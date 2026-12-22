@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import sharp from 'sharp'
-import { buildFlatArtworkModel } from '@/features/object-models/lib/flat-artwork-model'
+import {
+  buildFlatArtworkModel,
+  TEXTURE_SIZE,
+} from '@/features/object-models/lib/flat-artwork-model'
 import { flatArtworkOf } from '@/features/object-models/lib/flat-artwork'
 import { recordedWikidataFetch } from '@/features/subjects/lib/wikidata'
-import { workPreview } from '@/features/subjects/lib/wikidata-artwork'
+import { downloadCommonsImage, workPreview } from '@/features/subjects/lib/wikidata-artwork'
 import { objectAsset, upgradeDefaultModelNode } from '@/features/object-models/lib/object-assets'
 import { createObject } from '@/mocks/object.mock'
 
@@ -90,6 +93,17 @@ describe('flat works on Wikidata', () => {
   it('tells the creation modal that a painting is built from its picture', async () => {
     await expect(workPreview('Q12418', 'en', wikidata)).resolves.toMatchObject({ flat: true })
     await expect(workPreview('Q2', 'en', wikidata)).resolves.not.toHaveProperty('flat')
+  })
+  // Regression: Commons answers with the untouched original when it is no
+  // wider than the texture. Raphael's Saint Cecilia weighs 5.9 MB, over the
+  // limit meant for Mint's references, so it never got its model.
+  it('takes a heavy original for the texture, not for a Mint reference', async () => {
+    const heavy = (async () =>
+      new Response(new Uint8Array(6 * 1024 * 1024), {
+        headers: { 'Content-Type': 'image/jpeg' },
+      })) as typeof fetch
+    await expect(downloadCommonsImage('a.jpg', heavy, TEXTURE_SIZE)).resolves.not.toBeNull()
+    await expect(downloadCommonsImage('a.jpg', heavy)).resolves.toBeNull()
   })
 })
 

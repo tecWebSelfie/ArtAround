@@ -11,6 +11,8 @@
  * reading options run the same ids (`navigation-commands.ts`).
  */
 
+import { normalize } from '@/lib/text-match'
+
 /**
  * `unavailable` tells the language model, in English, why the command may be
  * missing from the ones offered: the commands follow the navigation state
@@ -50,6 +52,7 @@ export const VOCABULARY: Vocabulary = [
       'cosa e questo',
       'what is this',
       'whats this',
+      'what s this',
       'what am i looking at',
     ],
   },
@@ -72,6 +75,8 @@ export const VOCABULARY: Vocabulary = [
       'troppo difficile',
       'piu semplice',
       'i dont understand',
+      'i don t understand',
+      'i do not understand',
       'too difficult',
       'simpler',
     ],
@@ -117,7 +122,8 @@ export const VOCABULARY: Vocabulary = [
   {
     // The step-free route is the answer the map can give: it avoids stairs.
     command: 'wheelchair',
-    unavailable: 'This museum has no step-free route on its map.',
+    unavailable:
+      'This museum has no step-free route on its map, or the route already avoids the stairs.',
     phrases: [
       'ci sono ostacoli',
       'ostacoli',
@@ -166,16 +172,6 @@ export const VOCABULARY: Vocabulary = [
     ],
   },
 ]
-
-/** Lowercase, accents and punctuation removed, single spaces ("Cos'è?" → "cos e"). */
-export function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
-    .trim()
-}
 
 /**
  * Words a polite request may wrap around a phrase ("per favore, avanti").

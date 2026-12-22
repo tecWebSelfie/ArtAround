@@ -21,9 +21,16 @@ import type { Where, WhereField } from 'payload'
 const FILTER_PARAM = /^filter\[(.+?)\]\[(.+?)\]$/
 const RANGE_PARAM = /^(.+)_(start|end)$/
 
+/**
+ * The text operators a filter offers. No "starts with" / "ends with": Payload
+ * has no operator for them on MongoDB (`like` looks for the words anywhere and
+ * takes a `%` literally), so they never found anything.
+ */
+export const TEXT_OPERATORS: FilterOperator[] = ['contains', '=']
+
 const DEFAULT_OPERATORS: Record<FilterDefinition['type'], FilterOperator[]> = {
-  text: ['contains', 'starts_with', 'ends_with', '='],
-  email: ['contains', '='],
+  text: TEXT_OPERATORS,
+  email: TEXT_OPERATORS,
   number: ['=', '!=', '>', '<', '>=', '<='],
   select: ['='],
   multi_select: ['='],
@@ -117,8 +124,6 @@ const SCALAR_WHERE: Partial<Record<FilterOperator, (value: string | number) => W
   '<': (value) => ({ less_than: value }),
   '<=': (value) => ({ less_than_equal: value }),
   contains: (value) => ({ contains: value }),
-  starts_with: (value) => ({ like: `${value}%` }),
-  ends_with: (value) => ({ like: `%${value}` }),
 }
 
 /** A date range: either bound may be missing. */

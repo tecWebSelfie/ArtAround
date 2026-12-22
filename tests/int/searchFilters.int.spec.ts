@@ -9,7 +9,7 @@ const definitions: FilterDefinition[] = [
     key: 'title',
     label: 'Title',
     type: 'text',
-    operators: ['contains', 'starts_with', 'ends_with', '='],
+    operators: ['contains', '='],
   },
   {
     key: 'difficulty',
@@ -75,7 +75,7 @@ describe('activeFiltersToWhere', () => {
           key: 'title',
           label: 'Title',
           type: 'text',
-          operator: 'starts_with',
+          operator: '=',
           value: 'Il',
           displayValue: 'Il',
         },
@@ -83,7 +83,7 @@ describe('activeFiltersToWhere', () => {
       definitions,
     )
     expect(where).toEqual({
-      and: [{ title: { contains: 'bronzo' } }, { title: { like: 'Il%' } }],
+      and: [{ title: { contains: 'bronzo' } }, { title: { equals: 'Il' } }],
     })
   })
 

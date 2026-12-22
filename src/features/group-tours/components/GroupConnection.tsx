@@ -39,7 +39,7 @@ import {
 } from 'livekit-client'
 import type { Route } from 'next'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupContextValue, GroupMembership, GroupSettings } from './GroupProvider'
 import { receiveGuestMessages, sendToHost } from '../lib/host-inbox'
@@ -82,6 +82,17 @@ export default function GroupConnection({
   const { connect, disconnect } = useSequentialRoomConnectDisconnect(room)
   const { code, name, hostKey } = group.membership
 
+  // The group is over: this device leaves it. The room's own page is rendered
+  // on the server, so a guest still in the waiting room must read it again to
+  // see that the group has ended, not the invitation to join it.
+  const router = useRouter()
+  const inWaitingRoom = usePathname().includes(`/room/${code}`)
+  const onGroupOver = useEffectEvent((title: string) => {
+    setMembership(null)
+    notifications.show({ title, message: '' })
+    if (inWaitingRoom) router.refresh()
+  })
+
   // Components that use LiveKit hooks get the room through GroupRoom.
   useEffect(() => {
     onRoom(room)
@@ -120,8 +131,7 @@ export default function GroupConnection({
         const failure = await attempt()
         if (cancelled || failure === null) return
         if (failure === 'ended') {
-          setMembership(null)
-          notifications.show({ title: t('This group has ended'), message: '' })
+          onGroupOver(t('This group has ended'))
           return
         }
         if (failure === 'refused') {
@@ -142,7 +152,7 @@ export default function GroupConnection({
       void disconnect()
       onHost({})
     }
-  }, [code, name, tokenSource, connect, disconnect, setMembership, onHost, t, generation])
+  }, [code, name, tokenSource, connect, disconnect, onHost, t, generation])
 
   // The host collects what guests send to it alone (quiz tokens, requests).
   const hosting = Boolean(hostKey)
@@ -161,14 +171,13 @@ export default function GroupConnection({
         return
       }
       if (reason !== DisconnectReason.ROOM_DELETED) return
-      setMembership(null)
-      notifications.show({ title: t('The group tour has ended'), message: '' })
+      onGroupOver(t('The group tour has ended'))
     }
     room.on(RoomEvent.Disconnected, onDisconnected)
     return () => {
       room.off(RoomEvent.Disconnected, onDisconnected)
     }
-  }, [room, setMembership, t])
+  }, [room, t])
 
   useEffect(() => {
     onElsewhere(elsewhere)

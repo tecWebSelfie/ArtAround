@@ -10,7 +10,7 @@ import type { MuseumPoint } from '@/features/museums/lib/museum-location'
 import { MapPlaceMap } from '@asammad48/react-map-place'
 import { Anchor, Button, Stack, Text, useComputedColorScheme } from '@mantine/core'
 import { setWorkerUrl } from 'maplibre-gl'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import '@asammad48/react-map-place/styles'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -33,6 +33,14 @@ export default function MuseumLocationMapCanvas({ point }: { point: MuseumPoint 
     scheme === 'dark'
       ? 'https://tiles.openfreemap.org/styles/dark'
       : 'https://tiles.openfreemap.org/styles/bright'
+  // The library names its pin "Destination", in English on every page, and has
+  // no option for it. Its effects (which draw the pin) run before this one.
+  const region = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    region.current
+      ?.querySelector('.rmp-marker--destination')
+      ?.setAttribute('aria-label', t('Museum location'))
+  }, [loading, longitude, latitude, t])
   const href = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`
 
   return (
@@ -55,7 +63,7 @@ export default function MuseumLocationMapCanvas({ point }: { point: MuseumPoint 
           </Button>
         </div>
       ) : (
-        <div role="region" aria-label={t('Museum location')} aria-busy={loading}>
+        <div ref={region} role="region" aria-label={t('Museum location')} aria-busy={loading}>
           <MapPlaceMap
             key={`${styleUrl}:${attempt}`}
             className="museum-location-map"

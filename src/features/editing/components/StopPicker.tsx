@@ -133,7 +133,8 @@ export function StopPicker({
           ))}
           {filtered.length === 0 && (
             <ComboboxEmpty>
-              {text
+              {/* A search with no match is not a museum with nothing to add. */}
+              {text && candidates.length > 0
                 ? t('No contents match “{{query}}”', { query: text })
                 : t('No contents available in this museum')}
             </ComboboxEmpty>

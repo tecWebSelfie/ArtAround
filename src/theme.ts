@@ -164,12 +164,15 @@ const lightTextCache = new Map<string, string>()
  *   group code example). No stock step sits between gray.6 (3.3:1) and gray.7
  *   (8:1, reads as typed text), so a mix of the two reaches about 4.7:1 while
  *   still looking like a hint.
+ * - Readable errors: field errors and `c="red"` messages are small text, and
+ *   Mantine's red.6 is 3.3:1 on white. red.8 passes AA (4.5:1).
  * - `--mantine-color-<c>-light-color` for every palette, museum palettes
  *   included: see `lightVariantText`. One variable per color, so every
  *   component's light, subtle and transparent variants follow without
  *   per-call `color="x.8"` patches.
  *
- * Dark keeps Mantine's own values except two text tones that fall short on
+ * Dark keeps Mantine's own values except its field errors (red.8, too dark on
+ * a dark page: red.4, as its other red texts) and two text tones that fall short on
  * the dark page: `dimmed` (dark.2, about 4:1, 4.4:1 on a card) becomes a
  * dark.2/dark.1 mix (about 4.8:1 on a card, 5.5:1 on the page), and the
  * placeholder (dark.3, about 2.5:1 on a dark field) a dark.2/dark.1 mix
@@ -182,6 +185,8 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
     '--mantine-color-dimmed': 'var(--mantine-color-gray-7)',
     '--mantine-color-placeholder':
       'color-mix(in srgb, var(--mantine-color-gray-6), var(--mantine-color-gray-7) 40%)',
+    '--mantine-color-error': 'var(--mantine-color-red-8)',
+    '--mantine-color-red-text': 'var(--mantine-color-red-8)',
   }
   for (const [name, shades] of Object.entries(theme.colors)) {
     const key = shades.join()
@@ -197,6 +202,8 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
       'color-mix(in srgb, var(--mantine-color-dark-2), var(--mantine-color-dark-1) 45%)',
     '--mantine-color-placeholder':
       'color-mix(in srgb, var(--mantine-color-dark-2), var(--mantine-color-dark-1) 40%)',
+    '--mantine-color-error': 'var(--mantine-color-red-4)',
+    '--mantine-color-red-text': 'var(--mantine-color-red-4)',
   }
   return { variables: {}, light, dark }
 }

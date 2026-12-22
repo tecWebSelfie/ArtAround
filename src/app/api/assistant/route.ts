@@ -36,9 +36,19 @@ const MAX_AUDIO_BYTES = 1_000_000
 // refuses them, so they are left to auto-detection.
 const WHISPER_UNSUPPORTED = new Set(['ga'])
 
+/**
+ * How many commands the model chooses from. A museum with hundreds of works
+ * offers more: the browser lists the steps, services and tours first
+ * (`navigation-commands.ts`), so what is left out is works to search for by
+ * name, while refusing the request took the whole assistant away.
+ */
+const MAX_COMMANDS = 500
+
 const CommandList = z
   .array(z.object({ id: z.string(), label: z.string(), description: z.string() }))
-  .max(500)
+  // Far beyond any museum: only a bound on what is parsed.
+  .max(10_000)
+  .transform((commands) => commands.slice(0, MAX_COMMANDS))
 
 export async function POST(request: Request) {
   if (!allowRequest(request, 20)) {

@@ -19,7 +19,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import type { Route } from 'next'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { errorMessage } from '../lib/saving'
+import { errorMessage, translateRefusal } from '../lib/saving'
 import { useEditableSection } from './EditableSection'
 
 type Collection = 'contents' | 'objects' | 'tours'
@@ -113,7 +113,7 @@ function DeleteRow({
       notifications.show({
         color: 'red',
         title: t('Could not delete'),
-        message: errorMessage(error),
+        message: translateRefusal(t, errorMessage(error)),
       })
     }
   }

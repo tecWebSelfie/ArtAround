@@ -83,7 +83,8 @@ reveals nothing, and filtering it would need merging on every save.
 Uploads over HTTP are at most 50 MB each (`upload.limits` in
 `src/payload.config.ts`, N12); server-side writes (Mint models, read-aloud
 audio) are not limited. Uploads skip the Next proxy (`src/proxy.ts`), which
-would otherwise truncate any body over 10 MB.
+would otherwise truncate any body over 10 MB. The cover field of the forms
+refuses a bigger file, or a format the server doesn't take, as it is chosen.
 
 Writes over REST/GraphQL with a value of the wrong type for its field are a
 400 naming the field (`src/lib/field-value-types.ts`, N13/N80). A museum map
@@ -178,6 +179,11 @@ access (`overrideAccess` defaults to true). Spec:
   and `unlockedContents` (a snapshot of the visitable locked contents at
   purchase time: paid contents added to a tour later, or a stop that becomes
   available later, are not unlocked for free).
+  `checkout.session.async_payment_succeeded` does the same for payment methods
+  that confirm later.
+- `charge.refunded` (`src/hooks/onChargeRefunded.ts`): a full refund marks the
+  row `refunded`, found by its payment intent; a partial one keeps it. The
+  endpoint in Stripe's dashboard must be subscribed to all three events.
 - Ownership (`ownsContent`) = a `paid` purchase whose target is the content or
   whose `unlockedContents` contains it. Refunded/failed rows unlock nothing.
 - UI: the tour page's "Unlock" modal starts checkout for the tour; the sandbox
@@ -312,6 +318,9 @@ TanStack Query; writes through the typed `payloadSdk`, then `router.refresh()`):
 `errorMessage` (`saving.ts`), `RichTextInput`, `PriceInput`, `ObjectPicker`,
 `ManageDocument`, `LinkButton`, `MembersManager`, and `forms/*`.
 Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
+A form refused by its own validation moves to the first field in error
+(`src/lib/show-first-error.ts`), and the long ones (content, tour, museum) ask
+before a reload or a closed tab loses unsaved text (`useUnsavedWarning`).
 
 1. **Inline metadata editing** (`EditableSection` on detail pages):
    - museum (Info tab): name, short description, description (rich text),
@@ -381,6 +390,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    - `/[lng]/museum/new` — a super admin creates a museum (and is its
      director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
+     Removing someone, and appointing a director over the current one, ask first.
    - Museum page actions (`MuseumActions.tsx`), one button in the title
      row opening a panel: "Create" for any signed-in visitor ("New tour",
      "New content"); "Manage" for curator+, which adds "Edit map" (map
@@ -409,6 +419,8 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    Rule): Edit (in place, or the tour editor), the object's 3D model, and
    Delete (confirm modal) when `can(collection, id, 'delete')`, contents and
    tours only. The museum page's counterpart is `MuseumActions`.
+   A content someone bought (a purchase not refunded) can't be deleted by its
+   author (`guardBoughtDelete` in `Contents.ts`); museum moderation still can.
 5. **Auth** — Payload's own REST auth (`/api/users/{login,logout,me}`,
    `POST /api/users`) through `src/lib/auth-client.ts`, mirrored into React by
    `AuthProvider` (frontend layout):

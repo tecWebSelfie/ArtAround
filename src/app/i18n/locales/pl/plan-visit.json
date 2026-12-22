@@ -1,8 +1,8 @@
 {
-  "{{count}} h_one": "{{count}} godz.",
-  "{{count}} h_few": "{{count}} godz.",
-  "{{count}} h_many": "{{count}} godz.",
-  "{{count}} h_other": "{{count}} godz.",
+  "{{count}} h_one": "{{count, number}} godz.",
+  "{{count}} h_few": "{{count, number}} godz.",
+  "{{count}} h_many": "{{count, number}} godz.",
+  "{{count}} h_other": "{{count, number}} godz.",
   "{{count}} min_one": "{{count}} min",
   "{{count}} min_few": "{{count}} min",
   "{{count}} min_many": "{{count}} min",

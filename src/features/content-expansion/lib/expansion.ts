@@ -91,30 +91,46 @@ export function keepKnownLinks(markdown: string, known: ReadonlySet<string>) {
   )
 }
 
+/** A link still being written, or cut there, at the end of a text: `[Bronze B](/content/6b`. */
+const UNFINISHED_LINK = /\[([^\]]*)(?:\]\([^)]*|\])?$/
+
+/**
+ * Whether a generated text stops halfway: the model broke off inside a link or
+ * a sentence. A text like that must not be saved, or every later visitor gets
+ * it. Closing quotes, brackets and bold marks may follow the last full stop.
+ */
+export function isCutShort(markdown: string) {
+  const text = markdown.trim()
+  return UNFINISHED_LINK.test(text) || !/[.!?…;:][\s"'»”’“)\]*_]*$/.test(text)
+}
+
 /** IDs of the entities a text links to, in order of first mention. */
 export function linkedIds(markdown: string) {
   return [...new Set([...markdown.matchAll(LINK)].map((match) => match[3]))]
 }
 
 export type InlinePart =
-  | { type: 'text'; text: string; bold: boolean }
+  | { type: 'text'; text: string; bold: boolean; italic?: true }
   | { type: 'link'; text: string; kind: 'object' | 'content'; id: string }
 
 /**
- * Splits one paragraph into text, bold and link parts for rendering. Only the
- * two inline marks above exist, so a small scanner is enough (no markdown
- * library in the browser).
+ * Splits one paragraph into text, bold, italic and link parts for rendering.
+ * Only the inline marks above are asked for, plus the `*italics*` models add
+ * unasked to titles and foreign words, so a small scanner is enough (no
+ * markdown library in the browser). Italics hug their words: "2 * 3 * 4" has none.
  */
 export function inlineParts(paragraph: string): InlinePart[] {
   const parts: InlinePart[] = []
-  const pattern = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(\/(object|content)\/([A-Za-z0-9_-]+)\)/g
+  const pattern =
+    /\*\*([^*]+)\*\*|\*([^\s*](?:[^*]*[^\s*])?)\*|\[([^\]]+)\]\(\/(object|content)\/([A-Za-z0-9_-]+)\)/g
   let last = 0
   for (const match of paragraph.matchAll(pattern)) {
     if (match.index > last) {
       parts.push({ type: 'text', text: paragraph.slice(last, match.index), bold: false })
     }
-    const [, boldText, linkText, kind, id] = match
+    const [, boldText, italicText, linkText, kind, id] = match
     if (boldText) parts.push({ type: 'text', text: boldText, bold: true })
+    else if (italicText) parts.push({ type: 'text', text: italicText, bold: false, italic: true })
     else if (linkText && id) {
       parts.push({ type: 'link', text: linkText, kind: kind as 'object' | 'content', id })
     }
@@ -134,7 +150,8 @@ export function inlineParts(paragraph: string): InlinePart[] {
 export function finishedParagraphs(text: string, done: boolean) {
   const paragraphs = text.split(/\n\s*\n/).map((paragraph) => paragraph.trim())
   if (!done) paragraphs.pop()
-  return paragraphs.filter(Boolean)
+  // A text that broke off inside a link shows the link's words, never its code.
+  return paragraphs.map((text) => text.replace(UNFINISHED_LINK, '$1')).filter(Boolean)
 }
 
 /** Paragraph → plain words for speech (links and bold read as their text). */

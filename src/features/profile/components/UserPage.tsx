@@ -144,7 +144,8 @@ export const UserPage = async ({
             >
               {/* An empty bio says so, in the page's language. */}
               {user.bio?.trim() ? (
-                <Text>{user.bio}</Text>
+                // Plain text: the paragraphs its author typed are line breaks.
+                <Text className="whitespace-pre-line">{user.bio}</Text>
               ) : (
                 <Text c="dimmed">{t('No bio yet')}</Text>
               )}
@@ -414,6 +415,7 @@ async function AuthoredWork({
       ) : (
         <ContentsCarousel
           contents={populatedContents}
+          total={user.authoredContents?.totalDocs}
           seeAllHref={scopedSearchHref(lng, 'contents', 'author', user.id) as Route}
         />
       )}

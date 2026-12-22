@@ -75,6 +75,15 @@ export function destinationOnMap(
 }
 
 /**
+ * The stored navmesh, or null when there is nowhere to walk on it: a map
+ * whose curator placed works and an entrance but drew no floor yet is built
+ * into a mesh without a single polygon. Nothing resolves to a point on that,
+ * so it means the same as no mesh at all (`isRouteUnavailable`).
+ */
+export const walkableNavMesh = (navMesh: NavMesh | null | undefined) =>
+  navMesh?.nodes.length ? navMesh : null
+
+/**
  * Whether the visitor should be told there is no route to the destination:
  * no saved navmesh to route on (a map never built, or whose first build is
  * still queued), or one with no way there (closed doors). False with nothing
@@ -147,21 +156,22 @@ export function resolveMuseumRoute(
   /** Closest of the given markers, measured from the visitor's position. */
   const nearest = (ids: readonly string[], from: Vec3 | null) =>
     nearestBy(
-      ids.flatMap((id): Vec3[] => {
+      ids.flatMap((id): { id: string; point: Vec3 }[] => {
         const candidate = markerPoint(id)
-        return candidate ? [candidate] : []
+        return candidate ? [{ id, point: candidate }] : []
       }),
-      (candidate) => distance(from, candidate),
+      (candidate) => distance(from, candidate.point),
     )
 
   const placedServices = markers.services.filter((node) => node.placed)
   const placedExits = markers.exitEntrances.filter((node) => node.placed)
 
   // Where the route starts and whether that is the visitor's confirmed
-  // position (`at`: a work or an entrance) or an entrance guessed to
+  // position (`at`: a work, an entrance, or a service or exit reached) or an entrance guessed to
   // preview the route to `end` (`routeStart`, src/features/tour-navigation/lib/route-start.ts).
   // The points are resolved once (scene scan, navmesh lookup) for both calls.
-  const workPoint = point(currentObjectId)
+  const reached = [...placedServices, ...placedExits].find((node) => node.id === currentObjectId)
+  const workPoint = reached ? markerPoint(reached.id) : point(currentObjectId)
   const entrancePoints = placedEntrances(markers.exitEntrances).map((node) => ({
     id: node.id,
     point: markerPoint(node.id),
@@ -181,24 +191,23 @@ export function resolveMuseumRoute(
   // A service button routes to the closest instance of that type (an exit
   // button, to the closest exit); spotlight entries carry the exact node id
   // and win over the "closest" fallback.
-  const routeEnd = () => {
+  const routeEnd = (): { id?: string; point: Vec3 | null } | null => {
     if (!destination) return null
-    if (destination.kind === 'object') return point(destination.id)
+    if (destination.kind === 'object') return { point: point(destination.id) }
     const [placed, candidates] =
       destination.kind === 'service'
         ? [placedServices, placedServices.filter((node) => node.service === destination.target)]
         : [placedExits, placedExits]
     if (placed.some((node) => node.id === destination.target)) {
-      return markerPoint(destination.target)
+      return { id: destination.target, point: markerPoint(destination.target) }
     }
-    return (
-      nearest(
-        candidates.map((node) => node.id),
-        reference,
-      ) ?? null
+    return nearest(
+      candidates.map((node) => node.id),
+      reference,
     )
   }
-  const end = routeEnd()
+  const routed = routeEnd()
+  const end = routed?.point ?? null
 
   const { start, confirmed, entranceId } = startFrom(end)
   const nodes = useScene.getState().nodes as Record<string, unknown>
@@ -224,5 +233,6 @@ export function resolveMuseumRoute(
     path: found?.points ?? null,
     rides: found?.rides ?? null,
     destinationMissing,
+    endMarkerId: routed?.id ?? null,
   }
 }

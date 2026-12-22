@@ -73,6 +73,7 @@ function mapWith(objectIds: string[]) {
 }
 
 let content: { id: string }
+let work: { id: string }
 let tour: { id: string }
 const workName = `Boy with a Basket ${suffix}`
 const artist = `Michelangelo Merisi ${suffix}`
@@ -108,6 +109,7 @@ beforeAll(async () => {
   const first = await about(workName, artist)
   const second = await about(`Ecstasy ${suffix}`, `Bernini ${suffix}`)
   content = first.content
+  work = first.work
   const museum = await make('museums', {
     name: `SW ${suffix}`,
     accessibility: { isAccessible: false },
@@ -136,6 +138,38 @@ describe('works in search rows', () => {
     expect(row?.excerpt).toContain(workName)
     expect(row?.excerpt).toContain(artist)
     expect(row?.excerpt).toContain(`Bernini ${suffix}`)
+  })
+
+  // Regression: "raffaello" found nothing on the Italian site, whose cards read
+  // "Raffaello e Bologna": only the English names were indexed.
+  it('tours, contents and works are searchable by their translated names', async () => {
+    const italian = (collection: 'tours' | 'contents' | 'objects', id: string, data: object) =>
+      payload.update({
+        collection,
+        id,
+        locale: 'it',
+        data: data as never,
+        context: { skipMintModelGeneration: true },
+        overrideAccess: true,
+      })
+    await italian('tours', tour.id, { title: `Giro ${suffix}` })
+    await italian('contents', content.id, { title: `Cesto dipinto ${suffix}`, body })
+    await italian('objects', work.id, { name: `Fanciullo ${suffix}`, artist: `Merisi ${suffix}` })
+    const row = async (collection: 'tours' | 'contents' | 'objects', id: string) =>
+      (await buildSearchDocument({ payload, collection, id }))!
+    const [tourRow, contentRow, workRow] = await Promise.all([
+      row('tours', tour.id),
+      row('contents', content.id),
+      row('objects', work.id),
+    ])
+    expect(tourRow.excerpt).toContain(`Giro ${suffix}`)
+    expect(contentRow.excerpt).toContain(`Cesto dipinto ${suffix}`)
+    for (const { excerpt } of [tourRow, contentRow, workRow]) {
+      expect(excerpt).toContain(`Fanciullo ${suffix}`)
+      expect(excerpt).toContain(`Merisi ${suffix}`)
+    }
+    // The row's own names stay English.
+    expect(workRow.title).toBe(workName)
   })
 
   it('a content row is searchable by the work it is about', async () => {

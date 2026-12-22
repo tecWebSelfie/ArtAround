@@ -19,6 +19,7 @@ const labels: MarketplaceLabels = {
   objects: 'Objects',
   users: 'People',
   usersNoPrice: "Profiles don't have a price.",
+  objectsNoPrice: "Objects don't have a price.",
   price: 'Price',
   anyPrice: 'Any price',
   free: 'Free',
@@ -50,6 +51,15 @@ export const InlineFilters: Story = {
     await expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await expect(canvas.findByText('Type')).resolves.toBeVisible()
     await expect(canvas.findByText('Price')).resolves.toBeVisible()
+  },
+}
+
+/** The disabled price filter names the chosen type, not always profiles. */
+export const ObjectsHaveNoPrice: Story = {
+  args: { initialKind: 'objects' },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByText(labels.objectsNoPrice)).resolves.toBeVisible()
+    await expect(canvas.queryByText(labels.usersNoPrice)).toBeNull()
   },
 }
 

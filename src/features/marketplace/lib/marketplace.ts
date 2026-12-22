@@ -32,6 +32,9 @@ import type { Payload, TypedLocale } from 'payload'
 
 export const MARKETPLACE_PAGE_SIZE = 12
 
+/** Whose permissions the hydrating reads apply (`asViewer()` of the page). */
+type Viewer = { user: User | null; overrideAccess: false }
+
 export type MarketplaceResults = {
   items: MarketplaceItem[]
   total: number
@@ -155,14 +158,18 @@ function marketplaceKindsFor(
  *
  * Typesense owns which documents match, their order and the filters; Payload
  * is the presentation source for translated titles, prices, images and
- * profile data.
+ * profile data. Reads run as the visitor, like `docsInHitOrder`: the index can
+ * hold a stale row (a document made private during a Typesense outage), and a
+ * row the visitor can't read must drop out.
  */
 async function hydrateSearchHits({
   payload,
+  viewer,
   locale,
   hits,
 }: {
   payload: Payload
+  viewer: Viewer
   locale: TypedLocale
   hits: SearchHit[]
 }) {
@@ -187,6 +194,7 @@ async function hydrateSearchHits({
           locale,
           depth: 1,
           limit: idsByCollection.tours.length,
+          ...viewer,
         })
       : Promise.resolve(null),
     idsByCollection.contents.length > 0
@@ -196,6 +204,7 @@ async function hydrateSearchHits({
           locale,
           depth: 1,
           limit: idsByCollection.contents.length,
+          ...viewer,
         })
       : Promise.resolve(null),
     idsByCollection.users.length > 0
@@ -205,9 +214,7 @@ async function hydrateSearchHits({
           locale,
           depth: 1,
           limit: idsByCollection.users.length,
-          // Marketplace profiles are public directory entries. Read with
-          // overrideAccess on the server and expose only mapped card fields.
-          overrideAccess: true,
+          ...viewer,
         })
       : Promise.resolve(null),
     idsByCollection.objects.length > 0
@@ -217,6 +224,7 @@ async function hydrateSearchHits({
           locale,
           depth: 1,
           limit: idsByCollection.objects.length,
+          ...viewer,
         })
       : Promise.resolve(null),
   ])
@@ -252,6 +260,7 @@ async function hydrateSearchHits({
  */
 export async function getMarketplaceResults(options: {
   payload: Payload
+  viewer: Viewer
   locale: TypedLocale
   query: string
   kind: MarketplaceKind
@@ -260,7 +269,7 @@ export async function getMarketplaceResults(options: {
   /** Museum mode: only documents belonging to this museum. */
   museumId?: string | null
 }): Promise<MarketplaceResults> {
-  const { payload, locale, query, kind, price, page, museumId } = options
+  const { payload, viewer, locale, query, kind, price, page, museumId } = options
   const kinds = marketplaceKindsFor(kind, price, Boolean(query.trim()))
   const effectivePrice = kind === 'users' || kind === 'objects' ? 'all' : price
 
@@ -273,6 +282,6 @@ export async function getMarketplaceResults(options: {
     museumId,
   })
 
-  const items = await hydrateSearchHits({ payload, locale, hits: result.hits })
+  const items = await hydrateSearchHits({ payload, viewer, locale, hits: result.hits })
   return { items, total: result.total }
 }

@@ -6,6 +6,7 @@
  */
 
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
+import { matchesWords } from '@/lib/text-match'
 import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
 import { Search } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
@@ -42,11 +43,9 @@ export function MuseumSearch({
   const searchParams = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') ?? '')
   const searchable = rows.length > SEARCH_FROM
-  const needle = query.trim().toLocaleLowerCase()
+  const needle = query.trim()
   const shown =
-    searchable && needle
-      ? rows.filter((_, index) => keys[index]?.toLocaleLowerCase().includes(needle))
-      : rows
+    searchable && needle ? rows.filter((_, index) => matchesWords(keys[index] ?? '', needle)) : rows
 
   const search = (next: string) => {
     setQuery(next)

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { sceneRegistry } from '@pascal-app/core'
 import { act, renderHook } from '@testing-library/react'
-import { Group } from 'three'
+import { BoxGeometry, Group, Mesh } from 'three'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useRegistryRevision } from '@/features/tour-navigation/hooks/use-registry-revision'
 
@@ -38,5 +38,28 @@ describe('useRegistryRevision', () => {
       vi.advanceTimersByTime(300)
     })
     expect(result.current).toBe(settled)
+  })
+
+  // Regression: under load a work registered first and got its mesh a frame
+  // or more later. Nothing registered after that, so the map went on asking
+  // "Where are you starting from?" with that work in the URL, for good.
+  it('moves when a registered object gets its shape', () => {
+    vi.useFakeTimers()
+    const late = new Group()
+    sceneRegistry.nodes.set('exitEntrance_late', late)
+    const { result } = renderHook(() => useRegistryRevision(true))
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
+    const empty = result.current
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
+    expect(result.current).toBe(empty)
+    act(() => {
+      late.add(new Mesh(new BoxGeometry(1, 1, 1)))
+      vi.advanceTimersByTime(300)
+    })
+    expect(result.current).not.toBe(empty)
   })
 })

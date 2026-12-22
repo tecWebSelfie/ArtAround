@@ -5,6 +5,7 @@ import { Select } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { userSearchWhere } from '../lib/user-search'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -34,13 +35,7 @@ export function UserPicker({
     queryFn: () =>
       payloadSdk.find({
         collection: 'users',
-        where: {
-          or: [
-            { username: { contains: debounced } },
-            { 'name.firstName': { contains: debounced } },
-            { 'name.lastName': { contains: debounced } },
-          ],
-        },
+        where: userSearchWhere(debounced),
         select: { username: true, name: true },
         limit: 10,
         depth: 0,

@@ -66,6 +66,28 @@ async function groupRoomsFor(code: string) {
     .map(({ group }) => group)
 }
 
+/** How long a new room may take to appear among LiveKit's rooms, and how often to look. */
+const LISTING_TRIES = 12
+const LISTING_EVERY_MS = 400
+
+/**
+ * The open groups for `code` once our new room is among them. LiveKit Cloud
+ * lists a room some time after creating it (a local server, at once): read
+ * straight away, the list missed it, and every group on the deployed site was
+ * refused as "another group is using this name". Waiting here also means the
+ * code already works when the host and the guests use it. After a few seconds
+ * the list is returned as it is.
+ */
+async function groupRoomsOnceListed(code: string, livekitName: string) {
+  for (let tries = 1; ; tries++) {
+    const groups = await groupRoomsFor(code)
+    if (tries >= LISTING_TRIES || groups.some((group) => group.livekitName === livekitName)) {
+      return groups
+    }
+    await new Promise((resolve) => setTimeout(resolve, LISTING_EVERY_MS))
+  }
+}
+
 /**
  * Opens a room for a tour. The host key is returned once and never stored in
  * clear. With a `groupName` the room's code is that name normalized, so the
@@ -104,8 +126,10 @@ export async function createGroupRoom(
   })
   // Two hosts who pick the same name at the same moment both pass the check
   // above and each create a room: the oldest one (the same for both, see
-  // `groupRoomsFor`) keeps the code, the other is closed again.
-  if ((await groupRoomsFor(code))[0]?.livekitName !== livekitName) {
+  // `groupRoomsFor`) keeps the code, the other is closed again. Only another
+  // group's room says so: our own missing from the list doesn't.
+  const [holder] = await groupRoomsOnceListed(code, livekitName)
+  if (holder && holder.livekitName !== livekitName) {
     await service.deleteRoom(livekitName).catch(() => {})
     throw new GroupNameTaken(code)
   }

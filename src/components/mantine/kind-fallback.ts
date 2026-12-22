@@ -22,6 +22,8 @@ export const PLACEHOLDER_SURFACE: CSSProperties = {
   background: 'var(--image-placeholder)',
   color: 'var(--mantine-color-dimmed)',
   boxShadow: 'inset 0 0 0 1px var(--mantine-color-default-border)',
+  // The hairline turns with the frame that clips it, or its corners go missing.
+  borderRadius: 'inherit',
 }
 
 export const KIND_FALLBACK = {

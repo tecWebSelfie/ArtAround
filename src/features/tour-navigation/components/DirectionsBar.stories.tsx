@@ -121,6 +121,14 @@ export const NoRoute: Story = {
   },
 }
 
+/** Stairs on the only way there, with the wheelchair route on. */
+export const NoStepFreeRoute: Story = {
+  args: { status: 'no-step-free-route', steps: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('No step-free route to this destination')).toBeVisible()
+  },
+}
+
 export const NeedsPosition: Story = {
   args: {
     status: 'no-position',
@@ -190,6 +198,31 @@ export const WhereAreYou: Story = {
     await expect(args.positionPrompt?.onScan).toHaveBeenCalled()
     await userEvent.click(canvas.getByRole('button', { name: 'Pick the work in front of you' }))
     await expect(args.onSearch).toHaveBeenCalled()
+  },
+}
+
+/**
+ * On a phone held sideways the answers share one row instead of stacking:
+ * stacked, the question left ~40px of the map it asks about.
+ */
+export const WhereAreYouSideways: Story = {
+  args: {
+    ...promptArgs([{ id: 'entrance-main', name: 'Main entrance' }]),
+  },
+  parameters: {
+    viewport: {
+      options: {
+        sideways: { name: 'Phone held sideways', styles: { width: '740px', height: '340px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'sideways' } },
+  render: (args) => <DirectionsBar {...args} />,
+  play: async ({ canvas }) => {
+    const rows = ['Start from Main entrance', 'Pick the work in front of you'].map(
+      (name) => canvas.getByRole('button', { name }).getBoundingClientRect().top,
+    )
+    await expect(rows[1]).toBe(rows[0])
   },
 }
 

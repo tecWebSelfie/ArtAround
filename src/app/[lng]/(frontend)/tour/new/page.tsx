@@ -107,6 +107,7 @@ export default async function NewTourPage({ params, searchParams }: PageProps<'/
         // Only once the original was read: an unreadable `from` leaves a
         // blank form, which is a new tour, not a copy of anything.
         visitCopyOf={visitSource?.id ?? null}
+        stepFreeStops={source?.wheelchairAccessible ? sourceStops : undefined}
         initial={
           source
             ? {

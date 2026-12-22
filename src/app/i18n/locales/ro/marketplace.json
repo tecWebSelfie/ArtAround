@@ -14,6 +14,7 @@
   "noResultsHint": "Încearcă altă căutare sau șterge filtrele.",
   "object": "Obiect",
   "objects": "Obiecte",
+  "objectsNoPrice": "Obiectele nu au preț.",
   "paid": "Plătit",
   "price": "Preț",
   "results_one": "{{count}} rezultat",

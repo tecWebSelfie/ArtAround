@@ -65,17 +65,36 @@ export type SearchItemsOptions = {
  * outages, but every caller reports any Typesense failure as one, so the input
  * is normalized here, once, for all search surfaces.
  */
-/** Well under 4000 even when every character is URL-encoded to 3 bytes (multi-byte text) and the filters add their share. */
+/** Far longer than any real query, in characters. */
 const MAX_QUERY_LENGTH = 512
+/**
+ * The same cap once URL-encoded, where one character is up to 12 (an emoji is
+ * four bytes of `%XX`): 512 Chinese characters alone passed the 4000. The rest
+ * of the 4000 is left to the filters and the other parameters.
+ */
+const MAX_ENCODED_QUERY_LENGTH = 2400
+
+/** Keeps the characters that fit both caps, never half of one. */
+function capQuery(q: string) {
+  let kept = ''
+  let encodedLength = 0
+  // Cut by code points: a UTF-16 slice could split a surrogate pair and leave a
+  // lone surrogate, which makes URL encoding throw (reported as an outage).
+  // `toWellFormed` replaces one the visitor's own text already carried.
+  for (const character of Array.from(q.toWellFormed()).slice(0, MAX_QUERY_LENGTH)) {
+    encodedLength += encodeURIComponent(character).length
+    if (encodedLength > MAX_ENCODED_QUERY_LENGTH) break
+    kept += character
+  }
+  return kept
+}
 /** Far beyond any real pager, small enough to stay a safe integer offset. */
 const MAX_PAGE = 10_000
 
 export function normalizeSearchInput(q: string, page: number) {
   const safePage = Number.isFinite(page) ? Math.floor(page) : 1
   return {
-    // Cut by code points: a UTF-16 slice could split a surrogate pair and leave a
-    // lone surrogate, which makes URL encoding throw (reported as an outage).
-    q: Array.from(q.trim()).slice(0, MAX_QUERY_LENGTH).join(''),
+    q: capQuery(q.trim()),
     page: Math.min(MAX_PAGE, Math.max(1, safePage)),
   }
 }

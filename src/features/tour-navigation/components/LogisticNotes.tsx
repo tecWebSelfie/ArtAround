@@ -30,7 +30,8 @@ export function LogisticNotes({ notes }: { notes: string[] }) {
         className="flex w-full items-start gap-2 rounded-md px-1 text-start"
       >
         <Signpost size={16} aria-hidden className="mt-0.5 shrink-0" />
-        <Text size="xs" lineClamp={2}>
+        {/* One line on a phone held sideways: the map needs the height. */}
+        <Text size="xs" className="line-clamp-2 phone-landscape:line-clamp-1">
           {notes.join(' ')}
         </Text>
       </UnstyledButton>

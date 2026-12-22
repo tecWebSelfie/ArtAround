@@ -5,12 +5,13 @@
  * creator becomes director server-side, then lands on the museum page.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { payloadSdk } from '@/payload-sdk'
 import type { Museum } from '@/payload-types'
 import { Button, Group, NumberInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { LocateFixed } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ClipboardEvent } from 'react'
 import { useForm } from '@mantine/form'
 import type { Route } from 'next'
 import { useParams } from 'next/navigation'
@@ -83,6 +84,19 @@ export function MuseumCreateForm({ cancelHref }: { cancelHref: Route }) {
     )
   }
 
+  // Map apps copy a place as one text, "44.4949, 11.3426" (latitude first):
+  // pasted in either field it fills both. A single number is Mantine's to
+  // read. Captured before Mantine's own paste, which would mangle the pair.
+  const pasteCoordinates = (event: ClipboardEvent) => {
+    const pair = /^(-?\d+\.\d+)[\s,;]+(-?\d+\.\d+)$/.exec(
+      event.clipboardData.getData('text').trim(),
+    )
+    if (!pair) return
+    event.preventDefault()
+    event.stopPropagation()
+    form.setValues({ latitude: Number(pair[1]), longitude: Number(pair[2]) })
+  }
+
   const save = useSave(
     (values: MuseumValues) =>
       payloadSdk.create({
@@ -104,7 +118,7 @@ export function MuseumCreateForm({ cancelHref }: { cancelHref: Route }) {
   )
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="md">
         {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
         <Title order={1} size="h2">
@@ -150,7 +164,7 @@ export function MuseumCreateForm({ cancelHref }: { cancelHref: Route }) {
             </Text>
           )}
         </Stack>
-        <Group grow align="start">
+        <Group grow align="start" onPasteCapture={pasteCoordinates}>
           <NumberInput
             label={t('Latitude')}
             required

@@ -6,6 +6,7 @@
  * (`objects.update`). Rendered inside `EditableSection`; save helpers in `features/editing`.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { WORK_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { payloadSdk } from '@/payload-sdk'
 import type { Object as MuseumObject } from '@/payload-types'
@@ -73,7 +74,7 @@ export function ObjectMetadataForm({
   }, close)
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="sm">
         <TextInput
           label={t('Name')}

@@ -50,7 +50,15 @@ export function FloorSwitch({
       {/* No initial-focus placeholder: Mantine's is a role="presentation"
         child of role="menu", which ARIA forbids (axe aria-required-children);
         the keyboard still opens the list on its first floor. */}
-      <Menu position="bottom-end" radius="lg" shadow="md" withInitialFocusPlaceholder={false}>
+      <Menu
+        position="bottom-end"
+        radius="lg"
+        shadow="md"
+        withInitialFocusPlaceholder={false}
+        // On a phone held sideways three floors fill the room under the
+        // button: the list takes the room there is and scrolls.
+        middlewares={{ size: { padding: 8 } }}
+      >
         <Menu.Target>
           <UnstyledButton
             // The figure is drawn only: the name says "your floor" aloud.
@@ -70,7 +78,7 @@ export function FloorSwitch({
             <ChevronDown size={14} aria-hidden className="shrink-0 opacity-60" />
           </UnstyledButton>
         </Menu.Target>
-        <Menu.Dropdown>
+        <Menu.Dropdown className="overflow-y-auto">
           <Menu.Label>{t('Floors')}</Menu.Label>
           <Menu.RadioGroup value={shownId} onChange={onChange}>
             {ordered.map((floor) => (

@@ -16,7 +16,6 @@ import {
   ObjectCatalogPanel,
   useObjectGeneration,
 } from '@/features/object-models/components/ObjectCatalogPanel'
-import { editorMuseumRead } from '@/features/map-editor/lib/editor-museum-read'
 import { MuseumCreationToolbar } from '@/features/map-editor/components/MuseumCreationToolbar'
 import { MuseumServicesPanel } from '@/features/map-editor/components/MuseumServicesPanel'
 import { MuseumServicesToolbar } from '@/features/map-editor/components/MuseumServicesToolbar'
@@ -26,6 +25,7 @@ import { loadableMap } from '@/features/map/lib/loadable-map'
 import { RoomPanelClose } from '@/features/map-editor/components/RoomPanelClose'
 import { withMuseumPanels } from '@/features/map-editor/lib/museum-panels'
 import { loadMuseumEditorPlugins } from '@/features/map-editor/lib/plugins'
+import { keepMuseumPluginInstalled } from '@/features/map-editor/lib/museum-plugin-installed'
 import { builtinPlugin } from '@pascal-app/nodes'
 import { CREATE_PARAM, PLACE_PARAM } from '@/features/museums/lib/museum-picker'
 import {
@@ -34,15 +34,19 @@ import {
   type EditorViewer,
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
-import { museumNavGeometry, sceneMounted } from '@/features/map/lib/utils'
+import { museumNavGeometry } from '@/features/map/lib/utils'
+import { aimPlanPointer } from '@/features/map-editor/lib/plan-aim'
+import { keepPlanDrops } from '@/features/map-editor/lib/plan-drop'
+import { mapSaver, saveSceneOnExit } from '@/features/map-editor/lib/save-scene'
+import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
+import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
-import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
 import { Box, Title, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
-import { activateCatalogItem, Editor } from '@pascal-app/editor'
+import { activateCatalogItem, Editor, isViewVisible, useEditor, VIEW_3D } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
@@ -99,59 +103,59 @@ export function MapEditor({
       setSceneLoaded(true)
     }
   }, [])
-  const {
-    data: museum,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ['museum', museumId],
-    queryFn: async () =>
-      payloadSdk.findByID({
-        collection: 'museums',
-        id: museumId,
-        // Only the scene and its build key, as the page prefetched them.
-        ...editorMuseumRead,
-      }),
-  })
+  const { data: museum, isLoading, isError, rememberMap } = useEditedMuseum(museumId)
 
-  // The build key (`navBuildKey`) last sent to the server, starting from the
-  // one the stored navmeshes come from: a save that matches it (no walkable
-  // surface, stair or lift changed) sends only the map.
-  const sentGeometry = useRef<string | null | undefined>(undefined)
+  // Draws one frame of the 3D viewer, for a save made while only the plan
+  // shows; null while Pascal has no 3D scene.
+  const drawHiddenFrame = useRef<(() => void) | null>(null)
   // The geometry whose navmeshes visitors are waiting for (the notifier).
   const [awaitedGeometry, setAwaitedGeometry] = useState<string | null>(null)
+  // False once the editor is gone, so that no waiting save reads its scene.
+  const open = useRef(true)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
+    }
+  }, [])
+  const storedKey = useRef<string | null>(null)
+  useEffect(() => {
+    storedKey.current = museum?.navMeshSource ?? null
+  }, [museum?.navMeshSource])
+  const saver = useRef<ReturnType<typeof mapSaver>>(null)
   const { mutateAsync } = useMutation({
     mutationKey: ['saveScene'],
-    mutationFn: async (scene: ParsedBuildJson) => {
-      // Scene JSON loads before the renderer has built navigation geometry:
-      // wait for the loader, then for every node's meshes (sceneMounted).
-      await sceneReady.current.promise
-      await sceneMounted()
-      const geometry = buildingNavGeometry()
-      sentGeometry.current ??= museum?.navMeshSource ?? null
-      // Encoded only when the build key changed: most autosaves send the map alone.
-      const hash = await navBuildKey(geometry, scene.nodes as Record<string, unknown>)
-      const changed = hash !== sentGeometry.current
-      await payloadSdk.update({
-        collection: 'museums',
-        id: museumId,
-        // Doors are saved as stored (the director sets them with the door
-        // panel's "Open" slider), and the navmesh reads those same fields.
-        data: { map: scene, ...(changed ? { navGeometry: encodeNavGeometry(geometry) } : {}) },
-        // No `select` to trim the unused reply: Payload applies it before the
-        // afterChange hooks, which would then index and queue a museum
-        // without its fields.
-      })
-      if (changed) {
-        sentGeometry.current = hash
-        setAwaitedGeometry(hash)
-      }
-    },
+    // One saver for the whole visit: it remembers the geometry it sent.
+    mutationFn: (scene: ParsedBuildJson) =>
+      (saver.current ??= mapSaver({
+        museumId,
+        isOpen: () => open.current,
+        // Scene JSON loads before the renderer has built navigation geometry.
+        loaded: () => sceneReady.current.promise,
+        drawHiddenFrame: () =>
+          drawHiddenFrame.current &&
+          (() => {
+            // Pascal draws its own frames while the 3D view shows.
+            if (!isViewVisible(useEditor.getState(), VIEW_3D)) drawHiddenFrame.current?.()
+          }),
+        geometry: buildingNavGeometry,
+        storedKey: () => storedKey.current,
+        onGeometrySent: setAwaitedGeometry,
+      }))(scene),
   })
 
   const [ready, setReady] = useState(false)
 
   useEditorColorScheme()
+
+  // A museum without a map yet gets our markers' tools too.
+  useEffect(() => keepMuseumPluginInstalled(), [])
+
+  // A marker or object dragged on the plan stays where it is dropped.
+  useEffect(() => keepPlanDrops(), [])
+
+  // An object put on the plan of an upper floor lands where it was clicked.
+  useEffect(() => aimPlanPointer(), [])
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
@@ -231,7 +235,7 @@ export function MapEditor({
           awaitedGeometry={awaitedGeometry}
           // The build may have failed: the next save sends the triangles
           // again, which queues it anew (the server skips one already built).
-          onSlow={() => (sentGeometry.current = null)}
+          onSlow={() => saver.current?.resendGeometry()}
         />
         {/* The page's main landmark and h1 (hidden: Pascal's own chrome titles
             the screen), which the editor page lacked (axe: landmark-one-main,
@@ -269,13 +273,17 @@ export function MapEditor({
                 </>
               ) : null
             }
+            viewerSceneSlot={<HiddenSceneFrames drawRef={drawHiddenFrame} />}
             // Pascal's one slot beside the inspector, so the button can lie on it.
             viewerBanner={<RoomPanelClose />}
             isLoading={false}
             onLoad={handleLoad}
             onLoaderChange={handleLoaderChange}
-            onSave={async (scene) => {
-              await mutateAsync(scene as ParsedBuildJson)
+            onSave={async (scene, options) => {
+              rememberMap(scene as ParsedBuildJson)
+              // `keepalive` marks Pascal's last save, as the editor goes away.
+              if (options?.keepalive) await saveSceneOnExit(museumId, scene as ParsedBuildJson)
+              else await mutateAsync(scene as ParsedBuildJson)
             }}
           />
         </Box>

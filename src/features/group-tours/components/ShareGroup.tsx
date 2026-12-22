@@ -3,7 +3,7 @@
 import { roomSharePath } from '@/features/group-tours/lib/group'
 import { QRCode } from '@gfazioli/mantine-qr-code'
 import { Button, Center, Group, Modal, Stack, Text } from '@mantine/core'
-import { useClipboard, useDisclosure } from '@mantine/hooks'
+import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { QrCode, Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -15,19 +15,27 @@ import { useTranslation } from 'react-i18next'
  */
 export function ShareGroup({ code }: { code: string }) {
   const { t } = useTranslation('group')
-  const clipboard = useClipboard()
   const [qrOpened, qr] = useDisclosure(false)
   const link = () => `${window.location.origin}${roomSharePath(code)}`
 
   const share = async () => {
     const url = link()
-    if (navigator.share) {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: t('Join my group tour'), url })
+        return
+      }
+      await navigator.clipboard.writeText(url)
+      notifications.show({ title: t('Link copied'), message: url })
+    } catch (error) {
       // Closing the share sheet rejects; that is not an error for the visitor.
-      await navigator.share({ title: t('Join my group tour'), url }).catch(() => {})
-      return
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      // Refused by the browser or the system: the code joins the same group.
+      notifications.show({
+        color: 'red',
+        message: t('The link could not be shared. Tell them the code: {{code}}', { code }),
+      })
     }
-    clipboard.copy(url)
-    notifications.show({ title: t('Link copied'), message: url })
   }
 
   return (

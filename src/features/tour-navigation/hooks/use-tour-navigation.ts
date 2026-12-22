@@ -17,7 +17,7 @@ import {
   type ExitEntranceMarker,
   type ServiceMarker,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { museumRooms, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { floorAtHeight, museumRooms, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { logisticNotes } from '@/features/tour-navigation/lib/tour-logistics'
 import type { DirectionStep } from '@/features/tour-navigation/lib/tour-directions'
 import {
@@ -91,6 +91,9 @@ function accessibilityContext(museum: Museum) {
  * Human name of the current destination, for directions and their title.
  * Unnamed ones fall back to words that sit inside a sentence ("the exit"),
  * or, `standalone`, to a name that stands alone (the map's flag label: "Exit").
+ * A type of service ("bathrooms") is the closest of its kind, which only the
+ * route knows (`routedMarkerId`): until then, and when the museum gave the
+ * service no name, its kind names it ("Toilets").
  */
 export function useDestinationName(
   destination: NavigationDestination | null,
@@ -99,7 +102,10 @@ export function useDestinationName(
     services,
     exitEntrances: exits,
   }: { services: ServiceMarker[]; exitEntrances: ExitEntranceMarker[] },
-  { standalone = false }: { standalone?: boolean } = {},
+  {
+    standalone = false,
+    routedMarkerId = null,
+  }: { standalone?: boolean; routedMarkerId?: string | null } = {},
 ) {
   const { t } = useTranslation('tour-navigation')
   if (!destination) return ''
@@ -115,10 +121,21 @@ export function useDestinationName(
       (standalone ? t('Exit') : t('the exit'))
     )
   }
-  const service = services.find(
-    (node) => node.id === destination.target || node.service === destination.target,
+  const ofKind = services.filter((node) => node.placed && node.service === destination.target)
+  const service =
+    services.find((node) => node.id === destination.target) ??
+    ofKind.find((node) => node.id === routedMarkerId) ??
+    (ofKind.length === 1 ? ofKind[0] : undefined)
+  if (service?.name) return service.name
+  const kinds: Partial<Record<string, string>> = {
+    bathrooms: t('Toilets'),
+    food: t('Food'),
+    infoPoint: t('Info point'),
+    shop: t('Shop'),
+  }
+  return (
+    kinds[service?.service ?? destination.target] ?? (standalone ? t('Service') : t('the service'))
   )
-  return service?.name ?? (standalone ? t('Service') : t('the service'))
 }
 
 /**
@@ -206,19 +223,24 @@ export function directionsStatus(state: {
   /** The confirmed position is the destination itself (e.g. a QR scanned at the next stop). */
   atDestination: boolean
   routeUnavailable: boolean
+  /** The route asked for avoids stairs: the usual one may still get there. */
+  stepFree?: boolean
   hasDestination: boolean
   hasSteps: boolean
 }): DirectionsStatus | null {
-  if (state.complete) return 'complete'
+  // A completed tour has no stop left to lead to, but the visitor may still ask
+  // the way out or to the toilets: that route gets its directions.
+  if (state.complete && !state.hasDestination) return 'complete'
+  const unavailable = state.stepFree ? 'no-step-free-route' : 'unavailable'
   // Not even the previewed route from an entrance reaches the destination
   // (closed doors on every way there): saying so beats asking where the
   // visitor is for a route that can't exist.
-  if (!state.positioned && state.routeUnavailable) return 'unavailable'
+  if (!state.positioned && state.routeUnavailable) return unavailable
   if (!state.positioned) return 'no-position'
   // There is no way to give from a place to itself: say where the visitor
   // is instead of searching a route forever.
   if (state.atDestination) return 'here'
-  if (state.routeUnavailable) return 'unavailable'
+  if (state.routeUnavailable) return unavailable
   if (!state.hasDestination) return 'no-destination'
   return state.hasSteps ? null : 'loading'
 }
@@ -247,9 +269,13 @@ export function assistantContext({
   /** A group guest: the host leads, so stop and destination commands are not offered. */
   guest?: boolean
 }) {
+  const stops = tour?.contents.length ?? 0
+  // The cursor stands one past the last stop once the tour is done.
+  const progress =
+    step < stops ? `stop ${step + 1} of ${stops}` : `completed: all ${stops} stops visited`
   return [
     tour
-      ? `Museum: ${museum.name}. Tour: ${tour.title}, stop ${step + 1} of ${tour.contents.length}.`
+      ? `Museum: ${museum.name}. Tour: ${tour.title}, ${progress}.`
       : `Museum: ${museum.name}. Free visit, no tour.`,
     destination ? `Heading to: ${destination}.` : 'No destination chosen.',
     direction ? `Current direction: ${direction}.` : '',
@@ -317,6 +343,7 @@ export function useTourCommands({
   tours,
   catalog,
   markers,
+  reachedMarkerId,
   nearby,
 }: {
   museum: Museum
@@ -324,11 +351,14 @@ export function useTourCommands({
   tours: NavigationTourSummary[]
   catalog: NavigationCatalogObject[]
   markers: { services: ServiceMarker[]; exitEntrances: ExitEntranceMarker[] }
+  /** The marker the route leads to (`MuseumRoute.endMarkerId`). */
+  reachedMarkerId?: string | null
   nearby: {
     enabled: boolean
     notify: boolean
     rooms: MuseumRooms
     point: [number, number] | null
+    levelId: string | null
     tourContentIds: Set<string>
   }
 }) {
@@ -343,6 +373,7 @@ export function useTourCommands({
     services: markers.services,
     exits: markers.exitEntrances,
     rooms: nearby.rooms,
+    reachedMarkerId,
   })
   const commandById = (id: string) => commands.find((command) => command.id === id)
   const runId = (id: string) => {
@@ -401,12 +432,18 @@ export function useGuidance({
     anchorScope: positionScope,
     navMesh,
   })
-  // Nearby suggestions follow the GPS estimate, or else the confirmed start
-  // (never an entrance only guessed to preview the route).
-  const here =
-    guidance.estimate ??
-    (route?.position ? ([route.position[0], route.position[2]] as [number, number]) : null)
-  return { settings, gps, compass, positionScope, guidance, here }
+  // Nearby suggestions follow the visitor from their confirmed start (never
+  // from an entrance only guessed to preview the route): the GPS estimate,
+  // else where they are now, which a confirmed ride moves to another floor.
+  const at = route?.position ? (guidance.position ?? route.position) : null
+  const here = guidance.estimate ?? (at ? ([at[0], at[2]] as [number, number]) : null)
+  // On stacked floors the plan point alone lies in a room of each. Before a
+  // route there is no height yet, only the floor of the work confirmed.
+  const hereLevelId = at
+    ? (floorAtHeight(rooms.floors ?? [], at[1])?.id ?? null)
+    : ((here && rooms.objects.find(({ objectId }) => objectId === currentObjectId)?.levelId) ??
+      null)
+  return { settings, gps, compass, positionScope, guidance, here, hereLevelId }
 }
 
 /** Whether "Where are you?" is opened, per tab and museum (folded by "Hide"). */
@@ -498,15 +535,21 @@ export function useFlagLabel({
   destination,
   catalog,
   markers,
+  routedMarkerId,
   stop,
 }: {
   destination: NavigationDestination | null
   catalog: NavigationCatalogObject[]
   markers: { services: ServiceMarker[]; exitEntrances: ExitEntranceMarker[] }
+  /** The marker the route leads to (`MuseumRoute.endMarkerId`). */
+  routedMarkerId?: string | null
   /** The stop's number when the flag marks the tour's next stop. */
   stop: number | null
 }) {
   const { t } = useTranslation('tour-navigation')
-  const name = useDestinationName(destination, catalog, markers, { standalone: true })
+  const name = useDestinationName(destination, catalog, markers, {
+    standalone: true,
+    routedMarkerId,
+  })
   return stop === null ? name : t('Stop {{number}} · {{name}}', { number: stop, name })
 }

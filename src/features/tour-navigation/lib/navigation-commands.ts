@@ -35,7 +35,7 @@ import { useCallback, useMemo } from 'react'
 import { floorOf, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { useFloorLabel } from '../hooks/use-floor-label'
 import { useTranslation } from 'react-i18next'
-import { normalize } from '@/features/assistant/lib/voice-vocabulary'
+import { matchesWords } from '@/lib/text-match'
 
 /**
  * One list of everything a visitor can do while navigating. Every command is
@@ -60,15 +60,14 @@ export type NavigationCommand = {
 }
 
 /**
- * The commands a Spotlight query finds: its words in a command's label or
- * description, ignoring case, accents and punctuation (`normalize`), since
+ * The commands a Spotlight query finds: each of its words, in any order, in a
+ * command's label or description ("raphael cecilia"), ignoring case, accents and punctuation (`normalize`), since
  * a visitor seldom types accents ("Raphael" finds the French map's
  * "Raphaël"). An empty query keeps them all.
  */
 export function matchingCommands(commands: NavigationCommand[], query: string) {
-  const text = normalize(query)
   return commands.filter((command) =>
-    normalize(`${command.label} ${command.description}`).includes(text),
+    matchesWords(`${command.label} ${command.description}`, query),
   )
 }
 
@@ -80,6 +79,7 @@ export function useNavigationCommands({
   services,
   exits,
   rooms,
+  reachedMarkerId = null,
 }: {
   museum: Museum
   scope: NavigationScope
@@ -90,6 +90,8 @@ export function useNavigationCommands({
   exits: ExitEntranceMarker[]
   /** The map's floors and where each work stands: results name their floor. */
   rooms?: Pick<MuseumRooms, 'floors' | 'objects'>
+  /** The service or exit marker the route leads to, where "I'm here" puts the visitor. */
+  reachedMarkerId?: string | null
 }) {
   const { lng } = useParams<{ lng: string }>()
   const floorLabel = useFloorLabel()
@@ -172,6 +174,7 @@ export function useNavigationCommands({
       withFloor: (description, floor) => (floor ? `${description} · ${floor}` : description),
       floorName,
       objectFloor: (id) => objectFloor.get(id) ?? null,
+      reachedMarkerId,
     }
     const all = [
       ...modalCommands(context),
@@ -189,6 +192,7 @@ export function useNavigationCommands({
     services,
     exits,
     rooms,
+    reachedMarkerId,
     floorLabel,
     museum.navMeshWheelchair,
     search,
@@ -266,6 +270,7 @@ type CommandContext = {
   floorName: (levelId: string | null | undefined) => string | null
   /** The floor name of a work placed on the map, else null. */
   objectFloor: (objectId: string) => string | null
+  reachedMarkerId: string | null
 }
 
 /**
@@ -352,15 +357,15 @@ function quickCommands(context: CommandContext, wheelchairAvailable: boolean) {
       href: href(`${here}/object/${work.id}`),
       replace: false,
     })),
-    // "I'm here": the visitor reached the chosen destination. An object
-    // becomes the confirmed position (`at`, the same explicit confirmation
-    // as "Set as my position"); a service or exit has no object, so the
-    // position stays. Either way the destination is done and cleared, and a
-    // tour's route to its next stop comes back. Not for group guests (the
+    // "I'm here": the visitor reached the chosen destination. The work, or
+    // the service or exit marker the route led to, becomes the confirmed
+    // position (`at`, the same explicit confirmation as "Set as my
+    // position"), so the next route leaves from there. The destination is
+    // done and cleared, and a tour's route to its next stop comes back. Not for group guests (the
     // host leads; `guestCommands` keeps an allowlist).
     ...only(hasDestination, () => {
       const arrived = new URLSearchParams(search)
-      const reached = arrived.get('to')
+      const reached = arrived.get('to') ?? context.reachedMarkerId
       for (const key of ['to', 'service', 'exit']) arrived.delete(key)
       if (reached) arrived.set('at', reached)
       return {
@@ -404,8 +409,10 @@ function quickCommands(context: CommandContext, wheelchairAvailable: boolean) {
       href: destination('exit', 'nearest'),
       replace: true,
     })),
+    // Two ids, not one toggle: "are there obstacles?" asks for `wheelchair`,
+    // and on a step-free route it would have switched to the stairs.
     ...only(wheelchairAvailable, () => ({
-      id: 'wheelchair',
+      id: wheelchairOn ? 'standard-route' : 'wheelchair',
       label: wheelchairOn ? labels.standardRoute : labels.wheelchairRoute,
       description: labels.route,
       group: quick,

@@ -59,10 +59,39 @@ function fromSchedule(schedule: Schedule, notes: string): ServiceOpeningHours {
   return value
 }
 
-/** Plain-text summary for the field button, e.g. "09:00–18:00" or "No hours yet". */
-function summarise(value?: ServiceOpeningHours): string | null {
-  const first = WEEK_DAYS.map((day) => value?.[day]?.[0]).find(Boolean)
-  return first ? `${first.opening || '?'}–${first.closing || '?'}` : null
+/** The days' names; literal `t()` calls so extract sees the seven keys. */
+function useDayLabels(): Record<WeekDay, string> {
+  const { t } = useTranslation('map-editor')
+  return {
+    monday: t('Monday'),
+    tuesday: t('Tuesday'),
+    wednesday: t('Wednesday'),
+    thursday: t('Thursday'),
+    friday: t('Friday'),
+    saturday: t('Saturday'),
+    sunday: t('Sunday'),
+  }
+}
+
+/**
+ * Plain-text summary for the field button: the hours alone only when they
+ * hold every day ("09:00–18:00"), else the first ones with their day
+ * ("Monday 09:00–18:00…", the dots for the rest). Null without hours.
+ */
+function summarise(value: ServiceOpeningHours | undefined, dayLabel: Record<WeekDay, string>) {
+  const rows = WEEK_DAYS.flatMap((day) =>
+    (value?.[day] ?? []).map((row) => ({
+      day,
+      hours: `${row.opening || '?'}–${row.closing || '?'}`,
+    })),
+  )
+  const [first] = rows
+  if (!first) return null
+  const daily =
+    rows.length === WEEK_DAYS.length &&
+    rows.every(({ day, hours }, i) => day === WEEK_DAYS[i] && hours === first.hours)
+  if (daily) return first.hours
+  return `${dayLabel[first.day]} ${first.hours}${rows.length > 1 ? '…' : ''}`
 }
 
 function OpeningHoursForm({
@@ -75,16 +104,7 @@ function OpeningHoursForm({
   onCancel: () => void
 }) {
   const { t } = useTranslation('map-editor')
-  // Literal `t()` calls (not `capitalize(day)`) so extract sees the seven keys.
-  const dayLabel: Record<WeekDay, string> = {
-    monday: t('Monday'),
-    tuesday: t('Tuesday'),
-    wednesday: t('Wednesday'),
-    thursday: t('Thursday'),
-    friday: t('Friday'),
-    saturday: t('Saturday'),
-    sunday: t('Sunday'),
-  }
+  const dayLabel = useDayLabels()
   const [schedule, setSchedule] = useState<Schedule>(() => toSchedule(value))
   const [notes, setNotes] = useState(value?.notes ?? '')
 
@@ -185,7 +205,7 @@ export function ServiceOpeningHoursField({
   onUpdate: (patch: Partial<ServiceNodeValue>) => void
 }) {
   const { t } = useTranslation('map-editor')
-  const summary = summarise(node.openingHours)
+  const summary = summarise(node.openingHours, useDayLabels())
 
   const openForm = () => {
     // The form's callbacks run after `open` returns, so they can close by id.

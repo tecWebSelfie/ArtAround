@@ -13,6 +13,7 @@ import { Divider, Image, Title } from '@mantine/core'
 import { Clock, MapPin, Pencil, Play } from 'lucide-react'
 import { summarizeTour } from '@/features/tours/lib/tour-summary'
 import { formatUnit } from '@/lib/duration'
+import { pictureSrc } from '@/lib/picture'
 import { KIND_FALLBACK } from '@/components/mantine/kind-fallback'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { tourCopyPath, tourFirstStopPath } from '@/features/tour-navigation/lib/tour-navigation'
@@ -43,7 +44,7 @@ export default async function NavigationPage({ tour, lng }: { tour: Tour; lng: s
       h="100%"
       w="100%"
       className="rounded-full"
-      src={tourThumbnail.url}
+      src={pictureSrc(tourThumbnail, 'cover') ?? undefined}
       alt={tourThumbnail.alt ?? ''}
     />
   ) : (
@@ -58,12 +59,12 @@ export default async function NavigationPage({ tour, lng }: { tour: Tour; lng: s
     </div>
   )
   return (
-    <div className={classes.root}>
+    <main className={classes.root}>
       {/* Up a level: back where the visitor came from, else the tour's page
           (a start link shared or scanned has no in-app history). */}
       <BackButton withLanguage href={`/${lng}/tour/${tour.id}` as Route} />
       <div className={classes.identity}>
-        <Title order={2} className="text-center text-balance">
+        <Title order={1} size="h2" className="text-center text-balance">
           {tour.title}
         </Title>
         <div className={classes.cover}>
@@ -127,6 +128,6 @@ export default async function NavigationPage({ tour, lng }: { tour: Tour; lng: s
         <Divider label={t('or')} />
         <JoinGroupForm />
       </div>
-    </div>
+    </main>
   )
 }

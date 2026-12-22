@@ -195,7 +195,8 @@ export async function ObjectDetailsContent({
         />
       )}
       {object.description && (
-        <Text size={headingOrder === 1 ? 'md' : 'sm'} maw="68ch">
+        // Typed in a multi-line field: its line breaks are kept.
+        <Text size={headingOrder === 1 ? 'md' : 'sm'} maw="68ch" className="whitespace-pre-line">
           {object.description}
         </Text>
       )}

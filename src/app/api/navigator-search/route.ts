@@ -5,6 +5,7 @@
  * `NavigatorSearch` and `ArtAroundGlobalSearch`.
  */
 
+import i18nConfig from '@/../i18n.config'
 import config from '@/payload.config'
 import { isMuseumPoint, type MuseumPoint } from '@/features/museums/lib/museum-location'
 import { museumAccent } from '@/features/museums/lib/museum-color'
@@ -310,6 +311,10 @@ function navigatorKinds(museumId: string | null): SearchHit['kind'][] {
   return museumId ? ['tour', 'content', 'object'] : ['tour', 'content', 'museum']
 }
 
+/** The locale to read and link in: a supported language, else English. */
+const supportedLocale = (raw: string | null) =>
+  (raw && i18nConfig.supportedLngs.includes(raw) ? raw : i18nConfig.fallbackLng) as TypedLocale
+
 /**
  * Browser-facing search for the home dropdown (`NavigatorSearch`), backed by
  * Typesense. The marketplace is server-rendered and reads the
@@ -320,10 +325,10 @@ function navigatorKinds(museumId: string | null): SearchHit['kind'][] {
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const query = (url.searchParams.get('q') ?? '').trim()
-  // The client always sends a supported locale. The value is not validated
-  // here: an unknown code would only produce hrefs pointing at a route that
-  // does not exist, never a different document.
-  const locale = (url.searchParams.get('locale') || 'en') as TypedLocale
+  // Checked although the client always sends a supported one: Payload reads
+  // `all` as every language at once, which the rows can't show, and an unknown
+  // code would link to pages that don't exist.
+  const locale = supportedLocale(url.searchParams.get('locale'))
   const limitParam = Number(url.searchParams.get('limit') || 8)
   const limit = Math.min(20, Math.max(1, Number.isFinite(limitParam) ? limitParam : 8))
 

@@ -112,8 +112,14 @@
    breaks instead of running off a phone screen, which made the browser zoom
    the whole page out. `anywhere`, not `break-word`, so flex and grid items
    shrink around it too. Base layer: any component may still override it.
-   Mantine's Timeline titles (a tour's stops, in the editor too) are divs. */
+   Mantine's Timeline titles (a tour's stops, in the editor too) are divs.
+   Everywhere else (a bio, a museum's news, practical information) a word
+   longer than its line, usually a link, breaks rather than leave its box. */
 @layer base {
+  body {
+    overflow-wrap: break-word;
+  }
+
   h1,
   h2,
   h3,
@@ -748,6 +754,19 @@
 .map-editor [data-surface='icon-rail'] div:has(> button > span > img[src$='/icons/plugins.webp']),
 .map-editor button:has(> span > img[src$='/icons/plugins.webp']) {
   display: none;
+}
+
+/* Map editor: Pascal hides the 3D view with `display: none` while only the 2D
+   plan shows. A view without a size renders no scene at all, so an editor
+   opened on the plan had no walkable floors to send with the map (visitors'
+   routes) and never put a picked object in hand. Kept laid out behind the
+   plan, invisible and paused, instead. `!important`: Pascal's is inline. */
+.map-editor [data-pascal-viewer-3d]:not([data-view-pane]) {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Map editor, phones: Pascal draws its inspectors with no background or place

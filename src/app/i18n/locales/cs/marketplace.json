@@ -14,6 +14,7 @@
   "noResultsHint": "Zkus jiné hledání nebo vymaž filtry.",
   "object": "Předmět",
   "objects": "Předměty",
+  "objectsNoPrice": "Předměty nemají cenu.",
   "paid": "Placené",
   "price": "Cena",
   "results_one": "{{count}} výsledek",

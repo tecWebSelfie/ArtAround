@@ -131,7 +131,7 @@ export function TourQuiz({
     return (
       <AppShellMain>
         <Center py="xl">
-          <Loader aria-label={t('Opening your results')} />
+          <Loader role="status" aria-label={t('Opening your results')} />
         </Center>
       </AppShellMain>
     )
@@ -142,7 +142,7 @@ export function TourQuiz({
     return (
       <AppShellMain>
         <Center py="xl">
-          <Loader aria-label={t('Loading the quiz')} />
+          <Loader role="status" aria-label={t('Loading the quiz')} />
         </Center>
       </AppShellMain>
     )

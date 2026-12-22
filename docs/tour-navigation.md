@@ -19,9 +19,9 @@ and cached build artifacts are not reliable handoff state.
   alone: "I'm here" on a QR or a nearby work, "Set as my position", an
   entrance chosen in "Where are you?", arriving,
   completing a stop, or opening a link that carries `at`. Opening a QR link or
-  reading content must not change it. `at` holds a work's id or an entrance
-  marker's node id (a museum may have several entrances; the visitor says
-  which). The **live** one is the pin moved by the
+  reading content must not change it. `at` holds a work's id or a marker's node
+  id: an entrance (a museum may have several; the visitor says which), or the
+  service or exit where they said "I'm here". The **live** one is the pin moved by the
   GPS (real or simulated) since it was set, snapped onto the navmesh: the
   avatar walks there and the route leaves from there. A new pin resets the
   GPS reference, so the avatar returns onto it; live movement never moves the
@@ -381,6 +381,14 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- **Museum plugin always on.** Pascal arms no tool and draws no node of a
+  plugin missing from the map's `installedPlugins`, and a new museum's list is
+  empty: `loadableMap` adds ours to every map loaded, and
+  `keepMuseumPluginInstalled` to the scene Pascal starts for a museum without
+  a map. The curator check ignores that difference.
+  The markers have two placement tools sharing `useMarkerPlacement`: one in
+  the 3D scene and one on the 2D plan (`plan-tool.ts`), because Pascal
+  doesn't render the scene while only the plan shows.
 - **Saving the map.** The editor autosaves a second after each change, and
   building both navmeshes of a multi-floor map takes 10-19 s and over 1.5 GB,
   so the browser no longer builds them. Each save collects the walkable
@@ -389,13 +397,23 @@ Other shared files:
   once every node is mounted and Pascal's rebuild queue (`dirtyNodes`) is
   empty (`sceneMounted`: a mounted wall gets its geometry a few frames later,
   and on slow machines the first save sent the floor without its walls; the
-  museum markers set `dirtyTracking: false`, as nothing ever clears them) and
+  museum markers set `dirtyTracking: false`, as nothing ever clears them;
+  `sceneBuilt` draws the frames itself while Pascal pauses the 3D viewer
+  behind the 2D plan) and
   sends them with the map as `navGeometry`, compact float32/uint32 base64
   (`nav-geometry-codec.ts`), only when their build key differs from the last
   one sent: a label or a service moved sends the map alone. The build key
   (`navBuildKey`) hashes the triangles together with the map's lift landings
   and stair ends, since the floor connections come from those: a moved lift
-  rebuilds with the same triangles. The museum's
+  rebuilds with the same triangles. The save made while leaving the editor
+  sends the map alone (`saveSceneOnExit`): its meshes are already going. So
+  does a save whose scene isn't built within 3 s (`mapSaver`); its triangles
+  follow on their own once it is, never read from a scene that doesn't exist
+  (none at all would wipe the routes). For the same reason `globals.css` keeps
+  the 3D view laid out, invisible, behind the 2D plan: Pascal's
+  `display: none` left an editor opened on the plan without a scene. The exit save is
+  the last one: a save still waiting for the scene is dropped,
+  and a return with the browser's Back starts from it (`useEditedMuseum`). The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
   (well-formed, at most 12 M characters); once the museum write succeeded,
   `queueNavMeshBuild` stores them in the hidden
@@ -546,7 +564,8 @@ maintainer, 2026-12-11:
   the floor switch (`FloorSwitch.tsx`, a menu button top right) shows another
   until their floor changes or they re-centre. The 3D map hides the floors
   above (`ShownLevel`, Pascal's level display) and draws only what stands on
-  the floor shown: room names (`RoomLabels levelId`), work outlines
+  the floor shown: room names (`RoomLabels levelId`), the markers' icons
+  (`useOnShownFloor`), work outlines
   (`outlinedWorks`), the avatar, the destination's flag and label, the
   route's stretches (`pathOnFloor`: every run on that floor, as a route can leave it and come back), as the 2D plan does (story
   `RoomLabelsOfTheShownFloor`). The camera follows the
@@ -800,6 +819,8 @@ ones only in their metadata (`generation` groups).
   `src/features/content-expansion/lib/expansion-variants.ts`). Asking the voice assistant again for the
   open angle goes one step further. A work with a `wikidataId` has its
   Wikidata statements read directly, without a name search.
+  The Wikipedia article is the one that item links to (else in English);
+  without an item, a search result counts only when titled like the work.
 - **Ask about this work** (`AskComposer`, above the "Tell me more" row in
   the same modals): a question field with dictation (`useDictation`, shared
   with the plan form) and three suggested questions in the row beside the

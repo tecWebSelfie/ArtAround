@@ -15,7 +15,7 @@ import { isQuizHandedIn, readQuizAnswered } from '@/features/group-tours/lib/gro
 import { useGroupExit } from '@/features/group-tours/hooks/use-group-exit'
 import type { QuizQuestionView } from '@/features/quiz/lib/quiz-core'
 import { tourQuizResultPath } from '@/features/tour-navigation/lib/tour-navigation'
-import { useRemoteParticipants } from '@livekit/components-react'
+import { useRemoteParticipants, useRoomContext } from '@livekit/components-react'
 import {
   Anchor,
   AppShellMain,
@@ -76,7 +76,7 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
   const { t } = useTranslation('group')
   const { lng } = useParams<{ lng: string }>()
   const { confirmEnd } = useGroupExit()
-  const guests = useRemoteParticipants({
+  const connected = useRemoteParticipants({
     updateOnlyOn: [
       RoomEvent.ParticipantConnected,
       RoomEvent.ParticipantDisconnected,
@@ -84,6 +84,7 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
       RoomEvent.ParticipantNameChanged,
     ],
   })
+  const guests = [...connected, ...useFinishedAndLeft(connected.map(({ identity }) => identity))]
   // The host's own `quiz` attribute is what guests react to. Published with
   // `publish`, so a reload of the host's device keeps the quiz ended.
   const group = useGroup()
@@ -148,7 +149,11 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
       title: t('End the quiz?'),
       centered: true,
       children: (
-        <Text size="sm">{t('Answers given so far are handed in, and you see the results.')}</Text>
+        <Text size="sm">
+          {showResults
+            ? t('Answers given so far are handed in, and you see the results.')
+            : t('Answers given so far are handed in.')}
+        </Text>
       ),
       labels: { confirm: t('End the quiz'), cancel: t('Keep waiting') },
       onConfirm: () => group?.publish({ quiz: 'ended' }),
@@ -216,6 +221,32 @@ function GroupQuizBoard({ tour, questionCount }: { tour: QuizTourSummary; questi
   )
 }
 
+/** Wait before reading the scores again after a failed request. */
+const SCORES_RETRY_MS = 5_000
+
+type BoardGuest = { identity: string; name?: string; attributes: Record<string, string> }
+
+/**
+ * The guests who handed the quiz in and then left the group (app closed, phone
+ * locked): LiveKit forgets them, but their result still belongs on the board.
+ * One who comes back is among the `connected` again, so listed once.
+ */
+function useFinishedAndLeft(connected: string[]): BoardGuest[] {
+  const room = useRoomContext()
+  const [left, setLeft] = useState<ReadonlyMap<string, BoardGuest>>(new Map())
+  useEffect(() => {
+    const onLeave = ({ identity, name, attributes }: BoardGuest) => {
+      if (!isQuizHandedIn(attributes)) return
+      setLeft((guests) => new Map(guests).set(identity, { identity, name, attributes }))
+    }
+    room.on(RoomEvent.ParticipantDisconnected, onLeave)
+    return () => {
+      room.off(RoomEvent.ParticipantDisconnected, onLeave)
+    }
+  }, [room])
+  return [...left.values()].filter(({ identity }) => !connected.includes(identity))
+}
+
 /** Scores for the result tokens guests shared; read again whenever a new one arrives. */
 function useScores(tourId: string, tokens: string[]) {
   const key = tokens.join(',')
@@ -223,11 +254,22 @@ function useScores(tourId: string, tokens: string[]) {
   useEffect(() => {
     if (!key) return
     let cancelled = false
-    void groupQuizScores({ tourId, tokens: key.split(',') }).then((result) => {
-      if (!cancelled) setScores(result)
-    })
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const read = () =>
+      groupQuizScores({ tourId, tokens: key.split(',') }).then(
+        (result) => {
+          if (!cancelled) setScores(result)
+        },
+        () => {
+          // Offline for a moment: without another try the board would say
+          // "Finished" for good, as no new token arrives to read them again.
+          if (!cancelled) timer = setTimeout(() => void read(), SCORES_RETRY_MS)
+        },
+      )
+    void read()
     return () => {
       cancelled = true
+      clearTimeout(timer)
     }
   }, [tourId, key])
   return scores

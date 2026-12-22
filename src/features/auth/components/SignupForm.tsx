@@ -25,6 +25,7 @@ import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
+import { showFirstError } from '@/lib/show-first-error'
 import { AuthError } from '@/lib/auth-client'
 import { NAME_MAX_LENGTH } from '../lib/profile-limits'
 import { useAuth } from './AuthProvider'
@@ -95,8 +96,12 @@ export function SignupForm() {
         if (value.length < PASSWORD_MIN_LENGTH) return t('errors.passwordTooShort')
         return null
       },
-      confirmPassword: (value, values) =>
-        value === values.password ? null : t('errors.passwordMismatch'),
+      // Empty counts as missing even beside an empty password: with a form sent
+      // blank it was the only required field without an error.
+      confirmPassword: (value, values) => {
+        if (!value) return t('errors.passwordRequired')
+        return value === values.password ? null : t('errors.passwordMismatch')
+      },
     },
   })
 
@@ -125,7 +130,7 @@ export function SignupForm() {
     } finally {
       setLoading(false)
     }
-  })
+  }, showFirstError)
 
   return (
     <form onSubmit={handleSubmit} noValidate>

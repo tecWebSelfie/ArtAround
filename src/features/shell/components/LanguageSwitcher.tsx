@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import type { Route } from 'next'
 import { useState } from 'react'
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
+import { matchesWords } from '@/lib/text-match'
 import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /** A language by its own name ("Deutsch", "Ελληνικά"), so anyone finds theirs. */
@@ -57,9 +58,7 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
     .sort((a, b) => a.label.localeCompare(b.label))
     .filter(
       (option) =>
-        !words ||
-        option.label.toLowerCase().includes(words) ||
-        option.value.toLowerCase().startsWith(words),
+        !words || matchesWords(option.label, words) || option.value.toLowerCase().startsWith(words),
     )
 
   // Only the `[lng]` segment changes: the query and hash stay (a search's
@@ -78,6 +77,9 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
       store={combobox}
       width={220}
       position="bottom-end"
+      // Never past the screen's edge: on a phone held sideways the last
+      // languages were below it, under a fixed header that doesn't scroll.
+      middlewares={{ size: { padding: 8 } }}
       onOptionSubmit={(value) => {
         combobox.closeDropdown()
         if (value !== language) switchLocale(value)
@@ -113,7 +115,7 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
           </span>
         </UnstyledButton>
       </Combobox.Target>
-      <Combobox.Dropdown>
+      <Combobox.Dropdown className="flex flex-col">
         <Combobox.Search
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
@@ -124,7 +126,7 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
           placeholder={t('Search a language')}
           aria-label={t('Search a language')}
         />
-        <Combobox.Options mah={300} className="overflow-y-auto">
+        <Combobox.Options mah={300} className="min-h-0 overflow-y-auto">
           {options.length ? (
             options.map((option) => (
               <Combobox.Option

@@ -34,10 +34,13 @@ type SearchResult = { query: string; items: AutoCompleteItem[]; failed: boolean 
 export function NavigatorSearch({
   lng,
   initialItems = EMPTY_ITEMS,
+  onlyMuseum,
   onNavigate,
 }: {
   lng: string
   initialItems?: AutoCompleteItem[]
+  /** Museum mode: the name of the only museum searched. */
+  onlyMuseum?: string
   /** Override for tests/stories; the real page uses a normal browser navigation. */
   onNavigate?: (href: string) => void
 }) {
@@ -100,6 +103,8 @@ export function NavigatorSearch({
             setAttempt((count) => count + 1)
           }}
           browse={{ label: t('Browse all tours'), href: `/${lng}/marketplace` }}
+          allResultsHref={(text) => `/${lng}/marketplace?q=${encodeURIComponent(text)}`}
+          onlyMuseum={onlyMuseum}
           origin={coords}
           // Results are already filtered by Payload; do not apply the local
           // title-only filter or a city/excerpt match would disappear.

@@ -1,5 +1,6 @@
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 import { nestMarkersInLevel, type MapLike } from '../museum-plugin/marker-hierarchy'
+import { withMuseumPlugin } from '../museum-plugin/plugin-id'
 import { mapNodes } from '../museum-plugin/markers-in-map'
 
 /**
@@ -76,7 +77,13 @@ export function curatorForbiddenChanges(storedMap: unknown, savedMap: unknown): 
   const [beforeTop, afterTop] = [topLevel(previousMap), topLevel(nextMap)]
   for (const key of new Set([...Object.keys(beforeTop), ...Object.keys(afterTop)])) {
     if (key === 'nodes' || key === 'rootNodeIds') continue
-    if (stable(beforeTop[key]) !== stable(afterTop[key])) forbidden.push(key)
+    // The editor switches the museum plugin on in every map it opens
+    // (`loadableMap`): that alone is no change by the curator.
+    const comparable = (value: unknown) =>
+      key === 'installedPlugins' ? withMuseumPlugin((value as string[]) ?? []).sort() : value
+    if (stable(comparable(beforeTop[key])) !== stable(comparable(afterTop[key]))) {
+      forbidden.push(key)
+    }
   }
   return forbidden
 }

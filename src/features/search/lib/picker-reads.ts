@@ -10,7 +10,7 @@ import type { getTourEditorData } from '@/features/tours/lib/tour-editing'
 import { matchesStopText } from '@/features/tours/lib/tour-picker'
 import type { Content } from '@/payload-types'
 import { SEARCH_PAGE_SIZE } from './search-page'
-import { activeFiltersToWhere } from './search-filters'
+import { activeFiltersToWhere, TEXT_OPERATORS } from './search-filters'
 
 /**
  * The picker modes of the contents and objects search pages (tour editor's
@@ -18,8 +18,6 @@ import { activeFiltersToWhere } from './search-filters'
  * candidate lists that stay on Payload, with composite filters, instead of
  * the site's Typesense search.
  */
-
-const TEXT_OPERATORS: FilterDefinition['operators'] = ['contains', 'starts_with', 'ends_with', '=']
 
 /** Filters of the contents picker. */
 export async function contentPickerDefinitions(): Promise<FilterDefinition[]> {

@@ -91,11 +91,12 @@ export const WithLockedContents: Story = {
   },
 }
 
-// The tour owner may start their tour even when they cannot read a paid stop.
+// The tour owner may start and edit their tour even when they cannot read a paid stop.
 export const OwnerWithLockedContents: Story = {
   args: { price: 450, lockedContentIds: [lockedId], isSignedIn: true, canEdit: true },
   play: async ({ canvas }) => {
     await expect(canvas.findByRole('link', { name: /Start tour/ })).resolves.toBeTruthy()
+    await expect(canvas.findByRole('link', { name: /Edit tour/ })).resolves.toBeTruthy()
   },
 }
 

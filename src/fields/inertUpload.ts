@@ -33,8 +33,8 @@ export const inertResponseHeaders = {
 } satisfies Pick<UploadConfig, 'modifyResponseHeaders'>
 
 /**
- * Raster pictures the app takes from visitors (cover/avatar file inputs
- * accept `image/*`). SVG is left out on purpose: nothing needs visitor SVGs
+ * Raster pictures the app takes from visitors (also what the cover field of
+ * the editing forms accepts, `CoverImageInput`). SVG is left out on purpose: nothing needs visitor SVGs
  * and they are an active-content format.
  */
 export const RASTER_IMAGE_MIME_TYPES = [
@@ -44,3 +44,9 @@ export const RASTER_IMAGE_MIME_TYPES = [
   'image/gif',
   'image/avif',
 ]
+
+/**
+ * Largest file an upload over HTTP may carry (`upload.limits` in
+ * payload.config.ts); the forms refuse a bigger one before sending it.
+ */
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024

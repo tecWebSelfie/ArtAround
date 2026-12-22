@@ -14,6 +14,7 @@
   "noResultsHint": "Proovi teist otsingut või tühjenda filtrid.",
   "object": "Ese",
   "objects": "Esemed",
+  "objectsNoPrice": "Objektidel pole hinda.",
   "paid": "Tasuline",
   "price": "Hind",
   "results_one": "{{count}} tulemus",

@@ -46,6 +46,7 @@ import {
   validateQuizQuestions,
 } from '@/features/quiz/lib/quiz-ownership'
 
+import { keepRouteFigures } from '@/hooks/keepRouteFigures'
 import { docExists } from '@/features/permissions/lib/doc-exists'
 import { editorial } from '@/fields/editorial'
 import { imageUpload } from '../fields/imageUpload'
@@ -329,6 +330,7 @@ export const Tour: CollectionConfig = {
       guardTourContents,
       checkStartEntrance,
       pruneDirections,
+      keepRouteFigures,
       syncVisitableStops,
     ],
     // Tour-owned quiz questions live and die with the tour (src/features/quiz/lib/quiz-ownership.ts).

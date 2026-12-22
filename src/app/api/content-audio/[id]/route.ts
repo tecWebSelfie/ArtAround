@@ -17,6 +17,7 @@ import {
   unreadableBodyResponse,
 } from '@/features/contents/lib/content-audio-serving'
 import { speechAvailable } from '@/features/ai/lib/ai-models'
+import { requestTranslations } from '@/features/translation/lib/localized'
 import { allowRequest } from '@/lib/rate-limit'
 import { asViewer, getSession } from '@/features/auth/lib/session'
 
@@ -28,9 +29,10 @@ import { asViewer, getSession } from '@/features/auth/lib/session'
  *   Add version=<JSON version request> to read the matching saved personal text.
  *
  * Statuses: `ready`; `pending` (being generated: ask again in a few
- * seconds); `translating` (no translation in that language yet, the page's
- * own localized read is producing it); `locked` (the visitor can't read the
- * body: a paid content they don't own); `unavailable` (no speech API key).
+ * seconds); `translating` (no translation in that language yet, it is being
+ * written); `locked` (the visitor can't read the
+ * body: a paid content they don't own); `unavailable` (no speech API key,
+ * or no translation can be made).
  *
  * The body is read *as the visitor*, so whoever can't read a paid text can't
  * hear it either. The `contentAudio` collection itself is closed to visitors.
@@ -54,8 +56,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   //    as /api/expand), the text in the requested language and the audio.
   const [variant, content, { docs }] = await readTextAndAudio(payload, id, locale, version)
   // While the version's text stream is saving, wait instead of accidentally
-  // playing the base version; without the text in this language, wait too.
-  if (!variant?.body && (version || !content.body)) return json('translating', 202)
+  // playing the base version.
+  if (version && !variant?.body) return json('translating', 202)
+  // Without the text in this language, wait for it only if it is on its way:
+  // asked for here again (once per window), as an earlier attempt may have
+  // failed. Where nothing can translate it, say so instead of a long wait.
+  if (!variant?.body && !content.body) {
+    const coming = await requestTranslations(payload, 'contents', [id], locale, { urgent: true })
+    return coming ? json('translating', 202) : json('unavailable', 503)
+  }
   const textHash = audioTextHash(
     contentAudioText({ ...content, body: variant?.body ?? content.body }),
     locale,

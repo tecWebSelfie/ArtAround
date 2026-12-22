@@ -14,6 +14,7 @@
   "noResultsHint": "Essaie une autre recherche ou efface les filtres.",
   "object": "Objet",
   "objects": "Objets",
+  "objectsNoPrice": "Les objets n’ont pas de prix.",
   "paid": "Payant",
   "price": "Prix",
   "results_one": "{{count}} résultat",

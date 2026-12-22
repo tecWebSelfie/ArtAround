@@ -7,6 +7,7 @@
  * from `tour-routes`, never `tour-navigation`, to keep Pascal out of the editor.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import { ADD_PARAM, DRAFT_PARAM } from '@/features/tours/lib/tour-picker'
 // Not `tour-navigation`: that one pulls Pascal's map code into the editor.
@@ -19,7 +20,7 @@ import { useEffect, useRef, useState } from 'react'
 import { minStopsFor } from '@/features/tour-navigation/lib/tour-stops'
 import { useTranslation } from 'react-i18next'
 import type { EntranceChoice } from '@/features/museums/components/StartEntranceItem'
-import { useSave } from '@/features/editing/lib/saving'
+import { useSave, useUnsavedWarning } from '@/features/editing/lib/saving'
 import {
   CoverImageInput,
   type CoverChange,
@@ -66,6 +67,7 @@ export function TourForm({
   initial,
   thumbnail,
   visitCopyOf = null,
+  stepFreeStops,
   minStops = minStopsFor({ visitCopyOf }),
   cancelHref,
   keptQuestions = [],
@@ -86,6 +88,8 @@ export function TourForm({
    * visibility choice, and the copy's start page once saved.
    */
   visitCopyOf?: string | null
+  /** Copying a step-free tour: its stops, which keep the copy step-free (`isStepFreeCopy`). */
+  stepFreeStops?: string[]
   /**
    * The stops this tour needs (`minStopsFor`, the rule the collection
    * validates): the edit page passes the stored tour's; a new tour needs
@@ -135,9 +139,10 @@ export function TourForm({
         value.length >= minStops
           ? null
           : t('A tour needs at least {{count}} stops', { count: minStops }),
-      quiz: validateQuiz(
-        t('Every question needs its text, the correct answer and three wrong answers'),
-      ),
+      quiz: validateQuiz({
+        incomplete: t('Every question needs its text, the correct answer and three wrong answers'),
+        repeated: t('The four answers of a question must all be different'),
+      }),
     },
   })
 
@@ -157,6 +162,7 @@ export function TourForm({
         tourId,
         museumId: museum.id,
         visitCopyOf,
+        stepFreeStops,
         cover,
         thumbnail,
         savedQuiz: initial?.quiz ?? [],
@@ -170,8 +176,10 @@ export function TourForm({
     },
   )
 
+  useUnsavedWarning(!save.isSuccess && (form.isDirty() || cover !== null))
+
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="md">
         {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
         <Title order={1} size="h2">

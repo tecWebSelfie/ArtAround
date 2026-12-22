@@ -50,6 +50,7 @@ import type { Route } from 'next'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { JoinGroupForm } from '@/features/group-tours/components/JoinGroupForm'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useTransition } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type RoomTour = {
@@ -74,6 +75,7 @@ export function GroupRoomPage({
   groupName = '',
   showResults,
   tour,
+  unavailable = false,
 }: {
   code: string
   hostName: string
@@ -82,6 +84,8 @@ export function GroupRoomPage({
   /** The host chose to see everyone's quiz score; guests are told before joining. */
   showResults: boolean
   tour: RoomTour | null
+  /** The group service didn't answer: whether the group is open is unknown. */
+  unavailable?: boolean
 }) {
   const mounted = useMounted()
   const group = useGroup()
@@ -95,7 +99,7 @@ export function GroupRoomPage({
   }
   // No tour: the group has ended. Already a member: the waiting room.
   // Otherwise: the invitation to join.
-  let body = <GroupEnded />
+  let body = unavailable ? <GroupUnavailable /> : <GroupEnded />
   if (tour) {
     body =
       group?.membership.code === code ? (
@@ -300,6 +304,26 @@ function WaitingRoom({
           </Button>
         </Stack>
       )}
+    </Stack>
+  )
+}
+
+/**
+ * The group service is away for a moment. The group may well be open, so the
+ * guest isn't told it ended (and to ask for another code): they try again.
+ */
+function GroupUnavailable() {
+  const { t } = useTranslation('group')
+  const router = useRouter()
+  const [pending, startTransition] = useTransition()
+  return (
+    <Stack gap="lg" align="center" ta="center">
+      <Title order={1} size="h2">
+        {t('The group could not be opened. Try again in a minute.')}
+      </Title>
+      <Button loading={pending} onClick={() => startTransition(() => router.refresh())}>
+        {t('Try again')}
+      </Button>
     </Stack>
   )
 }

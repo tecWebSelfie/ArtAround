@@ -96,7 +96,7 @@ export default async function SearchToursPage(props: {
       <Stack>
         <SearchHeading
           title={t('Search visits')}
-          total={total}
+          total={searchFailed ? null : total}
           scopes={scopes}
           // This page has no composite filters: only a scope narrows it.
           filtered={false}

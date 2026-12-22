@@ -14,6 +14,7 @@
   "noResultsHint": "Prøv en anden søgning, eller ryd filtrene.",
   "object": "Genstand",
   "objects": "Genstande",
+  "objectsNoPrice": "Genstande har ingen pris.",
   "paid": "Betalt",
   "price": "Pris",
   "results_one": "{{count}} resultat",

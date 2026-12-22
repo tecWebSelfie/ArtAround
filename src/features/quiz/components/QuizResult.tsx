@@ -335,7 +335,7 @@ function ReviewEntry({
       )}
 
       {item.explanation && (
-        <Text size="sm" c="dimmed">
+        <Text size="sm" c="dimmed" className="whitespace-pre-line">
           {item.explanation}
         </Text>
       )}

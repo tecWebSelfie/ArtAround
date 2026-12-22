@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { expect, fn, userEvent } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
+import { contrastRatio } from '@/mocks/contrast'
 import { CoverImageInput } from './CoverImageInput'
 
 /**
@@ -50,7 +51,10 @@ export const WithStoredPicture: Story = {
     await expect(img).not.toBeNull()
     await expect(img).toHaveAttribute('src', expect.stringContaining('placehold.co'))
     // The removal sits in the card, like the detail pages' media controls.
-    await userEvent.click(canvas.getByRole('button', { name: 'Remove image' }))
+    const remove = canvas.getByRole('button', { name: 'Remove image' })
+    // Red on white: it was red.6, 3.3:1 (WCAG AA asks for 4.5:1).
+    await expect(contrastRatio(remove)).toBeGreaterThanOrEqual(4.5)
+    await userEvent.click(remove)
     await expect(args.onChange).toHaveBeenCalledWith('remove')
   },
 }

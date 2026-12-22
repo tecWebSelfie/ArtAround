@@ -8,4 +8,15 @@ describe('normalizeSearchInput', () => {
     expect(() => encodeURIComponent(q)).not.toThrow()
     expect(Array.from(q)).toHaveLength(512)
   })
+
+  // Typesense answers 400 past 4000 encoded characters: a long CJK or emoji
+  // query (9 and 12 encoded characters each) was shown as a search outage.
+  it.each([
+    ['CJK', '漢'],
+    ['emoji', '😀'],
+  ])('keeps a long %s query within the encoded request limit', (_name, character) => {
+    const { q } = normalizeSearchInput(character.repeat(600), 1)
+    expect(q.length).toBeGreaterThan(0)
+    expect(encodeURIComponent(q).length).toBeLessThan(2500)
+  })
 })

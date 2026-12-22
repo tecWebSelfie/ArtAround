@@ -10,6 +10,8 @@
  * Shared by server pages and client components, so no server-only imports.
  */
 
+import { matchesWords } from '@/lib/text-match'
+
 const PICK_PARAM = 'pick'
 export const ADD_PARAM = 'add'
 /** On the editor URL: restore the unsaved draft (the visitor came back from picking). */
@@ -65,7 +67,8 @@ export function tourPickerHref(lng: string, picker: TourPicker, query = '') {
 }
 
 /**
- * The text search over a museum's contents: title or work. One rule for the
+ * The text search over a museum's contents: every word typed, in the title or
+ * the work, accents aside (`matchesWords`). One rule for the
  * editor's quick field and the full search, so the text carried from one to
  * the other finds the same contents.
  */
@@ -73,7 +76,7 @@ export function matchesStopText(
   { title, objectName }: { title: string; objectName: string },
   query: string,
 ) {
-  return `${title} ${objectName}`.toLowerCase().includes(query.trim().toLowerCase())
+  return matchesWords(`${title} ${objectName}`, query)
 }
 
 /** `/content/new`, its title prefilled if given, that returns to the editor with the content added. */

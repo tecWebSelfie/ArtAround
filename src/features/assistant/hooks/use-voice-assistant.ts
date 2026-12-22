@@ -153,7 +153,7 @@ export function useVoiceAssistant({
     } catch (error) {
       console.warn('Voice assistant unavailable:', error)
       detector.current = null
-      onError('mic')
+      onError(isMicrophoneError(error) ? 'mic' : 'request')
     } finally {
       setStarting(false)
     }
@@ -161,6 +161,16 @@ export function useVoiceAssistant({
 
   const level = state === 'listening' ? micLevel : speech.level
   return { state, press, level }
+}
+
+/**
+ * Whether the start failed on the microphone (refused, missing, in use, or a
+ * page that can't ask for one): `getUserMedia` rejects with a DOMException.
+ * Anything else is the voice model that didn't download, which allowing the
+ * microphone wouldn't fix.
+ */
+function isMicrophoneError(error: unknown) {
+  return error instanceof DOMException || !navigator.mediaDevices
 }
 
 /**

@@ -196,7 +196,7 @@ function StatusLine({
   if (status.open) state = status.closingSoon ? 'closingSoon' : 'open'
   const { Icon, color, label } = STATE[state]
   const detail = status.open
-    ? t('closes at {{time}}', { time: time(status.closes) })
+    ? status.closes && t('closes at {{time}}', { time: time(status.closes) })
     : opensDetail(status.opens)
 
   /** When a closed museum opens next, in words; null when it never does. */

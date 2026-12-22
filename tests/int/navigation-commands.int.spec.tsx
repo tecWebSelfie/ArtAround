@@ -36,10 +36,10 @@ const catalog = [
 const services = [ServiceNode.parse({ service: 'bathrooms', placed: true })]
 const exits = [ExitEntranceNode.parse({ direction: 'exit', placed: true })]
 
-function idsAt(pathname: string, search = '') {
+function idsAt(pathname: string, search = '', museum = {} as Museum) {
   Object.assign(url, { pathname, search })
   const { result } = renderHook(() =>
-    useNavigationCommands({ museum: {} as Museum, scope, catalog, services, exits }),
+    useNavigationCommands({ museum, scope, catalog, services, exits }),
   )
   return result.current.commands.map(({ id }) => id)
 }
@@ -60,6 +60,16 @@ describe('commands that follow the navigation state', () => {
     expect(idsAt(base)).toEqual(expect.arrayContaining(['service-type:bathrooms', 'exit:nearest']))
     expect(idsAt(base, 'service=bathrooms')).not.toContain('service-type:bathrooms')
     expect(idsAt(base, 'exit=nearest')).not.toContain('exit:nearest')
+  })
+
+  // "Are there obstacles?" runs `wheelchair`: on a step-free route that same
+  // command turned it off, sending the visitor over the stairs.
+  it('never offers to turn on the step-free route already followed', () => {
+    const museum = { navMeshWheelchair: 'mesh' } as unknown as Museum
+    expect(idsAt(base, '', museum)).toContain('wheelchair')
+    const onRoute = idsAt(base, 'mobility=wheelchair', museum)
+    expect(onRoute).not.toContain('wheelchair')
+    expect(onRoute).toContain('standard-route')
   })
 
   it('leaves out the reading option already shown and an exhausted angle', () => {

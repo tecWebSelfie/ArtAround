@@ -410,6 +410,8 @@ function TimelineItem({
         <Text
           size={current ? 'sm' : 'xs'}
           fw={current ? 700 : 500}
+          // A done stop steps back by color only: opacity took its text below AA.
+          c={state === 'done' ? 'dimmed' : undefined}
           truncate
           maw={current ? '14rem' : '9rem'}
         >
@@ -424,13 +426,12 @@ function TimelineItem({
     </>
   )
   // The current stop sits in a tinted, outlined pill, its marker as far from
-  // the pill's side as from its top (28px in 44px); done stops are dimmed.
+  // the pill's side as from its top (28px in 44px). Done stops are
+  // dimmed by the text's color above, never faded (contrast, AA).
   const itemClass = `flex min-h-11 min-w-0 items-center gap-2 rounded-full text-left ${
     current
       ? 'bg-(--mantine-color-museum-light) py-1 pr-4 pl-2 shadow-[inset_0_0_0_1px_var(--mantine-color-museum-outline)]'
-      : state === 'done'
-        ? 'opacity-65'
-        : ''
+      : ''
   }`
   return (
     <li

@@ -114,6 +114,7 @@ describe('loadContentDetails pictures', () => {
     }
     contentId = must(contents[0])
     await create('objects', { name: `CD work ${suffix}`, contents, museums: [museum.id] })
+    await create('subjects', { kind: 'person', name: `CD artist ${suffix}`, contents: [contentId] })
     const tourThumbnail = await create('toursThumbnails', { alt: 'Tour' }, await png('tour'))
     const tour = await create('tours', {
       title: `CD tour ${suffix}`,
@@ -136,6 +137,17 @@ describe('loadContentDetails pictures', () => {
       { $unset: { visitableStops: 1, visitableContents: 1 } },
     )
 
+    // A tour whose stop at this content can't be visited: only the sibling is.
+    const elsewhere = await create('tours', {
+      title: `CD elsewhere ${suffix}`,
+      museum: museum.id,
+      contents,
+    })
+    await must(payload.db.collections.tours).updateMany(
+      { _id: elsewhere.id },
+      { $set: { visitableStops: 1, visitableContents: [must(contents[1])] } },
+    )
+
     const content = (await getLocalizedPageDocument('contents', contentId, 'en')) as Content
     details = await loadContentDetails(content, contentId, 'en')
   })
@@ -152,6 +164,11 @@ describe('loadContentDetails pictures', () => {
     expect(details.author?.avatar).toMatchObject({ url: expect.stringContaining('propic') })
   })
 
+  // Regression: a content about an artist never said which one.
+  it('names the artist, style or event it was written about', () => {
+    expect(details.subjects?.map(({ name }) => name)).toEqual([`CD artist ${suffix}`])
+  })
+
   it("gives each tour's thumbnail", () => {
     const tour = details.tours?.find((t) => t.title === `CD tour ${suffix}`)
     expect(tour?.thumbnail).toMatchObject({ url: expect.stringContaining('tour') })
@@ -161,6 +178,13 @@ describe('loadContentDetails pictures', () => {
     const bare = details.tours?.find((t) => t.title === `CD bare tour ${suffix}`)
     expect(bare).toBeDefined()
     expect(bare?.stopPicture).toMatchObject({ url: expect.stringContaining('content') })
+  })
+
+  // Regression: a tour was offered under "In these tours" even when its stop
+  // at this content is one visitors never see (the work left the map).
+  it("leaves out a tour that doesn't take visitors to it", () => {
+    expect(details.tours?.map((t) => t.title)).not.toContain(`CD elsewhere ${suffix}`)
+    expect(details.tours).toHaveLength(2)
   })
 
   it("gives the other contents' images", () => {

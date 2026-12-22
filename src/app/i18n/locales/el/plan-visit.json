@@ -1,6 +1,6 @@
 {
-  "{{count}} h_one": "{{count}} ώ.",
-  "{{count}} h_other": "{{count}} ώ.",
+  "{{count}} h_one": "{{count, number}} ώ.",
+  "{{count}} h_other": "{{count, number}} ώ.",
   "{{count}} min_one": "{{count}} λεπ.",
   "{{count}} min_other": "{{count}} λεπ.",
   "{{count}} min read_one": "{{count}} λεπτό ανάγνωσης",

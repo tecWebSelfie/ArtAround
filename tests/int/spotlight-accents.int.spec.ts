@@ -18,6 +18,14 @@ const reni = command('Massacre of the Innocents', 'Objet · Guido Reni · Primo 
 const commands = [cecilia, reni]
 
 describe('matchingCommands', () => {
+  // The two words sit apart in "Ecstasy of Saint Cecilia · Raphaël": the
+  // query was looked for as one piece of text and found nothing.
+  it('finds a work by words that are not next to each other', () => {
+    expect(matchingCommands(commands, 'raphael cecilia')).toEqual([cecilia])
+    expect(matchingCommands(commands, 'cecilia reni')).toEqual([])
+    expect(matchingCommands(commands, ' ')).toEqual(commands)
+  })
+
   it('finds a work whatever accents the visitor types or leaves out', () => {
     expect(matchingCommands(commands, 'Raphael')).toEqual([cecilia])
     expect(matchingCommands(commands, 'raphaël')).toEqual([cecilia])

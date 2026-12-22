@@ -14,6 +14,7 @@
   "noResultsHint": "Próbálj más keresést, vagy töröld a szűrőket.",
   "object": "Tárgy",
   "objects": "Tárgyak",
+  "objectsNoPrice": "A tárgyaknak nincs ára.",
   "paid": "Fizetős",
   "price": "Ár",
   "results_one": "{{count}} találat",

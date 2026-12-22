@@ -152,6 +152,38 @@ export async function getWikidataEntities(
   return result
 }
 
+/**
+ * The Wikipedia article about an item: in `language`, else in English; null
+ * when neither exists. The item names its own articles, so this is never a
+ * namesake's page, as a search by name can be.
+ */
+export async function wikipediaArticle(
+  id: string,
+  language: string,
+  fetchImpl: Fetch = fetch,
+): Promise<{ language: string; title: string } | null> {
+  if (!WIKIDATA_ID.test(id)) return null
+  const languages = [language, 'en']
+  const data = await call(
+    {
+      action: 'wbgetentities',
+      ids: id,
+      props: 'sitelinks',
+      sitefilter: languages.map((code) => `${code}wiki`).join('|'),
+      redirects: 'yes',
+    },
+    fetchImpl,
+  )
+  const [entity] = Object.values(
+    (data.entities ?? {}) as Record<string, { sitelinks?: Record<string, { title: string }> }>,
+  )
+  for (const code of languages) {
+    const title = entity?.sitelinks?.[`${code}wiki`]?.title
+    if (title) return { language: code, title }
+  }
+  return null
+}
+
 /** Item ids a statement points to (deprecated statements left out). */
 export function claimIds(entity: WikidataEntity, property: string): string[] {
   return (entity.claims?.[property] ?? [])

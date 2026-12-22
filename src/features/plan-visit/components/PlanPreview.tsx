@@ -48,7 +48,7 @@ export function PlanPreview({
 }) {
   const { t } = useTranslation('plan-visit')
   return (
-    <div className={PLAN_PAGE_CLASS}>
+    <main className={PLAN_PAGE_CLASS}>
       <Container size="xs" py="xl">
         <Stack gap={24}>
           <BackToNavigator />
@@ -125,6 +125,6 @@ export function PlanPreview({
           </Stack>
         </Stack>
       </Container>
-    </div>
+    </main>
   )
 }

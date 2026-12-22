@@ -43,10 +43,13 @@ test.describe('marketplace pages', () => {
     await expect(page).toHaveURL(/[?&]page=(?!999$)\d+$/, { timeout: 60_000 })
     const last = new URL(page.url()).searchParams.get('page')!
     expect(last).not.toBe('999')
-    // The page it lands on is the last button of the pagination. Only the
+    // The page it lands on is the last button of the pagination (the price
+    // and kind filters mark their choice with data-active too). Only the
     // visible one counts: the redirect can leave the page=999 render in the
     // DOM, hidden, with its own active button (seen in CI).
-    await expect(page.locator('[data-active="true"]').filter({ visible: true })).toHaveText(last)
+    await expect(page.locator('button[aria-current="page"]').filter({ visible: true })).toHaveText(
+      last,
+    )
     await expect(page.getByRole('button', { name: String(Number(last) + 1) })).toHaveCount(0)
   })
 

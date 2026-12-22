@@ -51,6 +51,7 @@ import {
   type CollectionAfterChangeHook,
   type CollectionAfterDeleteHook,
   type CollectionBeforeChangeHook,
+  CollectionBeforeDeleteHook,
   type CollectionBeforeValidateHook,
   type CollectionConfig,
   type FieldAccess,
@@ -64,6 +65,10 @@ import { number, text } from 'payload/shared'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { MAX_PRICE_CENTS, MIN_PRICE_CENTS, priceProblem } from '@/features/checkout/lib/price'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
+import {
+  dropVariantsOfChangedContent,
+  dropVariantsOfDeletedContent,
+} from '@/features/content-expansion/lib/stale-variants'
 import { docExists } from '@/features/permissions/lib/doc-exists'
 import { operationOf } from '@/hooks/operationOf'
 import { estimateSeconds } from '@/lib/duration'
@@ -517,6 +522,39 @@ const queueContentAudio: CollectionAfterChangeHook<Content> = async ({
   return doc
 }
 
+/** Whether someone paid for this content and still has it (a refunded purchase doesn't count). */
+async function wasBought(req: PayloadRequest, id: string) {
+  const { totalDocs } = await req.payload.count({
+    collection: 'purchases',
+    where: { and: [{ unlockedContents: { contains: id } }, { status: { equals: 'paid' } }] },
+    overrideAccess: true,
+    req,
+  })
+  return totalDocs > 0
+}
+
+/**
+ * A bought content can't be deleted by its author: the text its buyers paid
+ * for would be gone. Moderation (the museum's staff on somebody else's
+ * content, super admins) and trusted server code still can.
+ */
+const guardBoughtDelete: CollectionBeforeDeleteHook = async ({ req, id }) => {
+  if (!req.user || isSuperAdmin(req)) return
+  const content = await req.payload.findByID({
+    collection: 'contents',
+    id,
+    depth: 0,
+    select: { author: true },
+    overrideAccess: true,
+    disableErrors: true,
+    req,
+  })
+  if (asId(content?.author) !== String(req.user.id)) return
+  if (await wasBought(req, String(id))) {
+    throw new APIError('This content was bought: it cannot be deleted.', 400)
+  }
+}
+
 /**
  * Private contents (`src/features/permissions/lib/visibility.ts`) can't be sold, and a content
  * someone bought, put in their own tour, or that a public tour shows can't be
@@ -538,12 +576,7 @@ const guardVisibility: CollectionBeforeChangeHook<Content> = async ({
   const id = String(originalDoc.id)
   const author = asId(originalDoc.author)
   const [bought, adopted] = await Promise.all([
-    req.payload.count({
-      collection: 'purchases',
-      where: { unlockedContents: { contains: id } },
-      overrideAccess: true,
-      req,
-    }),
+    wasBought(req, id),
     req.payload.count({
       collection: 'tours',
       // Other authors' tours, and public tours of the author too: a public
@@ -560,7 +593,7 @@ const guardVisibility: CollectionBeforeChangeHook<Content> = async ({
       req,
     }),
   ])
-  if (bought.totalDocs || adopted.totalDocs) {
+  if (bought || adopted.totalDocs) {
     throw new APIError(
       'This content was bought or is used in public tours or other authors’ tours: it cannot become private.',
       400,
@@ -616,10 +649,13 @@ export const Contents: CollectionConfig = {
       attachTo('subjects', 'attachToSubject'),
       refreshTourPrices,
       refreshTourVisitableStops,
+      // The saved "Shorter", "For children", "Tell me more" were written from the old text.
+      dropVariantsOfChangedContent,
       queueContentAudio,
       // Indexes the content (or removes it when it became private/planned).
       searchSyncAfterChange('contents'),
     ],
+    beforeDelete: [guardBoughtDelete],
     // Quiz questions about a deleted content are unlinked, or deleted when it was their last one.
     afterDelete: [
       detachDeletedContentFromQuestions,
@@ -634,6 +670,7 @@ export const Contents: CollectionConfig = {
         })
       },
       detachFromWorksAndSubjects,
+      dropVariantsOfDeletedContent,
       searchSyncAfterDelete('contents'),
     ],
   },

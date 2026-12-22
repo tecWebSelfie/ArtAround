@@ -92,7 +92,8 @@ export function SearchResultCard({
         href && 'transition-shadow hover:shadow-md has-[a:focus-visible]:shadow-md',
       )}
     >
-      <CardSection>
+      {/* `Card` can't orient its sections from the server (see `MarketplaceCard`). */}
+      <CardSection data-orientation="vertical">
         <Image h={160} fit="cover" src={imageUrl || PLACEHOLDER_IMAGE} alt={imageAlt} />
       </CardSection>
       <Stack gap={4} mt="xs">

@@ -33,6 +33,8 @@ export const SavedPosition: Story = {
       () => expect(canvasElement.querySelector('.rmp-marker--destination')).toBeInTheDocument(),
       { timeout: 20000 },
     )
+    // Regression: the pin was announced as "Destination", in English everywhere.
+    await expect(await canvas.findByRole('img', { name: 'Museum location' })).toBeInTheDocument()
     await expect(canvas.getByRole('region', { name: 'Museum location' })).toHaveAttribute(
       'aria-busy',
       'false',

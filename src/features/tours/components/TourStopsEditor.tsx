@@ -143,7 +143,9 @@ function SortableStop({
                 it reads and at what level, so the editor's route reads like
                 the visit it builds. */}
             {(content.durationSeconds != null || content.difficulty) && (
-              <Group gap={4} wrap="nowrap">
+              // Wraps: beside the four buttons a phone leaves ~80px, where
+              // both badges on one line were cut to "3.." and "M...".
+              <Group gap={4}>
                 {content.durationSeconds != null && (
                   <DurationBadge
                     seconds={content.durationSeconds}

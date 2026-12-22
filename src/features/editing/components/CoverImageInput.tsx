@@ -1,5 +1,6 @@
 'use client'
 
+import { MAX_UPLOAD_BYTES, RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import type { PictureCollection } from '@/lib/picture'
 import { payloadSdk } from '@/payload-sdk'
 import {
@@ -16,7 +17,7 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { ImagePlus, Trash2 } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -47,6 +48,10 @@ export function CoverImageInput({
   onChange: (change: CoverChange) => void
 }) {
   const { t } = useTranslation('editing')
+  const emptyField = useRef<() => void>(null)
+  // The last file chosen was not a picture the server takes: said here at once,
+  // rather than by the server (in English) once the whole form is saved.
+  const [refused, setRefused] = useState(false)
   // A blob URL for the picked file's preview, derived from the file and
   // revoked when replaced or unmounted.
   const pickedUrl = useMemo(
@@ -58,11 +63,33 @@ export function CoverImageInput({
   const previewUrl = pickedUrl ?? (change === 'remove' ? null : current?.url)
 
   return (
-    <Input.Wrapper label={t('Cover image')} labelElement="div">
+    <Input.Wrapper
+      label={t('Cover image')}
+      labelElement="div"
+      error={
+        refused &&
+        t('This file cannot be used. Choose a JPEG, PNG, WebP, GIF or AVIF picture of up to 50 MB.')
+      }
+      errorProps={{ role: 'alert' }}
+    >
       {/* `isolate`: Mantine's Overlay (z-index 200) stays inside this card
           instead of covering the site header (100) as the page scrolls. */}
       <Box pos="relative" w="100%" maw="30rem" className="isolate">
-        <FileButton accept="image/*" onChange={(file) => file && onChange(file)}>
+        <FileButton
+          accept={RASTER_IMAGE_MIME_TYPES.join(',')}
+          resetRef={emptyField}
+          onChange={(file) => {
+            if (!file) return
+            // The list above is only a hint to the file chooser ("All files").
+            const usable =
+              RASTER_IMAGE_MIME_TYPES.includes(file.type) && file.size <= MAX_UPLOAD_BYTES
+            setRefused(!usable)
+            if (usable) onChange(file)
+            // Left in the field, the same file could not be chosen again after
+            // "Remove image": the browser reports only a changed value.
+            emptyField.current?.()
+          }}
+        >
           {(props) => (
             <UnstyledButton
               {...props}
@@ -83,7 +110,19 @@ export function CoverImageInput({
               >
                 <AspectRatio ratio={16 / 9}>
                   {previewUrl ? (
-                    <Image src={previewUrl} alt="" fit="cover" h="100%" w="100%" />
+                    <Image
+                      src={previewUrl}
+                      alt=""
+                      fit="cover"
+                      h="100%"
+                      w="100%"
+                      // Named like a picture but not one: the browser can't draw it.
+                      onError={() => {
+                        if (!pickedUrl) return
+                        setRefused(true)
+                        onChange(null)
+                      }}
+                    />
                   ) : (
                     <Stack
                       gap={4}
@@ -122,10 +161,14 @@ export function CoverImageInput({
             <Button
               size="compact-sm"
               variant="white"
-              color="red"
+              // The .8 step: red.6 on this white button is below AA.
+              color="red.8"
               className="pointer-events-auto"
               rightSection={<Trash2 size={14} aria-hidden />}
-              onClick={() => onChange(current ? 'remove' : null)}
+              onClick={() => {
+                setRefused(false)
+                onChange(current ? 'remove' : null)
+              }}
             >
               {t('Remove image')}
             </Button>

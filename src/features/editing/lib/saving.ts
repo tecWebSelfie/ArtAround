@@ -1,9 +1,12 @@
 'use client'
 
+import { fetchCurrentUser } from '@/lib/auth-client'
 import { notifications } from '@mantine/notifications'
 import { PayloadSDKError } from '@payloadcms/sdk'
 import { useMutation } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -39,6 +42,48 @@ export function errorMessage(error: unknown): string {
 }
 
 /**
+ * The server's refusals are English and their keys are that text: the ones a
+ * form can't foresee are translated here, the others are shown as they are.
+ */
+export function translateRefusal(t: TFunction<'editing'>, message: string): string {
+  // Refusals of `guardTourContents` (`src/collections/Tours.ts`), which quote titles.
+  const nonCommercial =
+    /^A tour with paid contents can't include .+ of other authors: (.+)\.$/.exec(message)
+  if (nonCommercial) {
+    return t(
+      "A tour with paid contents can't include non-commercial (NC) contents of other authors: {{list}}.",
+      { list: nonCommercial[1] },
+    )
+  }
+  const privateStops =
+    /^A public tour can't include private contents: (.+)\. Make the tour private/.exec(message)
+  if (privateStops) {
+    return t(
+      "A public tour can't include private contents: {{list}}. Make the tour private or the contents public.",
+      { list: privateStops[1] },
+    )
+  }
+  // t('You already have a content with this title.')
+  // t('A private content cannot be sold.')
+  // t('The text is too long.')
+  // t('Only verified creators, curators and directors of the museum can sell contents.')
+  // t('This content was bought or is used in public tours or other authors’ tours: it cannot become private.')
+  // t('This content was bought: it cannot be deleted.')
+  return t(message, { defaultValue: message })
+}
+
+/**
+ * Whether a save was refused because the visitor is no longer signed in (the
+ * session ends on its own while a long text is being written). Payload answers
+ * that with the same 403 as a missing right, "You are not allowed to perform
+ * this action", so the session is asked for.
+ */
+async function sessionExpired(error: unknown): Promise<boolean> {
+  if (!(error instanceof PayloadSDKError) || ![401, 403].includes(error.status)) return false
+  return !(await fetchCurrentUser())
+}
+
+/**
  * Mutation that shows a notification on failure, refreshes server data on
  * success and then runs `onSaved` (e.g. leave edit mode or navigate).
  */
@@ -55,18 +100,31 @@ export function useSave<TInput, TResult>(
       router.refresh()
       onSaved?.(result)
     },
-    onError: (error) => {
-      // The server's validation messages are English and their keys are that
-      // text: the refusals the forms can't foresee are translated here.
-      // t('You already have a content with this title.')
-      // t('A private content cannot be sold.')
-      // t('The text is too long.')
-      const message = errorMessage(error)
+    onError: async (error) => {
+      const message = (await sessionExpired(error))
+        ? t(
+            'Your session has expired. Sign in again in another tab, then save: what you wrote is still here.',
+          )
+        : errorMessage(error)
       notifications.show({
         color: 'red',
         title: t('Could not save'),
-        message: message && t(message, { defaultValue: message }),
+        message: message && translateRefusal(t, message),
       })
     },
   })
+}
+
+/**
+ * While a long form holds unsaved text, reloading or closing the tab asks
+ * first (the browser's own question, in its language): a content being written
+ * was lost to one stray reload. Moving inside the app doesn't ask.
+ */
+export function useUnsavedWarning(unsaved: boolean) {
+  useEffect(() => {
+    if (!unsaved) return
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [unsaved])
 }

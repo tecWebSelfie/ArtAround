@@ -6,6 +6,7 @@
 
 import type { NodeDefinition } from '@pascal-app/core'
 import { markerPlanSymbol } from './plan-symbols'
+import { planTool } from './plan-tool'
 import { EXIT_ENTRANCE_META } from './markers'
 import { EXIT_ENTRANCE_NODE_TYPE, ExitEntranceNode } from './exit-entrance-node'
 
@@ -41,6 +42,7 @@ export const ExitEntranceDefinition: NodeDefinition<typeof ExitEntranceNode> = {
     duplicable: false,
   },
   tool: () => import('./components/MarkerPlacementTool'),
+  extensions: planTool,
   defaults: () => ({
     object: 'node',
     parentId: null,

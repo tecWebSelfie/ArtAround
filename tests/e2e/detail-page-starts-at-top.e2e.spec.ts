@@ -16,16 +16,20 @@ test('a detail page opened from a scrolled page starts at its top; Back restores
 }) => {
   const { tourId } = requireTourFixture()
   test.setTimeout(180_000)
-  // Scrolled less than the header's height: Next.js scrolls a new page into
-  // view only when its top is off screen, so a small scroll is the one it
-  // kept (a long one passed even without the fix). The fixture tour's two
-  // stops overflow a 600px window just enough, and the last stays in view,
-  // so clicking it scrolls nothing more.
   await page.setViewportSize({ width: 1024, height: 600 })
   await page.goto(`${origin}/en/tour/${tourId}`, { timeout: 120_000 })
   const stops = page.locator(`a[href^="/en/content/"]`)
   await expect(stops.first()).toBeVisible({ timeout: 60_000 })
   const lastStop = stops.last()
+  // Scrolled less than the header's height: Next.js scrolls a new page into
+  // view only when its top is off screen, so a small scroll is the one it
+  // kept (a long one passed even without the fix). The window ends just above
+  // the last stop's end, whatever the page's layout: the page always scrolls,
+  // and the stop is then whole in view, so clicking it scrolls nothing more.
+  const stopEnd = await lastStop.evaluate(
+    (stop) => stop.getBoundingClientRect().bottom + window.scrollY,
+  )
+  await page.setViewportSize({ width: 1024, height: Math.ceil(stopEnd) - 20 })
   await page.evaluate(() => window.scrollTo(0, 40))
   const listScroll = await page.evaluate(() => window.scrollY)
   expect(listScroll).toBeGreaterThan(0)

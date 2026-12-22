@@ -1176,11 +1176,11 @@ export interface Museum {
      */
     notes?: string | null;
   };
-  ticketInfo: {
+  ticketInfo?: {
     /**
      * Editorial copy — auto-translated on demand into any locale.
      */
-    label: string;
+    label?: string | null;
     url?: string | null;
   };
   location: {
@@ -2913,7 +2913,6 @@ export interface Export {
   sortOrder?: ('asc' | 'desc') | null;
   locale?:
     | (
-        | 'all'
         | 'om'
         | 'aa'
         | 'af'

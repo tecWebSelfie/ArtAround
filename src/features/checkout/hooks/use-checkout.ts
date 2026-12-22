@@ -5,7 +5,7 @@
  * Used by `BuyButton`, `UnlockContentButton` and the tour page (`TourPage`).
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -18,6 +18,15 @@ export function useCheckout() {
   const { t } = useTranslation('checkout')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Back from Stripe: the browser may restore this very page from its
+  // back/forward cache, still loading. It is then ready to buy again.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setLoading(false)
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => window.removeEventListener('pageshow', onPageShow)
+  }, [])
   // The route's `error` text is English only: its `code` says why, in the
   // page's language.
   const refusal = (code: string | undefined) =>

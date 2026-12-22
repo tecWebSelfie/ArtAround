@@ -49,6 +49,10 @@ export function useDictation(onText: (text: string) => void, language: string) {
   const recognition = useRef<SpeechRecognizer | null>(null)
   const stream = useRef<MediaStream | null>(null)
   const timer = useRef<number | null>(null)
+  // Waiting for the visitor to allow the microphone (state is still `idle`),
+  // and whether the page is still there when they do.
+  const starting = useRef(false)
+  const mounted = useRef(false)
 
   const startTimer = () => {
     const startedAt = Date.now()
@@ -73,14 +77,15 @@ export function useDictation(onText: (text: string) => void, language: string) {
   }
 
   // Leaving the page mid-dictation releases the microphone and the timer.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
       stopTimer()
       recognition.current?.abort()
       stream.current?.getTracks().forEach((track) => track.stop())
-    },
-    [],
-  )
+    }
+  }, [])
 
   const listen = (Recognizer: new () => SpeechRecognizer) => {
     const instance = new Recognizer()
@@ -114,9 +119,13 @@ export function useDictation(onText: (text: string) => void, language: string) {
   }
 
   const record = async () => {
-    const media = new MediaRecorder(
-      (stream.current = await navigator.mediaDevices.getUserMedia({ audio: true })),
-    )
+    const opened = await navigator.mediaDevices.getUserMedia({ audio: true })
+    if (!mounted.current) {
+      opened.getTracks().forEach((track) => track.stop())
+      return
+    }
+    stream.current = opened
+    const media = new MediaRecorder(opened)
     const chunks: Blob[] = []
     media.ondataavailable = (event) => chunks.push(event.data)
     media.onstop = async () => {
@@ -148,7 +157,8 @@ export function useDictation(onText: (text: string) => void, language: string) {
       else recorder.current?.stop()
       return
     }
-    if (state !== 'idle') return
+    if (state !== 'idle' || starting.current) return
+    starting.current = true
     setError(null)
     setCompleted(false)
     setInterimText('')
@@ -165,6 +175,8 @@ export function useDictation(onText: (text: string) => void, language: string) {
       stopTimer()
       setError('microphone')
       setState('idle')
+    } finally {
+      starting.current = false
     }
   }
   return { state, error, interimText, elapsedSeconds, completed, toggle }

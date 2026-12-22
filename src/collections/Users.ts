@@ -51,6 +51,7 @@ import type {
 import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } from 'payload'
 
 import { operationOf } from '@/hooks/operationOf'
+import { nameTakenEmail } from '@/hooks/nameTakenEmail'
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
 import { enforcePasswordLength } from '@/hooks/enforcePasswordLength'
 
@@ -263,7 +264,7 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [limitSignIns, enforcePasswordLength],
-    beforeValidate: [sanitizePublicSignup, endOtherSessions],
+    beforeValidate: [sanitizePublicSignup, nameTakenEmail, endOtherSessions],
     beforeChange: [protectPrivilegedFields],
     afterRead: [hidePrivateFields],
     afterLogin: [forgetResetToken],

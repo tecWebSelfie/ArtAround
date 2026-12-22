@@ -3,6 +3,7 @@ import { must } from '@/lib/must'
 import {
   finishedParagraphs,
   inlineParts,
+  isCutShort,
   keepKnownLinks,
   linkedIds,
   linksLine,
@@ -43,6 +44,30 @@ describe('expansion text', () => {
   })
 })
 
+// Regression: the model once broke off inside a link; the piece was saved and
+// shown to every visitor, link code included.
+describe('a text the model did not finish', () => {
+  it.each([
+    ['inside a link', 'He is younger than [Bronze B](/content/6b'],
+    ["inside a link's name", 'He is younger than [Bronze'],
+    ['inside a sentence', 'He is younger than his'],
+  ])('is recognized when it stops %s', (_, cut) => expect(isCutShort(cut)).toBe(true))
+
+  it.each([
+    'He holds a shield.',
+    'He is younger than [Bronze B](/content/6b1a).',
+    'It is called **calm strength.**',
+    'They called it “the Philosopher.”',
+    'Look at his eyes!\n',
+  ])('is not confused with a finished one: %s', (whole) => expect(isCutShort(whole)).toBe(false))
+
+  it("shows the link's words, never its code", () => {
+    expect(finishedParagraphs('He is younger than [Bronze B](/content/6b', true)).toEqual([
+      'He is younger than Bronze B',
+    ])
+  })
+})
+
 // "Tell me more" goes on (requirement 6 of docs/plan/requisiti-18-33.md):
 // each step is saved on its own and written knowing the earlier ones.
 describe('progressive "Tell me more"', async () => {
@@ -73,6 +98,32 @@ describe('progressive "Tell me more"', async () => {
     expect(prompt.prompt).toContain('already read the original text and these additions')
     expect(prompt.prompt).toContain('Addition 1:\nThe instruments at her feet.')
     expect(expansionPrompt(base).prompt).not.toContain('Addition 1')
+  })
+})
+
+// Regression: a shorter version was asked to keep every fact in half the words,
+// and came back in note form ("Statue A is younger warrior").
+describe('a rewritten version', async () => {
+  const { expansionPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
+  const promptFor = (seconds: number) =>
+    expansionPrompt({
+      request: { kind: 'version', difficulty: 'easy', seconds, audience: 'everyone' },
+      language: 'Italian',
+      subject: 'Riace Bronze A',
+      // 80 words: about 32 seconds read aloud.
+      text: 'word '.repeat(80),
+      links: [],
+      sources: [],
+    }).prompt
+
+  it('leaves facts out when it must be shorter, in full sentences', () => {
+    expect(promptFor(16)).toContain('Keep the most important facts and leave the others out')
+    expect(promptFor(16)).not.toContain('Keep every fact')
+    expect(promptFor(16)).toContain('complete, grammatical sentences')
+  })
+
+  it('keeps every fact at the same length', () => {
+    expect(promptFor(32)).toContain('Keep every fact')
   })
 })
 
@@ -147,5 +198,26 @@ describe('/api/expand body: links line, then text', () => {
       links: [],
       text: '[A work](/object/a1)',
     })
+  })
+})
+
+// Regression: the model also writes *italics* for foreign words and titles,
+// and visitors read (and heard) the asterisks.
+describe('italics', () => {
+  it('renders them as emphasis, alone or beside bold', () => {
+    expect(inlineParts('On the base—*Opus Magistri*—is **his** *name*.')).toEqual([
+      { type: 'text', text: 'On the base—', bold: false },
+      { type: 'text', text: 'Opus Magistri', bold: false, italic: true },
+      { type: 'text', text: '—is ', bold: false },
+      { type: 'text', text: 'his', bold: true },
+      { type: 'text', text: ' ', bold: false },
+      { type: 'text', text: 'name', bold: false, italic: true },
+      { type: 'text', text: '.', bold: false },
+    ])
+    expect(speakableText('The *Opus* of Giotto')).toBe('The Opus of Giotto')
+  })
+
+  it('leaves a lone asterisk or a multiplication alone', () => {
+    expect(speakableText('2 * 3 * 4 metres*')).toBe('2 * 3 * 4 metres*')
   })
 })

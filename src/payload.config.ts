@@ -53,7 +53,9 @@ import {
   flatArtworkModelWorkflow,
   interactiveObjectModelWorkflow,
 } from './jobs/interactiveObjectModelWorkflow'
+import { exportOneLocale } from '@/plugins/exportOneLocale'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
+import { countRatingsPlugin } from './plugins/countRatings'
 import { uploadsDirPlugin } from './plugins/uploadsDir'
 import { requestGuardsPlugin } from './plugins/requestGuards'
 import { loadObjectGenerationContext } from './tasks/loadObjectGenerationContext'
@@ -82,6 +84,8 @@ import { SeedState } from './collections/SeedState'
 import { Tour, ToursThumbnails } from './collections/Tours'
 import { UserMuseumMembership, Users, UsersPropics } from './collections/Users'
 import { museumFunctionField } from './fields/MuseumFunction'
+import { MAX_UPLOAD_BYTES } from './fields/inertUpload'
+import { onChargeRefunded } from './hooks/onChargeRefunded'
 import { onCheckoutCompleted } from './hooks/onCheckoutCompleted'
 
 const filename = fileURLToPath(import.meta.url)
@@ -108,7 +112,7 @@ const config = buildConfig({
   // deploy folder's quota is small, and an uploader can't delete their files.
   // Server-side writes (Mint models, read-aloud audio) use the Local API and
   // are not limited here.
-  upload: { limits: { fileSize: 50 * 1024 * 1024 }, abortOnLimit: true },
+  upload: { limits: { fileSize: MAX_UPLOAD_BYTES }, abortOnLimit: true },
   endpoints: mintEndpoints,
   localization: localizationConfig,
   admin: {
@@ -219,6 +223,10 @@ const config = buildConfig({
       logs: true,
       webhooks: {
         'checkout.session.completed': onCheckoutCompleted,
+        // Bank debits and the like confirm days after the checkout, which then
+        // completes unpaid: this event is the only one that says "paid".
+        'checkout.session.async_payment_succeeded': onCheckoutCompleted,
+        'charge.refunded': onChargeRefunded,
       },
     }),
     formBuilderPlugin({
@@ -254,6 +262,7 @@ const config = buildConfig({
       // `museums`: exporting a museum gives the config file that locks the
       // app to it ("Change museum" → Import a config file, MuseumSwitch).
       collections: [{ slug: 'users' }, { slug: 'roles' }, { slug: 'museums' }],
+      overrideExportCollection: exportOneLocale,
     }),
     phoneNumberPlugin(),
     payloadPluginRBAC({
@@ -331,13 +340,15 @@ const config = buildConfig({
       },
       // Workaround for payload-lfrs bug: indexes reference `status` even when
       // moderation is off, so we enable it to create the field and validate.
-      // Moderation UI is unused.
+      // Moderation UI is unused: `countRatingsPlugin` below approves the stars.
       reviewModeration: true,
       adminControls: true, // Set to false to hide the Global Settings from the Admin UI
       adminGroup: 'LFRs', // Navigation group name in the Admin panel (default: 'LFRs')
       // Custom callback to check if a user is an admin
       isAdmin: ({ req }) => req.user?.collection === 'users' && Boolean(req.user?.isSuperAdmin),
     }),
+    // Its ratings count without the approval nobody gives (src/plugins/countRatings.ts).
+    countRatingsPlugin,
     // Last: places every upload collection's files, those added by the
     // plugins above included (`UPLOADS_DIR`, src/plugins/uploadsDir.ts).
     uploadsDirPlugin(),

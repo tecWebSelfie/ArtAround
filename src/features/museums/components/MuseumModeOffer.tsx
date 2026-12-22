@@ -49,10 +49,23 @@ function readDismissed(): Dismissals {
   }
 }
 
+/** A page's path without its language, which the visitor may switch on it. */
+const pagePath = (pathname: string) => pathname.replace(/^\/[^/]+/, '')
+
+/**
+ * Whether this very page was opened from outside. The app navigates without
+ * loading documents, so the referrer alone still says "outside" on every page
+ * browsed to afterwards: this must also be the page the document loaded.
+ */
+function arrivedHere() {
+  if (document.referrer && new URL(document.referrer).origin === location.origin) return false
+  const landing = performance.getEntriesByType('navigation')[0]?.name
+  return !landing || pagePath(new URL(landing).pathname) === pagePath(location.pathname)
+}
+
 function shouldOffer(museumId: string) {
   try {
-    const external = !document.referrer || new URL(document.referrer).origin !== location.origin
-    return external && !(museumId in readDismissed())
+    return arrivedHere() && !(museumId in readDismissed())
   } catch {
     return false
   }

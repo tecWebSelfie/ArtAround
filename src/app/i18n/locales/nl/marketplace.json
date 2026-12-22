@@ -14,6 +14,7 @@
   "noResultsHint": "Probeer een andere zoekopdracht, of wis de filters.",
   "object": "Object",
   "objects": "Objecten",
+  "objectsNoPrice": "Objecten hebben geen prijs.",
   "paid": "Betaald",
   "price": "Prijs",
   "results_one": "{{count}} resultaat",

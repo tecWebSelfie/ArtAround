@@ -27,12 +27,15 @@ import { formatDuration } from '@/lib/duration'
  */
 export const ContentsCarousel = async ({
   contents,
+  total,
   seeAllHref,
   ...props
 }: CarouselProps & {
   /** The whole list as a scoped search (`scopedSearchHref`); no pill without it. */
   seeAllHref?: Route
   contents: (string | Content)[] | null | undefined
+  /** How many there are in all, when `contents` is only the first page of them. */
+  total?: number
 }) => {
   const { t } = await getT('contents-carousel')
   const validContents = filterPopulated<Content>(contents)
@@ -52,7 +55,7 @@ export const ContentsCarousel = async ({
         <Title order={2} size="h5">
           {t('Contents')}{' '}
           <Text span c="dimmed" fw={400} inherit className="tabular-nums">
-            {validContents.length}
+            {Math.max(total ?? 0, validContents.length)}
           </Text>
         </Title>
         {seeAllHref && <SeeAllLink href={seeAllHref} />}

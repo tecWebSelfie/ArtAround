@@ -58,6 +58,10 @@ export function speechChunks(paragraph: string, max = 550) {
     }
     current += sentence
   }
-  if (current.trim()) chunks.push(current.trim().slice(0, max))
-  return chunks
+  if (current.trim()) chunks.push(current.trim())
+  // A sentence longer than a whole chunk goes on in the next one, cut between words.
+  return chunks.flatMap(
+    (chunk) =>
+      chunk.match(new RegExp(`\\S(?:.{0,${max - 2}}\\S)?(?=\\s|$)|\\S{1,${max}}`, 'gs')) ?? [],
+  )
 }

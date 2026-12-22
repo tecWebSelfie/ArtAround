@@ -4,6 +4,7 @@
  * stops and the museum's Spotlight catalog. Server-only; see docs/tour-navigation.md.
  */
 
+import { nullIfMissing } from '@/lib/null-if-missing'
 import 'server-only'
 
 import config from '@/payload.config'
@@ -44,7 +45,7 @@ export const getNavigationMuseum = cache(async (id: string, lng: string) => {
       overrideAccess: true,
     })
     // A stale, mistyped or deleted museum id is a missing page, not a server error.
-    .catch(() => null)
+    .catch(nullIfMissing)
   if (!museum) notFound()
   return museum
 })

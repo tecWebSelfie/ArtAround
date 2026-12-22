@@ -15,7 +15,7 @@ import type { NavigationCatalogObject } from '@/features/tour-navigation/lib/tou
 import type { NavigationPageScope } from '../components/TourNavigation'
 import type { NavigationTourSummary } from '../components/TourNavigationShell'
 import { useNavigationRoute } from './use-navigation-route'
-import { startsAtEnd } from '@/features/tour-navigation/lib/museum-route'
+import { startsAtEnd, walkableNavMesh } from '@/features/tour-navigation/lib/museum-route'
 import {
   destinationKey,
   directionsStatus,
@@ -58,7 +58,8 @@ export function useNavigationPage({
   const { defaultDestination, destination, notes } = useTourCursor(tour, step, catalog)
   // The work the route leads to, if it is one (not a service or an exit).
   const nextObjectId = destination?.kind === 'object' ? destination.id : null
-  // A work's id, or an entrance's node id when the visitor said they stand there.
+  // A work's id, or the node id of the entrance, service or exit where the
+  // visitor said they stand.
   const currentObjectId = search.get('at')
   const {
     route,
@@ -88,8 +89,8 @@ export function useNavigationPage({
   // Group guests follow the host, who leads them into the quiz too.
   const guest = useIsGroupGuest()
 
-  const navMesh = (wheelchairRoute ? museum.navMeshWheelchair : museum.navMesh) ?? null
-  const { settings, gps, compass, positionScope, guidance, here } = useGuidance({
+  const navMesh = walkableNavMesh(wheelchairRoute ? museum.navMeshWheelchair : museum.navMesh)
+  const { settings, gps, compass, positionScope, guidance, here, hereLevelId } = useGuidance({
     museumId: museum.id,
     currentObjectId,
     rooms,
@@ -98,12 +99,14 @@ export function useNavigationPage({
   })
   // The plan needs a map to draw: without one the view stays 3D.
   const planView = settings.mapView === '2d' && Boolean(museumMap.parsed)
-  const destinationName = useDestinationName(destination, catalog, markers)
+  const routedMarkerId = route?.endMarkerId
+  const destinationName = useDestinationName(destination, catalog, markers, { routedMarkerId })
 
   const destinationLabel = useFlagLabel({
     destination,
     catalog,
     markers,
+    routedMarkerId,
     // The flag marks the tour's next stop: it carries the stop's number.
     stop: onTourRoute && !complete ? step + 1 : null,
   })
@@ -114,11 +117,13 @@ export function useNavigationPage({
     tours,
     catalog,
     markers,
+    reachedMarkerId: routedMarkerId,
     nearby: {
       enabled: settings.suggestions,
       notify: settings.gpsMode === 'off',
       rooms,
       point: here,
+      levelId: hereLevelId,
       tourContentIds,
     },
   })
@@ -142,6 +147,7 @@ export function useNavigationPage({
       guidance.steps.length === 0 &&
       (currentObjectId === nextObjectId || startsAtEnd(route)),
     routeUnavailable,
+    stepFree: wheelchairRoute,
     hasDestination: Boolean(destination),
     hasSteps: guidance.steps.length > 0,
   })

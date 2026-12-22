@@ -49,6 +49,33 @@ export const Default: Story = {
   },
 }
 
+/**
+ * Regression: the museum page downloaded every work's original picture (about
+ * 2 MB for sixteen works, on a phone) to draw cards a few centimetres wide.
+ */
+export const CardSizePictures: Story = {
+  args: {
+    objects: [
+      {
+        ...mockObjectAmphora,
+        thumbnail: {
+          id: 'thumbnail-1',
+          alt: 'Amphora',
+          url: '/original.jpg',
+          sizes: { card: { url: '/card.jpg' } },
+          createdAt: '',
+          updatedAt: '',
+        },
+      },
+    ],
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await canvas.findByText('Anfora a figure rosse')
+    const picture = canvasElement.querySelector<HTMLElement>('[style*="background-image"]')
+    await expect(picture?.style.backgroundImage).toContain('/card.jpg')
+  },
+}
+
 export const Single: Story = {
   args: {
     objects: [mockObjectAmphora],

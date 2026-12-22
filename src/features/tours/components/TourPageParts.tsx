@@ -254,7 +254,9 @@ export function TourStops({
               {directions && (
                 <Group gap={6} wrap="nowrap" align="start" c="dimmed">
                   <Signpost size={14} aria-hidden className="mt-0.5 shrink-0" />
-                  <Text size="xs">{directions}</Text>
+                  <Text size="xs" className="whitespace-pre-line">
+                    {directions}
+                  </Text>
                 </Group>
               )}
             </TimelineItem>

@@ -62,6 +62,8 @@ const readUser = cache(async (id: string, museumOnly: boolean, lng: string) => {
         },
         authoredContents: {
           sort: '-createdAt',
+          // The join brings the first 10; the heading says how many there are.
+          count: true,
           ...(inMuseum && { where: { id: { in: scope.contentIds } } }),
         },
       },

@@ -6,7 +6,7 @@ import type {
 } from '@/features/contents/components/ContentDetails'
 import { displayName } from '@/features/auth/lib/display-name'
 import { isPopulated } from '@/lib/is-populated'
-import { findListedTours } from '@/features/tours/lib/listed-tours'
+import { findListedTours, stoppingAt } from '@/features/tours/lib/listed-tours'
 import { withStopPictures } from '@/features/tour-navigation/lib/stop-objects'
 import { normalizeLocale, resolveLocalized } from '@/features/translation/lib/localized'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
@@ -82,7 +82,7 @@ export async function loadContentDetails(
       : null
   })
 
-  const [object, objectMuseums, author, categories, tours, rightsMuseum, related] =
+  const [object, objectMuseums, subjects, author, categories, tours, rightsMuseum, related] =
     await Promise.all([
       objectRead,
       // The museum: a join the depth-0 localized read leaves as ids. (The
@@ -100,6 +100,17 @@ export async function loadContentDetails(
             })
             .catch(() => null)
         : null,
+      // The artist, style or event it was written about: the link lives on the
+      // subject (`subjects.contents`), so it is read backwards from there.
+      payload.find({
+        collection: 'subjects',
+        where: { contents: { in: [id] } },
+        select: { name: true, description: true },
+        locale,
+        depth: 0,
+        limit: 6,
+        ...viewer,
+      }),
       authorId
         ? payload
             .findByID({
@@ -127,7 +138,7 @@ export async function loadContentDetails(
       findListedTours(payload, {
         // Museum mode: only the locked museum's tours that include this content.
         where: {
-          contents: { contains: id },
+          ...stoppingAt([id]),
           ...(lockedMuseum && { museum: { equals: lockedMuseum } }),
         },
         // The stops too, for a tour without its own thumbnail (below).
@@ -180,6 +191,7 @@ export async function loadContentDetails(
   return {
     object: object && { ...object, thumbnail: objectThumbnail },
     museum: museum ?? null,
+    subjects: subjects.docs,
     author,
     rightsHolder: rightsMuseum?.name ?? (author ? displayName(author) : null),
     // `in` queries don't keep the authored order: restore it.

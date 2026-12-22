@@ -1,5 +1,6 @@
 'use client'
 
+import { showFirstError } from '@/lib/show-first-error'
 import { payloadSdk } from '@/payload-sdk'
 import { Button, Group, Input, SegmentedControl, Stack, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
@@ -11,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { backToTourHref } from '@/features/tours/lib/tour-picker'
 import { saveCover, type CoverChange } from '@/features/editing/components/CoverImageInput'
 import { ObjectPicker, SubjectPicker } from '@/features/editing/components/ObjectPicker'
-import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
+import { SOURCE_LOCALE, useSave, useUnsavedWarning } from '@/features/editing/lib/saving'
 import {
   ContentFields,
   contentFieldValidators,
@@ -118,15 +119,20 @@ export function ContentForm({
       ),
   )
 
+  useUnsavedWarning(!save.isSuccess && (form.isDirty() || cover !== null))
+
   return (
     <form
-      onSubmit={form.onSubmit((values) => {
-        if (about === 'object' && !values.object) {
-          return form.setFieldError('object', t('Choose the object'))
-        }
-        if (about === 'subject' && !subject) return setSubjectError(t('Choose the subject'))
-        save.mutate(values)
-      })}
+      onSubmit={form.onSubmit((values, event) => {
+        const missing =
+          about === 'object'
+            ? !values.object && t('Choose the object')
+            : !subject && t('Choose the subject')
+        if (!missing) return save.mutate(values)
+        if (about === 'object') form.setFieldError('object', missing)
+        else setSubjectError(missing)
+        showFirstError(null, values, event)
+      }, showFirstError)}
     >
       <Stack gap="md">
         {/* The page's h1 (the form is the whole page), at the h2 size it had. */}

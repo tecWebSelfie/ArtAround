@@ -33,6 +33,38 @@ export default function GroupBadgePanel() {
   )
 }
 
+/** The pill itself: how many people are in the group, or a spinner while reconnecting. */
+export function GroupCountPill({
+  count,
+  connected,
+  warn,
+  onClick,
+}: {
+  count: number
+  connected: boolean
+  /** A guest whose host's device is away. */
+  warn: boolean
+  onClick: () => void
+}) {
+  const { t } = useTranslation('group')
+  return (
+    <Button
+      size="compact-sm"
+      radius="xl"
+      variant="light"
+      // Orange warns; otherwise the primary color (the museum's, if locked to one).
+      color={warn ? 'orange' : undefined}
+      leftSection={connected ? <UsersRound size={14} /> : <Loader size={12} />}
+      onClick={onClick}
+      aria-label={t('Your group, {{count}} people', { count })}
+      // The tour's title beside it gives way, never the count.
+      className="shrink-0"
+    >
+      {count}
+    </Button>
+  )
+}
+
 function GroupBadgeButton() {
   const { t } = useTranslation('group')
   const group = useGroup()
@@ -51,18 +83,12 @@ function GroupBadgeButton() {
 
   return (
     <>
-      <Button
-        size="compact-sm"
-        radius="xl"
-        variant="light"
-        // Orange warns; otherwise the primary color (the museum's, if locked to one).
-        color={warn ? 'orange' : undefined}
-        leftSection={connected ? <UsersRound size={14} /> : <Loader size={12} />}
+      <GroupCountPill
+        count={participants.length}
+        connected={connected}
+        warn={warn}
         onClick={panel.open}
-        aria-label={t('Your group, {{count}} people', { count: participants.length })}
-      >
-        {participants.length}
-      </Button>
+      />
       <Modal opened={opened} onClose={panel.close} title={t('Your group')} centered>
         <Stack gap="md">
           {warn && (

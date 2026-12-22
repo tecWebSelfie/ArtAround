@@ -16,6 +16,7 @@ import type {
   Museum,
   MuseumCategory,
   Object,
+  Subject,
   Tour,
   User,
 } from '@/payload-types'
@@ -42,6 +43,7 @@ import {
   Landmark,
   Library,
   LockOpen,
+  Palette,
   Route as RouteIcon,
   Star,
   Tag,
@@ -50,7 +52,12 @@ import {
 } from 'lucide-react'
 import type { Route } from 'next'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
-import { ContentLinkRow, TourLinkRow, type LinkRowTour } from '@/components/mantine/LinkRow'
+import {
+  ContentLinkRow,
+  LinkRow,
+  TourLinkRow,
+  type LinkRowTour,
+} from '@/components/mantine/LinkRow'
 import type { ReactNode } from 'react'
 
 /**
@@ -96,6 +103,8 @@ export type ContentDetailsProps = {
   >
   object?: ContentDetailsObject | null
   museum?: ContentDetailsMuseum | null
+  /** The artists, styles or events it is about, when it isn't about a work. */
+  subjects?: Pick<Subject, 'id' | 'name' | 'description'>[]
   author?: ContentDetailsAuthor | null
   /** Who holds the rights: the museum named in `rightsMuseum`, else the author. */
   rightsHolder?: string | null
@@ -187,6 +196,7 @@ export async function ContentDetails({
   content,
   object,
   museum,
+  subjects = [],
   author,
   rightsHolder,
   images = [],
@@ -221,6 +231,23 @@ export async function ContentDetails({
       {object && (
         <Section title={t('About the object')} icon={Amphora}>
           <ObjectCard object={object} museum={museum} image={objectImage} />
+        </Section>
+      )}
+
+      {subjects.length > 0 && (
+        <Section title={t('What is it about?')} icon={Palette}>
+          <Stack gap="xs">
+            {subjects.map((subject) => (
+              <LinkRow
+                key={subject.id}
+                href={`/${lng}/subject/${subject.id}` as Route}
+                fallbackIcon={<Palette size={22} aria-hidden />}
+                fallbackColor="gray"
+                title={subject.name}
+                subtitle={subject.description}
+              />
+            ))}
+          </Stack>
         </Section>
       )}
 
