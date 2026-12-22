@@ -31,7 +31,8 @@ export async function SearchHeading({
   searchParams,
 }: {
   title: string
-  total: number
+  /** Null when the search didn't answer: nothing was counted, so nothing is said. */
+  total: number | null
   /** Whether the composite filters hold anything (scopes count on their own). */
   filtered: boolean
   scopes: SearchScope[]
@@ -51,7 +52,7 @@ export async function SearchHeading({
         {/* Polite live region: the count follows the filters as they change. */}
         <Group gap="sm">
           <Text size="sm" c="dimmed" className="tabular-nums" role="status">
-            {t('{{count}} results', { count: total })}
+            {total !== null && t('{{count}} results', { count: total })}
           </Text>
           {total === 0 && (filtered || scopes.length > 0) && (
             <LinkButton

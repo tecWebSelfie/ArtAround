@@ -113,7 +113,7 @@ export default async function SearchContentsPage(props: {
         ) : (
           <SearchHeading
             title={t('Search contents')}
-            total={total}
+            total={searchFailed ? null : total}
             scopes={scopes}
             // This page has no composite filters: only a scope narrows it.
             filtered={false}
