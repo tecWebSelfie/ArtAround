@@ -56,7 +56,17 @@ export function useSave<TInput, TResult>(
       onSaved?.(result)
     },
     onError: (error) => {
-      notifications.show({ color: 'red', title: t('Could not save'), message: errorMessage(error) })
+      // The server's validation messages are English and their keys are that
+      // text: the refusals the forms can't foresee are translated here.
+      // t('You already have a content with this title.')
+      // t('A private content cannot be sold.')
+      // t('The text is too long.')
+      const message = errorMessage(error)
+      notifications.show({
+        color: 'red',
+        title: t('Could not save'),
+        message: message && t(message, { defaultValue: message }),
+      })
     },
   })
 }

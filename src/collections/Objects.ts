@@ -5,6 +5,7 @@
  * museum-map cleanup when a work is deleted. Feature: Objects / Object 3D models.
  */
 
+import { WORK_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import {
   anyMuseumStaff,
   anyone,
@@ -154,7 +155,7 @@ export const Objects: CollectionConfig = {
     delete: superAdminOnly,
   },
   fields: [
-    editorial({ name: 'name', type: 'text', required: true }),
+    editorial({ name: 'name', type: 'text', required: true, maxLength: WORK_NAME_MAX_LENGTH }),
     editorial({ name: 'description', type: 'textarea', required: false, maxLength: 500 }),
     {
       // Reverse of the map-derived `museums.objects` index.

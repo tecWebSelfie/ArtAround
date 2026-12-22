@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D modelis: {{title}}",
+  "A price is at most €9,999.99.": "Augstākā cena ir 9999,99 €.",
+  "A price starts at €0.50.": "Zemākā cena ir 0,50 €.",
   "All (museums)": "Visi",
   "All museums": "Visi muzeji",
   "Are you at {{museum}}?": "Vai esat muzejā {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Ievadi derīgu e-pasta adresi.",
       "emailRequired": "Ievadi savu e-pasta adresi.",
+      "emailTaken": "Konts ar šo e-pastu jau pastāv.",
       "firstNameRequired": "Ievadi savu vārdu.",
       "generic": "Kaut kas nogāja greizi. Lūdzu, mēģini vēlreiz.",
       "identifierRequired": "Ievadi savu e-pastu vai lietotājvārdu.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Paroles nesakrīt.",
       "passwordRequired": "Ievadi savu paroli.",
       "passwordTooShort": "Izmanto vismaz 8 rakstzīmes.",
+      "tooManyAttempts": "Pārāk daudz pieteikšanās mēģinājumu. Mēģiniet vēlreiz pēc minūtes.",
       "usernameInvalid": "Izmanto tikai burtus, ciparus, punktus, domuzīmes vai pasvītras.",
       "usernameRequired": "Izvēlies lietotājvārdu.",
-      "usernameTooShort": "Izmanto vismaz 3 rakstzīmes."
+      "usernameTaken": "Šis lietotājvārds jau ir aizņemts.",
+      "usernameTooLong": "Izmanto ne vairāk kā 30 rakstzīmes.",
+      "usernameTooShort": "Izmanto vismaz 3 rakstzīmes.",
+      "wrongCredentials": "Lietotājvārds, e-pasts vai parole nav pareiza."
     },
     "firstName": "Vārds",
     "haveAccount": "Tev jau ir konts?",
@@ -36,11 +43,12 @@
     "signUpLink": "Izveido to",
     "signUpSubtitle": "Glabā savas tūres, pirkumus un izlasi vienuviet.",
     "signUpTitle": "Izveido savu kontu",
+    "togglePassword": "Rādīt vai paslēpt paroli",
     "username": "Lietotājvārds",
     "usernameHint": "Tā tevi redzēs citi pētnieki."
   },
   "Back": "Atpakaļ",
-  "Back to the navigator": "Atpakaļ uz navigatoru",
+  "Back to the navigator": "Atpakaļ uz Navigator",
   "Change museum": "Mainīt muzeju",
   "Clear search": "Notīrīt meklēšanu",
   "Close": "Aizvērt",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Drukāšanai: lejupielādētais kods atver lietotni šajā muzejā.",
   "Full screen": "Pilnekrāns",
   "Go to photo {{current}}": "Pāriet uz {{current}}. fotoattēlu",
-  "Go to the navigator": "Doties uz navigatoru",
+  "Go to the navigator": "Doties uz Navigator",
   "Hide thumbnails": "Slēpt sīktēlus",
   "Import a config file": "Importēt konfigurācijas failu",
   "Language: {{name}}": "Valoda: {{name}}",
@@ -70,7 +78,7 @@
     "Director": "Direktors",
     "Main navigation": "Galvenā navigācija",
     "Marketplace": "Marketplace",
-    "Navigator": "Navigators",
+    "Navigator": "Navigator",
     "SignIn": "Pieslēgties",
     "Verified creator": "Verificēts autors"
   },

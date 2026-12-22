@@ -15,6 +15,7 @@ import type { NavigationCatalogObject } from '@/features/tour-navigation/lib/tou
 import type { NavigationPageScope } from '../components/TourNavigation'
 import type { NavigationTourSummary } from '../components/TourNavigationShell'
 import { useNavigationRoute } from './use-navigation-route'
+import { startsAtEnd } from '@/features/tour-navigation/lib/museum-route'
 import {
   destinationKey,
   directionsStatus,
@@ -134,7 +135,12 @@ export function useNavigationPage({
     positioned,
     // Only while there is no way back to give: once the visitor walks
     // away, directions lead them back to it.
-    atDestination: positioned && currentObjectId === nextObjectId && guidance.steps.length === 0,
+    // A route that ends where it starts (the nearest exit asked for at an
+    // entrance) is "here" too.
+    atDestination:
+      positioned &&
+      guidance.steps.length === 0 &&
+      (currentObjectId === nextObjectId || startsAtEnd(route)),
     routeUnavailable,
     hasDestination: Boolean(destination),
     hasSteps: guidance.steps.length > 0,

@@ -1,11 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (jij)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Er liggen nog {{count}} van de {{total}} stops voor je. Sommige vragen kunnen daarover gaan.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Er liggen nog {{count}} van de {{total}} stops voor je. Sommige vragen kunnen daarover gaan.",
   "{{percent}}% of visitors got this right": "{{percent}}% van de bezoekers had dit goed",
   "{{score}} correct answers out of {{total}}": "{{score}} goede antwoorden van de {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Er liggen nog {{unvisited}} van de {{total}} stops voor je. Sommige vragen kunnen daarover gaan.",
   "At the end, your score and a link to share it.": "Aan het eind je score en een link om hem te delen.",
   "Back to the map": "Terug naar de kaart",
-  "Back to the navigator": "Terug naar de navigator",
+  "Back to the navigator": "Terug naar de Navigator",
   "Back to the tour": "Terug naar de tour",
   "Check your connection and choose your answer again.": "Controleer je verbinding en kies je antwoord opnieuw.",
   "Check your connection and try again.": "Controleer je verbinding en probeer het opnieuw.",
@@ -24,10 +28,15 @@
   "Loading the quiz": "Quiz laden",
   "Next question": "Volgende vraag",
   "no answer": "geen antwoord",
+  "No rating": "Geen beoordeling",
   "Not quite.": "Niet helemaal.",
+  "Opening your results": "Je resultaten worden geopend",
   "Question {{current}} of {{total}}": "Vraag {{current}} van {{total}}",
   "Question {{n}} is no longer available.": "Vraag {{n}} is niet meer beschikbaar.",
   "Quiz progress": "Quizvoortgang",
+  "Quiz results": "Quizresultaten",
+  "Rate {{value}} out of 5": "Beoordeel met {{value}} van 5",
+  "Rating saved": "Beoordeling opgeslagen",
   "Read content {{n}} again": "Content {{n}} opnieuw lezen",
   "Read the content again": "Lees de content opnieuw",
   "Reload the page to get the current questions.": "Laad de pagina opnieuw voor de actuele vragen.",
@@ -35,6 +44,7 @@
   "Retake the quiz": "Quiz opnieuw doen",
   "Right answer": "Goed antwoord",
   "Right answer:": "Goed antwoord:",
+  "Saving…": "Opslaan…",
   "See your results": "Bekijk je resultaten",
   "Share": "Delen",
   "Sign in to rate this tour.": "Log in om deze tour te beoordelen.",
@@ -60,5 +70,6 @@
   "Your answer was not checked": "Je antwoord is niet gecontroleerd",
   "Your answer:": "Jouw antwoord:",
   "Your answers": "Jouw antwoorden",
+  "Your rating could not be saved. Try again.": "Je beoordeling kon niet worden opgeslagen. Probeer het opnieuw.",
   "Your results were not saved": "Je resultaten zijn niet opgeslagen"
 }

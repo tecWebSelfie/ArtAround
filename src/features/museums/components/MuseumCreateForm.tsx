@@ -5,6 +5,7 @@
  * creator becomes director server-side, then lands on the museum page.
  */
 
+import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { payloadSdk } from '@/payload-sdk'
 import type { Museum } from '@/payload-types'
 import { Button, Group, NumberInput, Stack, Text, TextInput, Title } from '@mantine/core'
@@ -105,11 +106,19 @@ export function MuseumCreateForm({ cancelHref }: { cancelHref: Route }) {
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
       <Stack gap="md">
-        <Title order={2}>{t('New museum')}</Title>
+        {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
+        <Title order={1} size="h2">
+          {t('New museum')}
+        </Title>
         <Text size="sm" c="dimmed">
           {t('You will be the director of this museum and can invite curators afterwards.')}
         </Text>
-        <TextInput label={t('Name')} required {...form.getInputProps('name')} />
+        <TextInput
+          label={t('Name')}
+          required
+          maxLength={MUSEUM_NAME_MAX_LENGTH}
+          {...form.getInputProps('name')}
+        />
         <TextInput
           label={t('Short description')}
           required

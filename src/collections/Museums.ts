@@ -5,6 +5,7 @@
  * Museums / Museum map editor; see docs/permissions-and-editing.md and docs/museum-location.md.
  */
 
+import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
 import {
   APIError,
@@ -645,6 +646,7 @@ export const Museums: CollectionConfig = {
         name: 'name',
         type: 'text',
         required: true,
+        maxLength: MUSEUM_NAME_MAX_LENGTH,
       } satisfies Field,
       editorial({ name: 'description', type: 'richText', required: false }),
       richTextHtmlInput('description'),

@@ -56,6 +56,7 @@ export function DetailCover({
   title,
   lightbox = true,
   height = COVER_HEIGHT,
+  fit = 'cover',
 }: {
   /**
    * The document's pictures, cover first, as read with `PICTURE_SELECT`;
@@ -77,6 +78,13 @@ export function DetailCover({
    * the height at a breakpoint without rendering a second cover.
    */
   height?: string
+  /**
+   * `cover` (default) fills the card and crops: right for a museum or a tour,
+   * whose picture is a setting. `contain` shows the whole picture on a
+   * neutral ground: right for an artwork, which a crop changes (a polyptych
+   * lost its side panels while the text pointed at its predella).
+   */
+  fit?: 'cover' | 'contain'
 }) {
   const { t } = useTranslation('common')
   const [show3d, setShow3d] = useState(false)
@@ -115,10 +123,11 @@ export function DetailCover({
           src={pictureSrc(cover, 'cover')}
           alt={cover.alt ?? ''}
           h="100%"
-          fit="cover"
+          fit={fit}
           fetchPriority="high"
-          // The picture's focal point is data: inline.
-          style={{ objectPosition: pictureFocus(cover) }}
+          // The focal point picks the crop; a whole picture has none, so it
+          // stays centred. Data: inline.
+          style={fit === 'cover' ? { objectPosition: pictureFocus(cover) } : undefined}
         />
       </UnstyledButton>
     )
@@ -132,6 +141,14 @@ export function DetailCover({
       pos="relative"
       h={`var(--detail-cover-height, ${height})`}
       className="overflow-hidden"
+      // The bands beside or above a whole picture: a quiet neutral, not the
+      // card's surface colour, so they read as a mount, not as a gap.
+      bg={
+        fit === 'contain'
+          ? 'light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8))'
+          : undefined
+      }
+      data-fit={fit}
     >
       {media}
 

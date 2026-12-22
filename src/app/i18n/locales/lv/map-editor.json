@@ -64,6 +64,7 @@
   "Loading objects…": "Ielādē objektus…",
   "Loading preview…": "Ielādē priekšskatījumu…",
   "Loading saved model…": "Ielādē saglabāto modeli…",
+  "Map editor": "Kartes redaktors",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint ir beigušies kredīti 3D modeļiem. Palūdz administratoram tos papildināt un mēģini vēlreiz.",
   "Model generation failed: {{name}}": "Modeli neizdevās ģenerēt: {{name}}",
   "Model preview": "Modeļa priekšskatījums",

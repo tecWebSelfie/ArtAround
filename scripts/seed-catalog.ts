@@ -545,6 +545,11 @@ export async function seedCatalog(
   }
   if (dropped) console.log(`Catalog: ${dropped} translations of old titles dropped`)
 
+  const bios = await dropPlaceholderBios(payload)
+  if (bios) console.log(`Users: ${bios} placeholder bios dropped`)
+  const alts = await dropPlaceholderThumbnailAlts(payload)
+  if (alts) console.log(`Museum pictures: ${alts} placeholder alt translations dropped`)
+
   await backfillCatalogMedia(payload, {
     objectIdByKey,
     contentIdByTitle,
@@ -552,6 +557,73 @@ export async function seedCatalog(
     museumIdByKey,
   })
   return { userIdByEmail, contentIdByTitle, tourIdByTitle, museumIdByKey }
+}
+
+/** The default every account used to store as its bio (`users.bio`). */
+const PLACEHOLDER_BIO = 'This user has not added a bio yet.'
+
+/**
+ * Drops the placeholder bio every account used to get: `users.bio` defaulted
+ * to an English sentence, so each new account stored it and every profile
+ * showed it (in English on every language) as if the person had written it,
+ * and the edit form came pre-filled with it. A bio someone wrote is kept.
+ * Runs at every seed, so the deployed accounts are repaired at the next boot.
+ * Returns how many locale values were dropped.
+ */
+export async function dropPlaceholderBios(payload: Payload) {
+  const model = must(payload.db.collections.users, 'the users model')
+  let dropped = 0
+  for (const locale of payload.config.localization ? payload.config.localization.localeCodes : []) {
+    const result = await model.updateMany(
+      { [`bio.${locale}`]: PLACEHOLDER_BIO },
+      { $unset: { [`bio.${locale}`]: '' } },
+    )
+    dropped += result.modifiedCount
+  }
+  return dropped
+}
+
+/** The default museum pictures' `alt` used to have (`MuseumThumbnails`). */
+const PLACEHOLDER_THUMBNAIL_ALT = 'Museum thumbnail image'
+
+/**
+ * Drops the museum pictures' translated `alt` values that are the old
+ * placeholder. It was the field's default when their translations were
+ * written, so the deployed Italian and German museum pages named the cover
+ * "Museum thumbnail image" while the English alt names the museum. The
+ * translator receipts of those languages go too, so the next visit queues a
+ * real translation of the English alt. Returns how many values were dropped.
+ */
+export async function dropPlaceholderThumbnailAlts(payload: Payload) {
+  const model = must(payload.db.collections.museumThumbnails, 'the museumThumbnails model')
+  const locales = payload.config.localization
+    ? payload.config.localization.localeCodes.filter((locale) => locale !== 'en')
+    : []
+  let dropped = 0
+  for (const locale of locales) {
+    const stale = (await model
+      .find({ [`alt.${locale}`]: PLACEHOLDER_THUMBNAIL_ALT }, { _id: 1 })
+      .lean()) as { _id: unknown }[]
+    if (stale.length === 0) continue
+    const ids = stale.map(({ _id }) => String(_id))
+    await model.updateMany(
+      { _id: { $in: stale.map(({ _id }) => _id) } },
+      { $unset: { [`alt.${locale}`]: '' } },
+    )
+    await payload.delete({
+      collection: 'translator-provenance',
+      where: {
+        and: [
+          { collectionSlug: { equals: 'museumThumbnails' } },
+          { documentId: { in: ids } },
+          { targetLocale: { equals: locale } },
+        ],
+      },
+      overrideAccess: true,
+    })
+    dropped += ids.length
+  }
+  return dropped
 }
 
 /**

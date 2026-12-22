@@ -1,6 +1,7 @@
 import { BackButton } from '@/features/shell/components/BackButton'
 import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
-import { usablePictures } from '@/lib/picture'
+import { pictureSrc, usablePictures } from '@/lib/picture'
+import { shareMetadata } from '@/lib/share-metadata'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
 import { EditableSection } from '@/features/editing/components/EditableSection'
@@ -11,7 +12,7 @@ import { DetailCover } from '@/components/mantine/DetailCover'
 import { getT } from '@/i18n.server'
 import { ContentUnlock } from '@/features/checkout/components/ContentUnlock'
 import { getLocalizedPageDocument } from '@/features/translation/lib/localized-page'
-import { isPopulated } from '@/lib/is-populated'
+import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { isLocked } from '@/features/checkout/lib/price'
 import { loadContentDetails } from '@/features/contents/lib/content-details'
 import { contentNavigationEntry } from '@/features/tour-navigation/lib/navigation-entry'
@@ -33,7 +34,14 @@ export async function generateMetadata({
 }: PageProps<'/[lng]/content/[id]'>): Promise<Metadata> {
   const { lng, id } = await params
   const content = await getLocalizedPageDocument('contents', id, lng)
-  return { title: content.title }
+  // A shared link previews with the content's first picture (else its
+  // work's photo). No text: a paid body is the author's to sell.
+  const work = (content.objects?.docs ?? []).find(isPopulated)
+  const workPhoto = work && isPopulated(work.thumbnail) ? work.thumbnail : null
+  return shareMetadata({
+    title: content.title,
+    image: pictureSrc(usablePictures(filterPopulated(content.images))[0] ?? workPhoto, 'cover'),
+  })
 }
 
 /**
@@ -129,7 +137,13 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
               span={{ base: 12, md: 5 }}
               className="from-md:sticky from-md:top-(--site-pane-top) from-md:[--detail-cover-height:min(var(--site-pane-height),640px)]"
             >
-              <DetailCover pictures={pictures} fallback="content" title={content.title} />
+              {/* An artwork is shown whole, never cropped (`fit`). */}
+              <DetailCover
+                pictures={pictures}
+                fallback="content"
+                title={content.title}
+                fit="contain"
+              />
             </GridCol>
             <GridCol span={{ base: 12, md: 7 }}>
               <Stack gap="md">
@@ -178,7 +192,6 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                   <ContentDetailsModalContent
                     lng={lng}
                     content={content}
-                    lockedLabel={t('This content is paid. Unlock it to read the full text.')}
                     headingOrder={1}
                     glance={<ContentGlance content={content} categories={details.categories} />}
                   />

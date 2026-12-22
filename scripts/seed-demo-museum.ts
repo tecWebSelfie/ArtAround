@@ -44,6 +44,7 @@ import {
 import { offlineWikidataFetch } from './offline-wikidata'
 import { MUSEUM, OBJECTS, SUBJECT_CONTENTS, TOURS, type DemoAuthor } from './demo-museum-data'
 import { backfillDemoPhotos, backfillThumbnails, objectThumbnail } from './seed-demo-museum-media'
+import { backfillDemoQuizExplanations } from './seed-demo-quiz'
 
 export const MAP_KEY = 'demo_pinacoteca'
 export { routeLength }
@@ -372,7 +373,7 @@ async function seedTourQuiz(
 ) {
   if (!tour.quiz.length || doc.quiz?.questions?.length) return
   const questions = []
-  for (const { prompt, correctAnswer, wrong } of tour.quiz) {
+  for (const { prompt, correctAnswer, wrong, explanation } of tour.quiz) {
     questions.push(
       await payload.create({
         collection: 'quizQuestions',
@@ -382,6 +383,7 @@ async function seedTourQuiz(
           prompt,
           correctAnswer,
           wrongAnswers: wrong.map((text) => ({ text })),
+          explanation,
           difficulty: 'medium',
         },
       }),
@@ -607,6 +609,8 @@ if ((process.argv[1] ?? '').endsWith('seed-demo-museum.ts')) {
   const { default: config } = await import('../src/payload.config')
   const payload = await getPayload({ config })
   const fixture = await seedDemoMuseum(payload)
+  // An existing quiz keeps its questions (`seedTourQuiz`): fill their empty explanations.
+  await backfillDemoQuizExplanations(payload)
   await mkdir('.e2e-fixtures', { recursive: true })
   await writeFile('.e2e-fixtures/demo-museum.json', JSON.stringify(fixture, null, 2))
   await payload.destroy()

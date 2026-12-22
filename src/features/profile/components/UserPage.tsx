@@ -142,7 +142,12 @@ export const UserPage = async ({
                 isSelf && <ProfileForm user={{ id: user.id, name: user.name, bio: user.bio }} />
               }
             >
-              <Text>{user.bio}</Text>
+              {/* An empty bio says so, in the page's language. */}
+              {user.bio?.trim() ? (
+                <Text>{user.bio}</Text>
+              ) : (
+                <Text c="dimmed">{t('No bio yet')}</Text>
+              )}
             </EditableSection>
           </Stack>
         </GridCol>

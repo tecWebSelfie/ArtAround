@@ -13,10 +13,11 @@ import { checkoutReturn, checkoutSessionId } from '@/features/checkout/lib/retur
 
 export const dynamic = 'force-dynamic'
 
-// Named for the usual outcome; the page itself also covers an unconfirmed one.
+// A name true in every state: "Payment received" also titled the pages
+// saying the payment was not confirmed yet, or asking to sign in first.
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT('checkout')
-  return { title: t('Payment received') }
+  return { title: t('Your purchase') }
 }
 
 /**

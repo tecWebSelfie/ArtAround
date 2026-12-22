@@ -142,7 +142,9 @@ async function PhoneCover({ view }: { view: SubjectView }) {
         src={view.picture?.src ?? null}
         alt={view.picture ? view.subject.name : ''}
         kind={view.subject.kind}
-        sizes="100vw"
+        // Hidden from `md` (62em) but still rendered: there the browser
+        // takes the smallest candidate instead of a screen-wide picture.
+        sizes="(min-width: 62em) 1px, 100vw"
         radius={0}
         // Above the fold on phones: the page's largest element.
         priority

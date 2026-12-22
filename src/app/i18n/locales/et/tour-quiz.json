@@ -1,11 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (sina)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} peatust {{total}}-st on sul veel ees. Mõned küsimused võivad olla nende kohta.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} peatust {{total}}-st on sul veel ees. Mõned küsimused võivad olla nende kohta.",
   "{{percent}}% of visitors got this right": "{{percent}}% külastajatest vastas õigesti",
   "{{score}} correct answers out of {{total}}": "{{score}} õiget vastust {{total}}-st",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} peatust {{total}}-st on sul veel ees. Mõned küsimused võivad olla nende kohta.",
   "At the end, your score and a link to share it.": "Lõpus näed oma tulemust ja saad lingi selle jagamiseks.",
   "Back to the map": "Tagasi kaardile",
-  "Back to the navigator": "Tagasi navigaatorisse",
+  "Back to the navigator": "Tagasi Navigatori",
   "Back to the tour": "Tagasi tuuri juurde",
   "Check your connection and choose your answer again.": "Kontrolli ühendust ja vali oma vastus uuesti.",
   "Check your connection and try again.": "Kontrolli ühendust ja proovi uuesti.",
@@ -24,10 +28,15 @@
   "Loading the quiz": "Laadin viktoriini",
   "Next question": "Järgmine küsimus",
   "no answer": "vastus puudub",
+  "No rating": "Hinnang puudub",
   "Not quite.": "Mitte päris.",
+  "Opening your results": "Tulemuste avamine",
   "Question {{current}} of {{total}}": "Küsimus {{current}}/{{total}}",
   "Question {{n}} is no longer available.": "Küsimus {{n}} pole enam saadaval.",
   "Quiz progress": "Viktoriini edenemine",
+  "Quiz results": "Viktoriini tulemused",
+  "Rate {{value}} out of 5": "Hinda {{value}} / 5",
+  "Rating saved": "Hinnang salvestatud",
   "Read content {{n}} again": "Loe sisu {{n}} uuesti",
   "Read the content again": "Loe sisu uuesti",
   "Reload the page to get the current questions.": "Laadi leht uuesti, et saada praegused küsimused.",
@@ -35,6 +44,7 @@
   "Retake the quiz": "Tee viktoriin uuesti",
   "Right answer": "Õige vastus",
   "Right answer:": "Õige vastus:",
+  "Saving…": "Salvestamine…",
   "See your results": "Vaata oma tulemusi",
   "Share": "Jaga",
   "Sign in to rate this tour.": "Logi sisse, et seda tuuri hinnata.",
@@ -60,5 +70,6 @@
   "Your answer was not checked": "Sinu vastust ei kontrollitud",
   "Your answer:": "Sinu vastus:",
   "Your answers": "Sinu vastused",
+  "Your rating could not be saved. Try again.": "Hinnangut ei õnnestunud salvestada. Proovi uuesti.",
   "Your results were not saved": "Sinu tulemusi ei salvestatud"
 }

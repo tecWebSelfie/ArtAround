@@ -27,6 +27,13 @@ import { anonymiseAttemptsOfDeletedUser } from '@/features/quiz/lib/quiz-ownersh
 import { searchSyncAfterChange, searchSyncAfterDelete } from '@/features/search/lib/sync'
 import { RASTER_IMAGE_MIME_TYPES } from '@/fields/inertUpload'
 import { allowSignIn } from '@/lib/rate-limit'
+import {
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  usernameProblem,
+} from '@/features/auth/lib/username'
+import { BIO_MAX_LENGTH, NAME_MAX_LENGTH } from '@/features/auth/lib/profile-limits'
+import { username } from 'payload/shared'
 import type {
   Access,
   CollectionAfterChangeHook,
@@ -45,6 +52,7 @@ import { APIError, AuthenticationError, GroupField, LockedAuth, TypeWithID } fro
 
 import { operationOf } from '@/hooks/operationOf'
 import { sanitizePublicSignup } from '@/hooks/sanitizePublicSignup'
+import { enforcePasswordLength } from '@/hooks/enforcePasswordLength'
 
 const USERS_COLLECTION_SLUG = 'users'
 
@@ -55,6 +63,13 @@ interface WithNameFields extends TypeWithID {
 
 type NameFieldHook<R> = FieldHook<WithNameFields, R, WithNameFields>
 
+/**
+ * Trims a name before `required` checks it: the form trimmed, the REST API
+ * didn't, so a name of only spaces passed and a profile read "   ".
+ */
+const trimName: NameFieldHook<unknown> = ({ value }) =>
+  typeof value === 'string' ? value.trim() : value
+
 const nameFieldsGroup: GroupField = {
   name: 'name',
   type: 'group',
@@ -64,11 +79,15 @@ const nameFieldsGroup: GroupField = {
       name: 'firstName',
       type: 'text',
       required: true,
+      maxLength: NAME_MAX_LENGTH,
+      hooks: { beforeValidate: [trimName] },
     },
     {
       name: 'lastName',
       type: 'text',
       required: true,
+      maxLength: NAME_MAX_LENGTH,
+      hooks: { beforeValidate: [trimName] },
     },
     {
       name: 'fullName',
@@ -243,7 +262,7 @@ export const Users: CollectionConfig = {
     unlock: superAdminOnly,
   },
   hooks: {
-    beforeOperation: [limitSignIns],
+    beforeOperation: [limitSignIns, enforcePasswordLength],
     beforeValidate: [sanitizePublicSignup, endOtherSessions],
     beforeChange: [protectPrivilegedFields],
     afterRead: [hidePrivateFields],
@@ -254,6 +273,21 @@ export const Users: CollectionConfig = {
     afterDelete: [anonymiseAttemptsOfDeletedUser, searchSyncAfterDelete('users')],
   },
   fields: [
+    {
+      // The auth-injected `username`, redeclared (merged like `email` below)
+      // to enforce the rule the sign-up form only checked: the REST API took
+      // any username, one character, with spaces, or someone else's email.
+      // Payload's own check (required, max length) still runs after ours.
+      name: 'username',
+      type: 'text',
+      validate: (value: string | null | undefined, args: Parameters<typeof username>[1]) => {
+        const problem = typeof value === 'string' && value !== '' ? usernameProblem(value) : null
+        if (problem === 'too-short') return `Use at least ${USERNAME_MIN_LENGTH} characters.`
+        if (problem === 'too-long') return `Use at most ${USERNAME_MAX_LENGTH} characters.`
+        if (problem === 'invalid') return 'Use letters, numbers, dots, dashes or underscores only.'
+        return username(value, args)
+      },
+    },
     {
       // The auth-injected `email`, redeclared only to add field access: Payload
       // merges it with its base field (`mergeBaseFields`, a deep merge with
@@ -313,7 +347,10 @@ export const Users: CollectionConfig = {
     {
       name: 'bio',
       type: 'textarea',
-      defaultValue: 'This user has not added a bio yet.',
+      maxLength: BIO_MAX_LENGTH,
+      // No default: an English placeholder was stored as every new account's
+      // bio, shown on every language and pre-filled in the edit form. The
+      // profile says "No bio yet" itself (`UserPage`).
       localized: true,
     },
     {

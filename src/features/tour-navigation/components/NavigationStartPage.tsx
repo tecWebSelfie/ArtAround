@@ -15,11 +15,7 @@ import { summarizeTour } from '@/features/tours/lib/tour-summary'
 import { formatUnit } from '@/lib/duration'
 import { KIND_FALLBACK } from '@/components/mantine/kind-fallback'
 import { LinkButton } from '@/components/mantine/LinkButton'
-import {
-  tourCopyPath,
-  tourMuseumId,
-  tourNavigationPath,
-} from '@/features/tour-navigation/lib/tour-navigation'
+import { tourCopyPath, tourFirstStopPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import classes from './NavigationStartPage.module.css'
 
@@ -38,7 +34,8 @@ export default async function NavigationPage({ tour, lng }: { tour: Tour; lng: s
   const { t: tg } = await getT('group')
   const { t: te } = await getT('editing')
   const summary = summarizeTour(tour)
-  const startHref = tourNavigationPath(lng, tourMuseumId(tour), tour.id, 0)
+  // A step-free tour opens on the wheelchair route (`tourFirstStopPath`).
+  const startHref = tourFirstStopPath(lng, tour)
   const tourThumbnail = typeof tour.thumbnail === 'object' ? tour.thumbnail : null
   const cover = tourThumbnail?.url ? (
     <Image

@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D-model: {{title}}",
+  "A price is at most €9,999.99.": "Najvišja cena je 9.999,99 €.",
+  "A price starts at €0.50.": "Najnižja cena je 0,50 €.",
   "All (museums)": "Vsi",
   "All museums": "Vsi muzeji",
   "Are you at {{museum}}?": "Ste v {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Vnesi veljaven e-poštni naslov.",
       "emailRequired": "Vnesi svoj e-poštni naslov.",
+      "emailTaken": "Račun s tem e-poštnim naslovom že obstaja.",
       "firstNameRequired": "Vnesi svoje ime.",
       "generic": "Nekaj je šlo narobe. Poskusi znova.",
       "identifierRequired": "Vnesi e-pošto ali uporabniško ime.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Gesli se ne ujemata.",
       "passwordRequired": "Vnesi geslo.",
       "passwordTooShort": "Uporabi vsaj 8 znakov.",
+      "tooManyAttempts": "Preveč poskusov prijave. Poskusite znova čez minuto.",
       "usernameInvalid": "Uporabljaj samo črke, številke, pike, vezaje ali podčrtaje.",
       "usernameRequired": "Izberi uporabniško ime.",
-      "usernameTooShort": "Uporabi vsaj 3 znake."
+      "usernameTaken": "To uporabniško ime je že zasedeno.",
+      "usernameTooLong": "Uporabite največ 30 znakov.",
+      "usernameTooShort": "Uporabi vsaj 3 znake.",
+      "wrongCredentials": "Uporabniško ime, e-pošta ali geslo ni pravilno."
     },
     "firstName": "Ime",
     "haveAccount": "Že imaš račun?",
@@ -36,11 +43,12 @@
     "signUpLink": "Ustvari ga",
     "signUpSubtitle": "Shrani oglede, nakupe in priljubljene na enem mestu.",
     "signUpTitle": "Ustvari svoj račun",
+    "togglePassword": "Prikaži ali skrij geslo",
     "username": "Uporabniško ime",
     "usernameHint": "Tako te bodo videli drugi raziskovalci."
   },
   "Back": "Nazaj",
-  "Back to the navigator": "Nazaj v navigator",
+  "Back to the navigator": "Nazaj v Navigator",
   "Change museum": "Zamenjaj muzej",
   "Clear search": "Počisti iskanje",
   "Close": "Zapri",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "Za tisk: preneseno kodo odpre aplikacijo v tem muzeju.",
   "Full screen": "Celoten zaslon",
   "Go to photo {{current}}": "Pojdi na fotografijo {{current}}",
-  "Go to the navigator": "Pojdi v navigator",
+  "Go to the navigator": "Pojdi v Navigator",
   "Hide thumbnails": "Skrij sličice",
   "Import a config file": "Uvozi konfiguracijsko datoteko",
   "Language: {{name}}": "Jezik: {{name}}",
@@ -69,7 +77,7 @@
     "Curator": "Kustos",
     "Director": "Direktor",
     "Main navigation": "Glavna navigacija",
-    "Marketplace": "Tržnica",
+    "Marketplace": "Marketplace",
     "Navigator": "Navigator",
     "SignIn": "Prijava",
     "Verified creator": "Preverjeni ustvarjalec"

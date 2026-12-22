@@ -124,6 +124,19 @@ export function TourQuiz({
 
   if (groupQuiz.over && !handedIn) return <QuizOver title={tour.title} />
 
+  // Handed in: the saved answers are already cleared, so the cursor would
+  // clamp back to question 1 and show it, unanswered, until the result page
+  // arrives. Wait for it instead.
+  if (handedIn) {
+    return (
+      <AppShellMain>
+        <Center py="xl">
+          <Loader aria-label={t('Opening your results')} />
+        </Center>
+      </AppShellMain>
+    )
+  }
+
   // A deep link to a question waits for the restored answers instead of flashing the intro.
   if (index !== null && !restored) {
     return (

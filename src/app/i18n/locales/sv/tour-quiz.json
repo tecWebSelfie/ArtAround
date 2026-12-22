@@ -1,11 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (du)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} av {{total}} stopp ligger fortfarande framför dig. Vissa frågor kan handla om dem.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} av {{total}} stopp ligger fortfarande framför dig. Vissa frågor kan handla om dem.",
   "{{percent}}% of visitors got this right": "{{percent}} % av besökarna svarade rätt",
   "{{score}} correct answers out of {{total}}": "{{score}} rätta svar av {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} av {{total}} stopp ligger fortfarande framför dig. Vissa frågor kan handla om dem.",
   "At the end, your score and a link to share it.": "I slutet får du ditt resultat och en länk för att dela det.",
   "Back to the map": "Tillbaka till kartan",
-  "Back to the navigator": "Tillbaka till navigatorn",
+  "Back to the navigator": "Tillbaka till Navigator",
   "Back to the tour": "Tillbaka till turen",
   "Check your connection and choose your answer again.": "Kontrollera din anslutning och välj ditt svar igen.",
   "Check your connection and try again.": "Kontrollera din anslutning och försök igen.",
@@ -24,10 +28,15 @@
   "Loading the quiz": "Läser in quizet",
   "Next question": "Nästa fråga",
   "no answer": "inget svar",
+  "No rating": "Inget betyg",
   "Not quite.": "Inte riktigt.",
+  "Opening your results": "Öppnar dina resultat",
   "Question {{current}} of {{total}}": "Fråga {{current}} av {{total}}",
   "Question {{n}} is no longer available.": "Fråga {{n}} är inte längre tillgänglig.",
   "Quiz progress": "Quizframsteg",
+  "Quiz results": "Quizresultat",
+  "Rate {{value}} out of 5": "Betygsätt {{value}} av 5",
+  "Rating saved": "Betyget har sparats",
   "Read content {{n}} again": "Läs innehåll {{n}} igen",
   "Read the content again": "Läs innehållet igen",
   "Reload the page to get the current questions.": "Ladda om sidan för att få de aktuella frågorna.",
@@ -35,6 +44,7 @@
   "Retake the quiz": "Gör om quizet",
   "Right answer": "Rätt svar",
   "Right answer:": "Rätt svar:",
+  "Saving…": "Sparar…",
   "See your results": "Se dina resultat",
   "Share": "Dela",
   "Sign in to rate this tour.": "Logga in för att betygsätta turen.",
@@ -60,5 +70,6 @@
   "Your answer was not checked": "Ditt svar kontrollerades inte",
   "Your answer:": "Ditt svar:",
   "Your answers": "Dina svar",
+  "Your rating could not be saved. Try again.": "Ditt betyg kunde inte sparas. Försök igen.",
   "Your results were not saved": "Dina resultat sparades inte"
 }

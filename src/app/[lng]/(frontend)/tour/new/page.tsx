@@ -16,6 +16,14 @@ import { extractID } from 'payload/shared'
 import { copiedDirections } from '@/features/tours/lib/tour-copy'
 import { existingVisitCopy, getNewTourEditorData } from '@/features/tours/lib/tour-editing'
 import { NewTourMuseumPicker } from './NewTourMuseumPicker'
+import type { Metadata } from 'next'
+
+// Names the browser tab, which read just "Artaround" (WCAG 2.4.2): a fixed
+// title, so the metadata needs no read of its own.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('editing')
+  return { title: t('New tour') }
+}
 
 /**
  * Create a tour (any signed-in user). Entry points:
@@ -59,12 +67,15 @@ export default async function NewTourPage({ params, searchParams }: PageProps<'/
     // instead of sending the author away to find an "Add tour" button.
     const { t } = await getT('editing')
     return (
-      <Container size="md" py="md">
+      <Container component="main" size="md" py="md">
         <BackButton withLanguage href={`/${lng}/navigator` as Route} />
         <Stack gap="md">
           {/* The same heading the form below carries: this is still the
               new-tour page, one question in. */}
-          <Title order={2}>{t('New tour')}</Title>
+          {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
+          <Title order={1} size="h2">
+            {t('New tour')}
+          </Title>
           <NewTourMuseumPicker />
         </Stack>
       </Container>
@@ -86,7 +97,7 @@ export default async function NewTourPage({ params, searchParams }: PageProps<'/
   // copies or the museum it is for. Cancel leaves for the same place.
   const upHref = (source ? `/${lng}/tour/${source.id}` : `/${lng}/museum/${museumId}`) as Route
   return (
-    <Container size="md" py="md">
+    <Container component="main" size="md" py="md">
       <BackButton href={upHref} />
       <TourForm
         museum={museum}

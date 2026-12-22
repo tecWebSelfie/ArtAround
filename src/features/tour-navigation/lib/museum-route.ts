@@ -10,10 +10,11 @@ import {
   placedEntrances,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
 import { museumNavigationRoute, objectNavigationPoint, routeLengthOf } from './navigation'
-import { museumObjectId, type NavigationDestination } from './tour-navigation'
+import { museumObjectId, placedObjectIds, type NavigationDestination } from './tour-navigation'
 import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
+import { sameStorey } from '@/features/map/lib/levels'
 import { Box3, Vector3, type Object3D } from 'three'
 import type { MuseumRoute } from '../components/MuseumMap'
 
@@ -30,6 +31,72 @@ function workObject(id: string) {
 }
 
 /**
+ * Metres (in plan) within which a route's end is where it starts: the
+ * visitor is already there (as `AWAY_FROM_DESTINATION` in
+ * `use-route-guidance`).
+ */
+const AT_END_METRES = 1.5
+
+/**
+ * Whether the route ends where it starts, on the same floor: the
+ * destination is where the visitor stands (the nearest exit asked for at an
+ * entrance, a way out too), so there are no directions to give, only
+ * "You are at …".
+ */
+export function startsAtEnd(route: MuseumRoute | null) {
+  if (!route?.start || !route.end) return false
+  const [sx, sy, sz] = route.start
+  const [ex, ey, ez] = route.end
+  return sameStorey(sy, ey) && Math.hypot(sx - ex, sz - ez) <= AT_END_METRES
+}
+
+/**
+ * Whether the map holds the destination at all: the work placed on it, a
+ * placed service of that type (or that very marker), an exit or entrance
+ * for "nearest exit". Unlike a point not resolved yet (a mesh still
+ * mounting), a destination missing here never gets a route.
+ */
+export function destinationOnMap(
+  destination: NavigationDestination,
+  map: {
+    objectIds: ReadonlySet<string>
+    services: readonly { id: string; service: string; placed: boolean }[]
+    exits: readonly { id: string; placed: boolean }[]
+  },
+) {
+  if (destination.kind === 'object') return map.objectIds.has(destination.id)
+  const placed = (destination.kind === 'service' ? map.services : map.exits).filter(
+    (node) => node.placed,
+  )
+  if (placed.some((node) => node.id === destination.target)) return true
+  return destination.kind === 'service'
+    ? map.services.some((node) => node.placed && node.service === destination.target)
+    : placed.length > 0
+}
+
+/**
+ * Whether the visitor should be told there is no route to the destination:
+ * no saved navmesh to route on (a map never built, or whose first build is
+ * still queued), or one with no way there (closed doors). False with nothing
+ * to route to and before the scene is ready, when there is nothing to tell.
+ */
+export function isRouteUnavailable({
+  ready,
+  navMesh,
+  hasDestination,
+  route,
+}: {
+  ready: boolean
+  navMesh: NavMesh | null | undefined
+  hasDestination: boolean
+  route: MuseumRoute | null
+}) {
+  if (!ready || !hasDestination) return false
+  if (!navMesh || route?.destinationMissing) return true
+  return Boolean(route?.start && route.end && !route.path)
+}
+
+/**
  * Resolves the visitor's route on the mounted scene: `at` / `to` / `service`
  * / `exit` become navmesh positions, from the live meshes of works and of
  * the service and entrance/exit marker nodes. Null-valued parts mean the
@@ -41,10 +108,13 @@ export function resolveMuseumRoute(
     currentObjectId,
     destination,
     previewEntranceId,
+    nearestFrom,
   }: {
     currentObjectId?: string | null
     destination?: NavigationDestination | null
     previewEntranceId?: string | null
+    /** Where the visitor is now, when they walked from the confirmed position. */
+    nearestFrom?: Vec3 | null
   },
 ): MuseumRoute {
   const markers = collectMuseumMarkers(useScene.getState().nodes as Record<string, unknown>)
@@ -105,9 +175,9 @@ export function resolveMuseumRoute(
       distance,
       preferredEntranceId: previewEntranceId,
     })
-  // The confirmed position alone: services and exits route to the closest
-  // instance from it.
-  const reference = startFrom(null).start
+  // Services and exits route to the closest instance from where the visitor
+  // is (`nearestFrom`), else from the confirmed position.
+  const reference = nearestFrom ?? startFrom(null).start
   // A service button routes to the closest instance of that type (an exit
   // button, to the closest exit); spotlight entries carry the exact node id
   // and win over the "closest" fallback.
@@ -131,6 +201,15 @@ export function resolveMuseumRoute(
   const end = routeEnd()
 
   const { start, confirmed, entranceId } = startFrom(end)
+  const nodes = useScene.getState().nodes as Record<string, unknown>
+  const destinationMissing =
+    destination !== null &&
+    destination !== undefined &&
+    !destinationOnMap(destination, {
+      objectIds: placedObjectIds({ nodes }),
+      services: markers.services,
+      exits: markers.exitEntrances,
+    })
   // Directions say which side an object stands on, so they need the object's
   // own centre; markers (services, exits) are small enough to be "ahead".
   const targetObject = destination?.kind === 'object' ? workObject(destination.id) : null
@@ -144,5 +223,6 @@ export function resolveMuseumRoute(
     position: confirmed ? start : null,
     path: found?.points ?? null,
     rides: found?.rides ?? null,
+    destinationMissing,
   }
 }

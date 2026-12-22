@@ -152,4 +152,15 @@ describe('POST /api/checkout for a tour', () => {
     )
     expect((await POST(request())).status).toBe(400)
   })
+
+  // Regression: titles have no length cap, but Stripe refuses metadata values
+  // over 500 characters, so a long-titled tour could never be bought.
+  it("keeps a long title within Stripe's 500-character metadata values", async () => {
+    fakeFor({ ...tour([paid('a', 300)], ['a']), title: 'Lungo '.repeat(100) })
+    expect((await POST(request())).status).toBe(200)
+    const params = createSession.mock.calls[0]![0] as { metadata: Record<string, string> }
+    for (const value of Object.values(params.metadata))
+      expect(value.length).toBeLessThanOrEqual(500)
+    expect(params.metadata.title).toMatch(/^Lungo Lungo.*…$/)
+  })
 })

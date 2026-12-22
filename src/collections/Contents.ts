@@ -5,6 +5,8 @@
  * sync the search index. Feature: Contents; see docs/permissions-and-editing.md.
  */
 
+import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
+import { trimText } from '@/fields/trimmed'
 import { ownsContent } from '@/access/entitlements'
 import {
   anyone,
@@ -21,6 +23,7 @@ import {
 } from '@/access/museumRoles'
 import { DifficultyField } from '@/fields/DifficultyField'
 import { editorial } from '@/fields/editorial'
+import { webUrlField } from '@/fields/webUrl'
 import { MUSEUM_FUNCTION_CURATOR, MUSEUM_FUNCTION_VERIFIED } from '@/fields/MuseumFunction'
 import {
   DEFAULT_LICENSE,
@@ -57,8 +60,9 @@ import {
   type TextFieldSingleValidation,
   type Where,
 } from 'payload'
-import { text } from 'payload/shared'
+import { number, text } from 'payload/shared'
 import { relationshipIds } from '@/lib/relationship-ids'
+import { MAX_PRICE_CENTS, MIN_PRICE_CENTS, priceProblem } from '@/features/checkout/lib/price'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
 import { docExists } from '@/features/permissions/lib/doc-exists'
 import { operationOf } from '@/hooks/operationOf'
@@ -656,7 +660,14 @@ export const Contents: CollectionConfig = {
         { label: 'Children', value: 'children' },
       ],
     },
-    editorial({ name: 'title', type: 'text', required: true, validate: titleUniquePerAuthor }),
+    editorial({
+      name: 'title',
+      type: 'text',
+      required: true,
+      maxLength: TITLE_MAX_LENGTH,
+      validate: titleUniquePerAuthor,
+      hooks: { beforeValidate: [trimText] },
+    }),
     {
       ...editorial({ name: 'body', type: 'richText', required: true }),
       access: { read: canReadPaidBody },
@@ -689,6 +700,15 @@ export const Contents: CollectionConfig = {
       type: 'number',
       min: 0,
       required: false,
+      // Only a price Stripe can charge (`priceProblem`): €0.01 or a
+      // fractional cent saved fine but made the content unbuyable.
+      validate: (value: number | null | undefined, args: Parameters<typeof number>[1]) => {
+        const problem = priceProblem(value)
+        if (problem === 'whole-cents') return 'The price must be a whole number of cents.'
+        if (problem === 'too-low') return `A price starts at ${MIN_PRICE_CENTS} cents (€0.50).`
+        if (problem === 'too-high') return `A price is at most ${MAX_PRICE_CENTS} cents.`
+        return number(value, args)
+      },
       admin: { description: 'Euro cents. Empty or 0 = free.', step: 1 },
     },
     {
@@ -733,9 +753,11 @@ export const Contents: CollectionConfig = {
       name: 'sources',
       type: 'array',
       required: false,
+      // A web link and a capped label: these render as `<a href>` and any
+      // author writes them over REST (src/fields/webUrl.ts).
       fields: [
-        editorial({ name: 'label', type: 'text', required: true }),
-        { name: 'url', type: 'text', required: false },
+        editorial({ name: 'label', type: 'text', required: true, maxLength: 300 }),
+        webUrlField({ name: 'url', required: false }),
       ],
     },
     {

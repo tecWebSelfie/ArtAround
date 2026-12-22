@@ -1,11 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (dig)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "{{count}} af {{total}} stop ligger stadig foran dig. Nogle spørgsmål kan handle om dem.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "{{count}} af {{total}} stop ligger stadig foran dig. Nogle spørgsmål kan handle om dem.",
   "{{percent}}% of visitors got this right": "{{percent}}% af de besøgende svarede rigtigt",
   "{{score}} correct answers out of {{total}}": "{{score}} rigtige svar ud af {{total}}",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "{{unvisited}} af {{total}} stop ligger stadig foran dig. Nogle spørgsmål kan handle om dem.",
   "At the end, your score and a link to share it.": "Til sidst får du din score og et link til at dele den.",
   "Back to the map": "Tilbage til kortet",
-  "Back to the navigator": "Tilbage til navigatoren",
+  "Back to the navigator": "Tilbage til Navigator",
   "Back to the tour": "Tilbage til turen",
   "Check your connection and choose your answer again.": "Tjek din forbindelse, og vælg dit svar igen.",
   "Check your connection and try again.": "Tjek din forbindelse, og prøv igen.",
@@ -24,10 +28,15 @@
   "Loading the quiz": "Indlæser quizzen",
   "Next question": "Næste spørgsmål",
   "no answer": "intet svar",
+  "No rating": "Ingen bedømmelse",
   "Not quite.": "Ikke helt.",
+  "Opening your results": "Åbner dine resultater",
   "Question {{current}} of {{total}}": "Spørgsmål {{current}} af {{total}}",
   "Question {{n}} is no longer available.": "Spørgsmål {{n}} er ikke længere tilgængeligt.",
   "Quiz progress": "Quizfremskridt",
+  "Quiz results": "Quizresultater",
+  "Rate {{value}} out of 5": "Giv {{value}} ud af 5",
+  "Rating saved": "Bedømmelse gemt",
   "Read content {{n}} again": "Læs indhold {{n}} igen",
   "Read the content again": "Læs indholdet igen",
   "Reload the page to get the current questions.": "Genindlæs siden for at få de aktuelle spørgsmål.",
@@ -35,6 +44,7 @@
   "Retake the quiz": "Tag quizzen igen",
   "Right answer": "Rigtigt svar",
   "Right answer:": "Rigtigt svar:",
+  "Saving…": "Gemmer…",
   "See your results": "Se dine resultater",
   "Share": "Del",
   "Sign in to rate this tour.": "Log ind for at bedømme turen.",
@@ -60,5 +70,6 @@
   "Your answer was not checked": "Dit svar blev ikke tjekket",
   "Your answer:": "Dit svar:",
   "Your answers": "Dine svar",
+  "Your rating could not be saved. Try again.": "Din bedømmelse kunne ikke gemmes. Prøv igen.",
   "Your results were not saved": "Dine resultater blev ikke gemt"
 }

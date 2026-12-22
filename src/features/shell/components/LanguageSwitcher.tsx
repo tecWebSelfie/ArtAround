@@ -62,10 +62,15 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
         option.value.toLowerCase().startsWith(words),
     )
 
+  // Only the `[lng]` segment changes: the query and hash stay (a search's
+  // text and page, a map's `?at=`/`?to=`, a checkout's return), which the
+  // path alone dropped. Read at click time from `location`, not through
+  // `useSearchParams`, which would need a Suspense boundary on every
+  // prerendered page that shows the switcher.
   const switchLocale = (locale: string) => {
     const segments = pathname.split('/')
     segments[1] = locale
-    router.push(segments.join('/') as Route)
+    router.push(`${segments.join('/')}${window.location.search}${window.location.hash}` as Route)
   }
 
   return (

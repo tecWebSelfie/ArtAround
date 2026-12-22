@@ -9,7 +9,7 @@
 import { payloadSdk } from '@/payload-sdk'
 import { ActionIcon, Button, Group, Paper, Stack, Text, Textarea, TextInput } from '@mantine/core'
 import { Plus, Trash2 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -156,9 +156,23 @@ export function QuizEditor({
   const { t } = useTranslation('editing')
   const update = (index: number, change: Partial<QuizDraft>) =>
     setQuiz(quiz.map((question, i) => (i === index ? { ...question, ...change } : question)))
+  // A removed question takes its focused Remove button with it, which
+  // dropped the keyboard focus to the page. After a removal, focus the
+  // Remove of the question now in its place (or the one before), else
+  // "Add a question".
+  const rootRef = useRef<HTMLDivElement>(null)
+  const addRef = useRef<HTMLButtonElement>(null)
+  const removedAt = useRef<number | null>(null)
+  useEffect(() => {
+    const index = removedAt.current
+    if (index === null) return
+    removedAt.current = null
+    const removes = rootRef.current?.querySelectorAll<HTMLElement>('[data-question-remove]') ?? []
+    ;(removes[Math.min(index, removes.length - 1)] ?? addRef.current)?.focus()
+  }, [quiz.length])
 
   return (
-    <Stack gap="xs">
+    <Stack ref={rootRef} gap="xs">
       <Text fw={600}>{t('Quiz')}</Text>
       <Text size="sm" c="dimmed">
         {t(
@@ -176,7 +190,11 @@ export function QuizEditor({
                 variant="subtle"
                 color="red"
                 aria-label={t('Remove question {{number}}', { number: index + 1 })}
-                onClick={() => setQuiz(quiz.filter((_, i) => i !== index))}
+                data-question-remove
+                onClick={() => {
+                  removedAt.current = index
+                  setQuiz(quiz.filter((_, i) => i !== index))
+                }}
               >
                 <Trash2 size={16} />
               </ActionIcon>
@@ -230,6 +248,7 @@ export function QuizEditor({
       )}
       <Group>
         <Button
+          ref={addRef}
           variant="light"
           leftSection={<Plus size={16} aria-hidden />}
           onClick={() => setQuiz([...quiz, emptyQuizDraft()])}

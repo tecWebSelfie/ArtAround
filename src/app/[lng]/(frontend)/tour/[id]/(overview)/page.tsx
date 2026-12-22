@@ -1,5 +1,7 @@
-import { PICTURE_SELECT } from '@/lib/picture'
-import { filterPopulated } from '@/lib/is-populated'
+import { PICTURE_SELECT, pictureSrc } from '@/lib/picture'
+import { shareMetadata } from '@/lib/share-metadata'
+import type { ToursThumbnail } from '@/payload-types'
+import { filterPopulated, isPopulated } from '@/lib/is-populated'
 import { normalizeLocale, requestTourTranslations } from '@/features/translation/lib/localized'
 import { TranslationPending } from '@/features/translation/components/TranslationPending'
 import { isLocked, lockedTotal } from '@/features/checkout/lib/price'
@@ -13,13 +15,22 @@ import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { NotFound } from 'payload'
 
-/** The tab names the tour (`%s · Artaround`, frontend layout), from the page's own read. */
+/**
+ * The tab names the tour (`%s · Artaround`, frontend layout), from the page's
+ * own read; a shared link previews with its description and cover.
+ */
 export async function generateMetadata({
   params,
 }: PageProps<'/[lng]/tour/[id]'>): Promise<Metadata> {
   const { lng, id } = await params
   const tour = await readTour(id, lng).catch(() => null)
-  return tour ? { title: tour.title } : {}
+  if (!tour) return {}
+  const cover = isPopulated<ToursThumbnail>(tour.thumbnail) ? tour.thumbnail : null
+  return shareMetadata({
+    title: tour.title,
+    description: tour.description,
+    image: pictureSrc(cover, 'cover'),
+  })
 }
 
 /**

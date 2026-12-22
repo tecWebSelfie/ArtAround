@@ -99,14 +99,26 @@ function connectorsOf(nodes: Record<string, unknown>): FloorConnector[] {
 }
 
 /**
+ * Metres of clear height a walkable point needs above it (a standing
+ * visitor; the navmesh itself asks for 2 m): with less under the next
+ * floor's plane, the point isn't on the floor below (`floorAtHeight`).
+ */
+const STANDING_HEADROOM = 1.8
+
+/**
  * The floor a world height `y` is on: the highest of the sorted `floors` whose
  * plane is at or below it, give or take `FLOOR_TOLERANCE` (halfway up a stair
  * is still the floor the visitor left); below the lowest floor, the lowest.
+ * A point less than `STANDING_HEADROOM` under a floor's plane can't stand
+ * beneath that floor's slab: it is outdoors on the way to it (an entrance's
+ * ramp or steps below the ground floor), so it is that floor's.
  * Null on a map with no levels.
  */
 export function floorAtHeight(floors: readonly Floor[], y: number): Floor | null {
   let found: Floor | null = floors[0] ?? null
-  for (const floor of floors) if (floor.baseY <= y + FLOOR_TOLERANCE) found = floor
+  for (const floor of floors) {
+    if (floor.baseY <= y + FLOOR_TOLERANCE || floor.baseY - y < STANDING_HEADROOM) found = floor
+  }
   return found
 }
 

@@ -25,9 +25,13 @@ import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
+import { AuthError } from '@/lib/auth-client'
+import { NAME_MAX_LENGTH } from '../lib/profile-limits'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
 import { useProgressRouter } from '@/hooks/use-progress-router'
+import { USERNAME_MAX_LENGTH, usernameProblem } from '@/features/auth/lib/username'
+import { PASSWORD_MIN_LENGTH } from '@/features/auth/lib/password'
 
 type SignupFormValues = {
   firstName: string
@@ -39,7 +43,6 @@ type SignupFormValues = {
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const USERNAME_PATTERN = /^[a-zA-Z0-9._-]+$/
 
 /**
  * Self-registration against `POST /api/users`.
@@ -75,8 +78,11 @@ export function SignupForm() {
       username: (value) => {
         const username = value.trim()
         if (!username) return t('errors.usernameRequired')
-        if (username.length < 3) return t('errors.usernameTooShort')
-        if (!USERNAME_PATTERN.test(username)) return t('errors.usernameInvalid')
+        // The same rule the collection enforces (`features/auth/lib/username`).
+        const problem = usernameProblem(username)
+        if (problem === 'too-short') return t('errors.usernameTooShort')
+        if (problem === 'too-long') return t('errors.usernameTooLong')
+        if (problem === 'invalid') return t('errors.usernameInvalid')
         return null
       },
       email: (value) => {
@@ -86,7 +92,7 @@ export function SignupForm() {
       },
       password: (value) => {
         if (!value) return t('errors.passwordRequired')
-        if (value.length < 8) return t('errors.passwordTooShort')
+        if (value.length < PASSWORD_MIN_LENGTH) return t('errors.passwordTooShort')
         return null
       },
       confirmPassword: (value, values) =>
@@ -109,7 +115,13 @@ export function SignupForm() {
       router.push(returnTo)
       router.refresh()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('errors.generic'))
+      // A taken username or email goes on its own field, in the page's
+      // language: Payload's message ("The following field is invalid:
+      // username") is English and doesn't say why.
+      const fields = cause instanceof AuthError && cause.status === 400 ? cause.fields : []
+      if (fields.includes('username')) form.setFieldError('username', t('errors.usernameTaken'))
+      if (fields.includes('email')) form.setFieldError('email', t('errors.emailTaken'))
+      if (!fields.includes('username') && !fields.includes('email')) setError(t('errors.generic'))
     } finally {
       setLoading(false)
     }
@@ -128,12 +140,14 @@ export function SignupForm() {
         <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="md">
           <TextInput
             autoComplete="given-name"
+            maxLength={NAME_MAX_LENGTH}
             label={t('firstName')}
             required
             {...form.getInputProps('firstName')}
           />
           <TextInput
             autoComplete="family-name"
+            maxLength={NAME_MAX_LENGTH}
             label={t('lastName')}
             required
             {...form.getInputProps('lastName')}
@@ -145,6 +159,7 @@ export function SignupForm() {
           description={t('usernameHint')}
           label={t('username')}
           required
+          maxLength={USERNAME_MAX_LENGTH}
           {...form.getInputProps('username')}
         />
 
@@ -157,6 +172,8 @@ export function SignupForm() {
         />
 
         <PasswordInput
+          // Mantine names the button in English on every page.
+          visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }}
           autoComplete="new-password"
           description={t('passwordHint')}
           label={t('password')}
@@ -165,6 +182,8 @@ export function SignupForm() {
         />
 
         <PasswordInput
+          // Mantine names the button in English on every page.
+          visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }}
           autoComplete="new-password"
           label={t('confirmPassword')}
           required

@@ -59,7 +59,10 @@ export const ObjectsCarousel = async ({
         emblaOptions={{
           align: 'start',
         }}
-        slideSize={{ base: '60%', sm: '33.3333%', md: '25%' }}
+        // Three cards a row from md, not four: the row sits in half of the
+        // museum page, where a quarter (~130px) cut titles like "Saint
+        // William of Aquitaine Receiving the Habit" after two words.
+        slideSize={{ base: '60%', sm: '33.3333%' }}
         slideGap="sm"
         withControls={false}
       >

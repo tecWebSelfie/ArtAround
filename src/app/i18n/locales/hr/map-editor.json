@@ -64,6 +64,7 @@
   "Loading objects…": "Učitavanje objekata…",
   "Loading preview…": "Učitavanje pregleda…",
   "Loading saved model…": "Učitavanje spremljenog modela…",
+  "Map editor": "Uređivač karte",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint je ostao bez kredita za 3D modele. Zamoli administratora da ih doda pa pokušaj ponovno.",
   "Model generation failed: {{name}}": "Generiranje modela nije uspjelo: {{name}}",
   "Model preview": "Pregled modela",

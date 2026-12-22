@@ -290,9 +290,11 @@ export function ArtAroundGlobalSearch({
             radius="xl"
             w="100%"
             // The placeholder gives concrete examples; the accessible name
-            // spells out the full result scope, including people and places.
+            // spells out the full result scope (`/api/navigator-search`:
+            // tours, contents, works, museums found by city). It promised
+            // "people", whom this search never returns.
             placeholder={t('Search tours, objects, museums and cities')}
-            aria-label={t('Search tours, contents, objects, people, museums and cities')}
+            aria-label={t('Search tours, contents, objects, museums and cities')}
             value={_value}
             onChange={(e) => {
               handleChange(e.currentTarget.value)
