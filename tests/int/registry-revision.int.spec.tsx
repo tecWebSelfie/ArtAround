@@ -48,9 +48,13 @@ describe('useRegistryRevision', () => {
     const late = new Group()
     sceneRegistry.nodes.set('exitEntrance_late', late)
     const { result } = renderHook(() => useRegistryRevision(true))
-    act(() => vi.advanceTimersByTime(300))
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
     const empty = result.current
-    act(() => vi.advanceTimersByTime(300))
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
     expect(result.current).toBe(empty)
     act(() => {
       late.add(new Mesh(new BoxGeometry(1, 1, 1)))
