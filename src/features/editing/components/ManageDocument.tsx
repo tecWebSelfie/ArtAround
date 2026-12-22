@@ -31,6 +31,7 @@ export function ManageDocument({
   canEdit,
   editHref,
   deleteRedirect,
+  inTitle = false,
   children,
 }: {
   collection: Collection
@@ -42,6 +43,8 @@ export function ManageDocument({
   editHref?: Route
   /** Where to go once deleted. Set only when the visitor may delete. */
   deleteRedirect?: Route
+  /** In the title row instead of the back row (trial, content page only). */
+  inTitle?: boolean
   /** More tools of this kind of document (`ActionRow`), after Edit. */
   children?: ReactNode
 }) {
@@ -50,7 +53,13 @@ export function ManageDocument({
   // Gone while the form is open, so nothing destructive competes with Save.
   if (editing || (!canEdit && !deleteRedirect)) return null
   return (
-    <ActionsPanel label={t('Manage')} icon={<Settings2 size={18} aria-hidden />} title={name}>
+    <ActionsPanel
+      label={t('Manage')}
+      // A pencil where the icon stands alone: sliders are the app's filters.
+      icon={inTitle ? <Pencil size={18} aria-hidden /> : <Settings2 size={18} aria-hidden />}
+      title={name}
+      inTitle={inTitle}
+    >
       <Stack gap={4}>
         {canEdit && <EditRow collection={collection} href={editHref} />}
         {children}

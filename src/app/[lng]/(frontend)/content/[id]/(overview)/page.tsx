@@ -130,22 +130,7 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
           <Stack gap={BACK_ROW_GAP}>
             {/* Up a level: back where the visitor came from in the app, else
               (a QR code, a shared link) the work it is about, or its museum. */}
-            <BackButton
-              withLanguage
-              href={backHref as Route}
-              manage={
-                // For who may edit or delete the content.
-                (canEdit || canDelete) && (
-                  <ManageDocument
-                    collection="contents"
-                    id={id}
-                    name={content.title}
-                    canEdit={canEdit}
-                    deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
-                  />
-                )
-              }
-            />
+            <BackButton withLanguage href={backHref as Route} />
             {offer && <MuseumModeOffer museum={offer} />}
             {/* Below md the columns stack in the former order (cover, then the
               text). From md the one cover moves into a sticky 5/12 pane, as
@@ -171,7 +156,7 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                   <EditableSection
                     title={t('Content')}
                     canEdit={canEdit}
-                    // The page opens with its title; "Manage", in the back row, leads here.
+                    // The page opens with its title; "Manage", beside the title, leads here.
                     editFromManage
                     // The editor fetches its source text itself, when opened.
                     form={
@@ -193,14 +178,29 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                       headingOrder={1}
                       glance={<ContentGlance content={content} categories={details.categories} />}
                       // Share for everyone (printMuseumId, staff only, unlocks
-                      // the printable downloads).
-                      share={
-                        <ShareButton
-                          kind="content"
-                          id={id}
-                          title={content.title}
-                          printMuseumId={printMuseumId}
-                        />
+                      // the printable downloads); Manage for who may edit or
+                      // delete the content.
+                      titleActions={
+                        <>
+                          <ShareButton
+                            kind="content"
+                            id={id}
+                            title={content.title}
+                            printMuseumId={printMuseumId}
+                          />
+                          {(canEdit || canDelete) && (
+                            <ManageDocument
+                              collection="contents"
+                              id={id}
+                              name={content.title}
+                              canEdit={canEdit}
+                              deleteRedirect={
+                                canDelete ? (`/${lng}/navigator` as Route) : undefined
+                              }
+                              inTitle
+                            />
+                          )}
+                        </>
                       }
                     />
                   </EditableSection>

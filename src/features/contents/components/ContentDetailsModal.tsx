@@ -46,7 +46,7 @@ export function ContentDetailsModalContent({
   lng,
   headingOrder = 2,
   glance,
-  share,
+  titleActions,
 }: {
   content: Content
   /** Page language, for the length label ("2 min 30 sec"). */
@@ -55,8 +55,8 @@ export function ContentDetailsModalContent({
   headingOrder?: 1 | 2
   /** The page's other facts (`ContentGlance`, list items), after the length. */
   glance?: ReactNode
-  /** The page's Share button, at the title row's trailing edge. */
-  share?: ReactNode
+  /** The page's Share and "Manage" buttons, at the title row's trailing edge. */
+  titleActions?: ReactNode
 }) {
   return (
     // Heading and facts tight, the text a group's distance below.
@@ -67,7 +67,11 @@ export function ContentDetailsModalContent({
           <Title order={headingOrder} size="h2" className="text-balance">
             {content.title}
           </Title>
-          {share}
+          {titleActions && (
+            <Group gap="xs" wrap="nowrap" className="shrink-0">
+              {titleActions}
+            </Group>
+          )}
         </Group>
         {/* One row where it fits (a dialog's length and "Listen"); with the
             page's longer list of facts the buttons wrap under it. */}

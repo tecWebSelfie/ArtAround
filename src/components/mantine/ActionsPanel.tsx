@@ -8,7 +8,7 @@
  * children. Used by `MuseumActions` and `ManageDocument`.
  */
 
-import { Button, Drawer } from '@mantine/core'
+import { ActionIcon, Button, Drawer, Tooltip } from '@mantine/core'
 import { useDisclosure, useMediaQuery } from '@mantine/hooks'
 import { createContext, useContext, useRef, type ReactNode } from 'react'
 
@@ -27,12 +27,18 @@ export function ActionsPanel({
   label,
   icon,
   title,
+  inTitle = false,
   children,
 }: {
   label: string
   icon: ReactNode
   /** The document's name: what the tools inside act on. */
   title: string
+  /**
+   * Beside the page's title, after Share: phones get the icon alone, since the
+   * word would leave a long title a third of the row.
+   */
+  inTitle?: boolean
   children: ReactNode
 }) {
   const [opened, { open, close }] = useDisclosure(false)
@@ -44,10 +50,24 @@ export function ActionsPanel({
   // A sheet within the thumb's reach on phones; from `md` (`from-md`) a side
   // panel, since a full-width bottom sheet would lie far from its button.
   const desktop = useMediaQuery('(min-width: 62em)')
+  const trigger = { variant: 'default', onClick: open, 'aria-haspopup': 'dialog' } as const
   return (
     <ActionsPanelContext value={{ closeThen }}>
       {/* `default`: quiet, a tool of the page and not its way forward. */}
-      <Button variant="default" leftSection={icon} onClick={open} aria-haspopup="dialog">
+      {inTitle && (
+        <Tooltip label={label}>
+          <ActionIcon {...trigger} size="lg" aria-label={label} hiddenFrom="sm">
+            {icon}
+          </ActionIcon>
+        </Tooltip>
+      )}
+      <Button
+        {...trigger}
+        leftSection={icon}
+        visibleFrom={inTitle ? 'sm' : undefined}
+        // As tall as Share beside it.
+        h={inTitle ? 34 : undefined}
+      >
         {label}
       </Button>
       <Drawer
