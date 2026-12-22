@@ -576,6 +576,10 @@ maintainer, 2026-12-11:
   floor N" (`DockFloorConfirm`, the floors icon with an up/down arrow) takes
   the lead's stead on whichever floor step is shown, so a visitor whose
   position is stale can still confirm it.
+- Every boot's seed builds the navmeshes a stored map lacks
+  (`backfillNavMeshes`, `scripts/seed-navmeshes.ts`), without touching the map
+  or navmeshes that exist: without them a tour has no entrance to choose, no
+  avatar and no route (`tests/int/seed-navmeshes.int.spec.ts`).
 - The seed's museum maps are multi-floor: the demo Pinacoteca and all six
   catalog museums have builders in `scripts/museum-maps/`; their stairs must
   cross no wall of either floor they join

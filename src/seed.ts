@@ -19,6 +19,7 @@ import { placeableObjectAsset } from '@/features/object-models/lib/object-assets
 import { seedCatalog } from '../scripts/seed-catalog'
 import { seedMuseumCategories } from '../scripts/seed-categories'
 import { unsetStaleJoinValues } from '../scripts/seed-legacy-data'
+import { backfillNavMeshes } from '../scripts/seed-navmeshes'
 import { seedDemoMuseum } from '../scripts/seed-demo-museum'
 import { backfillDemoQuizExplanations } from '../scripts/seed-demo-quiz'
 import { backfillSubjectImages } from '@/tasks/importWikidataSubjects'
@@ -466,6 +467,11 @@ try {
   // (only empty ones: the staff's wording stays).
   const explained = await backfillDemoQuizExplanations(payload)
   if (explained) console.log(`Demo quiz: ${explained} explanation(s) filled`)
+
+  // Museums whose stored map has no walkable routes get them now, whichever
+  // seed or person drew the map (docs/tour-navigation.md).
+  const routed = await backfillNavMeshes(payload)
+  if (routed) console.log(`Navmeshes backfilled for ${routed} museum(s)`)
 
   // Subjects imported before they had images get their Commons picture
   // (docs/subjects-and-wikidata.md). Online, unlike the demo import: Wikidata
