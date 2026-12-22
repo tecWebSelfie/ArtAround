@@ -244,22 +244,29 @@ function MuseumRow({
   let status: ReactNode = null
   if (pending) status = <Loader size={16} />
   else if (active) status = <Check size={16} aria-hidden />
+  // A museum always keeps the line under its name, blank when it has neither a
+  // city (a legacy record: the field is required) nor a badge, so its name
+  // sits level with the others' instead of centring on the photo.
+  const place = museum.city || (museum.id && km === null ? '\u00a0' : null)
 
   return (
     <NavLink
       component="button"
       label={
-        <Text component="span" display="block" fw={600} size="sm" lh={1.3}>
+        // Two lines, not one: museums can differ only at the end ("Museo
+        // Archeologico Nazionale di …"). The whole name stays in the tooltip
+        // and for screen readers (the clamp is only visual).
+        <Text component="span" fw={600} size="sm" lh={1.3} lineClamp={2} title={museum.name}>
           {museum.name}
         </Text>
       }
       description={
-        (museum.city || km !== null) && (
+        (place || km !== null) && (
           // The badge always takes its own line, as in the home search: beside
           // the city it wrapped only on some rows (the check, a long city or
           // translation), so a row changed shape when picked.
           <Stack component="span" gap={4} align="flex-start">
-            {museum.city}
+            {place}
             {km !== null && <NearBadge km={km} variant={active ? 'default' : 'light'} />}
           </Stack>
         )

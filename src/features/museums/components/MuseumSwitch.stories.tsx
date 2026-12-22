@@ -126,6 +126,25 @@ export const LockedAndNearby: Story = {
   },
 }
 
+/** A very long name stops at two lines; a museum with no city keeps its name level with the others. */
+export const NameLayout: Story = {
+  play: async () => {
+    const dialog = await openSwitch()
+    const long = dialog.getByText(/^Pinacoteca Nazionale/)
+    await expect(long.getBoundingClientRect().height).toBeLessThan(
+      2.5 * parseFloat(getComputedStyle(long).lineHeight),
+    )
+    /** From the row's top edge to its name. */
+    const nameTop = (name: string) => {
+      const label = dialog.getByText(name)
+      return (
+        label.getBoundingClientRect().top - label.closest('button')!.getBoundingClientRect().top
+      )
+    }
+    await expect(nameTop('Museo senza città')).toBeCloseTo(nameTop('Museo Egizio'), 0)
+  },
+}
+
 /** Picking a museum closes the modal and refreshes the page in its mode. */
 export const PickMuseum: Story = {
   play: async () => {
