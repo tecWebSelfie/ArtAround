@@ -76,6 +76,32 @@ describe('progressive "Tell me more"', async () => {
   })
 })
 
+// Regression: a shorter version was asked to keep every fact in half the words,
+// and came back in note form ("Statue A is younger warrior").
+describe('a rewritten version', async () => {
+  const { expansionPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
+  const promptFor = (seconds: number) =>
+    expansionPrompt({
+      request: { kind: 'version', difficulty: 'easy', seconds, audience: 'everyone' },
+      language: 'Italian',
+      subject: 'Riace Bronze A',
+      // 80 words: about 32 seconds read aloud.
+      text: 'word '.repeat(80),
+      links: [],
+      sources: [],
+    }).prompt
+
+  it('leaves facts out when it must be shorter, in full sentences', () => {
+    expect(promptFor(16)).toContain('Keep the most important facts and leave the others out')
+    expect(promptFor(16)).not.toContain('Keep every fact')
+    expect(promptFor(16)).toContain('complete, grammatical sentences')
+  })
+
+  it('keeps every fact at the same length', () => {
+    expect(promptFor(32)).toContain('Keep every fact')
+  })
+})
+
 // "Ask about this work" (AskComposer → /api/expand with `kind: 'ask'`).
 describe('a visitor question', async () => {
   const { askPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')

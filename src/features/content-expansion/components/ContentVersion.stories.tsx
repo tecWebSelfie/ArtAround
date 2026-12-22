@@ -58,6 +58,9 @@ export const ExactAgeCaption: Story = {
   },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText('The same facts for a five-year-old.')).toBeVisible()
+    // Regression: the title of a version looked like body text.
+    const title = canvas.getByRole('heading', { name: mockContentSecond.title })
+    await expect(parseFloat(getComputedStyle(title).fontSize)).toBeGreaterThan(20)
     await waitFor(() => expect(asked?.request).toMatchObject({ age: 5, seconds: 3 }))
     await userEvent.click(canvas.getByRole('button', { name: /^Listen$/ }))
     await expect(await canvas.findByRole('button', { name: 'Audio not available' })).toBeDisabled()

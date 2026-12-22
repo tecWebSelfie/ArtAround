@@ -1,4 +1,4 @@
-import { formatDuration, wordsForSeconds } from '@/lib/duration'
+import { formatDuration, wordCount, wordsForSeconds } from '@/lib/duration'
 import type { AskRequest, ExpansionLink, ExpansionRequest } from './expansion'
 
 /**
@@ -29,11 +29,23 @@ function childrenInstruction(age: number | undefined) {
     : `Write for a child aged ${age}: adapt vocabulary, sentence length and detail to that exact age. Keep the same artwork and facts as the adults, with concrete things to look for.`
 }
 
-function task(request: ExpansionRequest) {
+/**
+ * What a rewrite keeps. Asked for every fact in half the words, the model
+ * dropped articles and verbs instead ("Statue A is younger warrior"), so a
+ * version clearly shorter than the original chooses among its facts.
+ */
+function factsInstruction(seconds: number, text: string) {
+  return wordsForSeconds(seconds) < wordCount(text) * 0.8
+    ? 'Keep the most important facts and leave the others out; do not add new ones.'
+    : 'Keep every fact; do not add new ones.'
+}
+
+function task(request: ExpansionRequest, text: string) {
   if (request.kind === 'more')
     return `${ANGLE_TASKS[request.angle]}${request.age === undefined ? '' : ` Write for a child aged ${request.age}: use age-appropriate language and detail.`}`
   return [
-    'Rewrite the original text as a new version of it. Keep every fact; do not add new ones.',
+    `Rewrite the original text as a new version of it. ${factsInstruction(request.seconds, text)}`,
+    'Write complete, grammatical sentences, never note form or telegraphic style.',
     `Use ${DIFFICULTY_STYLE[request.difficulty]}.`,
     // Same read-aloud pace as the stored lengths, so a 15-second version is a sentence or two.
     `It should take about ${formatDuration(request.seconds, 'en')} (${request.seconds} seconds) to read aloud: about ${wordsForSeconds(request.seconds)} words.`,
@@ -84,7 +96,7 @@ export function expansionPrompt({
       '[its name](/object/ID) or [its title](/content/ID). Never write any other link.',
     ].join('\n'),
     prompt: [
-      `Task: ${task(request)}`,
+      `Task: ${task(request, text)}`,
       `Subject: ${subject}`,
       `Original text:\n${text.slice(0, 6_000)}`,
       alreadyRead.length

@@ -3,7 +3,7 @@
 import type { Audience, ExpansionRequest } from '@/features/content-expansion/lib/expansion'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
 import type { Content, Difficulty } from '@/payload-types'
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack, Title } from '@mantine/core'
 import { Baby, Clock, Feather, GraduationCap, RotateCcw } from 'lucide-react'
 import type { Route } from 'next'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
@@ -143,11 +143,17 @@ export function ContentVersion({
         )}
       </Group>
       {changed ? (
-        <div>
-          <h2>{content.title}</h2>
-          <ContentAudioButton contentId={content.id} version={version} />
+        <Stack gap="sm">
+          {/* The same heading as the original (`ContentDetails`): a bare h2 is
+              reset to body text by Tailwind's preflight. */}
+          <Title order={2} size="h2" className="text-balance">
+            {content.title}
+          </Title>
+          <Group gap="xs">
+            <ContentAudioButton contentId={content.id} version={version} />
+          </Group>
           <ExpansionText target="contents" id={content.id} request={version} />
-        </div>
+        </Stack>
       ) : (
         children
       )}
