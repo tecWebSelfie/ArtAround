@@ -78,6 +78,7 @@
   "The group tour has ended": "A csoportos túra véget ért",
   "The host": "A vezető",
   "The host needs to unlock this tour before starting the group.": "A csoport vezetőjének fel kell oldania ezt a túrát, mielőtt a csoport elindul.",
+  "The link could not be shared. Tell them the code: {{code}}": "A linket nem sikerült megosztani. Mondd meg nekik a kódot: {{code}}",
   "The quiz is over": "A kvíz véget ért",
   "This group has ended": "Ez a csoport véget ért",
   "Unlock this tour before starting a group.": "Oldd fel ezt a túrát, mielőtt csoportot indítasz.",

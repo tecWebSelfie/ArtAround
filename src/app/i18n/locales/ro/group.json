@@ -80,6 +80,7 @@
   "The group tour has ended": "Turul de grup s-a încheiat",
   "The host": "Gazda",
   "The host needs to unlock this tour before starting the group.": "Cel care conduce grupul trebuie să deblocheze acest tur înainte de a-l începe.",
+  "The link could not be shared. Tell them the code: {{code}}": "Linkul nu a putut fi distribuit. Spune-le codul: {{code}}",
   "The quiz is over": "Quizul s-a terminat",
   "This group has ended": "Acest grup s-a încheiat",
   "Unlock this tour before starting a group.": "Deblochează acest tur înainte de a începe un grup.",

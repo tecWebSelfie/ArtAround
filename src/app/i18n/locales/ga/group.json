@@ -84,6 +84,7 @@
   "The group tour has ended": "Tá an turas grúpa thart",
   "The host": "An t-óstach",
   "The host needs to unlock this tour before starting the group.": "Caithfidh an treoraí an turas seo a dhíghlasáil sula dtosaíonn an grúpa.",
+  "The link could not be shared. Tell them the code: {{code}}": "Níorbh fhéidir an nasc a roinnt. Inis an cód dóibh: {{code}}",
   "The quiz is over": "Tá tráth na gceist thart",
   "This group has ended": "Tá an grúpa seo thart",
   "Unlock this tour before starting a group.": "Díghlasáil an turas seo sula dtosaíonn tú grúpa.",

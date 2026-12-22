@@ -78,6 +78,7 @@
   "The group tour has ended": "Груповата обиколка приключи",
   "The host": "Водещият",
   "The host needs to unlock this tour before starting the group.": "Водещият трябва да отключи тази обиколка, преди да започне групата.",
+  "The link could not be shared. Tell them the code: {{code}}": "Връзката не можа да бъде споделена. Кажи им кода: {{code}}",
   "The quiz is over": "Куизът приключи",
   "This group has ended": "Тази група приключи",
   "Unlock this tour before starting a group.": "Отключи тази обиколка, преди да започнеш група.",

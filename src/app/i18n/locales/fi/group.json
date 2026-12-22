@@ -78,6 +78,7 @@
   "The group tour has ended": "Ryhmäkierros on päättynyt",
   "The host": "Isäntä",
   "The host needs to unlock this tour before starting the group.": "Ryhmän vetäjän on avattava kierros ennen ryhmän aloittamista.",
+  "The link could not be shared. Tell them the code: {{code}}": "Linkkiä ei voitu jakaa. Kerro heille koodi: {{code}}",
   "The quiz is over": "Tietovisa on ohi",
   "This group has ended": "Tämä ryhmä on päättynyt",
   "Unlock this tour before starting a group.": "Avaa kierros ennen kuin aloitat ryhmän.",

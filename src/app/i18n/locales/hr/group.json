@@ -80,6 +80,7 @@
   "The group tour has ended": "Grupna tura je završila",
   "The host": "Domaćin",
   "The host needs to unlock this tour before starting the group.": "Voditelj mora otključati ovu turu prije početka grupe.",
+  "The link could not be shared. Tell them the code: {{code}}": "Poveznicu nije bilo moguće podijeliti. Reci im kod: {{code}}",
   "The quiz is over": "Kviz je gotov",
   "This group has ended": "Ova grupa je završila",
   "Unlock this tour before starting a group.": "Otključaj ovu turu prije nego što pokreneš grupu.",

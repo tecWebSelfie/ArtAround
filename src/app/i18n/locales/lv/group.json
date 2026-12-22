@@ -80,6 +80,7 @@
   "The group tour has ended": "Grupas tūre ir beigusies",
   "The host": "Vadītājs",
   "The host needs to unlock this tour before starting the group.": "Grupas vadītājam šī tūre jāatbloķē, pirms grupa sāk.",
+  "The link could not be shared. Tell them the code: {{code}}": "Saiti neizdevās kopīgot. Pasaki viņiem kodu: {{code}}",
   "The quiz is over": "Viktorīna ir beigusies",
   "This group has ended": "Šī grupa ir beigusies",
   "Unlock this tour before starting a group.": "Atbloķē šo tūri, pirms sāc grupu.",

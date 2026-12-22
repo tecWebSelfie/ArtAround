@@ -78,6 +78,7 @@
   "The group tour has ended": "Grupituur on lõppenud",
   "The host": "Juht",
   "The host needs to unlock this tour before starting the group.": "Grupi juht peab tuuri avama enne grupi alustamist.",
+  "The link could not be shared. Tell them the code: {{code}}": "Linki ei õnnestunud jagada. Ütle neile kood: {{code}}",
   "The quiz is over": "Viktoriin on läbi",
   "This group has ended": "See grupp on lõppenud",
   "Unlock this tour before starting a group.": "Ava see tuur enne grupi alustamist.",

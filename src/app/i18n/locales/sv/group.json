@@ -78,6 +78,7 @@
   "The group tour has ended": "Gruppturen är slut",
   "The host": "Värden",
   "The host needs to unlock this tour before starting the group.": "Gruppledaren måste låsa upp turen innan gruppen startar.",
+  "The link could not be shared. Tell them the code: {{code}}": "Länken kunde inte delas. Berätta koden för dem: {{code}}",
   "The quiz is over": "Quizet är slut",
   "This group has ended": "Den här gruppen har avslutats",
   "Unlock this tour before starting a group.": "Lås upp turen innan du startar en grupp.",

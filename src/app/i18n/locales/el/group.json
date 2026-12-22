@@ -78,6 +78,7 @@
   "The group tour has ended": "Η ομαδική ξενάγηση τελείωσε",
   "The host": "Ο οικοδεσπότης",
   "The host needs to unlock this tour before starting the group.": "Όποιος οδηγεί την ομάδα πρέπει να ξεκλειδώσει αυτή την ξενάγηση πριν ξεκινήσει.",
+  "The link could not be shared. Tell them the code: {{code}}": "Δεν ήταν δυνατή η κοινοποίηση του συνδέσμου. Πες τους τον κωδικό: {{code}}",
   "The quiz is over": "Το κουίζ τελείωσε",
   "This group has ended": "Αυτή η ομάδα έχει λήξει",
   "Unlock this tour before starting a group.": "Ξεκλείδωσε αυτή την ξενάγηση πριν ξεκινήσεις μια ομάδα.",

@@ -80,6 +80,7 @@
   "The group tour has ended": "Le parcours de groupe est terminé",
   "The host": "L’hôte",
   "The host needs to unlock this tour before starting the group.": "La personne qui guide doit débloquer ce parcours avant de lancer le groupe.",
+  "The link could not be shared. Tell them the code: {{code}}": "Impossible de partager le lien. Donne-leur le code : {{code}}",
   "The quiz is over": "Le quiz est terminé",
   "This group has ended": "Ce groupe est terminé",
   "Unlock this tour before starting a group.": "Débloque ce parcours avant de lancer un groupe.",

@@ -82,6 +82,7 @@
   "The group tour has ended": "Skupinski ogled se je končal",
   "The host": "Gostitelj",
   "The host needs to unlock this tour before starting the group.": "Vodja skupine mora ta ogled odkleniti, preden skupina začne.",
+  "The link could not be shared. Tell them the code: {{code}}": "Povezave ni bilo mogoče deliti. Povej jim kodo: {{code}}",
   "The quiz is over": "Kviz je končan",
   "This group has ended": "Ta skupina se je končala",
   "Unlock this tour before starting a group.": "Odkleni ta ogled, preden začneš skupino.",

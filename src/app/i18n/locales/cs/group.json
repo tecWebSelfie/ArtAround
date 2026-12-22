@@ -82,6 +82,7 @@
   "The group tour has ended": "Skupinová prohlídka skončila",
   "The host": "Průvodce",
   "The host needs to unlock this tour before starting the group.": "Vedoucí skupiny musí tuto prohlídku odemknout, než skupinu spustí.",
+  "The link could not be shared. Tell them the code: {{code}}": "Odkaz se nepodařilo sdílet. Řekni jim kód: {{code}}",
   "The quiz is over": "Kvíz skončil",
   "This group has ended": "Tato skupina skončila",
   "Unlock this tour before starting a group.": "Odemkni tuto prohlídku, než spustíš skupinu.",
