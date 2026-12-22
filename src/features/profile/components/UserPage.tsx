@@ -414,6 +414,7 @@ async function AuthoredWork({
       ) : (
         <ContentsCarousel
           contents={populatedContents}
+          total={user.authoredContents?.totalDocs}
           seeAllHref={scopedSearchHref(lng, 'contents', 'author', user.id) as Route}
         />
       )}
