@@ -6,7 +6,7 @@
  * headroom checks, structure, railings) keeps its stored value.
  */
 
-import { deselect, PanelActions } from '@/features/map-editor/components/PanelActions'
+import { deselect, PanelActions, RotateAction } from '@/features/map-editor/components/PanelActions'
 import { PanelChoice } from '@/features/map-editor/components/PanelChoice'
 import {
   changeStairShape,
@@ -33,10 +33,8 @@ import {
   resolveStairFromLevelId,
   resolveStairToLevelId,
   SliderControl,
-  triggerSFX,
 } from '@pascal-app/editor'
 import { useViewer } from '@pascal-app/viewer'
-import { RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -124,15 +122,7 @@ export function StairPanel({ node }: { node: StairNode }) {
       </PanelSection>
 
       <PanelActions node={node}>
-        <ActionButton
-          type="button"
-          icon={<RotateCw size={14} />}
-          label={t('Rotate 45°')}
-          onClick={() => {
-            triggerSFX('sfx:item-rotate')
-            update({ rotation: node.rotation + Math.PI / 4 })
-          }}
-        />
+        <RotateAction onRotate={(angle) => update({ rotation: node.rotation + angle })} />
       </PanelActions>
     </PanelWrapper>
   )

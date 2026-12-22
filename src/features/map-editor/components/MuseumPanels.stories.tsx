@@ -2,11 +2,15 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import {
   type AnyNode,
   type AnyNodeId,
+  BlockNode,
   BuildingNode,
   DoorNode,
+  ElevatorNode,
+  ItemNode,
   LevelNode,
   loadPlugin,
   nodeRegistry,
+  SlabNode,
   StairNode,
   StairSegmentNode,
   useLiveNodeOverrides,
@@ -14,6 +18,7 @@ import {
   WallNode,
   WindowNode,
 } from '@pascal-app/core'
+import { useInteractionScope } from '@pascal-app/editor'
 import { builtinPlugin } from '@pascal-app/nodes'
 import { useViewer } from '@pascal-app/viewer'
 import { type ComponentType, lazy, Suspense } from 'react'
@@ -24,7 +29,7 @@ import { withMuseumPanels } from '../lib/museum-panels'
 /** The panel the registry holds for the selected element, as Pascal's inspector mounts it. */
 const RegisteredPanel = lazy(async () => {
   const panels = await Promise.all(
-    ['door', 'wall', 'window', 'stair'].map(async (kind) => {
+    ['door', 'wall', 'window', 'stair', 'slab', 'elevator', 'item', 'block'].map(async (kind) => {
       const load = nodeRegistry.get(kind)?.parametrics?.customPanel
       if (!load) throw new Error(`No panel registered for ${kind}`)
       const panel = (await load()).default as unknown as ComponentType<{ node: AnyNode }>
@@ -131,6 +136,46 @@ function stairScene(floors: number, fields: Partial<StairNode> = {}) {
     return openScene([building, ...levels, stair, flight], building, stair)
   }
 }
+
+/** `node` alone on the lowest of `floors` levels: a slab, a lift, a placed object or a block. */
+function lone(node: SlabNode | ElevatorNode | ItemNode | BlockNode, floors = 1) {
+  return () => {
+    const building = BuildingNode.parse({})
+    const levels = Array.from({ length: floors }, (_, level) =>
+      LevelNode.parse({ parentId: building.id, name: `Floor ${level}`, level, height: 3 }),
+    )
+    const [ground] = levels as [LevelNode]
+    building.children = levels.map(({ id }) => id)
+    // Lifts belong to the building, everything else to its floor.
+    const host = node.type === 'elevator' ? building : ground
+    ;(host.children as string[]).push(node.id)
+    const placed = { ...node, parentId: host.id } as AnyNode
+    return openScene([building, ...levels, placed], building, placed)
+  }
+}
+
+/** A catalog object as the editor places it (`placeableObjectAsset`). */
+const placedObject = (attachTo?: 'wall-side') =>
+  ItemNode.parse({
+    name: 'Venus',
+    scale: [1, 1, 1],
+    asset: {
+      id: 'object-1',
+      category: 'museum-objects',
+      name: 'Venus',
+      thumbnail: '/icons/item.webp',
+      src: '/venus.glb',
+      dimensions: [0.6, 1.8, 0.5],
+      ...(attachTo && { attachTo }),
+    },
+  })
+
+const square = [
+  [0, 0],
+  [4, 0],
+  [4, 4],
+  [0, 4],
+]
 
 const stored = <T extends AnyNode>() =>
   useScene.getState().nodes[useViewer.getState().selection.selectedIds[0] as AnyNodeId] as T
@@ -440,5 +485,133 @@ export const StairsWithNoFloorAbove: Story = {
     await openPanel(canvas)
     await expect(canvas.getByText(/There is no floor above/)).toBeVisible()
     await expect(canvas.queryByRole('combobox', { name: 'To floor' })).not.toBeInTheDocument()
+  },
+}
+
+/** A slab: how high visitors walk and how thick it is, each on its own. */
+export const Slab: Story = {
+  beforeEach: lone(SlabNode.parse({ polygon: square, elevation: 0.05, thickness: 0.05 })),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByText('Foundation')).not.toBeInTheDocument()
+    await typeValue(canvas, 'Thickness', '0.2')
+    // Thicker downwards: the floor stays where visitors walk.
+    await expect(stored<SlabNode>()).toMatchObject({ thickness: 0.2, elevation: 0.05 })
+    await typeValue(canvas, 'Walking height', '-0.45')
+    await expect(stored<SlabNode>()).toMatchObject({ thickness: 0.2, elevation: -0.45 })
+    await expect(stored<SlabNode>().recessed).toBe(false)
+  },
+}
+
+/** An opening drawn by hand has controls only in Pascal's panel. */
+export const SlabWithOpeningKeepsPascalPanel: Story = {
+  beforeEach: lone(
+    SlabNode.parse({
+      polygon: square,
+      holes: [
+        [
+          [1, 1],
+          [2, 1],
+          [2, 2],
+        ],
+      ],
+      holeMetadata: [{ source: 'manual' }],
+    }),
+  ),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByRole('button', { name: 'Edit Walking height' })).toBeNull()
+    await expect(canvas.getByText('Holes')).toBeVisible()
+  },
+}
+
+/** A lift: the floors visitors' routes can take it between, its size and its walls. */
+export const Elevator: Story = {
+  beforeEach: lone(ElevatorNode.parse({}), 3),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByText('Motion')).not.toBeInTheDocument()
+    const floor = (name: string) =>
+      Object.values(useScene.getState().nodes).find(
+        (node) => node.type === 'level' && node.name === name,
+      )?.id as LevelNode['id']
+    const to = canvas.getByRole('combobox', { name: 'To floor' })
+    await userEvent.selectOptions(to, 'Floor 2')
+    await expect(stored<ElevatorNode>()).toMatchObject({
+      fromLevelId: floor('Floor 0'),
+      toLevelId: floor('Floor 2'),
+    })
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'From floor' }), 'Floor 1')
+    // Its cab waits on a floor it still serves.
+    await expect(stored<ElevatorNode>()).toMatchObject({
+      fromLevelId: floor('Floor 1'),
+      toLevelId: floor('Floor 2'),
+      defaultLevelId: floor('Floor 1'),
+    })
+    await expect([...to.querySelectorAll('option')].map((option) => option.text)).toEqual([
+      'Floor 2',
+    ])
+
+    // The door never gets wider than the cab.
+    await typeValue(canvas, 'Width', '0.9')
+    await expect(stored<ElevatorNode>().width).toBeCloseTo(0.9)
+    await expect(stored<ElevatorNode>().doorWidth).toBeLessThan(0.9)
+    await userEvent.click(canvas.getByRole('button', { name: 'Glass' }))
+    await expect(stored<ElevatorNode>().shaftStyle).toBe('glass')
+    await userEvent.click(canvas.getByRole('button', { name: 'Rotate 45°' }))
+    await expect(stored<ElevatorNode>().rotation).toBeCloseTo(Math.PI / 4)
+  },
+}
+
+/** In a museum with one floor the lift has nowhere to go. */
+export const ElevatorWithOneFloor: Story = {
+  beforeEach: lone(ElevatorNode.parse({})),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.getByText(/There is only one floor/)).toBeVisible()
+    await expect(canvas.queryByRole('combobox', { name: 'To floor' })).not.toBeInTheDocument()
+  },
+}
+
+/** A placed object: its size, keeping its proportions, and which way it faces. */
+export const PlacedObject: Story = {
+  beforeEach: lone({ ...placedObject(), scale: [1, 2, 1] }),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.getByRole('heading', { name: 'Venus' })).toBeVisible()
+    await typeValue(canvas, 'Size', '50')
+    await expect(stored<ItemNode>().scale).toEqual([0.5, 1, 0.5])
+    await expect(canvas.getByText(/0.3 × 1.8 × 0.25 m/)).toBeVisible()
+    await typeValue(canvas, 'Rotation', '170')
+    await userEvent.click(canvas.getByRole('button', { name: 'Rotate 45°' }))
+    await expect((stored<ItemNode>().rotation[1] * 180) / Math.PI).toBeCloseTo(-145)
+  },
+}
+
+/** A work hung on a wall faces away from it: there is nothing to turn. */
+export const HungObject: Story = {
+  beforeEach: lone(placedObject('wall-side')),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.getByRole('button', { name: 'Edit Size' })).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: 'Edit Rotation' })).not.toBeInTheDocument()
+    await expect(canvas.queryByRole('button', { name: 'Rotate 45°' })).not.toBeInTheDocument()
+  },
+}
+
+/** A block (counter, step, plinth): its height, and Pascal's panel while its faces are edited. */
+export const Block: Story = {
+  beforeEach: lone(BlockNode.parse({ name: 'Ticket desk', position: [1, 0, 2] })),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByText('Slots')).not.toBeInTheDocument()
+    await typeValue(canvas, 'Height from the floor', '0.4')
+    await expect(stored<BlockNode>().position).toEqual([1, 0.4, 2])
+
+    const scope = useInteractionScope.getState()
+    scope.begin({ kind: 'mesh-editing', nodeId: stored<BlockNode>().id } as never)
+    await expect(await canvas.findByText('Slots')).toBeVisible()
+    scope.endIf(() => true)
+    await waitFor(() => expect(canvas.queryByText('Slots')).not.toBeInTheDocument())
   },
 }

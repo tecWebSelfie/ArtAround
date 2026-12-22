@@ -5,13 +5,13 @@ import { useScene } from '@pascal-app/core'
 import {
   ActionButton,
   ActionGroup,
+  createEditorApi,
   duplicateNodeAndPickUp,
   PanelSection,
   triggerSFX,
-  useEditor,
 } from '@pascal-app/editor'
 import { useViewer } from '@pascal-app/viewer'
-import { Copy, Move, Trash2 } from 'lucide-react'
+import { Copy, Move, RotateCw, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,22 +19,16 @@ import { useTranslation } from 'react-i18next'
 export const deselect = () => useViewer.getState().setSelection({ selectedIds: [] })
 
 /**
- * The last section of the museum inspector panels (`DoorPanel`, `WindowPanel`,
- * `StairPanel`): Pascal's own move, duplicate and delete. `children` are the
- * kind's own actions, shown after Move.
+ * The last section of the museum inspector panels (all but `WallPanel`):
+ * Pascal's own move, duplicate and delete. `children` are the kind's own
+ * actions, shown after Move.
  */
-export function PanelActions({
-  node,
-  children,
-}: {
-  node: Extract<AnyNode, { type: 'door' | 'window' | 'stair' }>
-  children?: ReactNode
-}) {
+export function PanelActions({ node, children }: { node: AnyNode; children?: ReactNode }) {
   const { t } = useTranslation('map-editor')
 
   const move = () => {
     triggerSFX('sfx:item-pick')
-    useEditor.getState().setMovingNode(node)
+    createEditorApi().engageMove(node)
     deselect()
   }
 
@@ -63,5 +57,21 @@ export function PanelActions({
         />
       </ActionGroup>
     </PanelSection>
+  )
+}
+
+/** The panels' "Rotate 45°": `onRotate` gets the angle to add, in radians. */
+export function RotateAction({ onRotate }: { onRotate: (angle: number) => void }) {
+  const { t } = useTranslation('map-editor')
+  return (
+    <ActionButton
+      type="button"
+      icon={<RotateCw size={14} />}
+      label={t('Rotate 45°')}
+      onClick={() => {
+        triggerSFX('sfx:item-rotate')
+        onRotate(Math.PI / 4)
+      }}
+    />
   )
 }

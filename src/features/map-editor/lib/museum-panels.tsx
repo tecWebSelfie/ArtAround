@@ -1,15 +1,24 @@
 /**
  * Pascal's built-in plugin with the museum's own inspector panels: Pascal's
- * door, window, wall and stair panels are made for designing a building
- * (assemblies, hardware, trim, code checks), so the map editor shows short ones with what a museum map
- * needs. Only `parametrics.customPanel` changes: every rule of the kind
+ * are made for designing a building (assemblies, hardware, trim, code checks),
+ * so the map editor shows short ones, with what a museum map needs, for the
+ * kinds museum maps are made of. Rooms aren't here: the editor opens its own
+ * `RoomPanel` for them, whatever the registry says. Only `parametrics.customPanel` changes: every rule of the kind
  * (geometry, tools, deletion) and every stored field stay Pascal's.
  *
  * Applied by `MapEditor` before the plugin is loaded: the registry can't
  * change a kind afterwards.
  */
 import { readStairShape } from '@/features/map-editor/lib/stair-shape'
-import { type AnyNode, type AnyNodeDefinition, type Plugin, useScene } from '@pascal-app/core'
+import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
+import {
+  type AnyNode,
+  type AnyNodeDefinition,
+  isDerivedNode,
+  type Plugin,
+  useScene,
+} from '@pascal-app/core'
+import { useInteractionScope } from '@pascal-app/editor'
 import { type ComponentType, lazy } from 'react'
 
 type Panel = ComponentType<{ node: AnyNode }>
@@ -71,6 +80,45 @@ const MUSEUM_PANELS: Record<
       !node.destinationSurfaceId &&
       readStairShape(node, nodes) !== null,
   },
+  slab: {
+    load: () =>
+      import('@/features/map-editor/components/SlabPanel').then((module) => ({
+        default: module.SlabPanel as Panel,
+      })),
+    // Not the plates Pascal builds from rooms, pools, slabs that follow the
+    // terrain or a script, nor one with openings drawn by hand: they need
+    // controls of their own.
+    covers: (node) =>
+      node.type === 'slab' &&
+      !node.plateRole &&
+      !node.recessed &&
+      !node.fillToTerrain &&
+      !node.surfaceScript &&
+      node.holes.every((_, index) => (node.holeMetadata[index]?.source ?? 'manual') !== 'manual') &&
+      !isDerivedNode(node),
+  },
+  elevator: {
+    load: () =>
+      import('@/features/map-editor/components/ElevatorPanel').then((module) => ({
+        default: module.ElevatorPanel as Panel,
+      })),
+    covers: (node) => node.type === 'elevator',
+  },
+  item: {
+    load: () =>
+      import('@/features/map-editor/components/ObjectPanel').then((module) => ({
+        default: module.ObjectPanel as Panel,
+      })),
+    // Pascal's own furniture and scripted items may have parameters to set.
+    covers: (node) => museumObjectId(node) !== null,
+  },
+  block: {
+    load: () =>
+      import('@/features/map-editor/components/BlockPanel').then((module) => ({
+        default: module.BlockPanel as Panel,
+      })),
+    covers: (node) => node.type === 'block',
+  },
 }
 
 /** `plugin` (Pascal's `builtinPlugin`) with the museum panels in place of Pascal's. */
@@ -84,7 +132,9 @@ export function withMuseumPanels(plugin: Plugin): Plugin {
       const MuseumPanel = lazy(museum.load)
       const PascalPanel = lazy(parametrics.customPanel as PanelLoader)
       function InspectorPanel({ node }: { node: AnyNode }) {
-        const covered = useScene((state) => museum?.covers(node, state.nodes))
+        // Shaping a block face by face: Pascal's panel lists the faces' colors.
+        const isShaping = useInteractionScope((state) => state.scope.kind === 'mesh-editing')
+        const covered = useScene((state) => museum?.covers(node, state.nodes)) && !isShaping
         // Keyed: another element of the same kind starts from its own values.
         return covered ? (
           <MuseumPanel key={node.id} node={node} />
