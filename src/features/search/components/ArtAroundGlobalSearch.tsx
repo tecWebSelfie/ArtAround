@@ -6,11 +6,9 @@
  * (loading, error, retry, nearby). Client component used by `features/navigator/components/NavigatorSearch.tsx`.
  */
 
-import { formatUnit } from '@/lib/duration'
-import { distanceKm, type MuseumPoint } from '@/features/museums/lib/museum-location'
+import type { MuseumPoint } from '@/features/museums/lib/museum-location'
 import type { Difficulty } from '@/payload-types'
-import { Fragment, useState } from 'react'
-import { PLACEHOLDER_SURFACE } from '@/components/mantine/kind-fallback'
+import { Fragment } from 'react'
 import { BorderAnimate } from '@gfazioli/mantine-border-animate'
 import {
   Badge,
@@ -23,7 +21,6 @@ import {
   ComboboxTarget,
   Divider,
   Group,
-  Image,
   Loader,
   Stack,
   Text,
@@ -31,20 +28,12 @@ import {
   useCombobox,
 } from '@mantine/core'
 import { useUncontrolled } from '@mantine/hooks'
-import {
-  ArrowRight,
-  BookOpen,
-  Landmark,
-  Navigation,
-  RotateCw,
-  Route as RouteIcon,
-  Search,
-  Shapes,
-  UserRound,
-} from 'lucide-react'
+import { ArrowRight, RotateCw, Search } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClearSearchButton } from './ClearSearchButton'
+import { NearBadge, nearKm } from './NearBadge'
+import { ResultThumb, type ResultKind } from './ResultThumb'
 import { PaidMark } from '@/features/checkout/components/PaidMark'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
@@ -59,7 +48,7 @@ import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadg
  * render as a plain title row.
  */
 export type AutoCompleteItem = {
-  kind: 'content' | 'tour' | 'museum' | 'object' | 'user'
+  kind: ResultKind
   key: string
   title: string
   /** Canonical localized URL (for example `/en/museum/ID`). */
@@ -80,9 +69,6 @@ export type AutoCompleteItem = {
   /** Museum: its palette color, the ring around its thumbnail. */
   color?: string
 }
-
-/** Within this many kilometres of the visitor, a result is marked as near them. */
-const NEAR_KM = 5
 
 /**
  * Where the owner's request stands: `loading` while the results shown are not
@@ -455,74 +441,6 @@ function SearchFallback({
 }
 
 /**
- * How each kind's thumbnail is cut, so the type reads from the picture's
- * shape before any text (as music apps tell artists from albums): a museum
- * is a round seal ringed in its own color, a work a sharp-cornered canvas,
- * a tour and a content soft tiles, the tour with the deck's gradient foot
- * line. The icon only shows on the placeholder tile of a document without
- * a picture, where it keeps the kind readable.
- */
-const KIND_THUMB = {
-  tour: { shape: 'rounded-md', Icon: RouteIcon },
-  content: { shape: 'rounded-md', Icon: BookOpen },
-  museum: { shape: 'rounded-full', Icon: Landmark },
-  object: { shape: 'rounded-none', Icon: Shapes },
-  user: { shape: 'rounded-full', Icon: UserRound },
-} as const
-
-/** The distance to a point when it is within `NEAR_KM`, else null. */
-function nearKm(origin: { latitude: number; longitude: number }, point: MuseumPoint) {
-  const km = distanceKm(origin, point)
-  return km <= NEAR_KM ? km : null
-}
-
-/**
- * The row's leading picture, 48px, cut per kind (`KIND_THUMB`). Decorative:
- * the kind is also written in the row's meta line. A missing or broken
- * picture falls back to the shared placeholder surface (`PLACEHOLDER_SURFACE`)
- * with the kind's icon, so rows never change height or lose their type.
- */
-function ResultThumb({ item }: { item: AutoCompleteItem }) {
-  const { shape, Icon } = KIND_THUMB[item.kind]
-  const [failed, setFailed] = useState(false)
-  const src = failed ? undefined : item.imageUrl
-  return (
-    <div
-      aria-hidden
-      className={`relative size-12 shrink-0 overflow-hidden ${shape}`}
-      // A museum's ring in its palette color, as its outline in the museum
-      // switch and on the museums rail; detached by a 2px gap.
-      style={
-        item.kind === 'museum' && item.color
-          ? { outline: `2px solid ${item.color}`, outlineOffset: 2 }
-          : undefined
-      }
-    >
-      {src ? (
-        // Mantine's Image, as on the tour deck's covers (already the `card` size).
-        <Image
-          src={src}
-          alt=""
-          fit="cover"
-          h="100%"
-          w="100%"
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <div style={PLACEHOLDER_SURFACE} className="flex size-full items-center justify-center">
-          <Icon size={20} strokeWidth={1.5} />
-        </div>
-      )}
-      {/* The tour deck's gradient foot line, scaled to the tile: a tour
-          reads as a tour here as it does in the carousels. */}
-      {item.kind === 'tour' && <span className="bg-tour absolute inset-x-0 bottom-0 h-[3px]" />}
-    </div>
-  )
-}
-
-/**
  * The "where it goes" arrow: shown only on the hovered or keyboard-selected
  * row (`group` on the option), nudging in from the left. In the row's own
  * text color: the selected option is filled with the primary color, where a
@@ -558,7 +476,7 @@ function ResultRow({ item, nearKm }: { item: AutoCompleteItem; nearKm: number | 
     item.priceCents !== undefined
   return (
     <Group gap="sm" wrap="nowrap" align="center" className="relative">
-      <ResultThumb item={item} />
+      <ResultThumb kind={item.kind} imageUrl={item.imageUrl} color={item.color} />
       {/* Without badges the arrow sits over the row's end: keep text clear of it. */}
       <Stack gap={4} miw={0} flex={1} className={hasDetails ? undefined : 'pe-5'}>
         <Group gap={6} wrap="nowrap" align="flex-start">
@@ -588,17 +506,7 @@ function ResultRow({ item, nearKm }: { item: AutoCompleteItem; nearKm: number | 
           // this line, so it never squeezes the title or the meta line.
           <Group gap={4} wrap="nowrap" align="center">
             <Group gap={4}>
-              {nearKm !== null && (
-                // Icon + words + distance, never color alone; the navigation
-                // icon and rounding of the museums rail's distance
-                // (`MuseumRailCard`), in the primary color of a way to go.
-                <Badge size="xs" variant="light" leftSection={<Navigation size={10} aria-hidden />}>
-                  {t('Near you · {{distance}}', {
-                    // One decimal: within NEAR_KM, whole kilometres say too little.
-                    distance: formatUnit(Math.round(nearKm * 10) / 10, 'kilometer', i18n.language),
-                  })}
-                </Badge>
-              )}
+              {nearKm !== null && <NearBadge km={nearKm} />}
               {item.seconds !== undefined && (
                 <DurationBadge
                   seconds={item.seconds}

@@ -132,3 +132,27 @@ describe('lift landings of an older map', () => {
     expect(after.landings[0]!.position[0]).toBeCloseTo(before.landings[0]!.position[0] + 10)
   })
 })
+
+// A director can close a stop of a lift to the public in Pascal's elevator
+// panel (`disabledLevelIds`) or keep it for staff (`serviceOnlyLevelIds`),
+// and Pascal's own dispatch honours both. Regression: the navmeshes still
+// joined every floor in the lift's range, routing visitors to a stop the
+// cab won't make for them.
+describe('lift stops closed to visitors', () => {
+  const withStops = (key: 'disabledLevelIds' | 'serviceOnlyLevelIds') => {
+    const map = structuredClone(twoFloorMuseum().map())
+    const nodes = map.nodes as Record<string, Record<string, unknown>>
+    const lift = Object.values(nodes).find((node) => node.type === 'elevator')!
+    const [, upper] = (liftLandings(map.nodes)[0]?.landings ?? []).map(({ levelId }) => levelId)
+    lift[key] = [upper]
+    return { nodes: map.nodes, upper }
+  }
+
+  it('are no landing: a lift left with one public stop joins no floors', () => {
+    for (const key of ['disabledLevelIds', 'serviceOnlyLevelIds'] as const) {
+      const { nodes, upper } = withStops(key)
+      expect(upper).toBeTruthy()
+      expect(liftLandings(nodes)).toEqual([])
+    }
+  })
+})
