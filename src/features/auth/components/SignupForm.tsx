@@ -96,8 +96,12 @@ export function SignupForm() {
         if (value.length < PASSWORD_MIN_LENGTH) return t('errors.passwordTooShort')
         return null
       },
-      confirmPassword: (value, values) =>
-        value === values.password ? null : t('errors.passwordMismatch'),
+      // Empty counts as missing even beside an empty password: with a form sent
+      // blank it was the only required field without an error.
+      confirmPassword: (value, values) => {
+        if (!value) return t('errors.passwordRequired')
+        return value === values.password ? null : t('errors.passwordMismatch')
+      },
     },
   })
 
