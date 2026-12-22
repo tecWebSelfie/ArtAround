@@ -40,8 +40,14 @@ test("a refused save is explained in the page's language", async ({ page }) => {
       : route.continue(),
   )
   await page.goto(`${origin}/it/content/${content!.id}`, { timeout: 240_000 })
-  await page.getByRole('button', { name: 'Gestisci' }).click()
-  await page.getByRole('button', { name: /^Modifica il contenuto/ }).click()
+  // A click before hydration opens nothing: retry until the panel is there.
+  const edit = page.getByRole('button', { name: /^Modifica il contenuto/ })
+  await expect(async () => {
+    if (!(await edit.isVisible()))
+      await page.getByRole('button', { name: 'Gestisci' }).click({ timeout: 5_000 })
+    await expect(edit).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 90_000 })
+  await edit.click()
   await page.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Hai già un contenuto con questo titolo.')).toBeVisible()
   await expect(page.getByText(/already have a content/)).toHaveCount(0)

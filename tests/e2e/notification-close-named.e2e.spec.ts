@@ -29,8 +29,14 @@ test("a notification's close button is named in the page's language", async ({ p
       : route.continue(),
   )
   await page.goto(`${origin}/it/content/${content!.id}`, { timeout: 240_000 })
-  await page.getByRole('button', { name: 'Gestisci' }).click()
-  await page.getByRole('button', { name: /^Modifica il contenuto/ }).click()
+  // A click before hydration opens nothing: retry until the panel is there.
+  const edit = page.getByRole('button', { name: /^Modifica il contenuto/ })
+  await expect(async () => {
+    if (!(await edit.isVisible()))
+      await page.getByRole('button', { name: 'Gestisci' }).click({ timeout: 5_000 })
+    await expect(edit).toBeVisible({ timeout: 2_000 })
+  }).toPass({ timeout: 90_000 })
+  await edit.click()
   await page.getByRole('button', { name: 'Salva' }).click()
   const notification = page.locator('.mantine-Notification-root')
   await expect(notification).toBeVisible()
