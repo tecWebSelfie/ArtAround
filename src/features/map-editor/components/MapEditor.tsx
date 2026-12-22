@@ -23,6 +23,7 @@ import { MuseumServicesToolbar } from '@/features/map-editor/components/MuseumSe
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { ModelGenerationNotifier } from '@/features/object-models/components/ModelGenerationNotifier'
 import { loadableMap } from '@/features/map/lib/loadable-map'
+import { withMuseumPanels } from '@/features/map-editor/lib/museum-panels'
 import { loadMuseumEditorPlugins } from '@/features/map-editor/lib/plugins'
 import { builtinPlugin } from '@pascal-app/nodes'
 import { CREATE_PARAM, PLACE_PARAM } from '@/features/museums/lib/museum-picker'
@@ -154,7 +155,8 @@ export function MapEditor({
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
     // reloads the page if the viewer's render-only flavor got there first).
-    void loadMuseumEditorPlugins(builtinPlugin).then(() => setReady(true))
+    // Pascal's node kinds come with the museum's short door and wall panels.
+    void loadMuseumEditorPlugins(withMuseumPanels(builtinPlugin)).then(() => setReady(true))
   }, [])
 
   // Reuse the hydrated query result: a fresh `findByID` here would duplicate
