@@ -11,7 +11,6 @@ import type {
   PayloadRequest,
   Where,
 } from 'payload'
-import { SOURCE_LOCALE } from '@/features/editing/lib/saving'
 import type { Content, Object as MuseumObject } from '@/payload-types'
 
 /**
@@ -63,9 +62,10 @@ async function ownersOfContent(req: PayloadRequest, contentId: string): Promise<
 
 /**
  * Only the English source counts: a translation is saved as another locale of
- * the same content, and says nothing new.
+ * the same content, and says nothing new. A literal, not `SOURCE_LOCALE`: that
+ * one lives in a client module, which gives the server a reference, not 'en'.
  */
-const isSourceSave = (req: PayloadRequest) => (req.locale ?? SOURCE_LOCALE) === SOURCE_LOCALE
+const isSourceSave = (req: PayloadRequest) => (req.locale ?? 'en') === 'en'
 
 export const dropVariantsOfChangedContent: CollectionAfterChangeHook<Content> = async ({
   doc,
