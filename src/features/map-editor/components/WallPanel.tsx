@@ -6,6 +6,7 @@
  * skirting, mouldings, terrain) keeps its stored value.
  */
 
+import { deselect } from '@/features/map-editor/components/PanelActions'
 import { PanelChoice } from '@/features/map-editor/components/PanelChoice'
 import { useNodePreview } from '@/features/map-editor/lib/use-node-preview'
 import { Text } from '@mantine/core'
@@ -23,7 +24,6 @@ import {
 } from '@pascal-app/core'
 import { resolveWallOpeningCeiling } from '@pascal-app/core/building'
 import { PanelSection, PanelWrapper, SliderControl } from '@pascal-app/editor'
-import { useViewer } from '@pascal-app/viewer'
 import { useTranslation } from 'react-i18next'
 
 /** Pascal's own limits and default for a wall, in metres. */
@@ -101,7 +101,7 @@ export function WallPanel({ node }: { node: WallNode }) {
       icon="/icons/wall.webp"
       title={node.name || t('Wall')}
       width={320}
-      onClose={() => useViewer.getState().setSelection({ selectedIds: [] })}
+      onClose={deselect}
     >
       <PanelSection title={t('Size and shape')}>
         <SliderControl

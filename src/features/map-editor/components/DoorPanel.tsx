@@ -6,6 +6,7 @@
  * (hardware, leaf segments, frame, trim) keeps its stored value.
  */
 
+import { deselect, PanelActions } from '@/features/map-editor/components/PanelActions'
 import { PanelChoice } from '@/features/map-editor/components/PanelChoice'
 import { useNodePreview } from '@/features/map-editor/lib/use-node-preview'
 import { NativeSelect } from '@mantine/core'
@@ -14,21 +15,10 @@ import {
   doorPositionForFacing,
   isOperationDoorType,
   useInteractive,
-  useScene,
 } from '@pascal-app/core'
 import { doorTypeChange } from '@pascal-app/core/building'
-import {
-  ActionButton,
-  ActionGroup,
-  duplicateNodeAndPickUp,
-  PanelSection,
-  PanelWrapper,
-  SliderControl,
-  triggerSFX,
-  useEditor,
-} from '@pascal-app/editor'
-import { useViewer } from '@pascal-app/viewer'
-import { Copy, FlipHorizontal2, Move, Trash2 } from 'lucide-react'
+import { ActionButton, PanelSection, PanelWrapper, SliderControl } from '@pascal-app/editor'
+import { FlipHorizontal2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 /** Pascal's own limits for the door sliders, in metres. */
@@ -42,8 +32,6 @@ export function DoorPanel({ node }: { node: DoorNode }) {
   const { t } = useTranslation('map-editor')
   const { shown, preview, commit, cancel } = useNodePreview(node)
   const isPassage = shown.openingKind === 'opening'
-
-  const deselect = () => useViewer.getState().setSelection({ selectedIds: [] })
 
   /**
    * The action menu's Open/Close only previews a door (`useInteractive`) and
@@ -86,18 +74,6 @@ export function DoorPanel({ node }: { node: DoorNode }) {
       rotation,
       position: doorPositionForFacing(node, rotation),
     })
-  }
-
-  const move = () => {
-    triggerSFX('sfx:item-pick')
-    useEditor.getState().setMovingNode(node)
-    deselect()
-  }
-
-  const remove = () => {
-    triggerSFX('sfx:item-delete')
-    useScene.getState().deleteNode(node.id)
-    deselect()
   }
 
   const slider = { onCommit: () => commit(), onCancel: cancel, restoreOnCommit: false }
@@ -164,31 +140,16 @@ export function DoorPanel({ node }: { node: DoorNode }) {
         />
       )}
 
-      <PanelSection title={t('Actions')}>
-        <ActionGroup className="grid grid-cols-2">
-          <ActionButton type="button" icon={<Move size={14} />} label={t('Move')} onClick={move} />
-          {!isPassage && (
-            <ActionButton
-              type="button"
-              icon={<FlipHorizontal2 size={14} />}
-              label={t('Flip side')}
-              onClick={flip}
-            />
-          )}
+      <PanelActions node={node}>
+        {!isPassage && (
           <ActionButton
             type="button"
-            icon={<Copy size={14} />}
-            label={t('Duplicate')}
-            onClick={() => duplicateNodeAndPickUp(node)}
+            icon={<FlipHorizontal2 size={14} />}
+            label={t('Flip side')}
+            onClick={flip}
           />
-          <ActionButton
-            type="button"
-            icon={<Trash2 size={14} />}
-            label={t('Delete')}
-            onClick={remove}
-          />
-        </ActionGroup>
-      </PanelSection>
+        )}
+      </PanelActions>
     </PanelWrapper>
   )
 }

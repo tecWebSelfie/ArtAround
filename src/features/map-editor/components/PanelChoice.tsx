@@ -6,7 +6,7 @@ import { useId } from 'react'
 
 /**
  * A labelled either/or choice in the museum inspector panels (`DoorPanel`,
- * `WallPanel`): Pascal's segmented control, which has no label of its own.
+ * `WallPanel`, `StairPanel`): Pascal's segmented control, which has no label of its own.
  */
 export function PanelChoice<T extends string>({
   label,

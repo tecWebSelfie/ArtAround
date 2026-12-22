@@ -155,7 +155,7 @@ export function MapEditor({
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
     // reloads the page if the viewer's render-only flavor got there first).
-    // Pascal's node kinds come with the museum's short door and wall panels.
+    // Pascal's node kinds come with the museum's own short panels.
     void loadMuseumEditorPlugins(withMuseumPanels(builtinPlugin)).then(() => setReady(true))
   }, [])
 

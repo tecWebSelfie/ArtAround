@@ -1,6 +1,6 @@
 /**
  * Live editing of one map element from a museum inspector panel (`DoorPanel`,
- * `WallPanel`): what a slider shows while it is dragged goes to Pascal's live
+ * `WallPanel`, `WindowPanel`): what a slider shows while it is dragged goes to Pascal's live
  * overrides, and only the released value is written to the scene. One gesture
  * is then one undo step and one autosave. Pascal's own panels work the same
  * way, but `@pascal-app/nodes` doesn't export their helpers.

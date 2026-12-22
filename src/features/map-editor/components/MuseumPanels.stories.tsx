@@ -7,9 +7,12 @@ import {
   LevelNode,
   loadPlugin,
   nodeRegistry,
+  StairNode,
+  StairSegmentNode,
   useLiveNodeOverrides,
   useScene,
   WallNode,
+  WindowNode,
 } from '@pascal-app/core'
 import { builtinPlugin } from '@pascal-app/nodes'
 import { useViewer } from '@pascal-app/viewer'
@@ -21,7 +24,7 @@ import { withMuseumPanels } from '../lib/museum-panels'
 /** The panel the registry holds for the selected element, as Pascal's inspector mounts it. */
 const RegisteredPanel = lazy(async () => {
   const panels = await Promise.all(
-    ['door', 'wall'].map(async (kind) => {
+    ['door', 'wall', 'window', 'stair'].map(async (kind) => {
       const load = nodeRegistry.get(kind)?.parametrics?.customPanel
       if (!load) throw new Error(`No panel registered for ${kind}`)
       const panel = (await load()).default as unknown as ComponentType<{ node: AnyNode }>
@@ -49,49 +52,83 @@ function InspectorPanel() {
   )
 }
 
-/** One level with a 6 m wall and a door in it; `select` is the element inspected. */
+/** Loads `nodes` as the whole map, with `selected` in the inspector; restores the stores after. */
+async function openScene(nodes: AnyNode[], building: BuildingNode, selected: AnyNode) {
+  await loadPlugin(withMuseumPanels(builtinPlugin))
+  const before = { scene: useScene.getState(), viewer: useViewer.getState() }
+  useScene
+    .getState()
+    .setScene(Object.fromEntries(nodes.map((node) => [node.id, node])), [building.id])
+  useScene.setState({ readOnly: false })
+  useScene.temporal.getState().clear()
+  useViewer.getState().setSelection({
+    buildingId: building.id,
+    levelId: building.children[0] as LevelNode['id'],
+    selectedIds: [selected.id],
+  })
+  return () => {
+    useScene.setState(before.scene)
+    useViewer.setState(before.viewer)
+  }
+}
+
+/** One level with a 6 m wall and a door or a window in it; `select` is the element inspected. */
 function scene(
-  select: 'door' | 'wall',
+  select: 'door' | 'wall' | 'window',
   {
     door: doorFields = {},
     wall: wallFields = {},
+    window: windowFields = {},
     hosted = true,
   }: {
     door?: Partial<DoorNode>
     wall?: Partial<WallNode>
+    window?: Partial<WindowNode>
     /** False leaves the wall bare, so it can be curved. */
     hosted?: boolean
   } = {},
 ) {
-  return async () => {
-    await loadPlugin(withMuseumPanels(builtinPlugin))
-    const before = { scene: useScene.getState(), viewer: useViewer.getState() }
+  return () => {
     const building = BuildingNode.parse({})
     const level = LevelNode.parse({ parentId: building.id })
     const wall = WallNode.parse({ parentId: level.id, start: [0, 0], end: [6, 0], ...wallFields })
-    const door = DoorNode.parse({
-      parentId: wall.id,
-      wallId: wall.id,
-      position: [3, 1.05, 0],
-      ...doorFields,
-    })
+    const host = { parentId: wall.id, wallId: wall.id }
+    const opening =
+      select === 'window'
+        ? WindowNode.parse({ ...host, position: [3, 1.5, 0], ...windowFields })
+        : DoorNode.parse({ ...host, position: [3, 1.05, 0], ...doorFields })
     building.children = [level.id]
     level.children = [wall.id]
-    wall.children = hosted ? [door.id] : []
-    const nodes: AnyNode[] = [building, level, wall, ...(hosted ? [door] : [])]
-    useScene
-      .getState()
-      .setScene(Object.fromEntries(nodes.map((node) => [node.id, node])), [building.id])
-    useScene.setState({ readOnly: false })
-    useViewer.getState().setSelection({
-      buildingId: building.id,
-      levelId: level.id,
-      selectedIds: [select === 'door' ? door.id : wall.id],
+    wall.children = hosted ? [opening.id] : []
+    return openScene(
+      [building, level, wall, ...(hosted ? [opening] : [])],
+      building,
+      select === 'wall' ? wall : opening,
+    )
+  }
+}
+
+/** A straight stair from the ground floor, under `floors` - 1 more floors. */
+function stairScene(floors: number, fields: Partial<StairNode> = {}) {
+  return () => {
+    const building = BuildingNode.parse({})
+    const levels = Array.from({ length: floors }, (_, level) =>
+      LevelNode.parse({ parentId: building.id, name: `Floor ${level}`, level, height: 3 }),
+    )
+    const [ground] = levels as [LevelNode]
+    const flight = StairSegmentNode.parse({ width: 1.4, length: 6, height: 3, stepCount: 20 })
+    const stair = StairNode.parse({
+      parentId: ground.id,
+      fromLevelId: ground.id,
+      toLevelId: levels[1]?.id ?? ground.id,
+      width: 1.4,
+      children: [flight.id],
+      ...fields,
     })
-    return () => {
-      useScene.setState(before.scene)
-      useViewer.setState(before.viewer)
-    }
+    flight.parentId = stair.id
+    ground.children = [stair.id]
+    building.children = levels.map(({ id }) => id)
+    return openScene([building, ...levels, stair, flight], building, stair)
   }
 }
 
@@ -247,5 +284,161 @@ export const WallEditCancelled: Story = {
     await userEvent.type(input, '{Escape}')
     await waitFor(() => expect(useLiveNodeOverrides.getState().get(id)?.end).toBeUndefined())
     await expect(stored<WallNode>().end).toEqual([6, 0])
+  },
+}
+
+/** A window: type and size, and none of Pascal's panes, sill or shutters. */
+export const Window: Story = {
+  beforeEach: scene('window'),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByText('Sill')).not.toBeInTheDocument()
+    await expect(canvas.queryByText('Shutters')).not.toBeInTheDocument()
+
+    await typeValue(canvas, 'Width', '2.4')
+    await typeValue(canvas, 'Height', '1.1')
+    // It grows around its centre, where it hangs.
+    await expect(stored<WindowNode>()).toMatchObject({
+      width: 2.4,
+      height: 1.1,
+      position: [3, 1.5, 0],
+    })
+
+    const type = canvas.getByRole('combobox', { name: 'Window type' })
+    await userEvent.selectOptions(type, 'casement')
+    await expect(stored<WindowNode>().windowType).toBe('casement')
+    // A hole keeps the window it had, for when it comes back.
+    await userEvent.selectOptions(type, 'opening')
+    await expect(stored<WindowNode>().openingKind).toBe('opening')
+    await expect(canvas.queryByRole('button', { name: 'Flip side' })).not.toBeInTheDocument()
+    await userEvent.selectOptions(type, 'casement')
+    await expect(stored<WindowNode>()).toMatchObject({
+      openingKind: 'window',
+      windowType: 'casement',
+      width: 2.4,
+    })
+  },
+}
+
+/** The arch of a shaped window never gets taller than the window. */
+export const ArchedWindow: Story = {
+  beforeEach: scene('window', { window: { openingShape: 'arch', archHeight: 0.8 } }),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await typeValue(canvas, 'Height', '0.5')
+    await expect(stored<WindowNode>()).toMatchObject({ height: 0.5, archHeight: 0.5 })
+  },
+}
+
+/** A window in a curtain wall follows the wall's frame: Pascal's own panel opens instead. */
+export const CurtainWallWindowKeepsPascalPanel: Story = {
+  beforeEach: scene('window', { wall: { wallType: 'curtain' } }),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByRole('combobox', { name: 'Window type' })).not.toBeInTheDocument()
+    await expect(canvas.getByText('Window type')).toBeVisible()
+  },
+}
+
+const flights = () =>
+  stored<StairNode>().children.map(
+    (id) => useScene.getState().nodes[id as AnyNodeId] as StairSegmentNode,
+  )
+
+/** A staircase: the floors it joins, its shape and its width; each change is one undo step. */
+export const Stairs: Story = {
+  beforeEach: stairScene(3),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.queryByText('Railing')).not.toBeInTheDocument()
+    await expect(canvas.queryByText('Design targets')).not.toBeInTheDocument()
+
+    // Only the floors above can be reached.
+    const to = canvas.getByRole('combobox', { name: 'To floor' })
+    await expect([...to.querySelectorAll('option')].map((option) => option.text)).toEqual([
+      'Floor 1',
+      'Floor 2',
+    ])
+
+    const shape = canvas.getByRole('combobox', { name: 'Shape' })
+    await userEvent.selectOptions(shape, 'l')
+    await expect(flights().map((segment) => segment.segmentType)).toEqual([
+      'stair',
+      'landing',
+      'stair',
+    ])
+    // As wide as it was, and as high as the floor it reaches.
+    await expect(flights().every((segment) => segment.width === 1.4)).toBe(true)
+    await expect(flights().reduce((sum, segment) => sum + segment.height, 0)).toBeCloseTo(3)
+    await userEvent.click(canvas.getByRole('button', { name: 'Right' }))
+    await expect(flights().at(-1)?.attachmentSide).toBe('right')
+
+    // Landings widen with the flights, or the turn would be too shallow.
+    await typeValue(canvas, 'Width', '2')
+    await expect(flights().map((segment) => segment.width)).toEqual([2, 2, 2])
+    await expect(flights()[1]?.length).toBe(2)
+
+    await userEvent.selectOptions(shape, 'u')
+    await expect(flights()).toHaveLength(4)
+    // A U keeps the side the L turned to.
+    await expect(canvas.getByRole('button', { name: 'Right' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    useScene.temporal.getState().undo()
+    await waitFor(() => expect(shape).toHaveValue('l'))
+    await userEvent.selectOptions(shape, 'straight')
+    await expect(flights()).toHaveLength(1)
+  },
+}
+
+/** Curved stairs warn that visitors aren't sent through them, and go back to their flights. */
+export const CurvedStairs: Story = {
+  beforeEach: stairScene(2),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    const shape = canvas.getByRole('combobox', { name: 'Shape' })
+    await userEvent.selectOptions(shape, 'spiral')
+    await expect(canvas.getByText(/directions don't go through curved/)).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Counterclockwise' }))
+    await expect(stored<StairNode>().sweepAngle).toBeLessThan(0)
+    await userEvent.selectOptions(shape, 'straight')
+    await expect(canvas.queryByText(/directions don't go through curved/)).not.toBeInTheDocument()
+    await expect(stored<StairNode>().stairType).toBe('straight')
+    await expect(flights()[0]).toMatchObject({ length: 6, stepCount: 20 })
+  },
+}
+
+/** Starting from another floor moves the stair there, where the visitors' routes look for it. */
+export const StairsFromAnotherFloor: Story = {
+  beforeEach: stairScene(3, { totalRise: 2 }),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    // A height set by hand stops short of the floor: the panel offers to undo it.
+    await expect(canvas.getByRole('button', { name: 'Rise up to the floor' })).toBeVisible()
+    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'From floor' }), 'Floor 1')
+    const { nodes } = useScene.getState()
+    const floor = (name: string) =>
+      Object.values(nodes).find((node) => node.type === 'level' && node.name === name) as LevelNode
+    const stair = stored<StairNode>()
+    await expect(stair).toMatchObject({
+      parentId: floor('Floor 1').id,
+      fromLevelId: floor('Floor 1').id,
+      toLevelId: floor('Floor 2').id,
+    })
+    await expect(stair.totalRise).toBeUndefined()
+    await expect(floor('Floor 1').children).toContain(stair.id)
+    await expect(floor('Floor 0').children).not.toContain(stair.id)
+    await expect(canvas.getByRole('combobox', { name: 'From floor' })).toHaveValue(stair.parentId)
+  },
+}
+
+/** With one floor there is nowhere to climb to. */
+export const StairsWithNoFloorAbove: Story = {
+  beforeEach: stairScene(1),
+  play: async ({ canvas }) => {
+    await openPanel(canvas)
+    await expect(canvas.getByText(/There is no floor above/)).toBeVisible()
+    await expect(canvas.queryByRole('combobox', { name: 'To floor' })).not.toBeInTheDocument()
   },
 }
