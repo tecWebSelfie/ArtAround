@@ -136,18 +136,19 @@ export function NavigationControls({
       {/* The floor switch floats top right, apart from the map's tools on
         the left: it says which floor the map shows, like a lift's display. */}
       {floorSwitch && (
-        <div className="pointer-events-none absolute top-2 right-2 z-10 from-md:top-(--mantine-spacing-md) from-md:right-(--mantine-spacing-md)">
+        <div className="pointer-events-none absolute top-(--nav-gap) right-(--nav-gap) z-10">
           {floorSwitch}
         </div>
       )}
-      <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto_auto_auto] gap-2 p-2 from-md:p-(--mantine-spacing-md) [@container(max-height:8rem)]:gap-0">
+      <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)_auto_auto_auto] gap-2 p-(--nav-gap) [@container(max-height:8rem)]:gap-0">
         {/* Top: the map as a model or as a plan (a per-device choice, like the
           guidance settings). The row itself takes no pointer events: empty
           map space beside it stays draggable. */}
         <div
           ref={topRowRef}
           // `topRow`: on a wide desktop it rises beside the centred tour card.
-          className={`pointer-events-none flex min-w-0 flex-col items-start gap-2 [@container(max-height:8rem)]:flex-row [@container(max-height:8rem)]:items-center ${desktopClasses.topRow}`}
+          // A row, not a column, on a phone held sideways (no height to stack in).
+          className={`pointer-events-none flex min-w-0 flex-col items-start gap-2 phone-landscape:flex-row phone-landscape:items-center [@container(max-height:8rem)]:flex-row [@container(max-height:8rem)]:items-center ${desktopClasses.topRow}`}
         >
           {planAvailable && (
             <SegmentedControl

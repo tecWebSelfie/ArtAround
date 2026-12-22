@@ -14,6 +14,7 @@
   "All {{count}} stops visited_few": "Aplankytos visos {{count}} stotelės",
   "All {{count}} stops visited_many": "Aplankytos visos stotelės ({{count}})",
   "All {{count}} stops visited_other": "Aplankytos visos stotelės ({{count}})",
+  "All the stops": "Visi sustojimai",
   "Allow the microphone to talk to the assistant.": "Leisk naudoti mikrofoną, kad galėtum kalbėtis su asistentu.",
   "Allow this site to use the camera in your browser's settings, then try again.": "Naršyklės nustatymuose leiskite šiai svetainei naudoti kamerą ir bandykite dar kartą.",
   "Another app is using the camera: close it, then try again.": "Kamerą naudoja kita programa: uždarykite ją ir bandykite dar kartą.",

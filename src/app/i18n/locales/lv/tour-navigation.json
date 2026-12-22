@@ -13,6 +13,7 @@
   "All {{count}} stops visited_zero": "Visas {{count}} pieturas apmeklētas",
   "All {{count}} stops visited_one": "Pietura apmeklēta",
   "All {{count}} stops visited_other": "Visas {{count}} pieturas apmeklētas",
+  "All the stops": "Visas pieturas",
   "Allow the microphone to talk to the assistant.": "Atļauj mikrofonu, lai runātu ar asistentu.",
   "Allow this site to use the camera in your browser's settings, then try again.": "Pārlūka iestatījumos atļaujiet šai vietnei izmantot kameru un mēģiniet vēlreiz.",
   "Another app is using the camera: close it, then try again.": "Kameru izmanto cita lietotne: aizveriet to un mēģiniet vēlreiz.",

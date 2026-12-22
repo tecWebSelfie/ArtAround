@@ -159,7 +159,10 @@ export function MapViewer({
             the visitor asks for reduced motion) over the loading state:
             `relative` lifts it above that absolute layer. */}
         <Box
-          className={`relative size-full motion-safe:transition-opacity motion-safe:duration-300 ${framedMap === map ? 'opacity-100' : 'opacity-0'}`}
+          // The canvas's own container (react-three-fiber's, `overflow: hidden`
+          // inline) could still be scrolled by focusing a DOM label or pin near
+          // its edge, which shifted the whole map; `clip` can't scroll.
+          className={`relative size-full [&_div:has(>div>canvas)]:overflow-clip! motion-safe:transition-opacity motion-safe:duration-300 ${framedMap === map ? 'opacity-100' : 'opacity-0'}`}
         >
           {/* `daylight={false}`: Pascal 1.0.7+ draws the colored look with a
               sun, sky, fog and extra post-processing by default. The visitor
