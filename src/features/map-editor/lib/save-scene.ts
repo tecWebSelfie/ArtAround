@@ -36,6 +36,27 @@ export async function sceneBuilt(drawHiddenFrame: () => void, timeoutMs?: number
 /** The closing saves sent so far (`saveSceneOnExit`). */
 let exitSaves = 0
 
+/**
+ * One request at a time, the closing save's too: the server reads and rewrites
+ * the whole museum. `uploading` counts those not answered yet.
+ */
+let last: Promise<unknown> = Promise.resolve()
+let uploading = 0
+
+function updateMuseum(
+  id: string,
+  data: { map?: ParsedBuildJson; navGeometry?: EncodedNavGeometry },
+  options?: { keepalive: boolean },
+) {
+  uploading += 1
+  // No `select` to trim the unused reply: Payload applies it before the
+  // afterChange hooks, which would then index and queue a museum without
+  // its fields.
+  return payloadSdk
+    .update({ collection: 'museums', id, data }, options)
+    .finally(() => (uploading -= 1))
+}
+
 /** How long a save waits for the scene's meshes before the map goes alone. */
 const PROMPT_SAVE_MS = 3_000
 
@@ -72,8 +93,6 @@ export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
   // matches it (no walkable surface, stair or lift changed) sends only the map.
   let sentKey: string | null | undefined
   let catchingUp = false
-  // One request at a time: the server reads and rewrites the whole museum.
-  let last: Promise<unknown> = Promise.resolve()
 
   // One wait at a time, shared by the saves made meanwhile: it looks at the
   // scene as it is now, whichever save started it.
@@ -86,13 +105,16 @@ export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
     return waiting
   }
 
-  const send = (data: { map?: ParsedBuildJson; navGeometry?: EncodedNavGeometry }) => {
+  /** False when the editor closed while it queued: the closing save is newer. */
+  const send = (data: Parameters<typeof updateMuseum>[1]) => {
+    const before = exitSaves
     const request = last
       .catch(() => {})
-      // No `select` to trim the unused reply: Payload applies it before the
-      // afterChange hooks, which would then index and queue a museum without
-      // its fields.
-      .then(() => payloadSdk.update({ collection: 'museums', id: editor.museumId, data }))
+      .then(async () => {
+        if (exitSaves !== before) return false
+        await updateMuseum(editor.museumId, data)
+        return true
+      })
     last = request
     return request
   }
@@ -107,11 +129,11 @@ export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
     if (!changed && !map) return
     // Doors are saved as stored (the director sets them with the door
     // panel's "Open" slider), and the navmesh reads those same fields.
-    await send({
+    const sent = await send({
       ...(map && { map }),
       ...(changed && { navGeometry: encodeNavGeometry(geometry) }),
     })
-    if (!changed) return
+    if (!changed || !sent) return
     sentKey = key
     editor.onGeometrySent(key)
   }
@@ -165,10 +187,17 @@ const KEEPALIVE_LIMIT = 60 * 1024
  * and after leaving by a link it would send no walkable surface at all and
  * wipe the visitors' routes. They follow at the next save in the editor,
  * whose build key then differs from the stored one.
+ *
+ * It doesn't wait for a save still uploading, since the page may be closing.
+ * That one can finish last and put the older map back, so while the page
+ * lives on (left by a link) this map is sent once more after it.
  */
 export async function saveSceneOnExit(museumId: string, map: ParsedBuildJson) {
   exitSaves += 1
   // `keepalive` lets the request outlive a closed tab, when the map fits.
   const keepalive = new Blob([JSON.stringify(map)]).size <= KEEPALIVE_LIMIT
-  await payloadSdk.update({ collection: 'museums', id: museumId, data: { map } }, { keepalive })
+  const older = uploading > 0 ? last : null
+  const now = updateMuseum(museumId, { map }, { keepalive })
+  last = older ? Promise.allSettled([now, older]).then(() => updateMuseum(museumId, { map })) : now
+  await last
 }

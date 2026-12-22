@@ -9,7 +9,8 @@ import type { Tour } from '@/payload-types'
  *
  * - Changed stops drop the figures the same save doesn't set anew: a tour cut
  *   to three stops kept the time and metres of the eleven it had. The tour
- *   page then shows the reading time, and no distance.
+ *   page then shows the reading time, and no distance. A stop the tour didn't
+ *   have also drops the step-free badge: nobody checked the way to it.
  * - A visit copy (`visitCopyOf`) made of the original's stops stays step-free
  *   like the original, so it too opens on the wheelchair route
  *   (`tourFirstStopPath`); with the whole route it keeps its figures as well.
@@ -54,7 +55,7 @@ export const keepRouteFigures: CollectionBeforeChangeHook<Tour> = async ({
   if (stops.join() === before.join()) return data
   // A form that sends every field sends the old figure back: same as not set.
   // The seed (no user) means the figure it writes.
-  const stale = (key: 'durationMinutes' | 'distanceMeters') =>
+  const stale = (key: 'durationMinutes' | 'distanceMeters' | 'wheelchairAccessible') =>
     data[key] === undefined || (req.user && data[key] === originalDoc?.[key])
   // The order changes the walk, not the time spent in front of the works.
   const sorted = (ids: (string | null)[]) =>
@@ -65,5 +66,8 @@ export const keepRouteFigures: CollectionBeforeChangeHook<Tour> = async ({
   const sameStops = sorted(stops) === sorted(before)
   if (stale('distanceMeters')) data.distanceMeters = null
   if (!sameStops && stale('durationMinutes')) data.durationMinutes = null
+  if (stops.some((stop) => !before.includes(stop)) && stale('wheelchairAccessible')) {
+    data.wheelchairAccessible = false
+  }
   return data
 }

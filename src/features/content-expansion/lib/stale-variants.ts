@@ -67,6 +67,16 @@ async function ownersOfContent(req: PayloadRequest, contentId: string): Promise<
  */
 const isSourceSave = (req: PayloadRequest) => (req.locale ?? 'en') === 'en'
 
+/**
+ * A text to compare, with the documents embedded in it (pictures, linked
+ * works) as their ids: the saved one comes populated at the save's depth, the
+ * previous one never does, and a mere rating would look like a new text.
+ */
+const comparable = (body: Content['body'] | undefined) =>
+  JSON.stringify(body, (key, value) =>
+    key === 'value' && value && typeof value === 'object' && 'id' in value ? value.id : value,
+  )
+
 export const dropVariantsOfChangedContent: CollectionAfterChangeHook<Content> = async ({
   doc,
   previousDoc,
@@ -74,7 +84,7 @@ export const dropVariantsOfChangedContent: CollectionAfterChangeHook<Content> = 
   operation,
 }) => {
   if (operation !== 'update' || !isSourceSave(req)) return doc
-  if (JSON.stringify(doc.body) === JSON.stringify(previousDoc?.body)) return doc
+  if (comparable(doc.body) === comparable(previousDoc?.body)) return doc
   await dropVariants(req, await ownersOfContent(req, String(doc.id)))
   return doc
 }

@@ -124,6 +124,26 @@ it('drops a waiting save once the editor sent its last one', async () => {
 })
 
 /**
+ * Regression: the closing save overlapped the one still uploading, which could
+ * finish last and put the older map back; one queued behind it did so for sure.
+ */
+it('leaves the closing map last when an older save is still uploading', async () => {
+  const uploading = Promise.withResolvers<object>()
+  update.mockReturnValueOnce(uploading.promise as Promise<object>)
+  const save = saver()
+  const saves = [save(map('uploading'))]
+  await vi.waitFor(() => expect(sent()).toHaveLength(1))
+  saves.push(save(map('queued')))
+  await new Promise((resolve) => setTimeout(resolve, 5))
+  const closing = saveSceneOnExit('m1', map('last'))
+  // At once: the page may be closing.
+  await vi.waitFor(() => expect(sent()[1]).toEqual({ map: map('last') }))
+  uploading.resolve({})
+  await Promise.all([...saves, closing])
+  expect(sent().slice(1)).toEqual([{ map: map('last') }, { map: map('last') }])
+})
+
+/**
  * Regression: back in the editor within a minute with the browser's
  * Back/Forward, it opened on the map of the first visit; the next save then
  * deleted what had been drawn since.

@@ -12,11 +12,13 @@ import { useActionsPanel } from '@/components/mantine/ActionsPanel'
 import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import type { EditorViewer } from '@/features/map-editor/lib/editor-viewer'
 import type { Object as MuseumObject } from '@/payload-types'
+import { Loader } from '@mantine/core'
 import { useModals } from '@mantine/modals'
+import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, Sparkles } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ModelGenerationNotifier } from './ModelGenerationNotifier'
 import { ObjectModelGeneration } from './ObjectModelGeneration'
@@ -61,16 +63,17 @@ export function ObjectModelActions({
     [modals, router, t, viewer],
   )
 
-  async function openForObject() {
-    // The source-locale document (the modal's prompt is its description).
-    // "Regenerate" opens straight on the form that replaces the model.
-    open(await client.query({ ...modelObjectOptions(objectId), staleTime: 0 }), hasModel)
-  }
+  // The source-locale document (the modal's prompt is its description).
+  const readObject = () => client.query({ ...modelObjectOptions(objectId), staleTime: 0 })
 
   return (
     <>
       <ManageDocument collection="objects" id={objectId} name={name} canEdit>
-        <ModelRow hasModel={hasModel} onOpen={() => void openForObject()} />
+        <ModelRow
+          hasModel={hasModel}
+          read={readObject}
+          onOpen={(object) => open(object, hasModel)}
+        />
       </ManageDocument>
       {/* Outside the panel: it must keep watching while the panel is closed. */}
       <ModelGenerationNotifier
@@ -82,16 +85,43 @@ export function ObjectModelActions({
   )
 }
 
-function ModelRow({ hasModel, onOpen }: { hasModel: boolean; onOpen: () => void }) {
+/**
+ * "Regenerate" opens straight on the form that replaces the model. The panel
+ * stays, with a loader on the row, until the object is read: closing it first
+ * left nothing on screen meanwhile, and nothing at all when the read failed.
+ */
+function ModelRow({
+  hasModel,
+  read,
+  onOpen,
+}: {
+  hasModel: boolean
+  read: () => Promise<MuseumObject>
+  onOpen: (object: MuseumObject) => void
+}) {
   const { t } = useTranslation('map-editor')
   const { closeThen } = useActionsPanel()
+  const [loading, setLoading] = useState(false)
+
+  async function choose() {
+    if (loading) return
+    setLoading(true)
+    try {
+      const object = await read()
+      closeThen(() => onOpen(object))
+    } catch {
+      notifications.show({ color: 'red', message: t('Could not load objects.') })
+    } finally {
+      setLoading(false)
+    }
+  }
   const Icon = hasModel ? RefreshCw : Sparkles
   return (
     <ActionRow
-      icon={<Icon size={20} aria-hidden />}
+      icon={loading ? <Loader size={20} /> : <Icon size={20} aria-hidden />}
       title={hasModel ? t('Regenerate 3D model') : t('Generate 3D model')}
       hint={t('With a preview to approve first')}
-      onClick={() => closeThen(onOpen)}
+      onClick={() => void choose()}
     />
   )
 }
