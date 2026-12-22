@@ -114,6 +114,15 @@ export const WithoutThumbnail: Story = {
   },
 }
 
+/** Regression: the paragraphs typed in the description ran into one another. */
+export const DescriptionInParagraphs: Story = {
+  args: { object: { ...mockObjectWithContents, description: 'First line.\n\nSecond line.' } },
+  play: async () => {
+    const description = await within(document.body).findByText(/First line\./)
+    await expect(getComputedStyle(description).whiteSpace).toBe('pre-line')
+  },
+}
+
 export const WithoutDescription: Story = {
   args: {
     object: mockObjectNoDescription,

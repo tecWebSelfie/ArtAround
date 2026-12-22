@@ -328,7 +328,9 @@ function AnswerFeedback({
             </VisuallyHidden>
           )}
         </Text>
-        {feedback.explanation && <Text>{feedback.explanation}</Text>}
+        {feedback.explanation && (
+          <Text className="whitespace-pre-line">{feedback.explanation}</Text>
+        )}
         {question.contentIds.length > 0 && (
           <Group gap="xs">
             {question.contentIds.map((contentId, i) => (
