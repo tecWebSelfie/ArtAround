@@ -318,6 +318,9 @@ TanStack Query; writes through the typed `payloadSdk`, then `router.refresh()`):
 `errorMessage` (`saving.ts`), `RichTextInput`, `PriceInput`, `ObjectPicker`,
 `DeleteDocumentButton`, `LinkButton`, `MembersManager`, and `forms/*`.
 Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
+A form refused by its own validation moves to the first field in error
+(`src/lib/show-first-error.ts`), and the long ones (content, tour, museum) ask
+before a reload or a closed tab loses unsaved text (`useUnsavedWarning`).
 
 1. **Inline metadata editing** (`EditableSection` on detail pages):
    - museum (Info tab): name, short description, description (rich text),

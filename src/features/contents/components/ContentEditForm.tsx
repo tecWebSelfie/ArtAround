@@ -11,7 +11,7 @@ import { loadContentSource, type ContentSource } from '@/features/contents/actio
 import { saveCover, type CoverChange } from '@/features/editing/components/CoverImageInput'
 import { useEditableSection } from '@/features/editing/components/EditableSection'
 import { FormActions } from '@/features/editing/components/FormActions'
-import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
+import { SOURCE_LOCALE, useSave, useUnsavedWarning } from '@/features/editing/lib/saving'
 import { ContentFields, contentFieldValidators, type ContentFormValues } from './ContentFields'
 
 /**
@@ -120,6 +120,8 @@ function LoadedForm({
     },
     close,
   )
+
+  useUnsavedWarning(!save.isSuccess && (form.isDirty() || cover !== null))
 
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>

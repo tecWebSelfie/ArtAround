@@ -20,7 +20,7 @@ import { useEffect, useRef, useState } from 'react'
 import { minStopsFor } from '@/features/tour-navigation/lib/tour-stops'
 import { useTranslation } from 'react-i18next'
 import type { EntranceChoice } from '@/features/museums/components/StartEntranceItem'
-import { useSave } from '@/features/editing/lib/saving'
+import { useSave, useUnsavedWarning } from '@/features/editing/lib/saving'
 import {
   CoverImageInput,
   type CoverChange,
@@ -168,6 +168,8 @@ export function TourForm({
       )
     },
   )
+
+  useUnsavedWarning(!save.isSuccess && (form.isDirty() || cover !== null))
 
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>

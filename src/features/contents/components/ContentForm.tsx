@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { backToTourHref } from '@/features/tours/lib/tour-picker'
 import { saveCover, type CoverChange } from '@/features/editing/components/CoverImageInput'
 import { ObjectPicker, SubjectPicker } from '@/features/editing/components/ObjectPicker'
-import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
+import { SOURCE_LOCALE, useSave, useUnsavedWarning } from '@/features/editing/lib/saving'
 import {
   ContentFields,
   contentFieldValidators,
@@ -115,6 +115,8 @@ export function ContentForm({
         (returnTo ? backToTourHref(returnTo, saved.id) : `/${lng}/content/${saved.id}`) as Route,
       ),
   )
+
+  useUnsavedWarning(!save.isSuccess && (form.isDirty() || cover !== null))
 
   return (
     <form

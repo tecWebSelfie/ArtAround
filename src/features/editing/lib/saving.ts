@@ -6,6 +6,7 @@ import { PayloadSDKError } from '@payloadcms/sdk'
 import { useMutation } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -112,4 +113,18 @@ export function useSave<TInput, TResult>(
       })
     },
   })
+}
+
+/**
+ * While a long form holds unsaved text, reloading or closing the tab asks
+ * first (the browser's own question, in its language): a content being written
+ * was lost to one stray reload. Moving inside the app doesn't ask.
+ */
+export function useUnsavedWarning(unsaved: boolean) {
+  useEffect(() => {
+    if (!unsaved) return
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [unsaved])
 }
