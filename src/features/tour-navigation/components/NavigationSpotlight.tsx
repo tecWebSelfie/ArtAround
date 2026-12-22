@@ -120,7 +120,9 @@ export function NavigationSpotlight({
       shortcut={NAVIGATION_SEARCH_SHORTCUTS}
       query={query}
       onQueryChange={setQuery}
+      // The dialog's name, for screen readers: the search box shows it already.
       title={t('Search')}
+      classNames={{ header: 'sr-only min-h-0' }}
     >
       <Spotlight.Search
         placeholder={

@@ -52,6 +52,10 @@ export const EmptyShowsPills: Story = {
     spotlight.open()
     const body = within(canvasElement.ownerDocument.body)
     await expect(await body.findByText('Quick actions')).toBeVisible()
+    // The dialog's title only names it for screen readers: shown, it sat
+    // flush against the edge above the search box that says the same.
+    const title = body.getByRole('heading', { name: 'Search' })
+    await expect(title.closest('header')!.getBoundingClientRect().height).toBeLessThan(2)
     // The paid nearby content carries the locked price badge.
     const paid = await body.findByRole('button', { name: /Workshop secrets/ })
     await expect(paid).toHaveTextContent('€4.50')
