@@ -43,6 +43,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Trasa sa vyhýba schodom a schodíkom. Zastávky zostávajú rovnaké.",
   "Enter each child's age, from 0 to 17.": "Zadajte vek každého dieťaťa, od 0 do 17.",
   "Everything’s <brand>{{name}}</brand>": "Všetko je <brand>{{name}}</brand>",
+  "Find museums near me": "",
   "Finding the museum and choosing the stops…": "Hľadám múzeum a vyberám zastávky…",
   "First visit": "Prvá návšteva",
   "Have you been here before?": "Bol(a) si tu už niekedy?",
@@ -53,6 +54,8 @@
   "More about your visit": "Viac o návšteve",
   "Museum": "Múzeum",
   "Must-see masterpieces": "Majstrovské diela, ktoré nesmiete vynechať",
+  "Nearest first, but none is close to you.": "",
+  "Nearest first. Leave it empty and we choose one near you.": "",
   "No connection. Check it and try again.": "Žiadne pripojenie. Skontrolujte ho a skúste to znova.",
   "No content fits this time. Choose a longer visit and try again.": "Žiadny obsah sa do tohto času nezmestí. Vyberte dlhšiu návštevu a skúste to znova.",
   "Or": "Alebo",
@@ -76,5 +79,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Prehliadky od múzeí, kurátorov a tvorcov, v tvojom jazyku a tvojím tempom.",
   "Usually takes a few seconds.": "Zvyčajne to trvá pár sekúnd.",
   "Wheelchair-accessible route": "Bezbariérová trasa",
-  "Writing down your words…": "Zapisujem vaše slová…"
+  "Writing down your words…": "Zapisujem vaše slová…",
+  "Your location is not available. Pick a museum from the list.": ""
 }

@@ -22,10 +22,21 @@ import { ChildAge } from './reading-profile'
 
 export const VISIT_MINUTES = [30, 60, 90, 120] as const
 
+/** At most this many nearby museums reach the planner, nearest first. */
+export const NEAR_MUSEUMS_MAX = 5
+
 export const PlanRequest = z
   .object({
     /** Empty: the model picks the museum from the interests (or asks). */
     museumId: z.string().max(64).nullable(),
+    /**
+     * Museums near the visitor, nearest first, used when none is chosen or
+     * named. Ids ranked in the browser: the position itself is never sent.
+     */
+    nearMuseumIds: z
+      .array(z.string().regex(/^[a-f\d]{24}$/i))
+      .max(NEAR_MUSEUMS_MAX)
+      .optional(),
     minutes: z.number().int().min(15).max(240),
     returning: z.boolean(),
     adults: z.number().int().min(0).max(30),

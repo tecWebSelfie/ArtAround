@@ -33,6 +33,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Vägvisningen undviker trappor och trappsteg. Stoppen är desamma.",
   "Enter each child's age, from 0 to 17.": "Ange varje barns ålder, från 0 till 17.",
   "Everything’s <brand>{{name}}</brand>": "Allt är <brand>{{name}}</brand>",
+  "Find museums near me": "",
   "Finding the museum and choosing the stops…": "Letar upp museet och väljer stopp…",
   "First visit": "Första besöket",
   "Have you been here before?": "Har du varit här förut?",
@@ -43,6 +44,8 @@
   "More about your visit": "Mer om ditt besök",
   "Museum": "Museum",
   "Must-see masterpieces": "Mästerverk du inte får missa",
+  "Nearest first, but none is close to you.": "",
+  "Nearest first. Leave it empty and we choose one near you.": "",
   "No connection. Check it and try again.": "Ingen anslutning. Kontrollera den och försök igen.",
   "No content fits this time. Choose a longer visit and try again.": "Inget innehåll ryms inom tiden. Välj ett längre besök och försök igen.",
   "Or": "Eller",
@@ -66,5 +69,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Turer från museer, kuratorer och kreatörer, på ditt språk och i din takt.",
   "Usually takes a few seconds.": "Det tar oftast några sekunder.",
   "Wheelchair-accessible route": "Rullstolsanpassad rutt",
-  "Writing down your words…": "Skriver ner dina ord…"
+  "Writing down your words…": "Skriver ner dina ord…",
+  "Your location is not available. Pick a museum from the list.": ""
 }

@@ -30,7 +30,7 @@ import {
   type PlannedTour,
 } from '@/features/plan-visit/lib/tour-plan'
 import { languageName, normalizeLocale } from '@/features/translation/lib/localized'
-import type { Object as MuseumObject, Tour } from '@/payload-types'
+import type { Content, Object as MuseumObject, Tour } from '@/payload-types'
 import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
 import { generateText, Output } from 'ai'
 import { NextResponse } from 'next/server'
@@ -42,7 +42,8 @@ import { z } from 'zod'
 /**
  * Plans a tour from the "Plan my visit" form:
  *
- *   answers → museum (chosen, or picked by the model from the interests)
+ *   answers → museum (chosen, else picked by the model from the interests, else
+ *   the nearest one with something to visit, if the visitor shared a position)
  *   → same answers planned before? reuse that tour
  *   → the museum's free contents with room, difficulty, audience, minutes
  *   → the model picks content IDs, most important first
@@ -64,7 +65,9 @@ export async function POST(request: Request) {
   }
   const parsed = PlanRequest.safeParse(await request.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
-  const answers = parsed.data
+  // Kept apart from the answers, which are saved with the (public) tour: the
+  // museums near a visitor say where they were.
+  const { nearMuseumIds = [], ...answers } = parsed.data
   const locale = normalizeLocale(answers.lng) ?? 'en'
   const language = languageName(locale)
   const payload = await getPayload({ config })
@@ -73,12 +76,13 @@ export async function POST(request: Request) {
   try {
     // 1. Which museum: in museum mode always the locked one (the app is that
     // museum's app, whatever the request body says); else the chosen one, or
-    // the one named in the interests.
+    // the one named in the interests; else the nearest that can be visited.
     const museumId =
       // `||`: an empty id in the body falls through to the interests.
       (await lockedMuseumId()) ||
       answers.museumId ||
-      (await museumNamedIn(payload, answers.interests, locale))
+      (await museumNamedIn(payload, answers.interests, locale)) ||
+      (await nearestVisitable(payload, nearMuseumIds, viewer))
     if (!museumId) return NextResponse.json({ error: 'museum' }, { status: 422 })
     const museumKey: string = museumId // narrowed copy for the `plan` closure below
 
@@ -283,6 +287,46 @@ async function museumNamedIn(payload: Payload, interests: string, locale: TypedL
   return output.museumId === 'none' ? null : output.museumId
 }
 
+/**
+ * The first of the museums near the visitor (nearest first) with a content they
+ * can read for free: one the visitor didn't choose must not end in "nothing to
+ * visit here". Read one at a time, as the nearest is nearly always the answer.
+ */
+async function nearestVisitable(
+  payload: Payload,
+  museumIds: string[],
+  viewer: Awaited<ReturnType<typeof asViewer>>,
+) {
+  if (!museumIds.length) return null
+  const { docs: museums } = await payload.find({
+    collection: 'museums',
+    where: { id: { in: museumIds } },
+    select: { objects: true },
+    depth: 0,
+    pagination: false,
+  })
+  for (const id of museumIds) {
+    const entries = museums.find((museum) => museum.id === id)?.objects ?? []
+    if (!entries.length) continue
+    const { docs: objects } = await payload.find({
+      collection: 'objects',
+      where: { id: { in: entries.map((entry) => extractID(entry)) } },
+      select: { contents: true },
+      // `body` is what tells a locked content (`isLocked`).
+      populate: { contents: { price: true, visibility: true, body: true } },
+      depth: 1,
+      pagination: false,
+      ...viewer,
+    })
+    if (objects.some((object) => object.contents?.some(isFreeContent))) return id
+  }
+  return null
+}
+
+/** A listed content this visitor can read without paying. */
+const isFreeContent = (content: string | Content): content is Content =>
+  typeof content === 'object' && content.visibility !== 'private' && !isLocked(content)
+
 /** The listed contents of the works this visitor can read for free, with their room. */
 function freeCandidates(
   objects: Pick<MuseumObject, 'id' | 'name' | 'contents'>[],
@@ -291,7 +335,7 @@ function freeCandidates(
   return objects.flatMap((object) => {
     const room = roomOf(object.id)
     return (object.contents ?? []).flatMap((content) =>
-      typeof content === 'object' && content.visibility !== 'private' && !isLocked(content)
+      isFreeContent(content)
         ? [
             {
               id: content.id,

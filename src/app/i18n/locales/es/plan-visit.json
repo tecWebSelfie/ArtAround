@@ -38,6 +38,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Las indicaciones evitan escaleras y escalones. Las paradas no cambian.",
   "Enter each child's age, from 0 to 17.": "Indica la edad de cada niño, de 0 a 17.",
   "Everything’s <brand>{{name}}</brand>": "Todo es <brand>{{name}}</brand>",
+  "Find museums near me": "",
   "Finding the museum and choosing the stops…": "Buscando el museo y eligiendo las paradas…",
   "First visit": "Primera visita",
   "Have you been here before?": "¿Ya has estado aquí?",
@@ -48,6 +49,8 @@
   "More about your visit": "Más sobre tu visita",
   "Museum": "Museo",
   "Must-see masterpieces": "Obras maestras imprescindibles",
+  "Nearest first, but none is close to you.": "",
+  "Nearest first. Leave it empty and we choose one near you.": "",
   "No connection. Check it and try again.": "Sin conexión. Compruébala e inténtalo de nuevo.",
   "No content fits this time. Choose a longer visit and try again.": "Ningún contenido cabe en este tiempo. Elige una visita más larga e inténtalo de nuevo.",
   "Or": "O",
@@ -71,5 +74,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Tours de museos, comisarios y creadores, en tu idioma y a tu ritmo.",
   "Usually takes a few seconds.": "Suele tardar unos segundos.",
   "Wheelchair-accessible route": "Ruta accesible en silla de ruedas",
-  "Writing down your words…": "Escribiendo tus palabras…"
+  "Writing down your words…": "Escribiendo tus palabras…",
+  "Your location is not available. Pick a museum from the list.": ""
 }

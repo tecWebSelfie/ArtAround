@@ -33,6 +33,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Οι οδηγίες αποφεύγουν σκάλες και σκαλοπάτια. Οι στάσεις μένουν ίδιες.",
   "Enter each child's age, from 0 to 17.": "Εισαγάγετε την ηλικία κάθε παιδιού, από 0 έως 17.",
   "Everything’s <brand>{{name}}</brand>": "Όλα είναι <brand>{{name}}</brand>",
+  "Find museums near me": "",
   "Finding the museum and choosing the stops…": "Αναζήτηση μουσείου και επιλογή στάσεων…",
   "First visit": "Πρώτη επίσκεψη",
   "Have you been here before?": "Έχεις ξαναέρθει εδώ;",
@@ -43,6 +44,8 @@
   "More about your visit": "Περισσότερα για την επίσκεψη",
   "Museum": "Μουσείο",
   "Must-see masterpieces": "Αριστουργήματα που δεν πρέπει να χάσετε",
+  "Nearest first, but none is close to you.": "",
+  "Nearest first. Leave it empty and we choose one near you.": "",
   "No connection. Check it and try again.": "Δεν υπάρχει σύνδεση. Ελέγξτε τη και δοκιμάστε ξανά.",
   "No content fits this time. Choose a longer visit and try again.": "Κανένα περιεχόμενο δεν χωρά σε αυτόν τον χρόνο. Επιλέξτε μεγαλύτερη επίσκεψη και δοκιμάστε ξανά.",
   "Or": "Ή",
@@ -66,5 +69,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Ξεναγήσεις από μουσεία, επιμελητές και δημιουργούς, στη γλώσσα σου και με τον ρυθμό σου.",
   "Usually takes a few seconds.": "Συνήθως διαρκεί λίγα δευτερόλεπτα.",
   "Wheelchair-accessible route": "Διαδρομή προσβάσιμη με αναπηρικό αμαξίδιο",
-  "Writing down your words…": "Καταγράφω τα λόγια σας…"
+  "Writing down your words…": "Καταγράφω τα λόγια σας…",
+  "Your location is not available. Pick a museum from the list.": ""
 }

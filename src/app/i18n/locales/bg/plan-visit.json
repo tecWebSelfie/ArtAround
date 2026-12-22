@@ -33,6 +33,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Указанията избягват стълби и стъпала. Спирките остават същите.",
   "Enter each child's age, from 0 to 17.": "Въведете възрастта на всяко дете, от 0 до 17.",
   "Everything’s <brand>{{name}}</brand>": "Всичко е <brand>{{name}}</brand>",
+  "Find museums near me": "",
   "Finding the museum and choosing the stops…": "Търся музея и избирам спирките…",
   "First visit": "Първо посещение",
   "Have you been here before?": "Бил ли си тук преди?",
@@ -43,6 +44,8 @@
   "More about your visit": "Още за посещението",
   "Museum": "Музей",
   "Must-see masterpieces": "Шедьоври, които не бива да пропускате",
+  "Nearest first, but none is close to you.": "",
+  "Nearest first. Leave it empty and we choose one near you.": "",
   "No connection. Check it and try again.": "Няма връзка. Проверете я и опитайте отново.",
   "No content fits this time. Choose a longer visit and try again.": "Няма съдържание, което да се вмести в това време. Изберете по-дълго посещение и опитайте отново.",
   "Or": "Или",
@@ -66,5 +69,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Обиколки от музеи, куратори и творци, на твоя език и с твоето темпо.",
   "Usually takes a few seconds.": "Обикновено отнема няколко секунди.",
   "Wheelchair-accessible route": "Маршрут, достъпен за инвалидни колички",
-  "Writing down your words…": "Записвам думите ви…"
+  "Writing down your words…": "Записвам думите ви…",
+  "Your location is not available. Pick a museum from the list.": ""
 }

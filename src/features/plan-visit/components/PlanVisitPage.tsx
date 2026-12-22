@@ -16,7 +16,6 @@ import {
   Container,
   Group,
   SegmentedControl,
-  Select,
   Stack,
   Text,
   Textarea,
@@ -26,11 +25,13 @@ import {
 import { CircleAlert } from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { MuseumOption } from '@/features/museums/components/MuseumSwitch'
+import { MuseumField } from './MuseumField'
 import { PlanPreview } from './PlanPreview'
 import { usePlanVisit } from '../hooks/use-plan-visit'
 import { MoreAboutVisit } from './MoreAboutVisit'
 import { PlanVisitDictationButton } from './PlanVisitDictationButton'
-import { useDictation, type Museum, PLAN_PAGE_CLASS } from '../lib/plan-visit-state'
+import { useDictation, PLAN_PAGE_CLASS } from '../lib/plan-visit-state'
 
 /**
  * The "Plan my visit" form and its preview. Only form controls: the visitor
@@ -63,7 +64,7 @@ export function PlanVisitPage({
   museums,
   lockedMuseum,
 }: {
-  museums: Museum[]
+  museums: MuseumOption[]
   /** Museum mode: the museum is fixed, its field hidden and its name in the intro. */
   lockedMuseum: string | null
 }) {
@@ -80,6 +81,10 @@ export function PlanVisitPage({
     error,
     dictation,
     chosenName,
+    rankedMuseums,
+    hasReachable,
+    locationStatus,
+    locate,
     ages,
     reader,
     readingQuery,
@@ -161,15 +166,13 @@ export function PlanVisitPage({
                       onChange={(value) => update('minutes', value)}
                     />
                     {!lockedMuseum && (
-                      <Select
-                        size="md"
-                        label={t('Museum')}
-                        description={t('Pick one from the list, or name it in your interests.')}
-                        data={museums}
+                      <MuseumField
+                        museums={rankedMuseums}
                         value={answers.museumId}
                         onChange={(value) => update('museumId', value)}
-                        searchable
-                        clearable
+                        locationStatus={locationStatus}
+                        onLocate={locate}
+                        hasReachable={hasReachable}
                       />
                     )}
                     <Checkbox
@@ -376,6 +379,10 @@ function VisitTimeField({ value, onChange }: { value: string; onChange: (value: 
         aria-labelledby="plan-time"
         value={value}
         onChange={onChange}
+        // Four short labels in a narrow rail or phone: Mantine's 14px side
+        // padding broke "30 min" in two and left the others over an empty line.
+        // Where a language still needs two lines (Maltese), all stay centered.
+        classNames={{ label: 'flex h-full items-center justify-center px-1' }}
         data={VISIT_MINUTES.map((value) => ({
           value: String(value),
           label:
