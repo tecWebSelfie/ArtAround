@@ -1,4 +1,5 @@
 import { type GroqChatModels, LLM as openai } from '@livekit/agents-plugin-openai';
+import { groqApiKey } from './groq.ts';
 
 // Factories (not top-level instances): ESM imports are evaluated before
 // dotenv.config() in main.ts, so constructing here would miss .env.local
@@ -9,9 +10,8 @@ export function createGPTOSS120B() {
   return createGroq('openai/gpt-oss-120b');
 }
 
-// The fallback. Groq's free tier counts requests per model, and the app's own
-// AI features spend the 120b's daily quota (`TEXT_MODEL` in
-// src/features/ai/lib/ai-models.ts): the 20b keeps the guide talking after that.
+// The fallback. Groq's free tier counts requests per model: the 20b keeps the
+// guide talking once the 120b's daily quota is spent.
 export function createGPTOSS20B() {
   return createGroq('openai/gpt-oss-20b');
 }
@@ -19,6 +19,6 @@ export function createGPTOSS20B() {
 function createGroq(model: string) {
   return openai.withGroq({
     model: model as GroqChatModels,
-    apiKey: process.env.GROQ_API_KEY || '',
+    apiKey: groqApiKey(),
   });
 }
