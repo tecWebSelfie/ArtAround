@@ -433,10 +433,10 @@ Other shared files:
   garage doors in `operationState` (0 to 1); a leafless `opening` is always
   passable (`isDoorOpen`, with Pascal's own thresholds: half the swing, 85%).
   In the map editor (Pascal 1.0.7+) a director sets both with the door
-  panel's **Open** slider, which writes the node: swing doors in degrees
+  panel's **How far open** slider (`DoorPanel`), which writes the node: swing doors in degrees
   (0 to 90°, so from 45° on the door counts as open), every other kind as a
   percentage (from 85%). That is the way to close a room: select its door,
-  drag **Open** to 0. The action menu's Open/Close, `E` in first person and
+  drag **How far open** to 0. The action menu's Open/Close, `E` in first person and
   the "swap hinge/swing side" actions only preview the door (Pascal keeps it
   in `useInteractive.doors` and never writes the node), so nothing here reads
   them: what the slider stores, saved with the map, is what visitors get.
