@@ -384,13 +384,16 @@ Other shared files:
   once every node is mounted and Pascal's rebuild queue (`dirtyNodes`) is
   empty (`sceneMounted`: a mounted wall gets its geometry a few frames later,
   and on slow machines the first save sent the floor without its walls; the
-  museum markers set `dirtyTracking: false`, as nothing ever clears them) and
+  museum markers set `dirtyTracking: false`, as nothing ever clears them;
+  `sceneBuilt` keeps the 3D viewer drawing meanwhile, since Pascal pauses it
+  behind the 2D plan) and
   sends them with the map as `navGeometry`, compact float32/uint32 base64
   (`nav-geometry-codec.ts`), only when their build key differs from the last
   one sent: a label or a service moved sends the map alone. The build key
   (`navBuildKey`) hashes the triangles together with the map's lift landings
   and stair ends, since the floor connections come from those: a moved lift
-  rebuilds with the same triangles. The museum's
+  rebuilds with the same triangles. The save made while leaving the editor
+  sends the map alone (`saveSceneOnExit`): its meshes are already going. The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
   (well-formed, at most 12 M characters), stores them in the hidden
   `museum-nav-geometries` collection (one document per museum, apart from

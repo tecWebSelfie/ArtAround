@@ -31,13 +31,14 @@ import {
   type EditorViewer,
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
-import { museumNavGeometry, sceneMounted } from '@/features/map/lib/utils'
+import { museumNavGeometry } from '@/features/map/lib/utils'
+import { saveSceneOnExit, sceneBuilt } from '@/features/map-editor/lib/save-scene'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
 import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
 import { Box, Title, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
-import { activateCatalogItem, Editor } from '@pascal-app/editor'
+import { activateCatalogItem, Editor, isViewVisible, useEditor, VIEW_3D } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
@@ -119,9 +120,9 @@ export function MapEditor({
     mutationKey: ['saveScene'],
     mutationFn: async (scene: ParsedBuildJson) => {
       // Scene JSON loads before the renderer has built navigation geometry:
-      // wait for the loader, then for every node's meshes (sceneMounted).
+      // wait for the loader, then for every node's meshes (sceneBuilt).
       await sceneReady.current.promise
-      await sceneMounted()
+      await sceneBuilt(() => isViewVisible(useEditor.getState(), VIEW_3D))
       const geometry = buildingNavGeometry()
       sentGeometry.current ??= museum?.navMeshSource ?? null
       // Encoded only when the build key changed: most autosaves send the map alone.
@@ -257,8 +258,10 @@ export function MapEditor({
             isLoading={false}
             onLoad={handleLoad}
             onLoaderChange={handleLoaderChange}
-            onSave={async (scene) => {
-              await mutateAsync(scene as ParsedBuildJson)
+            onSave={async (scene, options) => {
+              // `keepalive` marks Pascal's last save, as the editor goes away.
+              if (options?.keepalive) await saveSceneOnExit(museumId, scene as ParsedBuildJson)
+              else await mutateAsync(scene as ParsedBuildJson)
             }}
           />
         </Box>
