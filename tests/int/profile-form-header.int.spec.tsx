@@ -30,7 +30,11 @@ it('reads the session again once a new name is saved', async () => {
     <QueryClientProvider client={new QueryClient()}>
       <MantineProvider>
         <ProfileForm
-          user={{ id: 'u1', name: { firstName: 'Davide', lastName: 'Bianchi' }, bio: '' }}
+          user={{
+            id: 'u1',
+            name: { firstName: 'Davide', lastName: 'Bianchi', fullName: 'Davide Bianchi' },
+            bio: '',
+          }}
         />
       </MantineProvider>
     </QueryClientProvider>,
