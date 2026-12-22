@@ -8,8 +8,8 @@ import {
 import { showQrToCamera } from '../helpers/qr-camera'
 import { requireLiveKit } from '../helpers/livekit'
 import {
-  nextStopControl,
   openNextStop,
+  showNextStop,
   requireTourFixture,
   tourFixture,
   SCAN_BUTTON,
@@ -301,7 +301,7 @@ test('private results, a late guest in Italian, and the host reloading', async (
   // Clicks before hydration are lost: click until the host's modal opens.
   await expect(async () => {
     if (!(await host.getByRole('dialog').isVisible())) {
-      await openNextStop(host, { timeout: 1_000 })
+      await openNextStop(host, { timeout: 5_000 })
     }
     await expect(host.getByRole('dialog')).toBeVisible({ timeout: 1_000 })
   }).toPass()
@@ -371,7 +371,7 @@ test('leaving, switching groups, ending from each place, ended codes', async ({ 
   await guest.waitForTimeout(3_000)
   await expect(guest.getByRole('dialog')).toHaveCount(0)
   // A solo visitor gets the step controls back (a guest's are read-only text).
-  await expect(nextStopControl(guest)).toBeVisible()
+  await showNextStop(guest)
 
   // A second group (desktop host): joining while in one asks to leave it first.
   const second = await openGroup(luca, 'Luca')

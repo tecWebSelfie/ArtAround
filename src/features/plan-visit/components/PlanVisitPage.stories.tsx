@@ -198,7 +198,7 @@ export const RefusalLeavesWithTheNextAnswer: Story = {
     const refusal = 'Choose the museum, or name it in your interests.'
     await expect(await canvas.findByText(refusal)).toBeVisible()
     await userEvent.click(canvas.getByRole('combobox', { name: /^Museum/ }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Pinacoteca, Bologna' }))
+    await userEvent.click(await screen.findByRole('option', { name: /^Pinacoteca/ }))
     await waitFor(() => expect(canvas.queryByText(refusal)).toBeNull())
   },
 }

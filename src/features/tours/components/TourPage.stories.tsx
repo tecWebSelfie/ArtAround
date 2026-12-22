@@ -6,7 +6,7 @@ import { tourMuseumId } from '@/features/tour-navigation/lib/tour-navigation'
 import type { Tour } from '@/payload-types'
 import { AppShell } from '@mantine/core'
 import { Meta, StoryObj } from '@storybook/nextjs-vite'
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, screen, userEvent, within } from 'storybook/test'
 import { expectBackRowGap } from '@/mocks/back-row-gap'
 import TourPage from './TourPage'
 
@@ -96,7 +96,9 @@ export const OwnerWithLockedContents: Story = {
   args: { price: 450, lockedContentIds: [lockedId], isSignedIn: true, canEdit: true },
   play: async ({ canvas }) => {
     await expect(canvas.findByRole('link', { name: /Start tour/ })).resolves.toBeTruthy()
-    await expect(canvas.findByRole('link', { name: /Edit tour/ })).resolves.toBeTruthy()
+    // Editing waits in the panel behind "Manage", which portals to <body>.
+    await userEvent.click(await canvas.findByRole('button', { name: 'Manage' }))
+    await expect(screen.findByRole('link', { name: /^Edit tour/ })).resolves.toBeTruthy()
   },
 }
 

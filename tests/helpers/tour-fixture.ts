@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -61,17 +61,37 @@ export function requireTourFixture(): TourFixture {
  */
 export const SCAN_BUTTON = /^(I'm by a work|Scan the QR code by a work)$/
 
+/** Below Mantine's `md` the timeline is a drop-down (`StopsDropdown`). */
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768
+const stopsList = (page: Page) => page.getByRole('dialog', { name: 'All the stops' })
+
 /**
  * The control that opens the tour's next stop, chosen by the page's URL, not
  * by what happens to be rendered yet: with a position (`at`) the dock's
  * "Open stop N" (the way forward waits for one), else the current stop in
- * the tour's timeline, which opens the same content. A group guest has
- * neither (the timeline is read-only text), so it matches nothing.
+ * the tour's timeline, which opens the same content. On a phone the timeline
+ * is a list to drop down first (`showNextStop`). A group guest has neither
+ * (the timeline is read-only text), so it matches nothing.
  */
 export function nextStopControl(page: Page) {
-  return new URL(page.url()).searchParams.has('at')
-    ? page.getByRole('button', { name: /^Open stop \d+$/ })
-    : page.getByRole('list', { name: 'Tour progress' }).locator('[aria-current="step"] button')
+  if (new URL(page.url()).searchParams.has('at'))
+    return page.getByRole('button', { name: /^Open stop \d+$/ })
+  const timeline = isPhone(page)
+    ? stopsList(page)
+    : page.getByRole('list', { name: 'Tour progress' })
+  return timeline.locator('[aria-current="step"]').getByRole('button')
+}
+
+/** Brings `nextStopControl` on screen, dropping down a phone's list of stops. */
+export async function showNextStop(page: Page, options: { timeout?: number } = {}) {
+  await expect(async () => {
+    const control = nextStopControl(page)
+    const folded = isPhone(page) && !new URL(page.url()).searchParams.has('at')
+    // Only while closed: a second press would fold the list again.
+    if (folded && !(await stopsList(page).isVisible()))
+      await page.getByRole('button', { name: /All the stops/ }).click({ timeout: 1_000 })
+    await expect(control).toBeVisible({ timeout: 1_000 })
+  }).toPass(options)
 }
 
 /**
@@ -79,5 +99,8 @@ export function nextStopControl(page: Page) {
  * inside a retry loop, so a click lost before hydration fails fast.
  */
 export async function openNextStop(page: Page, options: { timeout?: number } = {}) {
+  await showNextStop(page, options)
   await nextStopControl(page).click(options)
+  // The list folds as the stop's own dialog opens: leave only that one.
+  await expect(stopsList(page)).toBeHidden()
 }
