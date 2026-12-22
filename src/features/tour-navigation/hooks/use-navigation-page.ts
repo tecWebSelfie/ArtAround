@@ -98,12 +98,14 @@ export function useNavigationPage({
   })
   // The plan needs a map to draw: without one the view stays 3D.
   const planView = settings.mapView === '2d' && Boolean(museumMap.parsed)
-  const destinationName = useDestinationName(destination, catalog, markers)
+  const routedMarkerId = route?.endMarkerId
+  const destinationName = useDestinationName(destination, catalog, markers, { routedMarkerId })
 
   const destinationLabel = useFlagLabel({
     destination,
     catalog,
     markers,
+    routedMarkerId,
     // The flag marks the tour's next stop: it carries the stop's number.
     stop: onTourRoute && !complete ? step + 1 : null,
   })

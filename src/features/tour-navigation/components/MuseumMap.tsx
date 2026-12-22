@@ -124,6 +124,11 @@ export type MuseumRoute = {
    * route can ever reach it.
    */
   destinationMissing?: boolean
+  /**
+   * The service or exit marker `end` stands at: "Toilets" routes to the
+   * closest ones, and the directions must name those (`useDestinationName`).
+   */
+  endMarkerId?: string | null
 }
 
 /**

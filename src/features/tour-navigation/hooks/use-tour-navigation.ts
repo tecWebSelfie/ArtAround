@@ -91,6 +91,8 @@ function accessibilityContext(museum: Museum) {
  * Human name of the current destination, for directions and their title.
  * Unnamed ones fall back to words that sit inside a sentence ("the exit"),
  * or, `standalone`, to a name that stands alone (the map's flag label: "Exit").
+ * A type of service ("bathrooms") is the closest of its kind, which only the
+ * route knows (`routedMarkerId`): until then several stay unnamed.
  */
 export function useDestinationName(
   destination: NavigationDestination | null,
@@ -99,7 +101,10 @@ export function useDestinationName(
     services,
     exitEntrances: exits,
   }: { services: ServiceMarker[]; exitEntrances: ExitEntranceMarker[] },
-  { standalone = false }: { standalone?: boolean } = {},
+  {
+    standalone = false,
+    routedMarkerId = null,
+  }: { standalone?: boolean; routedMarkerId?: string | null } = {},
 ) {
   const { t } = useTranslation('tour-navigation')
   if (!destination) return ''
@@ -115,9 +120,11 @@ export function useDestinationName(
       (standalone ? t('Exit') : t('the exit'))
     )
   }
-  const service = services.find(
-    (node) => node.id === destination.target || node.service === destination.target,
-  )
+  const ofKind = services.filter((node) => node.placed && node.service === destination.target)
+  const service =
+    services.find((node) => node.id === destination.target) ??
+    ofKind.find((node) => node.id === routedMarkerId) ??
+    (ofKind.length === 1 ? ofKind[0] : undefined)
   return service?.name ?? (standalone ? t('Service') : t('the service'))
 }
 
@@ -503,15 +510,21 @@ export function useFlagLabel({
   destination,
   catalog,
   markers,
+  routedMarkerId,
   stop,
 }: {
   destination: NavigationDestination | null
   catalog: NavigationCatalogObject[]
   markers: { services: ServiceMarker[]; exitEntrances: ExitEntranceMarker[] }
+  /** The marker the route leads to (`MuseumRoute.endMarkerId`). */
+  routedMarkerId?: string | null
   /** The stop's number when the flag marks the tour's next stop. */
   stop: number | null
 }) {
   const { t } = useTranslation('tour-navigation')
-  const name = useDestinationName(destination, catalog, markers, { standalone: true })
+  const name = useDestinationName(destination, catalog, markers, {
+    standalone: true,
+    routedMarkerId,
+  })
   return stop === null ? name : t('Stop {{number}} · {{name}}', { number: stop, name })
 }

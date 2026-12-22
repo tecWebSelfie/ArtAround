@@ -138,11 +138,11 @@ export function resolveMuseumRoute(
   /** Closest of the given markers, measured from the visitor's position. */
   const nearest = (ids: readonly string[], from: Vec3 | null) =>
     nearestBy(
-      ids.flatMap((id): Vec3[] => {
+      ids.flatMap((id): { id: string; point: Vec3 }[] => {
         const candidate = markerPoint(id)
-        return candidate ? [candidate] : []
+        return candidate ? [{ id, point: candidate }] : []
       }),
-      (candidate) => distance(from, candidate),
+      (candidate) => distance(from, candidate.point),
     )
 
   const placedServices = markers.services.filter((node) => node.placed)
@@ -172,24 +172,23 @@ export function resolveMuseumRoute(
   // A service button routes to the closest instance of that type (an exit
   // button, to the closest exit); spotlight entries carry the exact node id
   // and win over the "closest" fallback.
-  const routeEnd = () => {
+  const routeEnd = (): { id?: string; point: Vec3 | null } | null => {
     if (!destination) return null
-    if (destination.kind === 'object') return point(destination.id)
+    if (destination.kind === 'object') return { point: point(destination.id) }
     const [placed, candidates] =
       destination.kind === 'service'
         ? [placedServices, placedServices.filter((node) => node.service === destination.target)]
         : [placedExits, placedExits]
     if (placed.some((node) => node.id === destination.target)) {
-      return markerPoint(destination.target)
+      return { id: destination.target, point: markerPoint(destination.target) }
     }
-    return (
-      nearest(
-        candidates.map((node) => node.id),
-        reference,
-      ) ?? null
+    return nearest(
+      candidates.map((node) => node.id),
+      reference,
     )
   }
-  const end = routeEnd()
+  const routed = routeEnd()
+  const end = routed?.point ?? null
 
   const { start, confirmed, entranceId } = startFrom(end)
   const nodes = useScene.getState().nodes as Record<string, unknown>
@@ -213,5 +212,6 @@ export function resolveMuseumRoute(
     position: confirmed ? start : null,
     path: start && end ? museumNavigationPath(navMesh, start, end) : null,
     destinationMissing,
+    endMarkerId: routed?.id ?? null,
   }
 }
