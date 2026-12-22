@@ -25,6 +25,7 @@ import type { Route } from 'next'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { OBJECT_ID, setMuseumMode } from '@/features/museums/lib/museum-cookie'
 import { inLanguage } from '@/lib/app-url'
 import {
   parseNavigationPathname,
@@ -94,11 +95,23 @@ export function QrScanPage() {
         }
         // A group's QR code opens its join page as is; other museum links
         // keep the position the visitor came with.
-        router.replace(
-          (GROUP_ROOM.test(pathname) || !navigation
+        const target = (
+          GROUP_ROOM.test(pathname) || !navigation
             ? pathname
-            : withNavigationPosition(pathname, navigation.search)) as Route,
-        )
+            : withNavigationPosition(pathname, navigation.search)
+        ) as Route
+        // A printed code names the museum it hangs in (`?museum=`): the app
+        // opens in it, as `src/proxy.ts` does for the phone's own camera.
+        // The refresh brings the header and lists into that museum too.
+        const museum = url.searchParams.get('museum')
+        if (museum && OBJECT_ID.test(museum)) {
+          void setMuseumMode({ id: museum, name: null }).then((locked) => {
+            router.replace(target)
+            if (locked) router.refresh()
+          })
+          return
+        }
+        router.replace(target)
       }}
       onClose={close}
       onInvalid={showForeignCode}
