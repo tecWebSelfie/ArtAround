@@ -28,7 +28,7 @@ export default async function StripeTestPage(props: { params: Promise<{ lng: str
   const items = await listShopItems(payload, user as User | null)
 
   return (
-    <Stack p="lg" maw={720} mx="auto">
+    <Stack component="main" p="lg" maw={720} mx="auto">
       <Group justify="space-between" align="center">
         <Title order={1}>Stripe sandbox shop</Title>
         <Badge color={isStripeTestMode() ? 'green' : 'red'} variant="light">

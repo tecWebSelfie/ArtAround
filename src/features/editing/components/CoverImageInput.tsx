@@ -131,7 +131,8 @@ export function CoverImageInput({
             <Button
               size="compact-sm"
               variant="white"
-              color="red"
+              // The .8 step: red.6 on this white button is below AA.
+              color="red.8"
               className="pointer-events-auto"
               rightSection={<Trash2 size={14} aria-hidden />}
               onClick={() => onChange(current ? 'remove' : null)}
