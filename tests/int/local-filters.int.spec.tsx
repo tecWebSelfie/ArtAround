@@ -3,7 +3,10 @@ import { MantineProvider } from '@mantine/core'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import '@/mocks/i18n'
+import { MuseumSearch } from '@/features/museums/components/MuseumSearch'
 import { StopPicker } from '@/features/editing/components/StopPicker'
+
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }))
 
 /**
  * Regression: the lists filtered in the browser (the tour editor's stops, the
@@ -35,4 +38,24 @@ it.each([
   fireEvent.change(field, { target: { value: typed } })
   expect(await screen.findByText(found)).toBeTruthy()
   expect(screen.queryByText(hidden)).toBeNull()
+})
+
+// The same rule in "Your museums", whose list was still looked up as typed.
+it('finds one of your museums by city and name, in any order', () => {
+  const names = ['Pinacoteca Bologna', 'Caffè Roma', 'M3', 'M4', 'M5', 'M6', 'M7']
+  render(
+    <MantineProvider env="test">
+      <MuseumSearch
+        rows={names.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+        keys={names}
+      />
+    </MantineProvider>,
+  )
+  const field = screen.getByRole('searchbox')
+  fireEvent.change(field, { target: { value: 'bologna pinacoteca' } })
+  expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual([names[0]])
+  fireEvent.change(field, { target: { value: 'caffe' } })
+  expect(screen.getAllByRole('listitem').map((row) => row.textContent)).toEqual([names[1]])
 })
