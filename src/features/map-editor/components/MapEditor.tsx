@@ -33,6 +33,7 @@ import {
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry } from '@/features/map/lib/utils'
+import { aimPlanPointer } from '@/features/map-editor/lib/plan-aim'
 import { keepPlanDrops } from '@/features/map-editor/lib/plan-drop'
 import { mapSaver, saveSceneOnExit } from '@/features/map-editor/lib/save-scene'
 import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
@@ -150,6 +151,9 @@ export function MapEditor({
 
   // A marker or object dragged on the plan stays where it is dropped.
   useEffect(() => keepPlanDrops(), [])
+
+  // An object put on the plan of an upper floor lands where it was clicked.
+  useEffect(() => aimPlanPointer(), [])
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
