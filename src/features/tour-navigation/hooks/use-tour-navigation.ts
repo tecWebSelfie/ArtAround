@@ -17,7 +17,7 @@ import {
   type ExitEntranceMarker,
   type ServiceMarker,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { museumRooms, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
+import { floorAtHeight, museumRooms, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { logisticNotes } from '@/features/tour-navigation/lib/tour-logistics'
 import type { DirectionStep } from '@/features/tour-navigation/lib/tour-directions'
 import {
@@ -341,6 +341,7 @@ export function useTourCommands({
     notify: boolean
     rooms: MuseumRooms
     point: [number, number] | null
+    levelId: string | null
     tourContentIds: Set<string>
   }
 }) {
@@ -413,12 +414,18 @@ export function useGuidance({
     anchorScope: positionScope,
     navMesh,
   })
-  // Nearby suggestions follow the GPS estimate, or else the confirmed start
-  // (never an entrance only guessed to preview the route).
-  const here =
-    guidance.estimate ??
-    (route?.position ? ([route.position[0], route.position[2]] as [number, number]) : null)
-  return { settings, gps, compass, positionScope, guidance, here }
+  // Nearby suggestions follow the visitor from their confirmed start (never
+  // from an entrance only guessed to preview the route): the GPS estimate,
+  // else where they are now, which a confirmed ride moves to another floor.
+  const at = route?.position ? (guidance.position ?? route.position) : null
+  const here = guidance.estimate ?? (at ? ([at[0], at[2]] as [number, number]) : null)
+  // On stacked floors the plan point alone lies in a room of each. Before a
+  // route there is no height yet, only the floor of the work confirmed.
+  const hereLevelId = at
+    ? (floorAtHeight(rooms.floors ?? [], at[1])?.id ?? null)
+    : ((here && rooms.objects.find(({ objectId }) => objectId === currentObjectId)?.levelId) ??
+      null)
+  return { settings, gps, compass, positionScope, guidance, here, hereLevelId }
 }
 
 /** Whether "Where are you?" is opened, per tab and museum (folded by "Hide"). */

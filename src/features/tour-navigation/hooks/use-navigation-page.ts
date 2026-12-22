@@ -89,7 +89,7 @@ export function useNavigationPage({
   const guest = useIsGroupGuest()
 
   const navMesh = (wheelchairRoute ? museum.navMeshWheelchair : museum.navMesh) ?? null
-  const { settings, gps, compass, positionScope, guidance, here } = useGuidance({
+  const { settings, gps, compass, positionScope, guidance, here, hereLevelId } = useGuidance({
     museumId: museum.id,
     currentObjectId,
     rooms,
@@ -121,6 +121,7 @@ export function useNavigationPage({
       notify: settings.gpsMode === 'off',
       rooms,
       point: here,
+      levelId: hereLevelId,
       tourContentIds,
     },
   })
