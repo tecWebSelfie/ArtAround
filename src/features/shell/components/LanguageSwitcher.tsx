@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import type { Route } from 'next'
 import { useState } from 'react'
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
+import { matchesWords } from '@/lib/text-match'
 import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /** A language by its own name ("Deutsch", "Ελληνικά"), so anyone finds theirs. */
@@ -57,9 +58,7 @@ export function LanguageSwitcher({ supportedLngs }: { supportedLngs: string[] })
     .sort((a, b) => a.label.localeCompare(b.label))
     .filter(
       (option) =>
-        !words ||
-        option.label.toLowerCase().includes(words) ||
-        option.value.toLowerCase().startsWith(words),
+        !words || matchesWords(option.label, words) || option.value.toLowerCase().startsWith(words),
     )
 
   // Only the `[lng]` segment changes: the query and hash stay (a search's

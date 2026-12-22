@@ -11,6 +11,8 @@
  * reading options run the same ids (`navigation-commands.ts`).
  */
 
+import { normalize } from '@/lib/text-match'
+
 /**
  * `unavailable` tells the language model, in English, why the command may be
  * missing from the ones offered: the commands follow the navigation state
@@ -170,16 +172,6 @@ export const VOCABULARY: Vocabulary = [
     ],
   },
 ]
-
-/** Lowercase, accents and punctuation removed, single spaces ("Cos'è?" → "cos e"). */
-export function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
-    .trim()
-}
 
 /**
  * Words a polite request may wrap around a phrase ("per favore, avanti").

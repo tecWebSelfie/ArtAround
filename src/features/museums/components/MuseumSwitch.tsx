@@ -29,6 +29,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { setMuseumMode } from '@/features/museums/lib/museum-cookie'
+import { matchesWords } from '@/lib/text-match'
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 
 /**
@@ -90,12 +91,10 @@ export function MuseumSwitch({
     await lockTo(config, 'file')
   }
 
-  const words = query.trim().toLowerCase()
-  const matches = words
-    ? museums.filter((museum) =>
-        `${museum.name} ${museum.city ?? ''}`.toLowerCase().includes(words),
-      )
-    : museums
+  const words = query.trim()
+  const matches = museums.filter((museum) =>
+    matchesWords(`${museum.name} ${museum.city ?? ''}`, words),
+  )
   // One list: "All museums" leads it (not while searching), then the museums.
   const rows: (Omit<MuseumOption, 'id'> & { id: string | null })[] = [
     ...(words ? [] : [{ id: null, name: t('All museums') }]),

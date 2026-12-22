@@ -6,6 +6,7 @@ import { LockedPriceBadge } from '@/features/checkout/components/LockedPriceBadg
 import { PaidMark } from '@/features/checkout/components/PaidMark'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import type { TourCandidate } from '@/features/tours/lib/tour-form-values'
+import { matchesWords } from '@/lib/text-match'
 import {
   Combobox,
   ComboboxDropdown,
@@ -53,12 +54,9 @@ export function StopPicker({
   const { t, i18n } = useTranslation('editing')
   const [query, setQuery] = useState('')
   const combobox = useCombobox()
-  const text = query.trim().toLowerCase()
-  const filtered = text
-    ? candidates.filter(({ title, objectName }) =>
-        `${title} ${objectName}`.toLowerCase().includes(text),
-      )
-    : candidates
+  const filtered = candidates.filter(({ title, objectName }) =>
+    matchesWords(`${title} ${objectName}`, query),
+  )
   const lng = i18n.language
   // Literal `t()` calls so `i18next-cli extract` keeps the labels
   // (DIFFICULTY_LABEL_KEY is dynamic).

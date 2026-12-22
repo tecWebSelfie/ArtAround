@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  matchControlledCommand,
-  normalize,
-  VOCABULARY,
-} from '@/features/assistant/lib/voice-vocabulary'
+import { matchControlledCommand, VOCABULARY } from '@/features/assistant/lib/voice-vocabulary'
+import { normalize } from '@/lib/text-match'
 
 /**
  * The controlled vocabulary of voice commands (requirement 7 of

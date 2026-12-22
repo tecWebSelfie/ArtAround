@@ -35,7 +35,7 @@ import { useCallback, useMemo } from 'react'
 import { floorOf, type MuseumRooms } from '@/features/museums/lib/museum-rooms'
 import { useFloorLabel } from '../hooks/use-floor-label'
 import { useTranslation } from 'react-i18next'
-import { normalize } from '@/features/assistant/lib/voice-vocabulary'
+import { matchesWords } from '@/lib/text-match'
 
 /**
  * One list of everything a visitor can do while navigating. Every command is
@@ -66,11 +66,9 @@ export type NavigationCommand = {
  * "Raphaël"). An empty query keeps them all.
  */
 export function matchingCommands(commands: NavigationCommand[], query: string) {
-  const words = normalize(query).split(' ')
-  return commands.filter((command) => {
-    const text = normalize(`${command.label} ${command.description}`)
-    return words.every((word) => text.includes(word))
-  })
+  return commands.filter((command) =>
+    matchesWords(`${command.label} ${command.description}`, query),
+  )
 }
 
 export function useNavigationCommands({
