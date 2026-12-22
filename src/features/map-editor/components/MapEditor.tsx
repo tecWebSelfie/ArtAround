@@ -23,6 +23,7 @@ import { MuseumServicesToolbar } from '@/features/map-editor/components/MuseumSe
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { ModelGenerationNotifier } from '@/features/object-models/components/ModelGenerationNotifier'
 import { loadableMap } from '@/features/map/lib/loadable-map'
+import { RoomPanelClose } from '@/features/map-editor/components/RoomPanelClose'
 import { withMuseumPanels } from '@/features/map-editor/lib/museum-panels'
 import { loadMuseumEditorPlugins } from '@/features/map-editor/lib/plugins'
 import { builtinPlugin } from '@pascal-app/nodes'
@@ -268,6 +269,8 @@ export function MapEditor({
                 </>
               ) : null
             }
+            // Pascal's one slot beside the inspector, so the button can lie on it.
+            viewerBanner={<RoomPanelClose />}
             isLoading={false}
             onLoad={handleLoad}
             onLoaderChange={handleLoaderChange}
