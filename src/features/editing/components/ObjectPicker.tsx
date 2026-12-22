@@ -7,6 +7,7 @@
  * SDK). Used by `ContentForm` (`/content/new`).
  */
 
+import { nameSearch } from '@/lib/name-search'
 import { payloadSdk } from '@/payload-sdk'
 import { Select } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
@@ -58,9 +59,7 @@ export function NamePicker({
     queryFn: () =>
       payloadSdk.find({
         collection,
-        // `contains` (case-insensitive substring) suits search-as-you-type;
-        // `like` would require every whole word.
-        where: { and: [...(debounced ? [{ name: { contains: debounced } }] : []), ...where] },
+        where: { and: [...nameSearch(debounced), ...where] },
         select: { name: true },
         limit: 20,
         depth: 0,

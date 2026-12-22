@@ -5,6 +5,7 @@
  * the catalog/actions components; the server half is `src/endpoints/objectModelGeneration.ts`.
  */
 import { mutationOptions, queryOptions, type QueryClient } from '@tanstack/react-query'
+import { nameSearch } from '@/lib/name-search'
 import { payloadSdk } from '@/payload-sdk'
 import { mintBrowserClient } from '@/features/object-models/mint/mint-browser-client'
 import { getOperationOptions } from '@/features/object-models/mint/client/@tanstack/react-query.gen'
@@ -37,7 +38,7 @@ export function objectLibraryOptions(search = '', page = 1) {
           page,
           locale: 'en',
           sort: 'name',
-          ...(search.trim() ? { where: { name: { contains: search.trim() } } } : {}),
+          where: { and: nameSearch(search) },
         },
         { signal },
       ),
