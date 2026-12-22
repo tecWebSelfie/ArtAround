@@ -73,7 +73,14 @@ const config: StorybookConfig = {
       optimizeDeps: {
         // Pascal publishes its editor as TSX. Optimize it with its CommonJS dependencies.
         extensions: ['.tsx'],
-        include: ['@pascal-app/editor'],
+        // dnd-kit is reached only through the tour's stops editor: found late,
+        // it made Vite re-bundle and reload the running story, which then fails.
+        include: [
+          '@pascal-app/editor',
+          '@dnd-kit/dom',
+          '@dnd-kit/react',
+          '@dnd-kit/react/sortable',
+        ],
         // Keep next/image out of that bundle. Pre-bundled, the real CommonJS
         // next/image reaches the editor's `import Image from 'next/image'` as
         // `{ __esModule, default }`, and React rejects the object
