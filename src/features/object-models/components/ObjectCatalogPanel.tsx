@@ -192,6 +192,7 @@ export function ObjectCatalogPanel() {
           loading={library.isPending}
           failed={library.isError}
           selectedId={selectedId}
+          query={debouncedSearch.trim()}
         />
       </div>
       {library.data && library.data.totalPages > 1 ? (
@@ -231,6 +232,7 @@ function ObjectTiles({
   loading,
   failed,
   selectedId,
+  query,
 }: {
   /** Each object to place, and how to regenerate its model when allowed. */
   tiles: { asset: AssetInput; regenerate?: () => void }[]
@@ -238,8 +240,11 @@ function ObjectTiles({
   failed: boolean
   /** The catalog item in Pascal's hand, if any. */
   selectedId?: string
+  /** The search the tiles answer: with one, an empty list is just no match. */
+  query: string
 }) {
   const { t } = useTranslation('map-editor')
+  const { t: tSearch } = useTranslation('search')
   if (loading)
     return (
       <Text role="status" size="sm" c="dimmed" p="sm">
@@ -249,7 +254,9 @@ function ObjectTiles({
   if (tiles.length === 0)
     return failed ? null : (
       <Text size="sm" c="dimmed" p="sm">
-        {t('No models ready to position. Create one above.')}
+        {query
+          ? tSearch('Nothing matches “{{query}}”.', { query })
+          : t('No models ready to position. Create one above.')}
       </Text>
     )
   return (
