@@ -652,7 +652,7 @@ The text itself is plain paragraphs in the body's own typography, `margin-bottom
 
 **Voice bar** (`ModalVoiceBar`, the map's modals): stuck at the foot of the dialog, a hairline above it, while the text scrolls under it; at the panel's foot when the text is short. Two 48px `light` pills share the row at rest, "Listen to the text" (`Headphones`) and "Ask a question" (`Speech`). The half in use opens and the other folds to its 48px icon circle (`flex-grow`, 300ms `ease-settle`, still under reduced motion):
 
-- **Listening:** play/pause (`light`, 44px), the timeline with the times under it (so a phone keeps it long enough to drag), "Back 10 seconds". Folded, it is paused and keeps its place.
+- **Listening:** play/pause (`light`, 44px), the timeline with the times under it (so a phone keeps it long enough to drag), "Back 10 seconds". Folded, it is paused and keeps its place. With the voice assistant on, a "Tell me more" text opens this half by itself as it is read: a voice the visitor didn't start always has its pause in sight. It never opens over a conversation with the guide.
 - **Asking:** a 48px round field, "Write a question", with "Talk" (`AudioLines`, `light`) at its end; once something is written, the `filled` `museum.8` send arrow takes its place. The three suggested questions sit above it in one row that scrolls sideways, only while the question is open.
 - **Talking:** the field becomes the turn ("Listening…", "One moment…", "The guide is answering…") on up to two lines, and "Talk" becomes a `filled` "Finish". Beside it a 44px gray icon mutes and unmutes: it shows the state, `Mic` while open and `MicOff` on a `light` disc while off ("Microphone off"). The last exchange is written above it, for whoever can't hear the guide.
 

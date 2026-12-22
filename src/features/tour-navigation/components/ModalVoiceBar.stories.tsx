@@ -4,7 +4,7 @@ import { expect, fn, waitFor } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
 import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
 import { AskProvider } from '@/features/content-expansion/lib/ask-context'
-import { readyAudioHandler, stubMediaPlayback } from '@/mocks/content-audio.mock'
+import { readyAudioHandler, speechHandler, stubMediaPlayback } from '@/mocks/content-audio.mock'
 import { ContentVoiceBar, VoiceBar } from './ModalVoiceBar'
 
 /**
@@ -87,6 +87,73 @@ export const RestsWhenTheReadingEnds: Story = {
     document.querySelector('audio')?.dispatchEvent(new Event('ended'))
     await expect(await canvas.findByRole('button', { name: LISTEN })).toBeVisible()
     await expect(canvas.getByRole('button', { name: ASK })).toHaveTextContent(ASK)
+  },
+}
+
+/** "Tell me more" is open, and the visitor has the voice assistant on. */
+const tellMeMore = {
+  nextjs: { navigation: { segments: [['lng', 'en']], query: { more: 'more' } } },
+  msw: {
+    handlers: [
+      readyAudioHandler,
+      speechHandler,
+      http.post(
+        '*/api/expand',
+        () =>
+          new HttpResponse('Botticelli painted hundreds of different flowers in the grass.', {
+            headers: { 'Content-Type': 'text/plain' },
+          }),
+      ),
+    ],
+  },
+}
+const assistantOn = () => {
+  localStorage.setItem('aa-assistant', 'true')
+  const restore = stubMediaPlayback()
+  return () => {
+    restore()
+    localStorage.removeItem('aa-assistant')
+  }
+}
+
+/** The assistant reads the new text by itself: the bar opens for it, then rests again. */
+export const ReadsTellMeMore: Story = {
+  beforeEach: assistantOn,
+  parameters: tellMeMore,
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/hundreds of different flowers/)).toBeVisible()
+    await expect(await canvas.findByRole('button', { name: 'Pause' })).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Back 10 seconds' })).toBeVisible()
+    await expect(canvas.getByText('Tell me more: part 1 of 1')).toBeVisible()
+    // Only the new text: the recording of the stop was not asked for.
+    await expect(document.querySelector('audio')?.src).toMatch(/^blob:/)
+  },
+}
+
+/** Its reading over, the bar rests, and "Listen" still starts from the stop's own text. */
+export const RestsAfterTellMeMore: Story = {
+  beforeEach: assistantOn,
+  parameters: { ...tellMeMore, visual: { disable: true } },
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole('button', { name: 'Pause' })
+    document.querySelector('audio')?.dispatchEvent(new Event('ended'))
+    const listen = await canvas.findByRole('button', { name: LISTEN })
+    await expect(canvas.getByRole('button', { name: ASK })).toHaveTextContent(ASK)
+    await userEvent.click(listen)
+    await canvas.findByRole('button', { name: 'Pause' })
+    await expect(document.querySelector('audio')?.src).toContain('/api/content-audio/')
+  },
+}
+
+/** During a conversation nothing starts reading over the guide. */
+export const NeverReadsOverTheGuide: Story = {
+  args: { guide: { ...guide, phase: 'live', micOn: true, agentState: 'listening' } },
+  beforeEach: assistantOn,
+  parameters: { ...tellMeMore, visual: { disable: true } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText(/hundreds of different flowers/)).toBeVisible()
+    await expect(canvas.getByRole('button', { name: LISTEN })).toBeEnabled()
+    await expect(document.querySelector('audio')).toBeNull()
   },
 }
 

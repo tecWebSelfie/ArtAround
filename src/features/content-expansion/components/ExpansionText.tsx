@@ -27,7 +27,7 @@ import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import classes from './ContentExpansion.module.css'
-import { registerExpansion, speechChunks } from '../lib/read-aloud'
+import { readInBar, registerExpansion, speechChunks, stopInBar } from '../lib/read-aloud'
 
 /**
  * Shows a text from `/api/expand` the way the museum's own text looks.
@@ -36,7 +36,8 @@ import { registerExpansion, speechChunks } from '../lib/read-aloud'
  * by the answers to the visitor's questions (`AskAnswers`).
  *
  *   request → stream from /api/expand → finished paragraphs fade in
- *   → (voice assistant on) each paragraph is read aloud, in order
+ *   → (voice assistant on) each paragraph is read aloud, in order: in the
+ *     modal's voice bar for "Tell me more", else by the shared speech player
  *   → when done, linked museum entities appear as small thumbnails
  */
 
@@ -89,21 +90,37 @@ function useExpansion(
   return state.key === key ? state : EMPTY
 }
 
-/** Reads new paragraphs aloud, in order, while the visitor has the assistant on. */
-function useReadAloud(paragraphs: string[], key: string) {
+/**
+ * Reads new paragraphs aloud, in order, while the visitor has the assistant
+ * on. `entryId` (a "Tell me more" step) goes to the voice bar's player, where
+ * it can be paused and rewound; without a bar (an object, a locked content)
+ * or an entry (a version, an answer) the shared speech player reads it.
+ */
+function useReadAloud(paragraphs: string[], key: string, entryId: symbol | null) {
   const speech = useSharedSpeech()
   const [assistantOn] = useLocalStorage({ key: 'aa-assistant', defaultValue: false })
   const spoken = useRef(0)
   const queue = useRef(Promise.resolve())
   // Each request gets a new run number; chunks queued for an older run are skipped.
   const run = useRef(0)
+  const inBar = useRef(false)
+  // Declared before the paragraphs' effect, which it turns off.
+  useEffect(() => {
+    if (!entryId || !assistantOn) return
+    inBar.current = readInBar(entryId)
+    return () => {
+      inBar.current = false
+    }
+  }, [key, entryId, assistantOn])
+  // Closed or replaced: also for a step that "Listen" had reached on its own.
+  useEffect(() => (entryId ? stopInBar : undefined), [key, entryId])
   useEffect(() => {
     run.current += 1
     spoken.current = 0
     queue.current = Promise.resolve()
   }, [key])
   useEffect(() => {
-    if (!speech || !assistantOn) return
+    if (!speech || !assistantOn || inBar.current) return
     const current = run.current
     for (const paragraph of paragraphs.slice(spoken.current)) {
       for (const chunk of speechChunks(paragraph)) {
@@ -145,7 +162,6 @@ export function ExpansionText({
   const here = parseNavigationPathname(usePathname())
   const expansion = useExpansion(target, id, request)
   const paragraphs = finishedParagraphs(expansion.text, expansion.done)
-  useReadAloud(paragraphs, JSON.stringify(request))
   // A failed text reports '' (done, nothing to keep).
   const doneText = expansion.done ? (expansion.failed ? '' : expansion.text) : null
   // Once per finished text: a new `onDone` identity doesn't report it again.
@@ -165,6 +181,8 @@ export function ExpansionText({
       done: expansion.done,
     })
   }, [entryId, request.kind, paragraphs, expansion.done])
+  // After the registration: the voice bar looks the entry up at once.
+  useReadAloud(paragraphs, JSON.stringify(request), request.kind === 'more' ? entryId : null)
 
   // Links open the linked entity's modal over the current map (tour step or
   // free navigation), keeping the position; elsewhere its canonical page.

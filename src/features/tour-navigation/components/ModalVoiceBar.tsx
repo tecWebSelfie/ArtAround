@@ -4,7 +4,7 @@ import { Audio } from '@gfazioli/mantine-audio'
 import { ActionIcon, Button, Loader, Text, TextInput, useMantineTheme } from '@mantine/core'
 import { ArrowUp, AudioLines, Headphones, Mic, MicOff, RotateCcw, Speech } from 'lucide-react'
 import { useParams } from 'next/navigation'
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type AudioGuide, useAudioGuide } from '@/features/assistant/hooks/use-audio-guide'
 import { useVoiceSlot } from '@/features/assistant/lib/voice-slot'
@@ -13,6 +13,7 @@ import {
   useContentVersion,
 } from '@/features/content-expansion/hooks/use-content-version'
 import { useAsk } from '@/features/content-expansion/lib/ask-context'
+import { registerReader } from '@/features/content-expansion/lib/read-aloud'
 import { MAX_QUESTION_LENGTH } from '@/features/content-expansion/lib/expansion-request'
 import { contentAudioUrl, useContentAudio } from '@/features/contents/hooks/use-content-audio'
 
@@ -31,6 +32,10 @@ import { contentAudioUrl, useContentAudio } from '@/features/contents/hooks/use-
  * voice speaks at a time (`voice-slot.ts`). It goes back to rest on its own:
  * when the reading ends, when the conversation is ended, and when an empty
  * question is left behind (a press elsewhere, Escape).
+ *
+ * With the voice assistant on, "Tell me more" is read as soon as it opens, and
+ * the listening half opens for it: a voice nobody pressed play for needs its
+ * pause in sight. It never cuts a conversation with the guide.
  *
  * "Talk" has a name and its own sign on purpose: a bare microphone beside a
  * text field reads as dictation, and this opens a conversation. Once it is
@@ -101,6 +106,7 @@ export function VoiceBar({ audioUrl, guide }: { audioUrl?: string; guide?: Audio
               url={audioUrl}
               open={half === 'listen'}
               folded={half === 'ask'}
+              talking={talking}
               onOpen={() => setOpen({ half: 'listen', url: audioUrl })}
               onDone={() => setOpen((now) => (now?.half === 'listen' ? null : now))}
             />
@@ -215,12 +221,15 @@ function ListenHalf({
   url,
   open,
   folded,
+  talking,
   onOpen,
   onDone,
 }: {
   url: string
   open: boolean
   folded: boolean
+  /** The guide has the visitor's ear: nothing starts reading on its own. */
+  talking: boolean
   onOpen: () => void
   onDone: () => void
 }) {
@@ -228,6 +237,11 @@ function ListenHalf({
   const { primaryColor } = useMantineTheme()
   const audio = useContentAudio(url, onDone)
   const { state, track } = audio
+  const read = useEffectEvent((id: symbol) => {
+    if (!talking && audio.readFrom(id)) onOpen()
+  })
+  const stop = useEffectEvent(() => audio.stopReading())
+  useEffect(() => registerReader({ read: (id) => read(id), stop: () => stop() }), [])
   const label = {
     idle: t('Listen to the text'),
     open: t('Listen to the text'),

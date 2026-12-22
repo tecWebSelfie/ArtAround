@@ -788,8 +788,10 @@ ones only in their metadata (`generation` groups).
   server) and Wikipedia in the visitor's language (`expansion-sources.ts`),
   streams one model call (`expansion-prompt.ts`) and saves the result as a
   `contentVariants` document (Lexical, one locale per language). The text
-  appears one paragraph at a time and is read aloud when the assistant is on
-  (one shared speech player, `speech-context.tsx`). Links are
+  appears one paragraph at a time and is read aloud when the assistant is on:
+  in the voice bar, which opens for it (see Voice bar), or, in a modal
+  without a recording (a work, a locked content), by the shared speech player
+  (`speech-context.tsx`). Links are
   `[name](/object/ID)` to entities of the same museum only (`expansion.ts`).
   "Tell me even more" continues the same angle (`?step=2`, up to
   `MAX_EXPANSION_STEPS`): the model gets the earlier steps as text the
@@ -805,6 +807,14 @@ ones only in their metadata (`generation` groups).
   question, three suggested ones, or a conversation (Audio guide, above).
   A work has no recording and no guide, so only written questions; a locked
   paid content has no bar.
+  With the voice assistant on, a "Tell me more" step (Curiosities and Its
+  story too) opens the listening half by itself and plays there, so it can be
+  paused and rewound (`readInBar` in `read-aloud.ts`, `readFrom` in
+  `useContentAudio`). It starts from the step just opened, without the
+  recording, and the bar rests when the steps are over. A reading already
+  under way isn't restarted: it reaches the new step in page order. Closing
+  the text or choosing another angle stops it, and during a conversation with
+  the guide nothing is read on its own.
 - **Written questions** (`AskProvider` in `NavigationModal`, asked in the
   voice bar, answered in the text by `AskAnswers`): `/api/expand` with
   `kind: 'ask'` answers from the museum's own texts and linkable entities

@@ -12,6 +12,13 @@ import { speakableText } from '@/features/content-expansion/lib/expansion'
  *   ExpansionText (kind 'more') ── register(element, paragraphs, done) ──▶ store
  *   useContentAudio ── MP3 ends ──▶ nextChunk() in page order ──▶ speak
  *
+ * With the voice assistant on, a step is read as soon as it opens. Where the
+ * modal has a voice bar that reading goes through its player too, so it can be
+ * paused and rewound: the bar registers itself as the reader.
+ *
+ *   ExpansionText opens ── readInBar(id) ──▶ the bar plays from that step on
+ *   ExpansionText closes ── stopInBar() ──▶ the bar rests
+ *
  * A module store, not a context: the button and the expansions are siblings
  * in server-rendered modals, and only one content modal is open at a time.
  * Page order comes from the registered elements, so the steps are read the
@@ -35,16 +42,52 @@ function ordered() {
   )
 }
 
+const chunksOf = (list: Entry[]) =>
+  list.flatMap((entry) => entry.paragraphs.flatMap((p) => speechChunks(p)))
+
 /**
  * Every speakable chunk of the expansions on screen, in order, plus whether
- * one is still streaming (more chunks may follow).
+ * one is still streaming (more chunks may follow). It ends at the first step
+ * still streaming: a later one that arrives sooner would shift the order.
  */
 export function expansionChunks() {
   const list = ordered()
+  const streaming = list.findIndex((entry) => !entry.done)
   return {
-    chunks: list.flatMap((entry) => entry.paragraphs.flatMap((p) => speechChunks(p))),
-    pending: list.some((entry) => !entry.done),
+    chunks: chunksOf(streaming < 0 ? list : list.slice(0, streaming + 1)),
+    pending: streaming >= 0,
   }
+}
+
+/** How many chunks come before an expansion's own: where to start to read from it. */
+export function chunksBefore(id: symbol) {
+  const list = ordered()
+  const at = list.findIndex((entry) => entry === entries.get(id))
+  return chunksOf(list.slice(0, Math.max(at, 0))).length
+}
+
+/** The player of the voice bar on screen (`useContentAudio`), if the modal has one. */
+type Reader = { read: (id: symbol) => void; stop: () => void }
+
+let reader: Reader | null = null
+
+/** Offers a player for the texts read on their own; returns its removal. */
+export function registerReader(next: Reader) {
+  reader = next
+  return () => {
+    if (reader === next) reader = null
+  }
+}
+
+/** Hands a registered expansion to the voice bar; false when there is none. */
+export function readInBar(id: symbol) {
+  reader?.read(id)
+  return reader !== null
+}
+
+/** An expansion left the screen: the bar must not go on reading it. */
+export function stopInBar() {
+  reader?.stop()
 }
 
 /** Speech requests are capped at 600 characters; long paragraphs go by sentences. */

@@ -38,6 +38,11 @@ export const readyAudioHandler = http.get('*/api/content-audio/:id', ({ request 
     : HttpResponse.arrayBuffer(silentWav(), { headers: { 'Content-Type': 'audio/wav' } }),
 )
 
+/** `/api/speech` answers any text with the silent WAV. */
+export const speechHandler = http.post('*/api/speech', () =>
+  HttpResponse.arrayBuffer(silentWav(), { headers: { 'Content-Type': 'audio/wav' } }),
+)
+
 /**
  * The test browser refuses to play media: stand in for play/pause so a
  * player's state and events behave as in a visitor's browser. For
