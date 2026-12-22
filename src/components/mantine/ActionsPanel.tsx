@@ -3,7 +3,7 @@
 /**
  * Shared UI: the "Manage" (or "Create") button of a detail page and the panel
  * of tools it opens, so the page itself stays the visitor's. The same button,
- * in the back row (`BackButton`), on museum, tour, object and content pages.
+ * at the end of the title row, after Share, on museum, tour, object and content pages.
  * The rows inside (`ActionRow`) may be rendered on the server and passed as
  * children. Used by `MuseumActions` and `ManageDocument`.
  */
@@ -27,18 +27,12 @@ export function ActionsPanel({
   label,
   icon,
   title,
-  inTitle = false,
   children,
 }: {
   label: string
   icon: ReactNode
   /** The document's name: what the tools inside act on. */
   title: string
-  /**
-   * Beside the page's title, after Share: phones get the icon alone, since the
-   * word would leave a long title a third of the row.
-   */
-  inTitle?: boolean
   children: ReactNode
 }) {
   const [opened, { open, close }] = useDisclosure(false)
@@ -53,21 +47,16 @@ export function ActionsPanel({
   const trigger = { variant: 'default', onClick: open, 'aria-haspopup': 'dialog' } as const
   return (
     <ActionsPanelContext value={{ closeThen }}>
-      {/* `default`: quiet, a tool of the page and not its way forward. */}
-      {inTitle && (
-        <Tooltip label={label}>
-          <ActionIcon {...trigger} size="lg" aria-label={label} hiddenFrom="sm">
-            {icon}
-          </ActionIcon>
-        </Tooltip>
-      )}
-      <Button
-        {...trigger}
-        leftSection={icon}
-        visibleFrom={inTitle ? 'sm' : undefined}
-        // As tall as Share beside it.
-        h={inTitle ? 34 : undefined}
-      >
+      {/* Beside the title, so it reads as acting on this document. `default`:
+          quiet, not the page's way forward. Phones get the icon alone, since
+          the word would leave a long title a third of the row. */}
+      <Tooltip label={label}>
+        <ActionIcon {...trigger} size="lg" aria-label={label} hiddenFrom="sm">
+          {icon}
+        </ActionIcon>
+      </Tooltip>
+      {/* As tall as Share beside it. */}
+      <Button {...trigger} leftSection={icon} visibleFrom="sm" h={34}>
         {label}
       </Button>
       <Drawer

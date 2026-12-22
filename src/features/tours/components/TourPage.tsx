@@ -126,18 +126,6 @@ export default function TourPage({
             <BackButton
               withLanguage
               href={(museum ? `/${lng}/museum/${museum.id}` : `/${lng}/navigator`) as Route}
-              manage={
-                (canEdit || canDelete) && (
-                  <ManageDocument
-                    collection="tours"
-                    id={tour.id}
-                    name={tour.title}
-                    canEdit={canEdit}
-                    editHref={tourEditPath(lng, tour.id)}
-                    deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
-                  />
-                )
-              }
             />
             {/* Grid lays out with `gap`: below md (full-width columns, `lg`
               gap) it stacks exactly like the former single Stack. */}
@@ -167,6 +155,16 @@ export default function TourPage({
                       museum={museum}
                       author={author}
                       printMuseumId={printMuseumId}
+                      manage={
+                        <ManageDocument
+                          collection="tours"
+                          id={tour.id}
+                          name={tour.title}
+                          canEdit={canEdit}
+                          editHref={tourEditPath(lng, tour.id)}
+                          deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+                        />
+                      }
                       figures={
                         <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
                       }

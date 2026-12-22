@@ -92,7 +92,7 @@ export async function ObjectDetailsContent({
   subjects,
   headingOrder = 2,
   subjectLinks = true,
-  share,
+  titleActions,
 }: {
   object: Object
   /**
@@ -128,8 +128,8 @@ export async function ObjectDetailsContent({
    * museum map: a link there would leave the visit for another page.
    */
   subjectLinks?: boolean
-  /** The page's Share button, at the title row's trailing edge. */
-  share?: ReactNode
+  /** The page's Share and "Manage" buttons, at the title row's trailing edge. */
+  titleActions?: ReactNode
 }) {
   const { t, lng } = await getT('object-details')
   const thumbnail = isPopulated(object.thumbnail) ? object.thumbnail : null
@@ -166,7 +166,11 @@ export async function ObjectDetailsContent({
         <Title order={headingOrder} size={headingOrder === 1 ? 'h2' : 'h3'} textWrap="balance">
           {object.name}
         </Title>
-        {share}
+        {titleActions && (
+          <Group gap="xs" wrap="nowrap" className="shrink-0">
+            {titleActions}
+          </Group>
+        )}
       </Group>
       {(creators.length > 0 || object.artist || object.dating) && (
         <Text size="sm" c="dimmed">

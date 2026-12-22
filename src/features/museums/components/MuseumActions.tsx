@@ -1,6 +1,6 @@
 /**
  * What a signed-in person can do on a museum page (`MuseumPage.tsx`), behind
- * one button in the back row, apart from "Explore the map", so the
+ * one button in the title row, apart from "Explore the map", so the
  * visitor's page stays the visitor's. Two jobs, never mixed: creating (any signed-in visitor: tours
  * and contents are user-generated) and managing the museum (its curators and
  * director). Same names as the tools of "Your museums" (`my-museums/page.tsx`,
@@ -14,10 +14,10 @@ import { Stack } from '@mantine/core'
 import {
   FilePlus,
   Map as MapIcon,
+  Pencil,
   Plus,
   QrCode,
   Route as RouteIcon,
-  Settings2,
   Users,
 } from 'lucide-react'
 import type { Route } from 'next'
@@ -41,7 +41,7 @@ export async function MuseumActions({
       // Named by what this person finds inside.
       label={editing.canManageMap ? t('Manage') : t('Create')}
       icon={
-        editing.canManageMap ? <Settings2 size={18} aria-hidden /> : <Plus size={18} aria-hidden />
+        editing.canManageMap ? <Pencil size={18} aria-hidden /> : <Plus size={18} aria-hidden />
       }
       title={museumName}
     >

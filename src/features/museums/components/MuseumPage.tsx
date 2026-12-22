@@ -81,15 +81,7 @@ export default async function MuseumPage({
       className="pb-(--page-end)"
     >
       {/* Up a level: back where the visitor came from, else the navigator. */}
-      <BackButton
-        withLanguage
-        href={`/${lng}/navigator` as Route}
-        manage={
-          editing && (
-            <MuseumActions museumId={museum.id} museumName={museum.name} editing={editing} />
-          )
-        }
-      />
+      <BackButton withLanguage href={`/${lng}/navigator` as Route} />
       {/* Hero. Mantine's Grid lays out with `gap`, so below md (both columns
           full width, `md` gap) it stacks exactly like the page's Stack. */}
       <Grid gap={{ base: 'md', md: 'xl' }} align="flex-start" pb={{ md: 'md' }}>
@@ -109,7 +101,7 @@ export default async function MuseumPage({
           <Stack gap={20}>
             <Stack gap={20}>
               <Stack gap={4}>
-                {/* The title row of the tour page: the name, and Share at its
+                {/* The title row of the tour page: the name, then Share (and the tools) at its
                     trailing edge (a link or code to the museum page; its
                     curators and director also get the printable code, an
                     entrance poster that opens the app in this museum). */}
@@ -117,12 +109,21 @@ export default async function MuseumPage({
                   <Title order={1} size="h2" textWrap="balance">
                     {museum.name}
                   </Title>
-                  <ShareButton
-                    kind="museum"
-                    id={museum.id}
-                    title={museum.name}
-                    printMuseumId={editing?.canManageMap ? museum.id : null}
-                  />
+                  <Group gap="xs" wrap="nowrap" className="shrink-0">
+                    <ShareButton
+                      kind="museum"
+                      id={museum.id}
+                      title={museum.name}
+                      printMuseumId={editing?.canManageMap ? museum.id : null}
+                    />
+                    {editing && (
+                      <MuseumActions
+                        museumId={museum.id}
+                        museumName={museum.name}
+                        editing={editing}
+                      />
+                    )}
+                  </Group>
                 </Group>
                 {museum.location?.city && (
                   <Group gap={4} c="dimmed" fz="sm">

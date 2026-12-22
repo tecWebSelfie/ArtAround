@@ -14,35 +14,21 @@ import { useTranslation } from 'react-i18next'
  * Complex relations (new contents, tours, staff) use dedicated pages instead.
  *
  * The form is any element rendered inside; it leaves edit mode by calling
- * `useEditableSection().close()` after a successful save.
+ * `useEditableSection().close()` after a successful save. The read view can
+ * open it too (`edit`): see `editFromContent`.
  */
-const EditableSectionContext = createContext<{
-  editing: boolean
-  edit: () => void
-  close: () => void
-}>({ editing: false, edit: () => {}, close: () => {} })
+const EditableSectionContext = createContext<{ edit: () => void; close: () => void }>({
+  edit: () => {},
+  close: () => {},
+})
 
 export const useEditableSection = () => useContext(EditableSectionContext)
-
-function useEditing() {
-  const [editing, setEditing] = useState(false)
-  return { editing, edit: () => setEditing(true), close: () => setEditing(false) }
-}
-
-/**
- * Around a page whose "Manage" button (`ManageDocument`, in the back row)
- * opens a section further down: the two share this state. The section says so
- * with `editFromManage`.
- */
-export function EditableSectionProvider({ children }: { children: ReactNode }) {
-  return <EditableSectionContext value={useEditing()}>{children}</EditableSectionContext>
-}
 
 export function EditableSection({
   title,
   canEdit,
   form,
-  editFromManage = false,
+  editFromContent = false,
   iconOnly = false,
   children,
 }: {
@@ -50,11 +36,11 @@ export function EditableSection({
   title: string
   canEdit: boolean
   /**
-   * The read view opens with the page's h1 and "Manage" is the way in
-   * (`EditableSectionProvider`): no header above it. The header (title and
-   * Cancel) then shows only around the form.
+   * The read view opens with the page's h1 and carries its own way in ("Manage",
+   * `ManageDocument`): no header above it. The header (title and Cancel) then
+   * shows only around the form.
    */
-  editFromManage?: boolean
+  editFromContent?: boolean
   form: ReactNode
   /**
    * A bare pencil icon (tooltip and accessible name say what it edits) instead
@@ -65,28 +51,26 @@ export function EditableSection({
   children: ReactNode
 }) {
   const { t } = useTranslation('editing')
-  const own = useEditing()
-  const page = useEditableSection()
-  const section = editFromManage ? page : own
-  const { editing } = section
+  const [editing, setEditing] = useState(false)
 
   const label = editing ? t('Cancel editing') : t('Edit {{section}}', { section: title })
   const Icon = editing ? X : Pencil
   const icon = <Icon size={iconOnly ? 16 : 14} />
-  const toggle = editing ? section.close : section.edit
-  // "Manage" hides while editing: the focus moves to Cancel instead of being
-  // lost, and brings the form into view.
+  const toggle = () => setEditing((value) => !value)
+  // Opened from the read view, whose button is gone with it: the focus moves
+  // to Cancel instead of being lost.
   const toggleRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    if (editing && editFromManage) toggleRef.current?.focus()
-  }, [editing, editFromManage])
+    if (editing && editFromContent) toggleRef.current?.focus()
+  }, [editing, editFromContent])
+  const section = { edit: () => setEditing(true), close: () => setEditing(false) }
 
   return (
     <Stack gap="xs">
       {/* Wraps: when the title and the button don't fit one row (a 320px
           phone, longer languages), the button drops below, still at the
           trailing edge (`ml-auto`). */}
-      {(editing || !editFromManage) && (
+      {(editing || !editFromContent) && (
         <Group justify="space-between" wrap="wrap">
           {/* h2: a section of its page, right under the page's h1 (an h3
             here skipped a level on the profile and detail pages). */}

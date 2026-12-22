@@ -62,6 +62,7 @@ export function TourHeading({
   museum,
   author,
   printMuseumId,
+  manage,
   figures,
   translationNotice,
 }: {
@@ -69,6 +70,8 @@ export function TourHeading({
   museum: { id: string; name: string } | null
   author: string | null | undefined
   printMuseumId: string | null
+  /** "Manage", after Share (`ManageDocument`: nothing for who can't). */
+  manage: ReactNode
   /** The tour at a glance (`TourFigures`). */
   figures: ReactNode
   translationNotice: ReactNode
@@ -82,7 +85,15 @@ export function TourHeading({
           <Title order={1} size="h2" textWrap="balance">
             {tour.title}
           </Title>
-          <ShareButton kind="tour" id={tour.id} title={tour.title} printMuseumId={printMuseumId} />
+          <Group gap="xs" wrap="nowrap" className="shrink-0">
+            <ShareButton
+              kind="tour"
+              id={tour.id}
+              title={tour.title}
+              printMuseumId={printMuseumId}
+            />
+            {manage}
+          </Group>
         </Group>
         {(museum || author) && (
           <Group gap="xs" c="dimmed" fz="sm">
