@@ -2,14 +2,16 @@
  * Pascal's built-in plugin with the museum's own inspector panels: Pascal's
  * are made for designing a building (assemblies, hardware, trim, code checks),
  * so the map editor shows short ones, with what a museum map needs, for the
- * kinds museum maps are made of. Rooms aren't here: the editor opens its own
- * `RoomPanel` for them, whatever the registry says. Only `parametrics.customPanel` changes: every rule of the kind
- * (geometry, tools, deletion) and every stored field stay Pascal's.
+ * kinds whose panel is only a few controls over Pascal's own functions. Stairs
+ * and lifts keep Pascal's on purpose: a short panel would have to rewrite how
+ * they follow the floors they join. Rooms aren't here either: the editor opens
+ * its own `RoomPanel` for them, whatever the registry says. Only
+ * `parametrics.customPanel` changes: every rule of the kind (geometry, tools,
+ * deletion) and every stored field stay Pascal's.
  *
  * Applied by `MapEditor` before the plugin is loaded: the registry can't
  * change a kind afterwards.
  */
-import { readStairShape } from '@/features/map-editor/lib/stair-shape'
 import { museumObjectId } from '@/features/tour-navigation/lib/tour-navigation'
 import {
   type AnyNode,
@@ -67,19 +69,6 @@ const MUSEUM_PANELS: Record<
     covers: (node, nodes) =>
       node.type === 'window' && !node.source && !node.corner && !isInCurtainWall(node, nodes),
   },
-  stair: {
-    load: () =>
-      import('@/features/map-editor/components/StairPanel').then((module) => ({
-        default: module.StairPanel as Panel,
-      })),
-    // Not a stair to a mezzanine or a raised surface instead of a floor, nor a
-    // chain of flights of another shape.
-    covers: (node, nodes) =>
-      node.type === 'stair' &&
-      !node.deckSlabId &&
-      !node.destinationSurfaceId &&
-      readStairShape(node, nodes) !== null,
-  },
   slab: {
     load: () =>
       import('@/features/map-editor/components/SlabPanel').then((module) => ({
@@ -96,13 +85,6 @@ const MUSEUM_PANELS: Record<
       !node.surfaceScript &&
       node.holes.every((_, index) => (node.holeMetadata[index]?.source ?? 'manual') !== 'manual') &&
       !isDerivedNode(node),
-  },
-  elevator: {
-    load: () =>
-      import('@/features/map-editor/components/ElevatorPanel').then((module) => ({
-        default: module.ElevatorPanel as Panel,
-      })),
-    covers: (node) => node.type === 'elevator',
   },
   item: {
     load: () =>

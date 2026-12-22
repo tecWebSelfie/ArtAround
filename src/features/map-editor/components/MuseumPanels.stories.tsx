@@ -5,14 +5,11 @@ import {
   BlockNode,
   BuildingNode,
   DoorNode,
-  ElevatorNode,
   ItemNode,
   LevelNode,
   loadPlugin,
   nodeRegistry,
   SlabNode,
-  StairNode,
-  StairSegmentNode,
   useLiveNodeOverrides,
   useScene,
   WallNode,
@@ -29,7 +26,7 @@ import { withMuseumPanels } from '../lib/museum-panels'
 /** The panel the registry holds for the selected element, as Pascal's inspector mounts it. */
 const RegisteredPanel = lazy(async () => {
   const panels = await Promise.all(
-    ['door', 'wall', 'window', 'stair', 'slab', 'elevator', 'item', 'block'].map(async (kind) => {
+    ['door', 'wall', 'window', 'slab', 'item', 'block'].map(async (kind) => {
       const load = nodeRegistry.get(kind)?.parametrics?.customPanel
       if (!load) throw new Error(`No panel registered for ${kind}`)
       const panel = (await load()).default as unknown as ComponentType<{ node: AnyNode }>
@@ -113,44 +110,15 @@ function scene(
   }
 }
 
-/** A straight stair from the ground floor, under `floors` - 1 more floors. */
-function stairScene(floors: number, fields: Partial<StairNode> = {}) {
+/** `node` alone on the ground floor: a slab, a placed object or a block. */
+function lone(node: SlabNode | ItemNode | BlockNode) {
   return () => {
     const building = BuildingNode.parse({})
-    const levels = Array.from({ length: floors }, (_, level) =>
-      LevelNode.parse({ parentId: building.id, name: `Floor ${level}`, level, height: 3 }),
-    )
-    const [ground] = levels as [LevelNode]
-    const flight = StairSegmentNode.parse({ width: 1.4, length: 6, height: 3, stepCount: 20 })
-    const stair = StairNode.parse({
-      parentId: ground.id,
-      fromLevelId: ground.id,
-      toLevelId: levels[1]?.id ?? ground.id,
-      width: 1.4,
-      children: [flight.id],
-      ...fields,
-    })
-    flight.parentId = stair.id
-    ground.children = [stair.id]
-    building.children = levels.map(({ id }) => id)
-    return openScene([building, ...levels, stair, flight], building, stair)
-  }
-}
-
-/** `node` alone on the lowest of `floors` levels: a slab, a lift, a placed object or a block. */
-function lone(node: SlabNode | ElevatorNode | ItemNode | BlockNode, floors = 1) {
-  return () => {
-    const building = BuildingNode.parse({})
-    const levels = Array.from({ length: floors }, (_, level) =>
-      LevelNode.parse({ parentId: building.id, name: `Floor ${level}`, level, height: 3 }),
-    )
-    const [ground] = levels as [LevelNode]
-    building.children = levels.map(({ id }) => id)
-    // Lifts belong to the building, everything else to its floor.
-    const host = node.type === 'elevator' ? building : ground
-    ;(host.children as string[]).push(node.id)
-    const placed = { ...node, parentId: host.id } as AnyNode
-    return openScene([building, ...levels, placed], building, placed)
+    const level = LevelNode.parse({ parentId: building.id })
+    building.children = [level.id]
+    level.children = [node.id]
+    const placed = { ...node, parentId: level.id }
+    return openScene([building, level, placed], building, placed)
   }
 }
 
@@ -385,109 +353,6 @@ export const CurtainWallWindowKeepsPascalPanel: Story = {
   },
 }
 
-const flights = () =>
-  stored<StairNode>().children.map(
-    (id) => useScene.getState().nodes[id as AnyNodeId] as StairSegmentNode,
-  )
-
-/** A staircase: the floors it joins, its shape and its width; each change is one undo step. */
-export const Stairs: Story = {
-  beforeEach: stairScene(3),
-  play: async ({ canvas }) => {
-    await openPanel(canvas)
-    await expect(canvas.queryByText('Railing')).not.toBeInTheDocument()
-    await expect(canvas.queryByText('Design targets')).not.toBeInTheDocument()
-
-    // Only the floors above can be reached.
-    const to = canvas.getByRole('combobox', { name: 'To floor' })
-    await expect([...to.querySelectorAll('option')].map((option) => option.text)).toEqual([
-      'Floor 1',
-      'Floor 2',
-    ])
-
-    const shape = canvas.getByRole('combobox', { name: 'Shape' })
-    await userEvent.selectOptions(shape, 'l')
-    await expect(flights().map((segment) => segment.segmentType)).toEqual([
-      'stair',
-      'landing',
-      'stair',
-    ])
-    // As wide as it was, and as high as the floor it reaches.
-    await expect(flights().every((segment) => segment.width === 1.4)).toBe(true)
-    await expect(flights().reduce((sum, segment) => sum + segment.height, 0)).toBeCloseTo(3)
-    await userEvent.click(canvas.getByRole('button', { name: 'Right' }))
-    await expect(flights().at(-1)?.attachmentSide).toBe('right')
-
-    // Landings widen with the flights, or the turn would be too shallow.
-    await typeValue(canvas, 'Width', '2')
-    await expect(flights().map((segment) => segment.width)).toEqual([2, 2, 2])
-    await expect(flights()[1]?.length).toBe(2)
-
-    await userEvent.selectOptions(shape, 'u')
-    await expect(flights()).toHaveLength(4)
-    // A U keeps the side the L turned to.
-    await expect(canvas.getByRole('button', { name: 'Right' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    useScene.temporal.getState().undo()
-    await waitFor(() => expect(shape).toHaveValue('l'))
-    await userEvent.selectOptions(shape, 'straight')
-    await expect(flights()).toHaveLength(1)
-  },
-}
-
-/** Curved stairs warn that visitors aren't sent through them, and go back to their flights. */
-export const CurvedStairs: Story = {
-  beforeEach: stairScene(2),
-  play: async ({ canvas }) => {
-    await openPanel(canvas)
-    const shape = canvas.getByRole('combobox', { name: 'Shape' })
-    await userEvent.selectOptions(shape, 'spiral')
-    await expect(canvas.getByText(/directions don't go through curved/)).toBeVisible()
-    await userEvent.click(canvas.getByRole('button', { name: 'Counterclockwise' }))
-    await expect(stored<StairNode>().sweepAngle).toBeLessThan(0)
-    await userEvent.selectOptions(shape, 'straight')
-    await expect(canvas.queryByText(/directions don't go through curved/)).not.toBeInTheDocument()
-    await expect(stored<StairNode>().stairType).toBe('straight')
-    await expect(flights()[0]).toMatchObject({ length: 6, stepCount: 20 })
-  },
-}
-
-/** Starting from another floor moves the stair there, where the visitors' routes look for it. */
-export const StairsFromAnotherFloor: Story = {
-  beforeEach: stairScene(3, { totalRise: 2 }),
-  play: async ({ canvas }) => {
-    await openPanel(canvas)
-    // A height set by hand stops short of the floor: the panel offers to undo it.
-    await expect(canvas.getByRole('button', { name: 'Rise up to the floor' })).toBeVisible()
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'From floor' }), 'Floor 1')
-    const { nodes } = useScene.getState()
-    const floor = (name: string) =>
-      Object.values(nodes).find((node) => node.type === 'level' && node.name === name) as LevelNode
-    const stair = stored<StairNode>()
-    await expect(stair).toMatchObject({
-      parentId: floor('Floor 1').id,
-      fromLevelId: floor('Floor 1').id,
-      toLevelId: floor('Floor 2').id,
-    })
-    await expect(stair.totalRise).toBeUndefined()
-    await expect(floor('Floor 1').children).toContain(stair.id)
-    await expect(floor('Floor 0').children).not.toContain(stair.id)
-    await expect(canvas.getByRole('combobox', { name: 'From floor' })).toHaveValue(stair.parentId)
-  },
-}
-
-/** With one floor there is nowhere to climb to. */
-export const StairsWithNoFloorAbove: Story = {
-  beforeEach: stairScene(1),
-  play: async ({ canvas }) => {
-    await openPanel(canvas)
-    await expect(canvas.getByText(/There is no floor above/)).toBeVisible()
-    await expect(canvas.queryByRole('combobox', { name: 'To floor' })).not.toBeInTheDocument()
-  },
-}
-
 /** A slab: how high visitors walk and how thick it is, each on its own. */
 export const Slab: Story = {
   beforeEach: lone(SlabNode.parse({ polygon: square, elevation: 0.05, thickness: 0.05 })),
@@ -522,54 +387,6 @@ export const SlabWithOpeningKeepsPascalPanel: Story = {
     await openPanel(canvas)
     await expect(canvas.queryByRole('button', { name: 'Edit Walking height' })).toBeNull()
     await expect(canvas.getByText('Holes')).toBeVisible()
-  },
-}
-
-/** A lift: the floors visitors' routes can take it between, its size and its walls. */
-export const Elevator: Story = {
-  beforeEach: lone(ElevatorNode.parse({}), 3),
-  play: async ({ canvas }) => {
-    await openPanel(canvas)
-    await expect(canvas.queryByText('Motion')).not.toBeInTheDocument()
-    const floor = (name: string) =>
-      Object.values(useScene.getState().nodes).find(
-        (node) => node.type === 'level' && node.name === name,
-      )?.id as LevelNode['id']
-    const to = canvas.getByRole('combobox', { name: 'To floor' })
-    await userEvent.selectOptions(to, 'Floor 2')
-    await expect(stored<ElevatorNode>()).toMatchObject({
-      fromLevelId: floor('Floor 0'),
-      toLevelId: floor('Floor 2'),
-    })
-    await userEvent.selectOptions(canvas.getByRole('combobox', { name: 'From floor' }), 'Floor 1')
-    // Its cab waits on a floor it still serves.
-    await expect(stored<ElevatorNode>()).toMatchObject({
-      fromLevelId: floor('Floor 1'),
-      toLevelId: floor('Floor 2'),
-      defaultLevelId: floor('Floor 1'),
-    })
-    await expect([...to.querySelectorAll('option')].map((option) => option.text)).toEqual([
-      'Floor 2',
-    ])
-
-    // The door never gets wider than the cab.
-    await typeValue(canvas, 'Width', '0.9')
-    await expect(stored<ElevatorNode>().width).toBeCloseTo(0.9)
-    await expect(stored<ElevatorNode>().doorWidth).toBeLessThan(0.9)
-    await userEvent.click(canvas.getByRole('button', { name: 'Glass' }))
-    await expect(stored<ElevatorNode>().shaftStyle).toBe('glass')
-    await userEvent.click(canvas.getByRole('button', { name: 'Rotate 45°' }))
-    await expect(stored<ElevatorNode>().rotation).toBeCloseTo(Math.PI / 4)
-  },
-}
-
-/** In a museum with one floor the lift has nowhere to go. */
-export const ElevatorWithOneFloor: Story = {
-  beforeEach: lone(ElevatorNode.parse({})),
-  play: async ({ canvas }) => {
-    await openPanel(canvas)
-    await expect(canvas.getByText(/There is only one floor/)).toBeVisible()
-    await expect(canvas.queryByRole('combobox', { name: 'To floor' })).not.toBeInTheDocument()
   },
 }
 
