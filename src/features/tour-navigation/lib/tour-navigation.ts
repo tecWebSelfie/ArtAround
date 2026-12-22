@@ -58,6 +58,22 @@ export function tourMuseumId(tour: Pick<Tour, 'museum'>) {
 }
 
 /**
+ * The tour map at its first stop, as Start Tour opens it. A tour that shows
+ * the "Step-free route" badge (`wheelchairAccessible`) starts on the
+ * wheelchair route (`mobility=wheelchair`: lifts, never stairs), so the route
+ * matches what the tour promised; the visitor can switch it off from the
+ * map's wheelchair toggle. A museum without a wheelchair mesh keeps the
+ * walking mesh anyway (`use-navigation-page.ts`), so the flag is safe.
+ */
+export function tourFirstStopPath(
+  lng: string,
+  tour: Pick<Tour, 'id' | 'museum' | 'wheelchairAccessible'>,
+) {
+  const path = tourNavigationPath(lng, tourMuseumId(tour), tour.id, 0)
+  return tour.wheelchairAccessible ? withNavigationPosition(path, { mobility: 'wheelchair' }) : path
+}
+
+/**
  * Where a navigation pathname stands: the museum, and the tour and raw cursor
  * when it is a tour URL (the cursor is validated by `tourStepIndex` against the
  * tour). `null` outside the museum navigation tree. Interceptors use it on the

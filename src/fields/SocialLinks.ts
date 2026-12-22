@@ -1,4 +1,5 @@
 import { ArrayField } from 'payload'
+import { webUrlField } from '@/fields/webUrl'
 
 export const SocialLinks: ArrayField = {
   name: 'socials',
@@ -10,10 +11,6 @@ export const SocialLinks: ArrayField = {
       type: 'text',
       required: true,
     },
-    {
-      name: 'url',
-      type: 'text',
-      required: true,
-    },
+    webUrlField({ name: 'url', required: true }),
   ],
 }

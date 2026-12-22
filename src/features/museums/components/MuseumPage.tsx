@@ -21,19 +21,7 @@ import { SERVICE_META } from '@/features/map-editor/museum-plugin/markers'
 import { SERVICE_TYPES } from '@/features/map-editor/museum-plugin/service-node'
 import { Museum, type MuseumThumbnail, type Tour } from '@/payload-types'
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import {
-  Avatar,
-  AvatarGroup,
-  Grid,
-  GridCol,
-  Group,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-  Tooltip,
-  TooltipGroup,
-} from '@mantine/core'
+import { Badge, Grid, GridCol, Group, Stack, Text, Title } from '@mantine/core'
 import { Accessibility, Amphora, BadgeInfo, Compass, MapPin } from 'lucide-react'
 import type { Route } from 'next'
 import { MuseumEditActions, MuseumInfo } from './MuseumPageParts'
@@ -211,41 +199,41 @@ async function MuseumBadges(props: { museum: Museum; accessibleLabel: string }) 
   const { services } = collectMuseumMarkers(mapNodes(museum.map))
   const available = SERVICE_TYPES.filter((type) => services.some((node) => node.service === type))
 
+  // Visible labels, not icon discs with a hover tooltip: overlapped discs
+  // read as one blob, and a phone has no hover, so "which services?" had no
+  // answer there. Same light badges as the tour page's facts; a list, so
+  // assistive technology hears how many there are.
   return (
-    <Group justify="space-between">
-      {/*services badges*/}
-      <TooltipGroup>
-        <AvatarGroup>
-          {available.map((type) => {
-            const { Icon, color } = SERVICE_META[type]
-            const label = serviceLabel[type]
-            return (
-              <Tooltip key={type} label={label} withArrow>
-                <Avatar color={color} radius="xl" role="img" aria-label={label}>
-                  <Icon size={16} aria-hidden />
-                </Avatar>
-              </Tooltip>
-            )
-          })}
-        </AvatarGroup>
-        {/* Shown only when the museum declares itself accessible: the badge is
-            a claim visitors with access needs rely on, never decoration. */}
-        {museum.accessibility?.isAccessible && (
-          <Tooltip label={accessibleLabel} withArrow>
-            <ThemeIcon
-              radius="xl"
+    <Group component="ul" gap="xs" className="m-0 list-none p-0">
+      {available.map((type) => {
+        const { Icon, color } = SERVICE_META[type]
+        return (
+          <li key={type}>
+            <Badge
               size="lg"
-              variant="filled"
-              color={ACCESSIBILITY_COLOR}
-              autoContrast
-              role="img"
-              aria-label={accessibleLabel}
+              variant="light"
+              color={color}
+              leftSection={<Icon size={14} aria-hidden />}
             >
-              <Accessibility size={16} aria-hidden />
-            </ThemeIcon>
-          </Tooltip>
-        )}
-      </TooltipGroup>
+              {serviceLabel[type]}
+            </Badge>
+          </li>
+        )
+      })}
+      {/* Shown only when the museum declares itself accessible: the badge is
+          a claim visitors with access needs rely on, never decoration. */}
+      {museum.accessibility?.isAccessible && (
+        <li>
+          <Badge
+            size="lg"
+            variant="light"
+            color={ACCESSIBILITY_COLOR}
+            leftSection={<Accessibility size={14} aria-hidden />}
+          >
+            {accessibleLabel}
+          </Badge>
+        </li>
+      )}
     </Group>
   )
 }

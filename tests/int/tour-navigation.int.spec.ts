@@ -9,6 +9,7 @@ import {
   tourNavigationPath,
   tourStartPath,
   tourContentPath,
+  tourFirstStopPath,
   tourQuizPath,
   tourQuizResultPath,
   tourStepIndex,
@@ -194,5 +195,20 @@ describe('tour navigation', () => {
     expect(
       visitableTour({ ...tour, contents: ['c-deleted'] as never }, catalog, placed).contents,
     ).toEqual([])
+  })
+
+  // Regression: "Masterpieces of the Pinacoteca" shows the "Step-free route"
+  // badge, yet Start Tour opened the walking route, which climbs the grand
+  // staircase even from the accessible entrance. A step-free tour now starts
+  // on the wheelchair route (the lift); the visitor can still switch it off.
+  it('starts a step-free tour on the wheelchair route, any other tour on the walking one', () => {
+    const tour = { id: 't', museum: 'm' } as Pick<Tour, 'id' | 'museum' | 'wheelchairAccessible'>
+    expect(tourFirstStopPath('it', { ...tour, wheelchairAccessible: true })).toBe(
+      '/it/museum/m/navigation/tour/t/0?mobility=wheelchair',
+    )
+    expect(tourFirstStopPath('it', { ...tour, wheelchairAccessible: false })).toBe(
+      '/it/museum/m/navigation/tour/t/0',
+    )
+    expect(tourFirstStopPath('it', tour)).toBe('/it/museum/m/navigation/tour/t/0')
   })
 })

@@ -11,7 +11,8 @@ import { type NavAccount, toNavAccount } from '@/features/shell/lib/nav-account'
 import { Compass, Store } from 'lucide-react'
 import type { Route } from 'next'
 import { useT } from 'next-i18next/client'
-import { useParams, usePathname } from 'next/navigation'
+import { useParams, usePathname, useSearchParams } from 'next/navigation'
+import { Suspense, type ReactNode } from 'react'
 
 /**
  * What the two navigation bars share: the phone's bottom bar (`NavBar`, tabs
@@ -70,8 +71,34 @@ export function useNavState(account: NavAccount | null) {
     // Both bars link the account entry to the profile (it carries sign out).
     profileHref: signedIn ? (`/${lng}/user/${signedIn.id}` as Route) : null,
     displayName: signedIn?.name || t('Account'),
-    signInHref: `/${lng}/login?next=${encodeURIComponent(pathname)}` as Route,
+    // `query` from `WithCurrentQuery`: the path alone sent a visitor back
+    // to an empty search after signing in.
+    // On the auth pages themselves the link keeps their own `?next=`: a
+    // sign-in nested in sign-in brought the visitor back to the form.
+    signInHref: (query: string) =>
+      (/^\/[^/]+\/(login|signup)$/.test(pathname)
+        ? `/${lng}/login${query}`
+        : `/${lng}/login?next=${encodeURIComponent(`${pathname}${query}`)}`) as Route,
     localize,
     isActive,
   }
+}
+
+/**
+ * Renders `children` with the current query string ("?q=bronzi", or "").
+ * `useSearchParams` sits behind its own Suspense boundary: a prerendered
+ * page renders the fallback (no query) and the client fills the query in,
+ * instead of the whole bar bailing out of prerendering.
+ */
+export function WithCurrentQuery({ children }: { children: (query: string) => ReactNode }) {
+  return (
+    <Suspense fallback={children('')}>
+      <CurrentQuery>{children}</CurrentQuery>
+    </Suspense>
+  )
+}
+
+function CurrentQuery({ children }: { children: (query: string) => ReactNode }) {
+  const query = useSearchParams().toString()
+  return children(query ? `?${query}` : '')
 }

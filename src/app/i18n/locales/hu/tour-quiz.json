@@ -1,11 +1,15 @@
 {
   "{{band}} (you)": "{{band}} (te)",
+  "{{count}} of {{total}} stops are still ahead of you": {
+    " Some questions may be about them": {}
+  },
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._one": "Még {{count}} megálló vár rád (összesen {{total}}). Néhány kérdés ezekről is szólhat.",
+  "{{count}} of {{total}} stops are still ahead of you. Some questions may be about them._other": "Még {{count}} megálló vár rád (összesen {{total}}). Néhány kérdés ezekről is szólhat.",
   "{{percent}}% of visitors got this right": "A látogatók {{percent}}%-a eltalálta",
   "{{score}} correct answers out of {{total}}": "{{total}} kérdésből {{score}} helyes válasz",
-  "{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.": "Még {{unvisited}} megálló vár rád (összesen {{total}}). Néhány kérdés ezekről is szólhat.",
   "At the end, your score and a link to share it.": "A végén megkapod a pontszámodat és egy linket a megosztásához.",
   "Back to the map": "Vissza a térképhez",
-  "Back to the navigator": "Vissza a navigátorhoz",
+  "Back to the navigator": "Vissza a Navigatorhoz",
   "Back to the tour": "Vissza a túrához",
   "Check your connection and choose your answer again.": "Ellenőrizd a kapcsolatot, és válaszd ki újra a választ.",
   "Check your connection and try again.": "Ellenőrizd a kapcsolatot, és próbáld újra.",
@@ -24,10 +28,15 @@
   "Loading the quiz": "Kvíz betöltése",
   "Next question": "Következő kérdés",
   "no answer": "nincs válasz",
+  "No rating": "Nincs értékelés",
   "Not quite.": "Nem egészen.",
+  "Opening your results": "Eredmények megnyitása",
   "Question {{current}} of {{total}}": "{{current}}/{{total}}. kérdés",
   "Question {{n}} is no longer available.": "A(z) {{n}}. kérdés már nem érhető el.",
   "Quiz progress": "Kvízhaladás",
+  "Quiz results": "Kvízeredmények",
+  "Rate {{value}} out of 5": "Értékelés: {{value}} az 5-ből",
+  "Rating saved": "Értékelés mentve",
   "Read content {{n}} again": "A(z) {{n}}. tartalom újraolvasása",
   "Read the content again": "Olvasd el újra a tartalmat",
   "Reload the page to get the current questions.": "Töltsd újra az oldalt az aktuális kérdésekért.",
@@ -35,6 +44,7 @@
   "Retake the quiz": "Kvíz újrakezdése",
   "Right answer": "Helyes válasz",
   "Right answer:": "Helyes válasz:",
+  "Saving…": "Mentés…",
   "See your results": "Eredmények megtekintése",
   "Share": "Megosztás",
   "Sign in to rate this tour.": "Jelentkezz be a túra értékeléséhez.",
@@ -60,5 +70,6 @@
   "Your answer was not checked": "A válaszod nem lett ellenőrizve",
   "Your answer:": "A válaszod:",
   "Your answers": "A válaszaid",
+  "Your rating could not be saved. Try again.": "Az értékelést nem sikerült menteni. Próbáld újra.",
   "Your results were not saved": "Az eredményeid nem lettek mentve"
 }

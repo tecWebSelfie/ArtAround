@@ -20,6 +20,24 @@ export function formatPrice(cents: number, lng: string) {
   )
 }
 
+/**
+ * The prices Stripe can charge: at least €0.50 (its minimum for euros) and
+ * whole cents. The cap keeps a tour's checkout, up to 20 contents
+ * (`MAX_UNLOCKS`), below Stripe's €999,999.99 per payment. A price outside
+ * these made the content unbuyable: its checkout failed on Stripe's side.
+ */
+export const MIN_PRICE_CENTS = 50
+export const MAX_PRICE_CENTS = 999_999
+
+/** What is wrong with a price, or null when it is free or chargeable. */
+export function priceProblem(cents: number | null | undefined) {
+  if (cents == null || cents === 0) return null
+  if (!Number.isInteger(cents)) return 'whole-cents' as const
+  if (cents < MIN_PRICE_CENTS) return 'too-low' as const
+  if (cents > MAX_PRICE_CENTS) return 'too-high' as const
+  return null
+}
+
 export const isPaid = (content: Pick<Content, 'price'>) => (content.price ?? 0) > 0
 
 /**

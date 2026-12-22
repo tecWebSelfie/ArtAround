@@ -37,7 +37,9 @@ export const Gallery: Story = {
   args: { pictures: [photo(1), photo(2), photo(3)] },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /Photos · 3/ }))
-    await waitFor(() => expect(document.querySelector('.mantine-Lightbox-root, [role="dialog"]')).toBeTruthy())
+    await waitFor(() =>
+      expect(document.querySelector('.mantine-Lightbox-root, [role="dialog"]')).toBeTruthy(),
+    )
   },
 }
 
@@ -48,7 +50,10 @@ export const WithModel: Story = {
     const toggle = canvas.getByRole('button', { name: '3D' })
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await userEvent.click(toggle)
-    await expect(canvas.getByRole('button', { name: 'Photo' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(canvas.getByRole('button', { name: 'Photo' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   },
 }
 
@@ -64,4 +69,17 @@ export const InModal: Story = {
 /** No picture: the kind's identity stands in (here a tour). */
 export const TourFallback: Story = {
   args: { fallback: 'tour' },
+}
+
+/**
+ * An artwork: the whole picture, never cropped. Regression: the content page
+ * cropped Giotto's polyptych to its central panel while the text pointed at
+ * the predella and the side saints.
+ */
+export const WholeArtwork: Story = {
+  args: { pictures: [photo(1)], fit: 'contain' },
+  play: async ({ canvas }) => {
+    const picture = canvas.getByRole('img', { name: 'Photo 1' })
+    await expect(getComputedStyle(picture).objectFit).toBe('contain')
+  },
 }

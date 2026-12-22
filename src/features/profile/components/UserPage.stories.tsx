@@ -61,6 +61,14 @@ export const Default: Story = {
   },
 }
 
+/** No bio: the page says so itself (the field no longer stores a placeholder). */
+export const NoBio: Story = {
+  args: { ...mockUserMinimal, bio: null },
+  play: async ({ canvas }) => {
+    await expect(canvas.findByText('No bio yet')).resolves.toBeTruthy()
+  },
+}
+
 export const Full: Story = {
   args: { ...mockUserFull },
   play: async ({ canvas }) => {

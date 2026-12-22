@@ -1,4 +1,8 @@
 import { relationshipIds } from '@/lib/relationship-ids'
+import { filterPopulated } from '@/lib/is-populated'
+import { pictureSrc } from '@/lib/picture'
+import { shareMetadata } from '@/lib/share-metadata'
+import type { MuseumThumbnail } from '@/payload-types'
 import { TranslationPending } from '@/features/translation/components/TranslationPending'
 import { normalizeLocale, requestTranslations } from '@/features/translation/lib/localized'
 import { lexicalToHTML } from '@/lib/richtext'
@@ -41,11 +45,16 @@ const readMuseum = cache(async (id: string, lng: string) => {
   })
 })
 
-/** The tab names the museum. */
+/** The tab names the museum; a shared link previews with its summary and first photo. */
 export async function generateMetadata(props: PageProps<'/[lng]/museum/[id]'>): Promise<Metadata> {
   const { lng, id } = await props.params
   const museum = await readMuseum(id, lng).catch(() => null)
-  return museum ? { title: museum.name } : {}
+  if (!museum) return {}
+  return shareMetadata({
+    title: museum.name,
+    description: museum.shortDescription,
+    image: pictureSrc(filterPopulated<MuseumThumbnail>(museum.thumbnails)[0], 'cover'),
+  })
 }
 
 export default async function Museum(props: PageProps<'/[lng]/museum/[id]'>) {

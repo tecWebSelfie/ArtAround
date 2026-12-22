@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ScrollToTopOnArrival } from '@/features/shell/components/ScrollToTopOnArrival'
 import { readableOr404 } from '@/features/permissions/lib/readable-or-404'
 
 /**
@@ -13,5 +14,11 @@ export default async function Layout({
   params: Promise<{ id: string }>
 }) {
   await readableOr404('contents', (await params).id)
-  return children
+  // Arriving by a link starts the page at its top (ScrollToTopOnArrival).
+  return (
+    <>
+      <ScrollToTopOnArrival />
+      {children}
+    </>
+  )
 }

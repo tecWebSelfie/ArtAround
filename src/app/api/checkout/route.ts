@@ -23,6 +23,15 @@ export const dynamic = 'force-dynamic'
 const MAX_UNLOCKS = 20
 
 /**
+ * Stripe refuses metadata values over 500 characters, and titles have no cap
+ * of their own: a long title is cut (with an ellipsis) so it can still be
+ * bought. Only the metadata copy is cut; the checkout line keeps the full name.
+ */
+const METADATA_VALUE_MAX = 500
+const metadataText = (text: string) =>
+  text.length <= METADATA_VALUE_MAX ? text : `${text.slice(0, METADATA_VALUE_MAX - 1)}…`
+
+/**
  * `POST /api/checkout` — start a sandbox Stripe Checkout Session for one
  * content, or for every locked content of a tour.
  *
@@ -118,7 +127,7 @@ export async function POST(request: Request) {
       userId: String(user.id),
       collection,
       docId: id,
-      title,
+      title: metadataText(title),
       // Read back by `recordPurchaseFromSession` into `purchases.unlockedContents`.
       unlocks: quote.unlocks.join(','),
     },

@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Starts a sandbox Stripe Checkout Session through `POST /api/checkout` and
@@ -14,8 +15,21 @@ import { useState } from 'react'
  * *what* is being bought. Used by `BuyButton` and the tour page's unlock modal.
  */
 export function useCheckout() {
+  const { t } = useTranslation('checkout')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The route's `error` text is English only: its `code` says why, in the
+  // page's language.
+  const refusal = (code: string | undefined) =>
+    code === 'unauthenticated'
+      ? t('Sign in to buy this.')
+      : code === 'owned'
+        ? t('You can already read all of this.')
+        : code === 'too-many'
+          ? t('Too many paid contents to buy at once.')
+          : code === 'not-found'
+            ? t('This is no longer for sale.')
+            : t('Checkout failed. Please try again.')
 
   async function startCheckout(input: {
     collection: 'contents' | 'tours'
@@ -30,15 +44,15 @@ export function useCheckout() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       })
-      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      const data = (await res.json().catch(() => ({}))) as { url?: string; code?: string }
       if (res.ok && data.url) {
         // Leaves the app: keep the loading state until the page unloads.
         window.location.href = data.url
         return
       }
-      setError(data.error ?? 'Checkout failed. Please try again.')
+      setError(refusal(data.code))
     } catch {
-      setError('Checkout failed. Please try again.')
+      setError(refusal(undefined))
     }
     setLoading(false)
   }

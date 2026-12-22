@@ -7,6 +7,7 @@ import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetail
 import { getT } from '@/i18n.server'
 import { isPopulated } from '@/lib/is-populated'
 import { pictureSrc } from '@/lib/picture'
+import { shareMetadata } from '@/lib/share-metadata'
 import { getLocalizedPageDocument } from '@/features/translation/lib/localized-page'
 import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
 import { museumAffordances } from '@/features/qr/lib/qr-museum'
@@ -28,7 +29,13 @@ export async function generateMetadata({
 }: PageProps<'/[lng]/object/[id]'>): Promise<Metadata> {
   const { lng, id } = await params
   const object = await getLocalizedPageDocument('objects', id, lng)
-  return { title: object.name, description: object.description ?? undefined }
+  // A shared link previews with the work's description and photo.
+  const photo = isPopulated(object.thumbnail) ? object.thumbnail : null
+  return shareMetadata({
+    title: object.name,
+    description: object.description,
+    image: pictureSrc(photo, 'cover'),
+  })
 }
 
 /**
@@ -73,6 +80,10 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
     // stop at it and its museum, read as the visitor (src/features/objects/lib/object-related.ts).
     objectRead.then((doc) => loadObjectRelated(doc, lng)),
   ])
+  // Observed at once: a missing work rejects these reads (`notFound()`)
+  // while the page still awaits its translations below, which logged an
+  // unhandled rejection on every 404. `await reads` still throws it.
+  reads.catch(() => undefined)
   // `t` on its own statement, so `i18next-cli extract` sees its namespace;
   // the reads above were started first and keep loading meanwhile.
   const { t } = await getT('editing')
@@ -107,6 +118,8 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
               model={model}
               title={object.name}
               height="min(var(--site-pane-height), 640px)"
+              // The work whole, never cropped.
+              fit="contain"
             />
           </GridCol>
           <GridCol span={{ base: 12, md: 7 }}>

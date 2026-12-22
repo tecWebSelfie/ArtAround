@@ -70,6 +70,17 @@ export const theme = createTheme({
 export const ACCESSIBILITY_COLOR = 'blue'
 
 /**
+ * Text that says "right" or "wrong" (the quiz's verdicts and answer review,
+ * a guest's "handed in", the marketplace's Free): readable on the page and on
+ * cards in both schemes. Mantine's green.8 is only 3.4:1 on white (green.9
+ * 4.4:1), so light takes green.9 darkened by 15% (about 5.7:1); red.8 is
+ * 4.5:1 on white but 3.4:1 on the dark card, so dark takes the .4 steps.
+ */
+export const RIGHT_TEXT_COLOR =
+  'light-dark(color-mix(in srgb, var(--mantine-color-green-9) 85%, black), var(--mantine-color-green-4))'
+export const WRONG_TEXT_COLOR = 'light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4))'
+
+/**
  * The hues a name-derived `Avatar color="initials"` may take where the
  * avatar stands for a museum without a color of its own ("Your museums"):
  * only hues that mean nothing else in the app, never Navigator green,

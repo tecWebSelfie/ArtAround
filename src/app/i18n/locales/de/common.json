@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D-Modell von {{title}}",
+  "A price is at most €9,999.99.": "Der Höchstpreis beträgt 9.999,99 €.",
+  "A price starts at €0.50.": "Der Mindestpreis beträgt 0,50 €.",
   "All (museums)": "Alle",
   "All museums": "Alle Museen",
   "Are you at {{museum}}?": "Bist du im {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
       "emailRequired": "Gib deine E-Mail-Adresse ein.",
+      "emailTaken": "Mit dieser E-Mail gibt es bereits ein Konto.",
       "firstNameRequired": "Gib deinen Vornamen ein.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
       "identifierRequired": "Gib deine E-Mail-Adresse oder deinen Benutzernamen ein.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Die Passwörter stimmen nicht überein.",
       "passwordRequired": "Gib dein Passwort ein.",
       "passwordTooShort": "Verwende mindestens 8 Zeichen.",
+      "tooManyAttempts": "Zu viele Anmeldeversuche. Versuche es in einer Minute erneut.",
       "usernameInvalid": "Verwende nur Buchstaben, Zahlen, Punkte, Bindestriche oder Unterstriche.",
       "usernameRequired": "Wähle einen Benutzernamen.",
-      "usernameTooShort": "Verwende mindestens 3 Zeichen."
+      "usernameTaken": "Dieser Benutzername ist bereits vergeben.",
+      "usernameTooLong": "Verwende höchstens 30 Zeichen.",
+      "usernameTooShort": "Verwende mindestens 3 Zeichen.",
+      "wrongCredentials": "Benutzername, E-Mail oder Passwort ist falsch."
     },
     "firstName": "Vorname",
     "haveAccount": "Du hast schon ein Konto?",
@@ -36,6 +43,7 @@
     "signUpLink": "Jetzt erstellen",
     "signUpSubtitle": "Speichere deine Touren, Käufe und Favoriten an einem Ort.",
     "signUpTitle": "Erstelle dein Konto",
+    "togglePassword": "Passwort anzeigen oder verbergen",
     "username": "Benutzername",
     "usernameHint": "So sehen dich andere Entdecker."
   },
@@ -69,7 +77,7 @@
     "Curator": "Kurator",
     "Director": "Direktor",
     "Main navigation": "Hauptnavigation",
-    "Marketplace": "Marktplatz",
+    "Marketplace": "Marketplace",
     "Navigator": "Navigator",
     "SignIn": "Anmelden",
     "Verified creator": "Verifizierter Urheber"

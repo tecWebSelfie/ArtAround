@@ -45,28 +45,43 @@ export type RegisterInput = {
 
 type PayloadErrorBody = {
   message?: string
-  errors?: { field?: string; message?: string }[]
+  errors?: {
+    field?: string
+    message?: string
+    /** A ValidationError's invalid fields (e.g. a username already taken). */
+    data?: { errors?: { path?: string }[] }
+  }[]
 }
 
-/** Turn a Payload error response into a single human-readable message. */
-async function readErrorMessage(res: Response, fallback: string): Promise<string> {
+/**
+ * Turn a Payload error response into an `AuthError`: one human-readable
+ * (English) message, the status and the invalid fields' paths.
+ */
+async function readError(res: Response, fallback: string): Promise<AuthError> {
   const body = (await res.json().catch(() => null)) as PayloadErrorBody | null
   const details = body?.errors
     ?.map((error) => error.message)
     .filter((message): message is string => Boolean(message))
-
-  if (details?.length) {
-    return details.join('. ')
-  }
-  if (body?.message) {
-    return body.message
-  }
-  return fallback
+  const fields = (body?.errors ?? [])
+    .flatMap((error) => error.data?.errors ?? [])
+    .map((error) => error.path)
+    .filter((path): path is string => Boolean(path))
+  const message = details?.length ? details.join('. ') : body?.message || fallback
+  return new AuthError(message, res.status, fields)
 }
 
-/** Errors from the auth client carry the server message for the UI to render. */
-class AuthError extends Error {
-  constructor(message: string) {
+/**
+ * Errors from the auth client. `message` is the server's (English) text;
+ * `status` lets a form answer in the page's language instead, since Payload's
+ * messages are never translated.
+ */
+export class AuthError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    /** Paths of the fields the server refused (`email`, `username`…). */
+    readonly fields: string[] = [],
+  ) {
     super(message)
     this.name = 'AuthError'
   }
@@ -94,7 +109,7 @@ export async function loginRequest(input: LoginInput): Promise<AuthUser> {
   })
 
   if (!res.ok) {
-    throw new AuthError(await readErrorMessage(res, 'Unable to sign in. Please try again.'))
+    throw await readError(res, 'Unable to sign in. Please try again.')
   }
 
   const data = (await res.json()) as { user: AuthUser }
@@ -120,7 +135,7 @@ export async function registerRequest(input: RegisterInput): Promise<AuthUser> {
   })
 
   if (!res.ok) {
-    throw new AuthError(await readErrorMessage(res, 'Unable to create your account.'))
+    throw await readError(res, 'Unable to create your account.')
   }
 
   const data = (await res.json()) as { doc: AuthUser }
@@ -135,6 +150,6 @@ export async function logoutRequest(): Promise<void> {
   })
 
   if (!res.ok) {
-    throw new AuthError(await readErrorMessage(res, 'Unable to sign out. Please try again.'))
+    throw await readError(res, 'Unable to sign out. Please try again.')
   }
 }

@@ -8,6 +8,7 @@
 import { formatPrice } from '@/features/checkout/lib/price'
 import { backToTourHref, newStopHref, tourPickerHref } from '@/features/tours/lib/tour-picker'
 import type { TourCandidate, TourValues } from '@/features/tours/lib/tour-form-values'
+import { Accessibility } from '@dnd-kit/dom'
 import { DragDropProvider } from '@dnd-kit/react'
 import { isSortable, useSortable } from '@dnd-kit/react/sortable'
 import {
@@ -40,6 +41,7 @@ import {
 } from 'lucide-react'
 import type { Route } from 'next'
 import { useParams } from 'next/navigation'
+import { type ComponentProps, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
@@ -94,6 +96,24 @@ function SortableStop({
   // (DIFFICULTY_LABEL_KEY is dynamic).
   const difficultyLabel = { easy: t('Easy'), medium: t('Medium'), hard: t('Hard') }
   const { ref, handleRef, isDragging } = useSortable({ id, index })
+  // Keyboard focus follows the moved stop. At the route's ends the pressed
+  // arrow turns disabled, which blurs it and dropped the focus to the page:
+  // after a move, focus the arrow pointing the same way, or the other one
+  // when that is disabled. The row keeps its key, so these refs survive.
+  const upRef = useRef<HTMLButtonElement>(null)
+  const downRef = useRef<HTMLButtonElement>(null)
+  const movedBy = useRef<number | null>(null)
+  useEffect(() => {
+    const delta = movedBy.current
+    if (delta === null) return
+    movedBy.current = null
+    const [same, other] = delta < 0 ? [upRef, downRef] : [downRef, upRef]
+    ;(same.current && !same.current.disabled ? same.current : other.current)?.focus()
+  }, [index])
+  const moveBy = (delta: number) => {
+    movedBy.current = delta
+    onMove(delta)
+  }
   // The stop's look, as on the tour page's rows: the content's image, else
   // the work's thumbnail, else the content's teal book mark.
   return (
@@ -160,23 +180,29 @@ function SortableStop({
             variant="subtle"
             color="gray"
             aria-label={t('Drag to reorder {{title}}', { title: content.title })}
+            // Set here, dnd-kit keeps it: its own default is the English "draggable".
+            aria-roledescription={t('draggable')}
             style={{ cursor: 'grab', touchAction: 'none' }}
           >
             <GripVertical size={16} />
           </ActionIcon>
+          {/* The arrows name their stop, as the handle and Remove do: a
+              screen reader's button list read a column of bare "Move up". */}
           <ActionIcon
             variant="subtle"
-            aria-label={t('Move up')}
+            ref={upRef}
+            aria-label={t('Move {{title}} up', { title: content.title })}
             disabled={first}
-            onClick={() => onMove(-1)}
+            onClick={() => moveBy(-1)}
           >
             <ArrowUp size={16} />
           </ActionIcon>
           <ActionIcon
             variant="subtle"
-            aria-label={t('Move down')}
+            ref={downRef}
+            aria-label={t('Move {{title}} down', { title: content.title })}
             disabled={last}
-            onClick={() => onMove(1)}
+            onClick={() => moveBy(1)}
           >
             <ArrowDown size={16} />
           </ActionIcon>
@@ -184,6 +210,7 @@ function SortableStop({
             variant="subtle"
             color="red"
             aria-label={t('Remove {{title}}', { title: content.title })}
+            data-stop-remove
             onClick={onRemove}
           >
             <Trash2 size={16} />
@@ -301,6 +328,12 @@ export function TourStopsEditor({
  * as growing the route at its end — the tour's own visiting order — instead
  * of a detached field the timeline happens to sit above.
  */
+/** dnd-kit's plugin list, as the provider hands its defaults to `plugins`. */
+type PluginList = Extract<
+  NonNullable<ComponentProps<typeof DragDropProvider>['plugins']>,
+  unknown[]
+>
+
 function StopsTimeline({
   form,
   candidates,
@@ -333,6 +366,72 @@ function StopsTimeline({
     keepDraftOnBack()
     router.push(href)
   }
+  // A removed stop takes its focused Remove button with it, which dropped
+  // the keyboard focus to the page. After a removal, focus the Remove of the
+  // stop now in its place (or the one before), else the "Add a stop" picker.
+  const timelineRef = useRef<HTMLDivElement>(null)
+  const removedAt = useRef<number | null>(null)
+  // dnd-kit's own screen reader texts are English and name a stop by its id
+  // ("Picked up draggable item 6b20…"): its Accessibility plugin gets ours,
+  // in the page's language and naming the stop by its title. The plugin
+  // reads the current stops through this ref, so it is configured once.
+  const live = useRef({ byId, count: selected.length })
+  useEffect(() => {
+    live.current = { byId, count: selected.length }
+  })
+  const plugins = useCallback(
+    (defaults: PluginList): PluginList => {
+      const title = (id: unknown) =>
+        live.current.byId.get(String(id))?.title || t('A content that no longer exists')
+      // A sortable stop carries its current index (the drop's, once dropped).
+      const place = (source: object) => ({
+        position: ('index' in source && typeof source.index === 'number' ? source.index : 0) + 1,
+        total: live.current.count,
+      })
+      // `configure` takes untyped options: type them as the plugin's own.
+      const options: ConstructorParameters<typeof Accessibility>[1] = {
+        screenReaderInstructions: {
+          draggable: t(
+            'To pick up a stop, press the space bar. While dragging, use the arrow keys to move it. Press space again to drop it in its new place, or press escape to cancel.',
+          ),
+        },
+        announcements: {
+          dragstart: ({ operation: { source } }) =>
+            source ? t('Picked up {{title}}.', { title: title(source.id) }) : undefined,
+          dragover: ({ operation: { source } }) =>
+            source
+              ? t('{{title}} is now at position {{position}} of {{total}}.', {
+                  title: title(source.id),
+                  ...place(source),
+                })
+              : undefined,
+          dragend: ({ operation: { source }, canceled }) => {
+            if (!source) return undefined
+            return canceled
+              ? t('Moving {{title}} was cancelled.', { title: title(source.id) })
+              : t('{{title}} dropped at position {{position}} of {{total}}.', {
+                  title: title(source.id),
+                  ...place(source),
+                })
+          },
+        },
+      }
+      const accessibility = Accessibility.configure(options!)
+      return defaults.map((plugin) =>
+        (plugin as unknown) === Accessibility ? accessibility : plugin,
+      )
+    },
+    [t],
+  )
+  useEffect(() => {
+    const index = removedAt.current
+    if (index === null) return
+    removedAt.current = null
+    const timeline = timelineRef.current
+    const removes = timeline?.querySelectorAll<HTMLElement>('[data-stop-remove]') ?? []
+    const target = removes[Math.min(index, removes.length - 1)]
+    ;(target ?? timeline?.querySelector<HTMLElement>('[data-stop-picker] input'))?.focus()
+  }, [selected.length])
   const move = (index: number, delta: number) => {
     const next = [...selected]
     const [item] = next.splice(index, 1)
@@ -341,6 +440,7 @@ function StopsTimeline({
   }
   return (
     <DragDropProvider
+      plugins={plugins}
       onDragEnd={(event) => {
         // dnd-kit reorders the DOM optimistically while dragging; commit
         // the move to form state once the drop is final.
@@ -351,7 +451,7 @@ function StopsTimeline({
     >
       {/* Every stop is active: `active` at or past the last stop index. The
           trailing add item stays inactive, a slot rather than a stop. */}
-      <Timeline bulletSize={28} lineWidth={2} active={selected.length}>
+      <Timeline ref={timelineRef} bulletSize={28} lineWidth={2} active={selected.length}>
         {/* Left out here, not inside the item: Timeline counts its
             children, even one that renders nothing. */}
         {entrances.length > 0 && (
@@ -383,16 +483,17 @@ function StopsTimeline({
                   [id]: value,
                 })
               }
-              onRemove={() =>
+              onRemove={() => {
+                removedAt.current = index
                 form.setFieldValue(
                   'contents',
                   selected.filter((other) => other !== id),
                 )
-              }
+              }}
             />
           )
         })}
-        <TimelineItem bullet={<Plus size={14} aria-hidden />}>
+        <TimelineItem bullet={<Plus size={14} aria-hidden />} data-stop-picker>
           <StopPicker
             candidates={candidates.filter(
               (candidate) => !candidate.unavailable && !selected.includes(candidate.id),

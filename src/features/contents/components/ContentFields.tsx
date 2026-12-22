@@ -1,5 +1,6 @@
 'use client'
 
+import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import {
   DIFFICULTY_LABEL_KEY,
   DIFFICULTY_MARK_COLOR,
@@ -23,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { CoverImageInput } from '@/features/editing/components/CoverImageInput'
 import { VisibilityInput } from '@/features/editing/components/VisibilityInput'
 import { PriceInput } from '@/features/editing/components/PriceInput'
+import { priceProblem } from '@/features/checkout/lib/price'
 import { loadRightsMuseums } from '../lib/rights-actions'
 
 /**
@@ -70,9 +72,20 @@ const difficultyOptions = (t: (key: string) => string) =>
   }))
 
 /** Validators of the shared fields; each form adds its own (e.g. `object`). */
+// The validators get the forms' `editing` t, out of the extractor's sight:
+// t('A price starts at €0.50.', { ns: 'editing' })
+// t('A price is at most €9,999.99.', { ns: 'editing' })
 export const contentFieldValidators = (t: (key: string) => string) => ({
   title: (value: string) => (value.trim() ? null : t('Required')),
   bodyHTML: (value: string) => (value.trim() ? null : t('Required')),
+  // Only a price Stripe can charge (`priceProblem`, also enforced by the
+  // collection): a content at €0.01 saved fine and could never be bought.
+  price: (value: number | null) => {
+    const problem = priceProblem(value)
+    if (problem === 'too-low') return t('A price starts at €0.50.')
+    if (problem === 'too-high') return t('A price is at most €9,999.99.')
+    return null
+  },
 })
 
 // TipTap is heavy: load the editor with the form (an author opening it), not
@@ -121,7 +134,12 @@ export function ContentFields({
   const DifficultyIcon = DIFFICULTY_META[form.values.difficulty].icon
   return (
     <>
-      <TextInput label={t('Title')} required {...form.getInputProps('title')} />
+      <TextInput
+        label={t('Title')}
+        required
+        maxLength={TITLE_MAX_LENGTH}
+        {...form.getInputProps('title')}
+      />
       <CoverImageInput {...cover} />
       <Select
         label={t('Difficulty')}
@@ -139,6 +157,7 @@ export function ContentFields({
       <PriceInput
         cents={form.values.price}
         onChange={(cents) => form.setFieldValue('price', cents)}
+        error={form.errors.price}
       />
       <VisibilityInput
         kind="content"
@@ -149,8 +168,10 @@ export function ContentFields({
         /* Only the author can hold the rights: no dropdown for one option,
             the value stands as read-only text (a disabled control would read
             as broken instead). The person's own avatar and name say who,
-            like the account entries elsewhere in the app. */
+            like the account entries elsewhere in the app. A div label: there
+            is no control for a <label for> to point at. */
         <Input.Wrapper
+          labelElement="div"
           label={t('Rights holder')}
           description={t('The rights stay with you as the author.')}
         >

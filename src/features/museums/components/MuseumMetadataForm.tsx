@@ -6,6 +6,7 @@
  * the editable Info section; docs/museum-location.md.
  */
 
+import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { MuseumAddressAutocomplete } from '@/features/museums/components/MuseumAddressAutocomplete'
 import { MuseumLocationMap } from '@/features/museums/components/MuseumLocationMap'
 import {
@@ -91,7 +92,12 @@ export function MuseumMetadataForm({
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
       <Stack gap="sm">
-        <TextInput label={t('Name')} required {...form.getInputProps('name')} />
+        <TextInput
+          label={t('Name')}
+          required
+          maxLength={MUSEUM_NAME_MAX_LENGTH}
+          {...form.getInputProps('name')}
+        />
         <TextInput
           label={t('Short description')}
           required

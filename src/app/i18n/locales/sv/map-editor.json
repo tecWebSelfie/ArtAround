@@ -64,6 +64,7 @@
   "Loading objects…": "Läser in föremål…",
   "Loading preview…": "Läser in förhandsvisning…",
   "Loading saved model…": "Läser in sparad modell…",
+  "Map editor": "Kartredigerare",
   "Mint has run out of credits for 3D models. Ask an administrator to add some, then try again.": "Mint har slut på krediter för 3D-modeller. Be en administratör att fylla på och försök sedan igen.",
   "Model generation failed: {{name}}": "Modellen kunde inte genereras: {{name}}",
   "Model preview": "Förhandsvisning av modell",

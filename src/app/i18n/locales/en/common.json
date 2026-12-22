@@ -1,5 +1,7 @@
 {
   "3D model of {{title}}": "3D model of {{title}}",
+  "A price is at most €9,999.99.": "A price is at most €9,999.99.",
+  "A price starts at €0.50.": "A price starts at €0.50.",
   "All (museums)": "All",
   "All museums": "All museums",
   "Are you at {{museum}}?": "Are you at {{museum}}?",
@@ -9,6 +11,7 @@
     "errors": {
       "emailInvalid": "Enter a valid email address.",
       "emailRequired": "Enter your email address.",
+      "emailTaken": "An account with this email already exists.",
       "firstNameRequired": "Enter your first name.",
       "generic": "Something went wrong. Please try again.",
       "identifierRequired": "Enter your email or username.",
@@ -16,9 +19,13 @@
       "passwordMismatch": "Passwords do not match.",
       "passwordRequired": "Enter your password.",
       "passwordTooShort": "Use at least 8 characters.",
+      "tooManyAttempts": "Too many sign-in attempts. Try again in a minute.",
       "usernameInvalid": "Use letters, numbers, dots, dashes or underscores only.",
       "usernameRequired": "Choose a username.",
-      "usernameTooShort": "Use at least 3 characters."
+      "usernameTaken": "This username is already taken.",
+      "usernameTooLong": "Use at most 30 characters.",
+      "usernameTooShort": "Use at least 3 characters.",
+      "wrongCredentials": "The username, email or password is incorrect."
     },
     "firstName": "First name",
     "haveAccount": "Already have an account?",
@@ -36,11 +43,12 @@
     "signUpLink": "Create one",
     "signUpSubtitle": "Save your tours, purchases and favorites in one place.",
     "signUpTitle": "Create your account",
+    "togglePassword": "Show or hide the password",
     "username": "Username",
     "usernameHint": "This is how other explorers will see you."
   },
   "Back": "Back",
-  "Back to the navigator": "Back to the navigator",
+  "Back to the navigator": "Back to the Navigator",
   "Change museum": "Change museum",
   "Clear search": "Clear search",
   "Close": "Close",
@@ -53,7 +61,7 @@
   "For printing: the downloaded code opens the app in this museum.": "For printing: the downloaded code opens the app in this museum.",
   "Full screen": "Full screen",
   "Go to photo {{current}}": "Go to photo {{current}}",
-  "Go to the navigator": "Go to the navigator",
+  "Go to the navigator": "Go to the Navigator",
   "Hide thumbnails": "Hide thumbnails",
   "Import a config file": "Import a config file",
   "Language: {{name}}": "Language: {{name}}",

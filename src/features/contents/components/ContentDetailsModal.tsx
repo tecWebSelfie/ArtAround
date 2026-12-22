@@ -2,17 +2,18 @@
  * Content text for the dialogs and the page (Contents feature): a Mantine
  * modal around `ContentDetailsModalContent`, which the content page, the
  * tour-navigation step modal and the quiz content drawer also render without
- * the modal. Hook-free so server pages can render it; the locked notice
- * replaces the body when field access hid it (paid content).
+ * the modal. Hook-free so server pages can render it; the locked notice (a
+ * translated client island) replaces the body when field access hid it
+ * (paid content).
  */
 
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
 import { AudioGuide } from '@/features/assistant/components/AudioGuide'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
-import { Alert, Group, Modal, ModalProps, Stack, Title, Typography } from '@mantine/core'
+import { Group, Modal, ModalProps, Stack, Title, Typography } from '@mantine/core'
 import { RichText } from '@payloadcms/richtext-lexical/react'
-import { Lock } from 'lucide-react'
+import { PaidContentNotice } from '@/features/contents/components/PaidContentNotice'
 import type { ReactNode } from 'react'
 
 export const ContentDetailsModal = ({
@@ -41,14 +42,12 @@ export const ContentDetailsModal = ({
 export function ContentDetailsModalContent({
   content,
   lng,
-  lockedLabel = 'This content is paid. Unlock it to read the full text.',
   headingOrder = 2,
   glance,
 }: {
   content: Content
   /** Page language, for the length label ("2 min 30 sec"). */
   lng: string
-  lockedLabel?: string
   /** `h1` on the content page; `h2` under a dialog's own title. */
   headingOrder?: 1 | 2
   /** The page's at-a-glance badges (`ContentGlance`), shown before the text. */
@@ -84,9 +83,7 @@ export function ContentDetailsModalContent({
           <RichText data={content.body} />
         </Typography>
       ) : (
-        <Alert color="orange" icon={<Lock size={16} />}>
-          {lockedLabel}
-        </Alert>
+        <PaidContentNotice />
       )}
     </Stack>
   )

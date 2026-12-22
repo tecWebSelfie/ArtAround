@@ -4,6 +4,15 @@ import type { Route } from 'next'
 import { redirect } from 'next/navigation'
 import { MapEditor } from '@/features/map-editor/components/MapEditor'
 import { editorMuseumRead } from '@/features/map-editor/lib/editor-museum-read'
+import { getT } from '@/i18n.server'
+import type { Metadata } from 'next'
+
+// Names the browser tab, which read just "Artaround" (WCAG 2.4.2): a fixed
+// title, so the metadata needs no read of its own.
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT('map-editor')
+  return { title: t('Map editor') }
+}
 
 /**
  * Staff-only page reading the visitor's session (`headers()`) on every

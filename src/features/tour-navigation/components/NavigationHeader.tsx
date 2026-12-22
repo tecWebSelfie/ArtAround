@@ -62,48 +62,90 @@ export function NavigationHeader({
     : (`/${lng}/museum/${museumId}` as Route)
   const leave = useUpNavigation(leaveHref)
   return (
-    // Top padding (and the notch's inset): the title no longer touches the
-    // screen's edge, which made the bar read cramped. A named region, not a
-    // second page banner beside a dialog title.
-    <AppShellHeader
-      ref={ref}
-      role="group"
-      aria-label={t('Museum navigation')}
-      // Tailwind, not Mantine's px/pb props (inline styles): from md the
-      // desktop stylesheet replaces this padding.
-      className={`rounded-b-xl px-(--mantine-spacing-xs) pb-(--mantine-spacing-xs) pt-[max(var(--mantine-spacing-xs),env(safe-area-inset-top))] ${classes.header}`}
-    >
-      {/* Below md the bar is the card; from md the bar turns transparent and
+    // A named region, not a second page banner beside a dialog title: a
+    // `group` is no landmark and left the bar outside every one (axe:
+    // region). Implicit, from a named <section>: ARIA allows no explicit
+    // `region` role on AppShellHeader's <header> (axe: aria-allowed-role).
+    <section aria-label={t('Museum navigation')}>
+      {/* Top padding (and the notch's inset): the title no longer touches the
+        screen's edge, which made the bar read cramped. */}
+      <AppShellHeader
+        ref={ref}
+        // Tailwind, not Mantine's px/pb props (inline styles): from md the
+        // desktop stylesheet replaces this padding.
+        className={`rounded-b-xl px-(--mantine-spacing-xs) pb-(--mantine-spacing-xs) pt-[max(var(--mantine-spacing-xs),env(safe-area-inset-top))] ${classes.header}`}
+      >
+        {/* Below md the bar is the card; from md the bar turns transparent and
           only this card floats over the map, sized to its content
           (navigation-desktop.module.css). */}
-      <div className={classes.card}>
-        {tour ? (
-          <Stack gap="xs">
-            {/* In a group, the pill beside the title opens the group panel
+        <div className={classes.card}>
+          {tour ? (
+            <Stack gap="xs">
+              {/* In a group, the pill beside the title opens the group panel
             (GroupBadge). The trailing X leaves the tour (see `leave`): the
             visit can be resumed from the same URL, so leaving needs no
             confirm. */}
-            {/* Three columns, the outer two equal: the title stays centred on
+              {/* Three columns, the outer two equal: the title stays centred on
             the screen whatever the X's size. */}
-            <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs)">
-              {/* Left column empty: the floating site logo sits there. */}
-              <span aria-hidden />
-              <Stack gap={0} align="center" className="min-w-0">
-                <Group justify="center" gap="xs" wrap="nowrap">
-                  <Title size="h5" ta="center" lineClamp={1}>
-                    {tour.title}
-                  </Title>
-                  <GroupBadge />
-                </Group>
-                {/* One line: a long room name or locale never wraps the
+              <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs)">
+                {/* Left column empty: the floating site logo sits there. */}
+                <span aria-hidden />
+                <Stack gap={0} align="center" className="min-w-0">
+                  <Group justify="center" gap="xs" wrap="nowrap">
+                    <Title size="h5" ta="center" lineClamp={1}>
+                      {tour.title}
+                    </Title>
+                    <GroupBadge />
+                  </Group>
+                  {/* One line: a long room name or locale never wraps the
                   header taller (the stepper repeats the stop number). */}
-                <Text size="xs" c="dimmed" ta="center" truncate="end" maw="100%">
-                  {position}
-                </Text>
-              </Stack>
-              {/* The map's global commands, top right like a dashboard's: the
+                  <Text size="xs" c="dimmed" ta="center" truncate="end" maw="100%">
+                    {position}
+                  </Text>
+                </Stack>
+                {/* The map's global commands, top right like a dashboard's: the
                 language (the site header, which carries it elsewhere, is
                 hidden over the map) and leaving the tour. */}
+                <Group gap={6} wrap="nowrap" className="justify-self-end">
+                  <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
+                  <ActionIcon
+                    component={ProgressLink}
+                    href={leaveHref}
+                    onClick={leave}
+                    variant="subtle"
+                    color="gray"
+                    size="lg"
+                    aria-label={t('Leave the tour')}
+                  >
+                    <X size={18} aria-hidden />
+                  </ActionIcon>
+                </Group>
+              </div>
+              {/* The bar and the stops are one row (TourProgress): the
+                timeline's segments fill up to the visitor. */}
+              <TourProgress
+                contents={tour.contents}
+                step={step}
+                entranceLabel={entranceLabel}
+                hasQuiz={hasQuiz(tour)}
+              />
+              <LogisticNotes notes={notes} />
+            </Stack>
+          ) : (
+            // Free navigation: no progress to show, only where the visitor is.
+            // Same three columns as a tour's header, the language and the X at
+            // the end. The site header is hidden over the map, so this X is the
+            // only way out (see `leave`).
+            <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs) pt-(--mantine-spacing-xs)">
+              <span aria-hidden />
+              <Stack gap={0} align="center" className="min-w-0">
+                <Title size="h5" ta="center">
+                  {museumName}
+                </Title>
+                <Text size="xs" c="dimmed">
+                  {t('Free visit')}
+                </Text>
+              </Stack>
               <Group gap={6} wrap="nowrap" className="justify-self-end">
                 <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
                 <ActionIcon
@@ -113,55 +155,16 @@ export function NavigationHeader({
                   variant="subtle"
                   color="gray"
                   size="lg"
-                  aria-label={t('Leave the tour')}
+                  aria-label={t('Leave the map')}
                 >
                   <X size={18} aria-hidden />
                 </ActionIcon>
               </Group>
             </div>
-            {/* The bar and the stops are one row (TourProgress): the
-              timeline's segments fill up to the visitor. */}
-            <TourProgress
-              contents={tour.contents}
-              step={step}
-              entranceLabel={entranceLabel}
-              hasQuiz={hasQuiz(tour)}
-            />
-            <LogisticNotes notes={notes} />
-          </Stack>
-        ) : (
-          // Free navigation: no progress to show, only where the visitor is.
-          // Same three columns as a tour's header, the language and the X at
-          // the end. The site header is hidden over the map, so this X is the
-          // only way out (see `leave`).
-          <div className="grid grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-(--mantine-spacing-xs) pt-(--mantine-spacing-xs)">
-            <span aria-hidden />
-            <Stack gap={0} align="center" className="min-w-0">
-              <Title size="h5" ta="center">
-                {museumName}
-              </Title>
-              <Text size="xs" c="dimmed">
-                {t('Free visit')}
-              </Text>
-            </Stack>
-            <Group gap={6} wrap="nowrap" className="justify-self-end">
-              <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
-              <ActionIcon
-                component={ProgressLink}
-                href={leaveHref}
-                onClick={leave}
-                variant="subtle"
-                color="gray"
-                size="lg"
-                aria-label={t('Leave the map')}
-              >
-                <X size={18} aria-hidden />
-              </ActionIcon>
-            </Group>
-          </div>
-        )}
-      </div>
-    </AppShellHeader>
+          )}
+        </div>
+      </AppShellHeader>
+    </section>
   )
 }
 

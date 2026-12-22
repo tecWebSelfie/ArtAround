@@ -7,6 +7,7 @@
  * from `tour-routes`, never `tour-navigation`, to keep Pascal out of the editor.
  */
 
+import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import { ADD_PARAM, DRAFT_PARAM } from '@/features/tours/lib/tour-picker'
 // Not `tour-navigation`: that one pulls Pascal's map code into the editor.
 import { tourStartPath } from '@/features/tour-navigation/lib/tour-routes'
@@ -172,7 +173,10 @@ export function TourForm({
   return (
     <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
       <Stack gap="md">
-        <Title order={2}>{heading}</Title>
+        {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
+        <Title order={1} size="h2">
+          {heading}
+        </Title>
         <Text c="dimmed" size="sm">
           {t('Museum: {{name}}', { name: museum.name })}
         </Text>
@@ -181,7 +185,12 @@ export function TourForm({
             {t('You are editing your own copy for this visit: the original tour stays as it is.')}
           </Alert>
         )}
-        <TextInput label={t('Title')} required {...form.getInputProps('title')} />
+        <TextInput
+          label={t('Title')}
+          required
+          maxLength={TITLE_MAX_LENGTH}
+          {...form.getInputProps('title')}
+        />
         <TextInput
           label={t('Short description')}
           maxLength={70}

@@ -37,7 +37,7 @@ test('several stops found by artwork join the tour in one trip', async ({ page }
 
   await expect(page).toHaveURL(editorUrl, { timeout: 60_000 })
   await expect(page.getByLabel('Title')).toHaveValue('Two at once')
-  await expect(page.getByRole('button', { name: 'Move up' })).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^Move .+ up$/ })).toHaveCount(2)
 })
 
 /**

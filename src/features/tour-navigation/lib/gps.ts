@@ -74,6 +74,12 @@ export function distanceAlongPath(
    * over the route on every floor). Skipped segments still count as walked.
    */
   include: (index: number) => boolean = () => true,
+  /**
+   * The metres along the route to each sample (`sampleRoute`), when they
+   * aren't plan metres: a lift ride counts some, though it has none on the
+   * plan. Plan metres without it.
+   */
+  along?: readonly number[],
 ) {
   let best = { distance: 0, gap: Number.POSITIVE_INFINITY, point: samples[0] ?? point }
   let walked = 0
@@ -82,10 +88,14 @@ export function distanceAlongPath(
     const b = samples[index]
     if (!a || !b) continue
     const length = Math.hypot(b[0] - a[0], b[1] - a[1])
-    // Projection of the point onto segment a→b, clamped to the segment.
+    if (along) walked = along[index - 1] ?? walked
+    const metres = along ? (along[index] ?? walked) - walked : length
+    // Projection of the point onto segment a→b, clamped to the segment. A
+    // segment with no length on the plan (a lift) is all its end: a visitor
+    // it may hold (on the floor it arrives on) has ridden it.
     const t =
       length === 0
-        ? 0
+        ? 1
         : Math.min(
             1,
             Math.max(
@@ -97,8 +107,8 @@ export function distanceAlongPath(
     const closest: PolygonPoint2D = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
     const gap = Math.hypot(point[0] - closest[0], point[1] - closest[1])
     if (gap < best.gap && include(index))
-      best = { distance: walked + length * t, gap, point: closest }
-    walked += length
+      best = { distance: walked + metres * t, gap, point: closest }
+    walked += metres
   }
   return best
 }

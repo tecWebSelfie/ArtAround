@@ -43,7 +43,11 @@ export default async function TabsLayout({ children, params }: LayoutProps<'/[ln
           The wordmark gives the row (and the marketplace, which has no brand
           title) the app's identity, in its gradient (DESIGN.md → Gradient-Span
           Rule), and links home like the desktop header's. */}
+      {/* A header (the page's banner landmark below md, where SiteHeader is
+          hidden): as a bare div the wordmark and controls sat outside every
+          landmark, so landmark navigation skipped them (axe: region). */}
       <Group
+        component="header"
         hiddenFrom="md"
         justify="space-between"
         gap="xs"

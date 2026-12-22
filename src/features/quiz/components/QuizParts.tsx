@@ -5,6 +5,7 @@
  * buttons, feedback). Split from `TourQuiz.tsx` only for size; no data logic.
  */
 
+import { RIGHT_TEXT_COLOR, WRONG_TEXT_COLOR } from '@/theme'
 import type { QuizQuestionView } from '@/features/quiz/lib/quiz-core'
 import {
   ActionIcon,
@@ -187,10 +188,11 @@ export function QuizIntro({
               icon={<TriangleAlert size={18} />}
               title={t('You have not seen every stop yet')}
             >
+              {/* `count` picks the plural form ("1 tappa", not "1 tappe"). */}
               {t(
-                '{{unvisited}} of {{total}} stops are still ahead of you. Some questions may be about them.',
+                '{{count}} of {{total}} stops are still ahead of you. Some questions may be about them.',
                 {
-                  unvisited,
+                  count: unvisited,
                   total: tour.stopCount,
                 },
               )}
@@ -313,7 +315,7 @@ function AnswerFeedback({
   return (
     <Paper withBorder radius="md" p="md">
       <Stack gap="xs">
-        <Text fw={700} c={feedback.correct ? 'green.8' : 'red.8'}>
+        <Text fw={700} c={feedback.correct ? RIGHT_TEXT_COLOR : WRONG_TEXT_COLOR}>
           {feedback.correct ? t('Correct!') : t('Not quite.')}
           {!feedback.correct && (
             <VisuallyHidden>
