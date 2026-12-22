@@ -1,30 +1,20 @@
 /**
  * Live editing of one map element from a museum inspector panel (`DoorPanel`,
- * `WallPanel`, `WindowPanel`): what a slider shows while it is dragged goes to Pascal's live
- * overrides, and only the released value is written to the scene. One gesture
- * is then one undo step and one autosave. Pascal's own panels work the same
- * way, but `@pascal-app/nodes` doesn't export their helpers.
+ * `WallPanel`, `WindowPanel`): what a slider shows while it is dragged goes to
+ * Pascal's live overrides, and only the released value is written to the
+ * scene, by Pascal's own `commitMultiNodeFields`. One gesture is then one undo
+ * step and one autosave. This is how Pascal's panels for several selected
+ * elements work; only their commit half is exported, so the preview is here.
  */
 import { type AnyNode, type AnyNodeId, useLiveNodeOverrides, useScene } from '@pascal-app/core'
+import { commitMultiNodeFields } from '@pascal-app/editor'
 import { useEffect, useMemo } from 'react'
 
 function createNodePreview<N extends AnyNode>(id: AnyNodeId) {
   let pending: Partial<N> = {}
-
-  // The host too: a door cuts its wall.
-  const redraw = () => {
-    const scene = useScene.getState()
-    scene.markDirty(id)
-    const parentId = scene.nodes[id]?.parentId
-    if (parentId) scene.markDirty(parentId as AnyNodeId)
-  }
-  const clear = () => {
-    const keys = Object.keys(pending)
-    if (!keys.length) return
-    pending = {}
-    useLiveNodeOverrides.getState().clearFields(id, keys)
-    redraw()
-  }
+  // Marking the element is enough: Pascal redraws a door's or window's wall
+  // itself, right after the opening.
+  const redraw = () => useScene.getState().markDirty(id)
 
   return {
     /** Shows `patch` on the map without storing it. */
@@ -35,15 +25,19 @@ function createNodePreview<N extends AnyNode>(id: AnyNodeId) {
     },
     /** Stores what was previewed, plus `patch`. Does nothing when nothing changed. */
     commit(patch?: Partial<N>) {
-      const updates = { ...pending, ...patch }
-      if (Object.keys(updates).length && useScene.getState().nodes[id]) {
-        useScene.getState().updateNode(id, updates as Partial<AnyNode>)
-        redraw()
-      }
-      clear()
+      const updates = { ...pending, ...patch } as Partial<AnyNode>
+      pending = {}
+      // Also clears the previewed fields from the live overrides.
+      if (Object.keys(updates).length) commitMultiNodeFields([id], () => updates)
     },
     /** Drops the preview: the map goes back to the stored element. */
-    cancel: clear,
+    cancel() {
+      const keys = Object.keys(pending)
+      if (!keys.length) return
+      pending = {}
+      useLiveNodeOverrides.getState().clearFields(id, keys)
+      redraw()
+    },
   }
 }
 
