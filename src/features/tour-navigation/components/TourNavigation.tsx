@@ -29,6 +29,7 @@ import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
 import {
+  DOCK_ACTION_CLASS,
   DOCK_VOICE_SIZE,
   DockFind,
   DockFloorConfirm,
@@ -53,7 +54,6 @@ import type { NavigationCommand } from '../lib/navigation-commands'
 import { useIsGroupGuest } from '@/features/group-tours/components/GroupProvider'
 import { NavigationProximity } from './NavigationProximity'
 import { RemovedStopsModal } from './RemovedStopsModal'
-import { NAVIGATION_ACTION_CLASS } from '../lib/navigation-touch'
 import classes from './navigation-desktop.module.css'
 import {
   tourHasQuiz as hasQuiz,
@@ -64,6 +64,7 @@ import type { NavigationTourSummary } from './TourNavigationShell'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { ListChecks } from 'lucide-react'
 
 /** Mantine's `md`, where contextual modals dock as a side panel (navigation-desktop.module.css). */
 const DOCKED_PANEL_FROM = '62em'
@@ -92,11 +93,10 @@ export type NavigationPageScope =
  * header names the museum, there is no default destination, and the Spotlight
  * also lists the museum's tours to start one from here.
  *
- * From md up (desktop, kiosks, remote visits) the same pieces recompose for a
- * wide screen (`navigation-desktop.module.css`): the header content is capped
- * and centred, the floating controls gather bottom-left, the directions strip
- * keeps a bounded width, and contextual modals dock on the right below the
- * header, whose height this component publishes for them.
+ * At every width the map fills the screen and the header and the dock float
+ * over it as cards (`navigation-desktop.module.css`). From md up (desktop,
+ * kiosks, remote visits) they are capped and centred, and contextual modals
+ * dock on the right.
  */
 export const TourNavigationPage = ({
   scope,
@@ -336,7 +336,7 @@ export const TourNavigationPage = ({
         onRun={run}
         positioned={positioned}
         status={status}
-        // A completed tour with a quiz offers it right where "Tour completed" shows.
+        // A completed tour with a quiz offers it where the next stop was.
         action={
           tour && complete && hasQuiz(tour) && !guest && <QuizAction tour={tour} step={step} />
         }
@@ -371,16 +371,14 @@ function NavigationStage({
 }) {
   const { t } = useTranslation('tour-navigation')
   return (
-    <AppShellMain
-      h="100dvh"
-      className={`overflow-hidden pb-[var(--navigation-footer-height,4rem)] ${classes.stage}`}
-    >
+    // No padding for the footer: the dock floats over the map.
+    <AppShellMain h="100dvh" className="overflow-hidden pb-0">
       <Box pos="relative" h="100%">
         <Suspense fallback={<MapLoading />}>
           {map || (
             // Fills the area between the bars (like the controls overlay below),
             // so the message is centred in view instead of hiding under the header.
-            <Center className="absolute inset-x-0 bottom-0 top-[var(--navigation-header-height,7rem)] px-(--mantine-spacing-md)">
+            <Center className="absolute inset-x-0 bottom-[var(--navigation-footer-height,4rem)] top-[var(--navigation-header-height,7rem)] px-(--mantine-spacing-md)">
               <Text c="dimmed" ta="center">
                 {t('Map not available')}
               </Text>
@@ -401,7 +399,7 @@ function NavigationStage({
         {/* Entrances on other floors: centred on the map's end edge, clear
             of the map tools (top start) and the dock (bottom centre). */}
         {floorEntrances && (
-          <div className="pointer-events-none absolute end-(--mantine-spacing-md) bottom-0 top-[var(--navigation-header-height,7rem)] z-30 flex items-center">
+          <div className="pointer-events-none absolute end-(--nav-gap) bottom-[var(--navigation-footer-height,4rem)] top-[var(--navigation-header-height,7rem)] z-30 flex items-center">
             {floorEntrances}
           </div>
         )}
@@ -410,7 +408,7 @@ function NavigationStage({
             `zIndexRange`), below the app shell's bars (z 100), so a notice or
             a control is never crossed by a label. */}
         <div
-          className={`pointer-events-none absolute inset-x-0 bottom-0 top-[var(--navigation-header-height,7rem)] z-30 min-h-0 ${classes.overlay}`}
+          className={`pointer-events-none absolute inset-x-0 bottom-[var(--navigation-footer-height,4rem)] top-[var(--navigation-header-height,7rem)] z-30 min-h-0 ${classes.overlay}`}
         >
           {controls}
         </div>
@@ -422,8 +420,8 @@ function NavigationStage({
 /**
  * The navigation dock (`NavigationDock`): the voice, the walk (the
  * directions strip and the way forward) and find (QR, search, back to the
- * tour route). Below md it is the bottom bar, edge to edge; from md its
- * groups float over the map (navigation-desktop.module.css). Voice guidance
+ * tour route), floating over the map in one row or, on a phone held upright,
+ * two (navigation-desktop.module.css). Voice guidance
  * speaks each step from here; the assistant's button is the dock's voice
  * circle, and what it hears and answers shows above the controls
  * (`voiceSlot`), so it never squeezes the directions.
@@ -483,8 +481,8 @@ function NavigationFooter({
   // The way forward only once the visitor has a position: before that the
   // landing asks where they start, and nothing else competes with it.
   const lead = positioned ? (command('arrived') ?? command('next-stop')) : undefined
-  // At a floor step with the stair or lift ahead, "I'm on floor N" floats
-  // over the map in the lead's stead: arriving on that floor is what moves
+  // At a floor step with the stair or lift ahead, "I'm on floor N" takes
+  // the lead's stead: arriving on that floor is what moves
   // the visit on. Any step can be the shown one, so a visitor whose GPS lags
   // can still say they took the ride.
   const floorLabel = useFloorLabel()
@@ -501,96 +499,82 @@ function NavigationFooter({
   // ways to say where they are.
   const asking = status === 'no-position' && Boolean(positionPrompt?.opened)
   return (
-    <AppShellFooter ref={ref} className={`h-auto rounded-t-md ${classes.footer}`}>
-      <div className="px-(--mantine-spacing-xs) py-1 from-md:p-0">
-        <NavigationDock
-          asking={asking}
-          voice={
-            <NavigationAssistant
-              enabled={settings.assistant}
-              onEnable={() => settings.setAssistant(true)}
-              commands={commands.map(({ id, label, description }) => ({ id, label, description }))}
-              context={assistantContext({
-                museum,
-                tour,
-                step,
-                destination: destination || null,
-                direction: currentStep ? sentence(currentStep, destinationName) : null,
-                notes,
-                guest,
-              })}
-              language={lng}
-              speech={speech}
-              onCommand={onCommand}
-              stripSlot={voiceSlot}
-              size={DOCK_VOICE_SIZE}
+    <AppShellFooter ref={ref} className={`h-auto ${classes.footer}`}>
+      <NavigationDock
+        asking={asking}
+        brief={status !== null}
+        voice={
+          <NavigationAssistant
+            enabled={settings.assistant}
+            onEnable={() => settings.setAssistant(true)}
+            commands={commands.map(({ id, label, description }) => ({ id, label, description }))}
+            context={assistantContext({
+              museum,
+              tour,
+              step,
+              destination: destination || null,
+              direction: currentStep ? sentence(currentStep, destinationName) : null,
+              notes,
+              guest,
+            })}
+            language={lng}
+            speech={speech}
+            onCommand={onCommand}
+            stripSlot={voiceSlot}
+            size={DOCK_VOICE_SIZE}
+          />
+        }
+        directions={
+          <DirectionsBar
+            steps={guidance.steps}
+            current={guidance.current}
+            onCurrentChange={guidance.setCurrent}
+            destination={destinationName}
+            status={status}
+            // Search lists the museum's objects; each one's modal offers
+            // "set as my position" and "go here".
+            onSearch={spotlight.open}
+            positionPrompt={positionPrompt && { ...positionPrompt, startEntranceId, scan: canScan }}
+            dense
+          />
+        }
+        lead={
+          floorStep ? (
+            // The answer in the lead's place, next to the step that asks it.
+            <DockFloorConfirm
+              floor={floorLabel(floorStep.to)}
+              direction={floorStep.direction}
+              onConfirm={guidance.confirmFloor}
             />
-          }
-          walk={
-            <>
-              <div className="min-w-0 flex-[1_1_14rem]">
-                <DirectionsBar
-                  steps={guidance.steps}
-                  current={guidance.current}
-                  onCurrentChange={guidance.setCurrent}
-                  destination={destinationName}
-                  status={status}
-                  // Search lists the museum's objects; each one's modal offers
-                  // "set as my position" and "go here".
-                  onSearch={spotlight.open}
-                  action={action}
-                  positionPrompt={
-                    positionPrompt && { ...positionPrompt, startEntranceId, scan: canScan }
-                  }
-                  dense
-                />
-              </div>
-              {floorStep ? (
-                // On a phone, over the map, centred just above the dock:
-                // where the eye already is when the step changes, and never a
-                // row of its own among the map's tools. From md the walk card
-                // has room beside the step, so it takes the lead's place
-                // there, the answer next to the step that asks it.
-                <div className="pointer-events-none absolute inset-x-0 bottom-full flex justify-center pb-(--mantine-spacing-sm) from-md:pointer-events-auto from-md:static from-md:justify-end from-md:pb-0">
-                  <DockFloorConfirm
-                    floor={floorLabel(floorStep.to)}
-                    direction={floorStep.direction}
-                    onConfirm={guidance.confirmFloor}
-                  />
-                </div>
-              ) : (
-                lead && (
-                  // Beside the step when there is room, a full row under it on a phone.
-                  <div className="flex grow justify-end from-md:grow-0">
-                    <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
-                  </div>
-                )
-              )}
-            </>
-          }
-          find={
-            <DockFind
-              scan={scan}
-              resume={command('resume-tour')}
-              onRun={onRun}
-              onSearch={spotlight.open}
-            />
-          }
-        />
-      </div>
+          ) : (
+            (lead && <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />) ||
+            (status === 'complete' && action)
+          )
+        }
+        find={
+          <DockFind
+            scan={scan}
+            resume={command('resume-tour')}
+            onRun={onRun}
+            onSearch={spotlight.open}
+          />
+        }
+      />
     </AppShellFooter>
   )
 }
 
-/** A completed tour with a quiz offers it right where "Tour completed" shows. */
+/** The quiz of a completed tour: the dock's way forward once there is no next stop. */
 function QuizAction({ tour, step }: { tour: Tour; step: number }) {
   const { t } = useTranslation('tour-navigation')
   const { lng } = useParams<{ lng: string }>()
   const search = useSearchParams()
   return (
     <Button
-      size="sm"
-      className={NAVIGATION_ACTION_CLASS}
+      size="md"
+      radius="xl"
+      leftSection={<ListChecks size={18} aria-hidden />}
+      className={DOCK_ACTION_CLASS}
       color="museum.8"
       autoContrast
       component={ProgressLink}

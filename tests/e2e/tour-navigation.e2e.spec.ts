@@ -23,6 +23,62 @@ test('shows the map on desktop and mobile', async ({ page }) => {
   await expect(mapCanvas(page)).toBeVisible()
 })
 
+// The bars float as cards over a full-screen map (NavigationDock): on a phone
+// held upright the dock is one card of two rows, the directions over voice ·
+// way forward · find, and held sideways one row, as on desktop. The header
+// shows the current stop, which drops down the list of them all.
+test('floats the header and the dock over a full-screen map on a phone', async ({ page }) => {
+  const fixture = requireTourFixture()
+  await page.setViewportSize({ width: 390, height: 844 })
+  // From the second stop's work: a route (so a step to read) to the first.
+  await page.goto(`${tourURL!}?at=${fixture.objectIds[1]}`, { waitUntil: 'domcontentloaded' })
+  await expect(mapCanvas(page)).toBeVisible({ timeout: 60_000 })
+  const lead = page.getByRole('button', { name: /^Open stop \d+$/ })
+  const voice = page.getByRole('button', { name: 'Turn on the voice assistant' })
+  const search = page.getByRole('button', { name: 'Search', exact: true })
+  const directions = page.getByRole('button', { name: 'Show all directions' })
+  await expect(directions).toBeVisible({ timeout: 60_000 })
+  const middle = async (locator: typeof lead) => {
+    const box = (await locator.boundingBox())!
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
+  const map = (await mapCanvas(page).boundingBox())!
+  expect([map.y, map.height]).toEqual([0, 844])
+  // Regression: focusing a pin near the edge scrolled the canvas's container.
+  expect(
+    await mapCanvas(page).evaluate(
+      (canvas) => getComputedStyle(canvas.parentElement!.parentElement!).overflow,
+    ),
+  ).toBe('clip')
+  // Two rows: voice, the way forward and find in one, the directions above it.
+  let [v, l, s, d] = await Promise.all([voice, lead, search, directions].map(middle))
+  expect(Math.abs(v!.y - l!.y)).toBeLessThan(2)
+  expect(Math.abs(s!.y - l!.y)).toBeLessThan(2)
+  expect(v!.x).toBeLessThan(l!.x)
+  expect(l!.x).toBeLessThan(s!.x)
+  expect(d!.y).toBeLessThan(l!.y - 40)
+  // Every stop in a list, open at the current one; choosing one opens it
+  // without moving the tour on.
+  await page.getByRole('button', { name: /All the stops/ }).click()
+  const stops = page.getByRole('dialog', { name: 'All the stops' })
+  await expect(stops.locator('[aria-current="step"]')).toContainText('First stop')
+  await stops.getByRole('button', { name: /Second stop/ }).click()
+  await expect(stops).toBeHidden()
+  // A dev server compiles the stop's page on its first opening.
+  await expect(page).toHaveURL(/\/0\/content\//, { timeout: 90_000 })
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Held sideways: everything in one row.
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect
+    .poll(async () => Math.abs((await middle(directions)).y - (await middle(lead)).y))
+    .toBeLessThan(2)
+  ;[v, l, s, d] = await Promise.all([voice, lead, search, directions].map(middle))
+  expect(v!.x).toBeLessThan(d!.x)
+  expect(d!.x).toBeLessThan(l!.x)
+  expect(l!.x).toBeLessThan(s!.x)
+})
+
 // Product rule: an unavailable stop is intercepted before navigation and never
 // shown (no "Skipped" badge, no blocking modal). The fixture's second tour has
 // a stop about no object between its two real ones (scripts/seed-tour-navigation.ts):

@@ -42,55 +42,113 @@ import classes from './navigation-desktop.module.css'
  * it) the dock is only the question: no voice, no find group, no way
  * forward, so the landing asks one thing. Folded, the dock is whole again.
  *
- * Below md the footer is the bar: the walk spans the first row, the voice
- * and find share the second; from md the groups float as cards over the map,
- * centred in the map the docked panel leaves free.
+ * In one row from md and on a phone held sideways (`dock-row`, globals.css)
+ * the groups float as cards over the map, centred in the map the docked panel
+ * leaves free. On a phone held upright they share one card, like the tour card
+ * at the top (apart, the pieces read as unrelated), the directions over a
+ * hairline and, in thumb's reach, the same order as the one row:
+ *
+ *   | ‹ step ›                      |
+ *   |-------------------------------|
+ *   | 🎙  ( Open stop N )   QR · 🔍 |
+ *
+ * With nothing to do next and only a short status to say (`brief`), that card
+ * is one row too: 🎙 status QR · 🔍.
  */
 export function NavigationDock({
   voice,
-  walk,
+  directions,
+  lead,
   find,
   asking,
+  brief,
 }: {
   voice: ReactNode
-  walk: ReactNode
+  /** The walk's current step, or the landing's question. */
+  directions: ReactNode
+  /** The way forward (`DockLead`) or the floor step's answer (`DockFloorConfirm`). */
+  lead: ReactNode
   find: ReactNode
   /** The landing's question is open: only the question. */
   asking: boolean
+  /** The directions are a short status, not steps with their arrows. */
+  brief: boolean
 }) {
+  // Two rows upright, unless a lone status fits between the voice and find.
+  const oneRow = !asking && brief && !lead
   return (
     <div
-      className={`flex flex-wrap items-center justify-center gap-(--mantine-spacing-xs) min-w-0 from-md:flex-nowrap`}
+      // Upright, a tablet's dock stays a phone's width.
+      className={`mx-auto flex max-w-[36rem] min-w-0 flex-wrap items-center justify-between gap-x-(--mantine-spacing-xs) gap-y-1.5 [--dock-cluster:44px] dock-row:max-w-none dock-row:flex-nowrap dock-row:justify-center dock-row:[--dock-cluster:var(--dock-row-cluster)] ${classes.dock} ${
+        asking ? classes.asking : ''
+      }`}
       style={DOCK_VARS}
     >
+      {/* The walk. Upright it is no box (`contents`): the directions take the
+          first row and the way forward joins the second. */}
       <div
-        className={`order-first flex min-w-0 basis-full flex-wrap items-center gap-(--mantine-spacing-xs) from-md:order-none from-md:basis-auto from-md:flex-nowrap ${classes.card} ${classes.walk} ${
-          asking ? classes.asking : ''
-        }`}
+        className={`contents dock-row:order-2 dock-row:flex dock-row:min-w-0 dock-row:items-center dock-row:gap-(--mantine-spacing-xs) ${classes.walk}`}
       >
-        {walk}
+        <div
+          className={`min-w-0 dock-row:order-none dock-row:flex-[1_1_14rem] ${
+            oneRow ? 'order-2 flex-1' : 'basis-full'
+          }`}
+        >
+          {directions}
+        </div>
+        {lead && (
+          // A size container upright: on the narrowest phones the action gives
+          // up its icon before its words (DOCK_ACTION_CLASS).
+          <div className="@container order-2 flex min-w-0 flex-[1_1_7rem] dock-row:flex-none dock-row:[container-type:normal]">
+            {lead}
+          </div>
+        )}
       </div>
       {!asking && (
         <>
-          {/* No card, so it opts back into the pointer itself: from md the
+          {!oneRow && (
+            <div
+              aria-hidden
+              className="order-1 mx-2 h-px basis-full bg-(--mantine-color-default-border) dock-row:hidden"
+            />
+          )}
+          {/* No card in one row, so it opts back into the pointer itself: the
               footer lets clicks through to the map (`.footer`). */}
-          <div className="pointer-events-auto flex shrink-0 from-md:order-first">{voice}</div>
-          {find && <div className={`flex shrink-0 items-center ${classes.card}`}>{find}</div>}
+          <div className={`pointer-events-auto order-1 flex shrink-0 ${classes.voice}`}>
+            {voice}
+          </div>
+          {find && (
+            <div className={`order-3 flex shrink-0 items-center ${classes.find}`}>{find}</div>
+          )}
         </>
       )}
     </div>
   )
 }
 
-/** One inset for every group, and the height every group (and the voice) shares. */
+/**
+ * One inset for every group (upright, for the one card), and the height the
+ * groups and the voice share in one row. Upright the voice is a control in
+ * the card like the others, 44px (`--dock-cluster` above).
+ */
 const DOCK_VARS = {
   '--dock-inset': '7px',
-  '--dock-cluster':
+  '--dock-row-cluster':
     'calc(44px + 2 * var(--dock-inset) + 2 * calc(0.0625rem * var(--mantine-scale)))',
 } as CSSProperties
 
-/** The voice's diameter: the groups' height. */
+/** The voice's diameter: the groups' height, or a control's inside the one card. */
 export const DOCK_VOICE_SIZE = 'var(--dock-cluster)'
+
+/**
+ * The walk's one filled action, 44px high. In one row it is as wide as its
+ * label, inside the walk card; upright it fills the room between the voice and
+ * find. A long label (another language, a floor's name) wraps instead of
+ * pushing find away. `inline-flex` centres a link's label (the quiz) as a
+ * button centres its own.
+ */
+export const DOCK_ACTION_CLASS =
+  'inline-flex h-auto min-h-11 w-full items-center justify-center px-4 dock-row:w-auto dock-row:shrink-0 [&_.mantine-Button-section]:@max-[9rem]:hidden [&_.mantine-Button-label]:whitespace-normal [&_.mantine-Button-label]:leading-tight [&_.mantine-Button-label]:text-balance'
 
 /**
  * The way forward, the screen's one filled control: "Open stop N" while
@@ -112,11 +170,10 @@ export function DockLead({
   return (
     <Button
       size="md"
-      h={44}
       radius="xl"
       color="museum.8"
       autoContrast
-      className="shrink-0"
+      className={DOCK_ACTION_CLASS}
       leftSection={
         arrived ? <MapPinCheck size={18} aria-hidden /> : <BookOpenText size={18} aria-hidden />
       }
@@ -131,10 +188,8 @@ export function DockLead({
  * The floor step's answer: "I'm on floor N", once the visitor has taken the
  * stair or lift the current step names. GPS can't tell floors apart, so only
  * this tap moves them there (`confirmFloor`); the map then follows them to
- * that floor. On a phone it floats over the map above the dock, from md it
- * sits in the walk card in the lead's stead (the parent places it): the
- * walk's one filled action while the step shows, lifted by a shadow only
- * while it floats. Its icon is the floor
+ * that floor. It takes the lead's place in the dock at every width: the
+ * walk's one filled action while the step shows. Its icon is the floor
  * switch's stack with a badge saying which way: one icon wide, so the button
  * stays as short as its label.
  */
@@ -153,11 +208,10 @@ export function DockFloorConfirm({
   return (
     <Button
       size="md"
-      h={44}
       radius="xl"
       color="museum.8"
       autoContrast
-      className="pointer-events-auto shrink-0 shadow-(--mantine-shadow-md) from-md:shadow-none"
+      className={DOCK_ACTION_CLASS}
       leftSection={
         <span aria-hidden className="relative inline-flex">
           <Layers size={20} />
