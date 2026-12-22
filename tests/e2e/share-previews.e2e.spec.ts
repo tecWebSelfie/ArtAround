@@ -63,7 +63,10 @@ test('a shared work and a content preview with a photo', async ({ request }) => 
   const contents = await request.get(
     `${origin}/api/contents?limit=50&depth=0&locale=en&where[images][exists]=true`,
   )
-  const content = ((await contents.json()) as { docs: { id: string }[] }).docs[0]
+  // `exists` also matches an emptied list of pictures.
+  const content = (
+    (await contents.json()) as { docs: { id: string; images?: string[] }[] }
+  ).docs.find((doc) => doc.images?.length)
   expect(content, 'a content with a picture').toBeTruthy()
 
   for (const path of [`/en/object/${object!.id}`, `/en/content/${content!.id}`]) {

@@ -6,7 +6,7 @@ import { requireTourFixture } from '../helpers/tour-fixture'
  * and "Move down", so a screen reader's button list read a column of
  * identical controls, without the stop they move (its drag handle and Remove
  * already named it). Needs the seeded `dev` user and the e2e fixture
- * (`pnpm seed:e2e`): the first tour has two stops.
+ * (`pnpm seed:e2e`), whose tour has two stops.
  */
 const origin = 'http://localhost:3000'
 
@@ -16,12 +16,10 @@ test('the stop arrows name the stop they move', async ({ page }) => {
     data: { username: 'dev', password: 'test' },
   })
   expect(login.status()).toBe(200)
-  const tours = await page.request.get(`${origin}/api/tours?limit=1&depth=0`)
-  const tour = ((await tours.json()) as { docs: { id: string }[] }).docs[0]
-  expect(tour, 'a tour to edit (pnpm seed:e2e)').toBeTruthy()
+  const { tourId } = requireTourFixture()
 
-  await page.goto(`${origin}/en/tour/${tour!.id}/edit`, { timeout: 240_000 })
-  const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
+  await page.goto(`${origin}/en/tour/${tourId}/edit`, { timeout: 240_000 })
+  const remove = page.getByRole('button', { name: /^Remove (?!them|question)/ })
   await expect(remove.first()).toBeVisible({ timeout: 120_000 })
   const titles = (await remove.evaluateAll((buttons) =>
     buttons.map((button) => button.getAttribute('aria-label')!.replace(/^Remove /, '')),
@@ -50,8 +48,9 @@ test('moving a stop keeps the focus on it', async ({ page }) => {
     data: { username: 'dev', password: 'test' },
   })
   expect(login.status()).toBe(200)
-  await page.goto(`${origin}/en/tour/${requireTourFixture().tourId}/edit`, { timeout: 240_000 })
-  const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
+  const { tourId } = requireTourFixture()
+  await page.goto(`${origin}/en/tour/${tourId}/edit`, { timeout: 240_000 })
+  const remove = page.getByRole('button', { name: /^Remove (?!them|question)/ })
   await expect(remove.first()).toBeVisible({ timeout: 120_000 })
   const title = (await remove.first().getAttribute('aria-label'))!.replace(/^Remove /, '')
 
@@ -72,8 +71,9 @@ test('removing a stop keeps the focus in the stops', async ({ page }) => {
     data: { username: 'dev', password: 'test' },
   })
   expect(login.status()).toBe(200)
-  await page.goto(`${origin}/en/tour/${requireTourFixture().tourId}/edit`, { timeout: 240_000 })
-  const remove = page.getByRole('button', { name: /^Remove (?!them)/ })
+  const { tourId } = requireTourFixture()
+  await page.goto(`${origin}/en/tour/${tourId}/edit`, { timeout: 240_000 })
+  const remove = page.getByRole('button', { name: /^Remove (?!them|question)/ })
   await expect(remove.nth(1)).toBeVisible({ timeout: 120_000 })
   const second = (await remove.nth(1).getAttribute('aria-label'))!
 
