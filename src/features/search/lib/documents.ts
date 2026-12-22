@@ -9,6 +9,7 @@ import { isEmptyTour, isPersonalTour } from '@/features/tour-navigation/lib/tour
 import { withVisitableStops } from '@/features/tours/lib/tour-summary'
 import type { Content, Museum, Object as ArtObject, Tour, User } from '@/payload-types'
 import type { Payload, PayloadRequest, Where } from 'payload'
+import { foreignCityNames } from './city-names'
 import {
   SEARCH_KIND_BY_COLLECTION,
   SEARCH_PRIORITIES,
@@ -238,7 +239,7 @@ async function buildTourDocument({
     ...base,
     title: tour.title,
     // The museum, then the works its stops show (`worksText`).
-    excerpt: joinParts(museum?.name, museum?.city, works),
+    excerpt: joinParts(museum?.name, museum?.city, foreignCityNames(museum?.city), works),
     // Descriptions only for public documents: a tour is never a paid body.
     description: tour.description || undefined,
     city: museum?.city || undefined,
@@ -387,7 +388,7 @@ export async function buildSearchDocument({
         title: content.title,
         // Never the rich-text body: a paid text must not be matchable. The
         // work it is about is (`worksText`).
-        excerpt: works,
+        excerpt: joinParts(foreignCityNames(museums[0]?.city), works),
         city: museums[0]?.city || undefined,
         museum_id: museums.map((entry) => entry.id),
         museum_name: museums[0]?.name,
@@ -412,7 +413,7 @@ export async function buildSearchDocument({
       return {
         ...base,
         title: object.name,
-        excerpt: joinParts(object.artist, museums[0]?.name),
+        excerpt: joinParts(object.artist, museums[0]?.name, foreignCityNames(museums[0]?.city)),
         description: object.description || undefined,
         city: museums[0]?.city || undefined,
         museum_id: museums.map((entry) => entry.id),
@@ -426,7 +427,11 @@ export async function buildSearchDocument({
       return {
         ...base,
         title: museum.name,
-        excerpt: joinParts(museum.location?.city, museum.location?.region),
+        excerpt: joinParts(
+          museum.location?.city,
+          foreignCityNames(museum.location?.city),
+          museum.location?.region,
+        ),
         city: museum.location?.city || undefined,
         museum_id: [id],
         museum_name: museum.name,

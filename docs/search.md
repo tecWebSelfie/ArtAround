@@ -48,6 +48,8 @@ One document per source document, `id` = `{kind}_{sourceId}`
 - Text is indexed in English (`locale: 'en'`) so matching stays stable; cards
   are hydrated from Payload in the visitor's locale (`src/features/search/lib/hydrate.ts`
   and the routes' own hydration), so titles, prices and images stay correct.
+- A city is also found by its foreign names ("Rome", "Rom" for Roma,
+  `src/features/search/lib/city-names.ts`); they sit in the excerpt, never shown.
 - A content body is never indexed, so a paid body can't leak through a match or
   a subtitle.
 - `museum_id` lists every museum a document belongs to (museum mode is one
