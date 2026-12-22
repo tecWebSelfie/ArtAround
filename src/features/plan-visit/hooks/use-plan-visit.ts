@@ -61,6 +61,8 @@ export function usePlanVisit(museums: Museum[], lockedMuseum: string | null) {
   const setAnswers = (next: (current: Answers) => Answers) => {
     const latest = store.get(STORAGE_KEY)
     store.save(STORAGE_KEY, { ...latest, answers: next(latest.answers) })
+    // A refusal was about the old answers (e.g. no museum chosen yet).
+    setError(null)
   }
   const update = <K extends keyof Answers>(key: K, value: Answers[K]) =>
     setAnswers((current) => ({ ...current, [key]: value }))

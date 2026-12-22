@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
+import { http, HttpResponse } from 'msw'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
 import { PlanVisitPage } from './PlanVisitPage'
@@ -120,6 +121,30 @@ export const MissingChildAge: Story = {
       "Enter each child's age, from 0 to 17.",
     )
     await expect(canvas.getByRole('textbox', { name: 'Age of child 1' })).toHaveFocus()
+  },
+}
+
+/**
+ * A refusal belongs to the answers it was given for: once one of them changes
+ * (here the museum it asked for is chosen) it no longer stands by the submit.
+ */
+export const RefusalLeavesWithTheNextAnswer: Story = {
+  parameters: {
+    nextjs: { navigation: { query: {} } },
+    msw: {
+      handlers: [
+        http.post('*/api/plan-tour', () => HttpResponse.json({ error: 'museum' }, { status: 422 })),
+      ],
+    },
+  },
+  beforeEach: () => sessionStorage.removeItem('aa-plan-visit'),
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: /^Plan my visit$/ }))
+    const refusal = 'Choose the museum, or name it in your interests.'
+    await expect(await canvas.findByText(refusal)).toBeVisible()
+    await userEvent.click(canvas.getByRole('combobox', { name: /^Museum/ }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Pinacoteca, Bologna' }))
+    await waitFor(() => expect(canvas.queryByText(refusal)).toBeNull())
   },
 }
 
