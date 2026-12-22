@@ -5,6 +5,7 @@
  * museum-map cleanup when a work is deleted. Feature: Objects / Object 3D models.
  */
 
+import { dropVariantsOfChangedObject } from '@/features/content-expansion/lib/stale-variants'
 import { WORK_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import {
   anyMuseumStaff,
@@ -337,6 +338,8 @@ export const Objects: CollectionConfig = {
           ],
         })
       },
+      // The saved "Tell me more" texts were written from the old description.
+      dropVariantsOfChangedObject,
       // Only what the rows embed: the name, the artist and the contents.
       async ({ req, doc, previousDoc }) => {
         if (

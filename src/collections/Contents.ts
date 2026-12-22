@@ -65,6 +65,10 @@ import { number, text } from 'payload/shared'
 import { relationshipIds } from '@/lib/relationship-ids'
 import { MAX_PRICE_CENTS, MIN_PRICE_CENTS, priceProblem } from '@/features/checkout/lib/price'
 import { AUDIO_QUEUE, audioTextHash, contentAudioText } from '@/features/contents/lib/content-audio'
+import {
+  dropVariantsOfChangedContent,
+  dropVariantsOfDeletedContent,
+} from '@/features/content-expansion/lib/stale-variants'
 import { docExists } from '@/features/permissions/lib/doc-exists'
 import { operationOf } from '@/hooks/operationOf'
 import { estimateSeconds } from '@/lib/duration'
@@ -645,6 +649,8 @@ export const Contents: CollectionConfig = {
       attachTo('subjects', 'attachToSubject'),
       refreshTourPrices,
       refreshTourVisitableStops,
+      // The saved "Shorter", "For children", "Tell me more" were written from the old text.
+      dropVariantsOfChangedContent,
       queueContentAudio,
       // Indexes the content (or removes it when it became private/planned).
       searchSyncAfterChange('contents'),
@@ -664,6 +670,7 @@ export const Contents: CollectionConfig = {
         })
       },
       detachFromWorksAndSubjects,
+      dropVariantsOfDeletedContent,
       searchSyncAfterDelete('contents'),
     ],
   },
