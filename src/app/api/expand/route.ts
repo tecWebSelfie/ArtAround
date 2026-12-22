@@ -34,7 +34,7 @@ import {
   editorConfigFactory,
 } from '@payloadcms/richtext-lexical'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
-import { TEXT_MODEL, textModel } from '@/features/ai/lib/ai-models'
+import { textModel } from '@/features/ai/lib/ai-models'
 import { streamText } from 'ai'
 import IsoCodes from 'iso-639-1'
 import { NextResponse } from 'next/server'
@@ -211,15 +211,22 @@ export async function POST(request: Request) {
     onError: ({ error }) => console.error('Expansion failed', error),
     // 5. Save the finished text (invented links removed) for the next visitor.
     // One the model didn't finish is only for this visitor: the next one asks again.
-    onEnd: async ({ text, finishReason }) => {
+    onEnd: async ({ text, finishReason, response }) => {
       if (finishReason !== 'stop' || isCutShort(text)) return
       if (!(await shareable)) return
       const markdown = keepKnownLinks(text.trim(), known)
       if (!markdown) return
       const body = convertMarkdownToLexical({ editorConfig, markdown }) as ContentVariant['body']
-      await saveExpansion(payload, { target, id, ask, locale, existing, body, sources }).catch(
-        (error: unknown) => console.error('Saving the expansion failed', error),
-      )
+      await saveExpansion(payload, {
+        target,
+        id,
+        ask,
+        locale,
+        existing,
+        body,
+        sources,
+        model: response.modelId,
+      }).catch((error: unknown) => console.error('Saving the expansion failed', error))
     },
   })
   const body = result.textStream.pipeThrough(
@@ -379,6 +386,7 @@ async function saveExpansion(
     existing,
     body,
     sources,
+    model,
   }: {
     target: 'contents' | 'objects'
     id: string
@@ -387,6 +395,8 @@ async function saveExpansion(
     existing: ContentVariant | undefined
     body: ContentVariant['body']
     sources: ExternalSource[]
+    /** The model that answered: the fallback when the main one was out of quota. */
+    model: string
   },
 ) {
   if (existing) {
@@ -411,7 +421,7 @@ async function saveExpansion(
       body,
       generation: {
         generated: true,
-        model: TEXT_MODEL,
+        model,
         sources: sources.map(({ title, url }) => ({ title, url })),
       },
     },

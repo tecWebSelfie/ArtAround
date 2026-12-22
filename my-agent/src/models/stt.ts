@@ -1,5 +1,6 @@
 import { STT as assemblyaiStt } from '@livekit/agents-plugin-assemblyai';
 import { STT as openaiStt } from '@livekit/agents-plugin-openai';
+import { groqApiKey } from './groq.ts';
 
 // Factories: called inside entry, after dotenv.config() has loaded .env.local.
 // Top-level `new STT(...)` would throw on missing *_API_KEY at import time.
@@ -21,7 +22,7 @@ export function createUniversal_3_5Pro() {
 export function createWhisperLargeV3Turbo(options: { language?: string; detectLanguage: boolean }) {
   return openaiStt.withGroq({
     model: 'whisper-large-v3-turbo',
-    apiKey: process.env.GROQ_API_KEY || '',
+    apiKey: groqApiKey(),
     ...options,
   });
 }

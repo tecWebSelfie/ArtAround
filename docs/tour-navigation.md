@@ -777,7 +777,9 @@ content as the visitor, so a locked paid text gets 403; creates a
 
 Running it locally: `pnpm services:start` (LiveKit dev server) and, in
 `my-agent/`, `pnpm dev` with `.env.local` pointing to `ws://localhost:7880`
-(devkey/secret) and the model keys. `GUIDE_NOISE_CANCELLATION` stays `off`
+(devkey/secret) and the model keys. `GUIDE_GROQ_API_KEY` is the guide's own
+Groq account (LLM and Whisper), so conversations don't spend the app's quota;
+left empty, the guide shares `GROQ_API_KEY`. `GUIDE_NOISE_CANCELLATION` stays `off`
 locally (`quailVfS`, voice isolation, on LiveKit Cloud); without
 `LIVEKIT_INFERENCE_API_KEY`/`SECRET` the local agent uses plain VAD turns
 instead of the Cloud turn detector. The app picks the agent by
