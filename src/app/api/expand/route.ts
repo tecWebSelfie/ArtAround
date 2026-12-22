@@ -7,6 +7,7 @@
 
 import config from '@/payload.config'
 import {
+  finishedText,
   isCutShort,
   keepKnownLinks,
   linksLine,
@@ -164,8 +165,9 @@ export async function POST(request: Request) {
   if (existing?.body) {
     const markdown = convertLexicalToMarkdown({ data: existing.body, editorConfig })
     // One saved when the model broke off halfway is written again below, and
-    // replaced (`saveExpansion` updates `existing`).
-    if (!isCutShort(markdown)) return new Response(linksLine(links) + markdown, { headers })
+    // replaced (`saveExpansion` updates `existing`). Never one staff wrote.
+    if (!existing.generation?.generated || !isCutShort(markdown))
+      return new Response(linksLine(links) + markdown, { headers })
   }
 
   // The saved text (step 5) is served to every later visitor, so it may only
@@ -212,9 +214,9 @@ export async function POST(request: Request) {
     // 5. Save the finished text (invented links removed) for the next visitor.
     // One the model didn't finish is only for this visitor: the next one asks again.
     onEnd: async ({ text, finishReason, response }) => {
-      if (finishReason !== 'stop' || isCutShort(text)) return
-      if (!(await shareable)) return
-      const markdown = keepKnownLinks(text.trim(), known)
+      const finished = finishReason === 'stop' && finishedText(text)
+      if (!finished || !(await shareable)) return
+      const markdown = keepKnownLinks(finished, known)
       if (!markdown) return
       const body = convertMarkdownToLexical({ editorConfig, markdown }) as ContentVariant['body']
       await saveExpansion(payload, {

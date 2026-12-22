@@ -46,6 +46,14 @@ describe('when the stops of a tour change', () => {
     })
   })
 
+  // Regression: the badge stayed on a tour given a work up a staircase.
+  it('drops the step-free badge with a stop it was not measured on', async () => {
+    const added = { contents: ['a', 'b', 'c', 'new'], wheelchairAccessible: true }
+    expect((await run('update', added, original)).wheelchairAccessible).toBe(false)
+    const fewer = await run('update', { contents: ['a', 'c'] }, original)
+    expect(fewer.wheelchairAccessible).toBeUndefined()
+  })
+
   it('touches nothing when the stops are the same', async () => {
     const data = { title: 'New title', contents: ['a', 'b', 'c'] }
     expect(await run('update', { ...data }, original)).toEqual(data)

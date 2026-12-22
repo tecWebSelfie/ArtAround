@@ -104,6 +104,18 @@ export function isCutShort(markdown: string) {
   return UNFINISHED_LINK.test(text) || !/[.!?…;:][\s"'»”’“)\]*_]*$/.test(text)
 }
 
+/**
+ * The text to save once the model says it is done: null when it broke off
+ * inside a link, else ended by a full stop, which a closing list or title
+ * lacks. Without it the saved text would read as cut short and be written
+ * again for every visitor.
+ */
+export function finishedText(markdown: string) {
+  const text = markdown.trim()
+  if (!text || UNFINISHED_LINK.test(text)) return null
+  return isCutShort(text) ? `${text}.` : text
+}
+
 /** IDs of the entities a text links to, in order of first mention. */
 export function linkedIds(markdown: string) {
   return [...new Set([...markdown.matchAll(LINK)].map((match) => match[3]))]

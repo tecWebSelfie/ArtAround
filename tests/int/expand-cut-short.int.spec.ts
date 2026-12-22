@@ -121,6 +121,7 @@ it('keeps only a finished text, and replaces an unfinished one saved before', as
       audience: 'children',
       durationSeconds: 30,
       body: mockBody('He is younger than'),
+      generation: { generated: true, model: 'test' },
     } as never,
   })
   expect(await forChildren('He is a young warrior.')).toContain('He is a young warrior.')
@@ -132,5 +133,35 @@ it('keeps only a finished text, and replaces an unfinished one saved before', as
   // From now on the saved text answers, without the model.
   const calls = model.calls
   expect(await forChildren('Another text.')).toContain('He is a young warrior.')
+  expect(model.calls).toBe(calls)
+})
+
+/** Regression: a finished text without a last full stop was written again for every visitor. */
+it('saves a finished text that ends without a full stop', async () => {
+  await payload.delete({ collection: 'contentVariants', where: { content: { equals: content } } })
+  await forChildren('Look for:\n\n- the shield\n- the spear')
+  await vi.waitFor(async () => expect(await saved()).toHaveLength(1))
+  const calls = model.calls
+  expect(await forChildren('Another text.')).toContain('the spear')
+  expect(model.calls).toBe(calls)
+})
+
+/** Regression: a version staff wrote without a last full stop was replaced by the model's. */
+it('never replaces a text written by hand', async () => {
+  await payload.delete({ collection: 'contentVariants', where: { content: { equals: content } } })
+  await payload.create({
+    collection: 'contentVariants',
+    locale: 'en',
+    data: {
+      kind: 'version',
+      content,
+      difficulty: 'easy',
+      audience: 'children',
+      durationSeconds: 30,
+      body: mockBody('Written by the museum'),
+    } as never,
+  })
+  const calls = model.calls
+  expect(await forChildren('Written by the model.')).toContain('Written by the museum')
   expect(model.calls).toBe(calls)
 })
