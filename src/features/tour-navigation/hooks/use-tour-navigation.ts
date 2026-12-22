@@ -259,9 +259,13 @@ export function assistantContext({
   /** A group guest: the host leads, so stop and destination commands are not offered. */
   guest?: boolean
 }) {
+  const stops = tour?.contents.length ?? 0
+  // The cursor stands one past the last stop once the tour is done.
+  const progress =
+    step < stops ? `stop ${step + 1} of ${stops}` : `completed: all ${stops} stops visited`
   return [
     tour
-      ? `Museum: ${museum.name}. Tour: ${tour.title}, stop ${step + 1} of ${tour.contents.length}.`
+      ? `Museum: ${museum.name}. Tour: ${tour.title}, ${progress}.`
       : `Museum: ${museum.name}. Free visit, no tour.`,
     destination ? `Heading to: ${destination}.` : 'No destination chosen.',
     direction ? `Current direction: ${direction}.` : '',
