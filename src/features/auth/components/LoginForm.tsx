@@ -121,7 +121,7 @@ export function LoginForm() {
         <Group gap={4} justify="center">
           <Text size="sm">{t('noAccount')}</Text>
           <Anchor component={ProgressLink} href={`/${lng}/signup${nextQuery}` as Route} size="sm">
-            {t('signUpLink')}
+            {t('signUp')}
           </Anchor>
         </Group>
       </Stack>
