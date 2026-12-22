@@ -58,7 +58,8 @@ export function useNavigationPage({
   const { defaultDestination, destination, notes } = useTourCursor(tour, step, catalog)
   // The work the route leads to, if it is one (not a service or an exit).
   const nextObjectId = destination?.kind === 'object' ? destination.id : null
-  // A work's id, or an entrance's node id when the visitor said they stand there.
+  // A work's id, or the node id of the entrance, service or exit where the
+  // visitor said they stand.
   const currentObjectId = search.get('at')
   const {
     route,
@@ -116,6 +117,7 @@ export function useNavigationPage({
     tours,
     catalog,
     markers,
+    reachedMarkerId: routedMarkerId,
     nearby: {
       enabled: settings.suggestions,
       notify: settings.gpsMode === 'off',

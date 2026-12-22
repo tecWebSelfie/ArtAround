@@ -329,6 +329,7 @@ export function useTourCommands({
   tours,
   catalog,
   markers,
+  reachedMarkerId,
   nearby,
 }: {
   museum: Museum
@@ -336,6 +337,8 @@ export function useTourCommands({
   tours: NavigationTourSummary[]
   catalog: NavigationCatalogObject[]
   markers: { services: ServiceMarker[]; exitEntrances: ExitEntranceMarker[] }
+  /** The marker the route leads to (`MuseumRoute.endMarkerId`). */
+  reachedMarkerId?: string | null
   nearby: {
     enabled: boolean
     notify: boolean
@@ -356,6 +359,7 @@ export function useTourCommands({
     services: markers.services,
     exits: markers.exitEntrances,
     rooms: nearby.rooms,
+    reachedMarkerId,
   })
   const commandById = (id: string) => commands.find((command) => command.id === id)
   const runId = (id: string) => {

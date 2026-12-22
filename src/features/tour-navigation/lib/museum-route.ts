@@ -149,10 +149,11 @@ export function resolveMuseumRoute(
   const placedExits = markers.exitEntrances.filter((node) => node.placed)
 
   // Where the route starts and whether that is the visitor's confirmed
-  // position (`at`: a work or an entrance) or an entrance guessed to
+  // position (`at`: a work, an entrance, or a service or exit reached) or an entrance guessed to
   // preview the route to `end` (`routeStart`, src/features/tour-navigation/lib/route-start.ts).
   // The points are resolved once (scene scan, navmesh lookup) for both calls.
-  const workPoint = point(currentObjectId)
+  const reached = [...placedServices, ...placedExits].find((node) => node.id === currentObjectId)
+  const workPoint = reached ? markerPoint(reached.id) : point(currentObjectId)
   const entrancePoints = placedEntrances(markers.exitEntrances).map((node) => ({
     id: node.id,
     point: markerPoint(node.id),

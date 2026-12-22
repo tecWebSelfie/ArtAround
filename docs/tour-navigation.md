@@ -19,9 +19,9 @@ and cached build artifacts are not reliable handoff state.
   alone: "I'm here" on a QR or a nearby work, "Set as my position", an
   entrance chosen in "Where are you?", arriving,
   completing a stop, or opening a link that carries `at`. Opening a QR link or
-  reading content must not change it. `at` holds a work's id or an entrance
-  marker's node id (a museum may have several entrances; the visitor says
-  which). The **live** one is the pin moved by the
+  reading content must not change it. `at` holds a work's id or a marker's node
+  id: an entrance (a museum may have several; the visitor says which), or the
+  service or exit where they said "I'm here". The **live** one is the pin moved by the
   GPS (real or simulated) since it was set, snapped onto the navmesh: the
   avatar walks there and the route leaves from there. A new pin resets the
   GPS reference, so the avatar returns onto it; live movement never moves the

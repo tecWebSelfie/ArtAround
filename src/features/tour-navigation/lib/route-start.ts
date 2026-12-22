@@ -3,9 +3,10 @@
  * visitor's confirmed position or only a guess (docs/tour-navigation.md →
  * Two positions; DESIGN.md → Guessed start).
  *
- * - `at` is the confirmed position: a work (its point on the map) or one of
- *   the museum's entrances (its marker's node id), so a visitor at a museum
- *   with several entrances can say which one.
+ * - `at` is the confirmed position: a work (its point on the map), a service
+ *   or exit the visitor reached, or one of the museum's entrances (its
+ *   marker's node id), so a visitor at a museum with several entrances can
+ *   say which one.
  * - Without it, a route to a destination is previewed from an entrance: a
  *   guess, drawn as such, never written back to the URL. At the start of a
  *   tour that is the tour's own entrance (`preferredEntranceId`, the one its
@@ -38,9 +39,9 @@ export function routeStart<P>({
   distance,
   preferredEntranceId,
 }: {
-  /** The URL's `at`: a work's id or an entrance's node id. */
+  /** The URL's `at`: a work's id or a marker's node id. */
   at: string | null | undefined
-  /** The point of the work `at` names, if it names one placed on the map. */
+  /** The point of the work (or service, or exit) `at` names, if placed on the map. */
   workPoint: P | null
   /** The placed entrances with their points (null when not resolvable). */
   entrances: readonly { id: string; point: P | null }[]
