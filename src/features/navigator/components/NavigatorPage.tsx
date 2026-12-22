@@ -92,9 +92,12 @@ function StartBlock({
  */
 export default function NavigatorHomePage({
   lng: lngProp,
+  onlyMuseum,
   discover,
 }: {
   lng?: string
+  /** Museum mode: the name of the only museum the search covers. */
+  onlyMuseum?: string
   discover?: ReactNode
 }) {
   const { t } = useTranslation('plan-visit')
@@ -130,7 +133,11 @@ export default function NavigatorHomePage({
         {/* The search keeps a search-sized measure on wide screens. */}
         <Stack gap="xl" w="100%" className="from-md:mx-auto from-md:max-w-[45rem]">
           <NavigationHomeTitle />
-          <NavigatorSearch lng={lng} onNavigate={(href) => router.push(href as Route)} />
+          <NavigatorSearch
+            lng={lng}
+            onlyMuseum={onlyMuseum}
+            onNavigate={(href) => router.push(href as Route)}
+          />
         </Stack>
         <Divider
           className="my-(--mantine-spacing-xs) from-md:my-(--mantine-spacing-md)"

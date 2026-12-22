@@ -161,6 +161,7 @@ export function ArtAroundGlobalSearch({
   status = 'idle',
   onRetry,
   browse,
+  onlyMuseum,
   origin,
   onOptionSubmit,
   ...props
@@ -176,6 +177,8 @@ export function ArtAroundGlobalSearch({
   onRetry?: () => void
   /** A way out when nothing matches: the option opens `href` like a result. */
   browse?: { label: string; href: string }
+  /** Museum mode: the name of the only museum this search covers. */
+  onlyMuseum?: string
   /**
    * The visitor's position when they already share it (`useDevicePosition`):
    * results with a `point` within `NEAR_KM` get a "near you" mark with the
@@ -292,9 +295,18 @@ export function ArtAroundGlobalSearch({
             // The placeholder gives concrete examples; the accessible name
             // spells out the full result scope (`/api/navigator-search`:
             // tours, contents, works, museums found by city). It promised
-            // "people", whom this search never returns.
-            placeholder={t('Search tours, objects, museums and cities')}
-            aria-label={t('Search tours, contents, objects, museums and cities')}
+            // "people", whom this search never returns. In museum mode it
+            // finds no museum and no city either.
+            placeholder={
+              onlyMuseum
+                ? t('Search tours, contents and objects')
+                : t('Search tours, objects, museums and cities')
+            }
+            aria-label={
+              onlyMuseum
+                ? t('Search tours, contents and objects')
+                : t('Search tours, contents, objects, museums and cities')
+            }
             value={_value}
             onChange={(e) => {
               handleChange(e.currentTarget.value)
@@ -345,6 +357,7 @@ export function ArtAroundGlobalSearch({
                 status={status}
                 query={query}
                 browse={browse}
+                onlyMuseum={onlyMuseum}
                 canRetry={onRetry !== undefined}
               />
             )}
@@ -365,11 +378,13 @@ function SearchFallback({
   status,
   query,
   browse,
+  onlyMuseum,
   canRetry,
 }: {
   status: SearchStatus
   query: string
   browse?: { label: string; href: string }
+  onlyMuseum?: string
   canRetry: boolean
 }) {
   const { t } = useTranslation('search')
@@ -431,7 +446,14 @@ function SearchFallback({
             })}
           </Text>
           <Text size="sm" c="dimmed">
-            {t('Try a city, a museum or a shorter word.')}
+            {/* A city or another museum can't be found in museum mode: say
+                where the search looked, and how to look elsewhere. */}
+            {onlyMuseum
+              ? t(
+                  'Only this museum is searched: {{museum}}. To search elsewhere, change museum at the top.',
+                  { museum: onlyMuseum, interpolation: { escapeValue: false } },
+                )
+              : t('Try a city, a museum or a shorter word.')}
           </Text>
         </Stack>
       </ComboboxEmpty>

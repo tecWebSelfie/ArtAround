@@ -11,11 +11,15 @@ import { SearchX } from 'lucide-react'
 export async function MarketplaceEmptyState({
   basePath,
   hasFilters,
+  onlyMuseum,
 }: {
   basePath: string
   hasFilters: boolean
+  /** Museum mode: the name of the only museum listed, which no filter clears. */
+  onlyMuseum?: string
 }) {
   const { t } = await getT('marketplace')
+  const { t: ts } = await getT('search')
   return (
     <Paper withBorder radius="lg" p="xl">
       <Stack align="center" gap="xs">
@@ -28,6 +32,14 @@ export async function MarketplaceEmptyState({
         <Text c="dimmed" ta="center">
           {t('noResultsHint')}
         </Text>
+        {onlyMuseum && (
+          <Text c="dimmed" ta="center">
+            {ts(
+              'Only this museum is searched: {{museum}}. To search elsewhere, change museum at the top.',
+              { museum: onlyMuseum, interpolation: { escapeValue: false } },
+            )}
+          </Text>
+        )}
         {hasFilters && (
           <Button component="a" href={basePath} variant="light" mt="xs">
             {t('clearFilters')}

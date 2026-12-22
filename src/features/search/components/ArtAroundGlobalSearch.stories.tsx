@@ -109,6 +109,23 @@ export const FirstLoad: Story = {
   },
 }
 
+/**
+ * Museum mode: the search covers one museum. The field doesn't promise museums
+ * and cities, and an empty search says where it looked and how to look
+ * elsewhere, instead of suggesting a city it can't find.
+ */
+export const NoMatchInOneMuseum: Story = {
+  args: { items: [], value: 'Napoli', onlyMuseum: 'Pinacoteca Nazionale di Bologna' },
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByPlaceholderText('Search tours, contents and objects'))
+    const page = within(document.body)
+    await expect(
+      page.getByText(/^Only this museum is searched: Pinacoteca Nazionale di Bologna\./),
+    ).toBeVisible()
+    await expect(page.queryByText('Try a city, a museum or a shorter word.')).toBeNull()
+  },
+}
+
 /** Nothing matched: a hint, and a way out that is itself an option. */
 export const NoMatch: Story = {
   args: {

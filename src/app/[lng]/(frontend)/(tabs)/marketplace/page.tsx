@@ -13,7 +13,7 @@ import {
   getMarketplaceResults,
   MARKETPLACE_PAGE_SIZE,
 } from '@/features/marketplace/lib/marketplace'
-import { museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
+import { museumScope, museumSearchMuseumId } from '@/features/museums/lib/museum-mode'
 import { asViewer, getSession } from '@/features/auth/lib/session'
 import { Container, SimpleGrid, Stack, Title } from '@mantine/core'
 import type { TypedLocale } from 'payload'
@@ -219,7 +219,11 @@ export default async function Marketplace(props: {
     )
   } else if (!searchFailed) {
     // The empty state follows the same result heading and active filter chips.
-    resultContent = <MarketplaceEmptyState basePath={basePath} hasFilters={hasFilters} />
+    // In museum mode it also says that only that museum was searched.
+    const scope = await museumScope()
+    resultContent = (
+      <MarketplaceEmptyState basePath={basePath} hasFilters={hasFilters} onlyMuseum={scope?.name} />
+    )
   }
 
   return (
