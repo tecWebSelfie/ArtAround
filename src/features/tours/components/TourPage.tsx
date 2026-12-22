@@ -207,7 +207,8 @@ export default function TourPage({
         price={formatPrice(price, lng)}
         lockedCount={locked.size}
         isSignedIn={isSignedIn}
-        copyHref={tourCopyPath(lng, tour.id)}
+        // Their own tour for its author, a copy for anyone else.
+        replaceHref={editHref}
         loginHref={`/${lng}/login?next=/${lng}/tour/${tour.id}` as Route}
         tourId={tour.id}
       />
@@ -264,7 +265,8 @@ function StartTourButton({ startHref }: { startHref: Route | null }) {
 /**
  * The tour's actions, shared by the phone footer and desktop summary pane:
  * unlock or edit/customize, plus "Start tour" only for entitled readers or
- * the tour owner.
+ * the tour owner. The owner of a tour with a paid stop by someone else gets
+ * all three: unlocking the stop must not take the place of editing the tour.
  */
 function TourActions({
   price,
@@ -282,14 +284,15 @@ function TourActions({
 }) {
   const { t } = useTranslation('tour-page')
   const { lng } = useParams<{ lng: string }>()
-  const lockedStops = price > 0 && !canEdit
+  const locked = price > 0
+  const lockedStops = locked && !canEdit
   return (
     // Two equal halves of a 390px phone leave ~170px per button: tighter
     // padding and sm text keep "Customize tour" / "Unlock for €4.99" whole,
     // and a longer translation ("Muokkaa kierrosta itsellesi") wraps onto a
     // second line (`FOOTER_BUTTON`) instead of ending in "…".
     <Group grow gap="xs" wrap="nowrap" align="stretch">
-      {price > 0 ? (
+      {locked && (
         <Button
           {...FOOTER_BUTTON}
           color="orange"
@@ -299,7 +302,8 @@ function TourActions({
         >
           {t('Unlock for {{price}}', { price: formatPrice(price, lng) })}
         </Button>
-      ) : (
+      )}
+      {!lockedStops && (
         <Button
           {...FOOTER_BUTTON}
           component={ProgressLink}
@@ -322,7 +326,8 @@ function TourActions({
  * Buying a tour buys every locked content in it. The second option keeps the
  * tour free by opening the visitor's own copy in the editor (`/tour/new?from=`),
  * where they replace the locked contents: never this tour's editor, so the
- * original and its marketplace card keep their price. Anonymous visitors
+ * original and its marketplace card keep their price. Only its author, whose
+ * tour it is, goes to that editor. Anonymous visitors
  * can't buy, so they are offered sign-in instead; the copy editor asks them
  * to sign in itself and then reopens the copy (`requireUser`), so the
  * replace link is the same for them.
@@ -333,7 +338,7 @@ function PurchaseModal({
   price,
   lockedCount,
   isSignedIn,
-  copyHref,
+  replaceHref,
   loginHref,
   tourId,
 }: {
@@ -342,7 +347,7 @@ function PurchaseModal({
   price: string
   lockedCount: number
   isSignedIn: boolean
-  copyHref: Route
+  replaceHref: Route
   loginHref: Route
   tourId: string
 }) {
@@ -395,7 +400,7 @@ function PurchaseModal({
           fullWidth
           variant="default"
           component={ProgressLink}
-          href={copyHref}
+          href={replaceHref}
           leftSection={<Replace size={16} />}
         >
           {t('Replace the paid contents')}
