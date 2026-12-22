@@ -119,6 +119,10 @@ export async function removeContentsFromTours({
       id: tour.id,
       data: {
         contents,
+        // Measured with the stops just removed (`keepRouteFigures`, which this
+        // direct write bypasses).
+        durationMinutes: null,
+        distanceMeters: null,
         directions: (tour.directions ?? []).filter(
           (row) => !gone.has(relationshipIds([row.content])[0] ?? ''),
         ),
