@@ -1,7 +1,6 @@
-import { getSession } from '@/features/auth/lib/session'
-import { normalizeLocale } from '@/features/translation/lib/localized'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
 import { PlanVisitPage } from '@/features/plan-visit/components/PlanVisitPage'
+import { getSiteChrome } from '@/features/shell/lib/site-chrome'
 import { getT } from '@/i18n.server'
 import type { Metadata } from 'next'
 
@@ -16,34 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * `/api/plan-tour` turns into a saved tour. Meant for someone who just opened
  * the app inside a museum, so it is reached from the navigator home. In
  * museum mode the museum is fixed and named in the intro; otherwise the
- * visitor picks it (the city tells same-named museums apart), or names it in
- * their interests.
+ * visitor picks it (the city tells same-named museums apart), names it in
+ * their interests, or shares a position and lets the planner take one nearby.
  */
-export default async function PlanVisit({ params }: PageProps<'/[lng]/tour/plan'>) {
-  const { lng } = await params
-  const lockedRead = lockedMuseumId()
-  // In museum mode only the locked museum is needed (its name for the intro).
-  const museumsRead = Promise.all([getSession(), lockedRead]).then(([{ payload }, locked]) =>
-    payload.find({
-      collection: 'museums',
-      limit: 200,
-      depth: 0,
-      locale: normalizeLocale(lng) ?? 'en',
-      select: { name: true, location: { city: true } },
-      sort: 'name',
-      ...(locked ? { where: { id: { equals: locked } } } : {}),
-    }),
-  )
-  const [{ docs }, lockedMuseum] = await Promise.all([museumsRead, lockedRead])
-  return (
-    <PlanVisitPage
-      museums={docs.map((museum) => ({
-        value: museum.id,
-        name: museum.name,
-        // The city tells same-named museums apart in the Select.
-        label: museum.location?.city ? `${museum.name}, ${museum.location.city}` : museum.name,
-      }))}
-      lockedMuseum={lockedMuseum}
-    />
-  )
+export default async function PlanVisit() {
+  // The header's museum switch lists the same museums (photo, city, position):
+  // `getSiteChrome` is cached per request, so this adds no read.
+  const [{ museums }, lockedMuseum] = await Promise.all([getSiteChrome(), lockedMuseumId()])
+  return <PlanVisitPage museums={museums} lockedMuseum={lockedMuseum} />
 }

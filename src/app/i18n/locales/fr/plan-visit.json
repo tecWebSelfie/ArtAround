@@ -38,6 +38,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Le parcours évite escaliers et marches. Les étapes restent les mêmes.",
   "Enter each child's age, from 0 to 17.": "Indiquez l'âge de chaque enfant, de 0 à 17 ans.",
   "Everything’s <brand>{{name}}</brand>": "Tout est <brand>{{name}}</brand>",
+  "Find museums near me": "Trouver des musées près de moi",
   "Finding the museum and choosing the stops…": "Recherche du musée et choix des étapes…",
   "First visit": "Première visite",
   "Have you been here before?": "Tu es déjà venu ici ?",
@@ -48,6 +49,8 @@
   "More about your visit": "Plus sur votre visite",
   "Museum": "Musée",
   "Must-see masterpieces": "Chefs-d’œuvre incontournables",
+  "Nearest first, but none is close to you.": "Les plus proches d’abord, mais aucun n’est près de toi.",
+  "Nearest first. Leave it empty and we choose one near you.": "Les plus proches d’abord. Si tu ne choisis pas, nous en prenons un près de toi.",
   "No connection. Check it and try again.": "Pas de connexion. Vérifiez-la et réessayez.",
   "No content fits this time. Choose a longer visit and try again.": "Aucun contenu ne tient dans ce temps. Choisissez une visite plus longue et réessayez.",
   "Or": "Ou",
@@ -71,5 +74,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Des parcours créés par des musées, des commissaires et des créateurs, dans ta langue et à ton rythme.",
   "Usually takes a few seconds.": "Cela prend généralement quelques secondes.",
   "Wheelchair-accessible route": "Parcours accessible en fauteuil roulant",
-  "Writing down your words…": "Transcription de vos mots…"
+  "Writing down your words…": "Transcription de vos mots…",
+  "Your location is not available. Pick a museum from the list.": "Ta position n’est pas disponible. Choisis un musée dans la liste."
 }

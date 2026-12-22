@@ -14,9 +14,6 @@ import { createSessionStore } from '@/lib/session-store'
  * plan) and the count fields' shared props.
  */
 
-/** `label` is "Name, City" for the Select; `name` alone names it in copy. */
-export type Museum = { value: string; label: string; name: string }
-
 /** The form's answers, as kept in state and in sessionStorage. */
 export type Answers = {
   museumId: string | null

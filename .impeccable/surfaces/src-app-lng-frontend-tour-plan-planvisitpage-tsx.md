@@ -112,3 +112,11 @@ window (planning) is exactly the fieldset's disabled one. The four stories
 pass on the desktop layout (the runner's viewport is 1280); captures in
 `.impeccable/review/plan-dictation-padding/` (desktop-compare.html).
 DESIGN.md's plan-visit paragraph now describes both shapes.
+
+## Museum field and nearby museums (2026-12-22)
+
+The maintainer reported "30 min" breaking in two in the desktop rail, asked for
+the "Change museum" rows in the museum dropdown, and for a way to share the
+position so the list, or the planner with no museum picked, starts from the
+nearest ones. The offer sits under the field it improves, as a quiet button and
+not a banner: the interests still lead. DESIGN.md → Plan my visit has the result.
