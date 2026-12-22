@@ -7,12 +7,11 @@
  * hence the shared `user-page` keys). Metadata is edited in place (Info tab).
  */
 
-import { ProgressLink } from '@/components/mantine/ProgressLink'
+import { ActionGroup, ActionRow } from '@/components/mantine/ActionRow'
+import { ActionsPanel } from '@/components/mantine/ActionsPanel'
 import { getT } from '@/i18n.server'
-import { Group, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import {
-  ChevronRight,
-  Download,
   FilePlus,
   Map as MapIcon,
   Plus,
@@ -22,8 +21,6 @@ import {
   Users,
 } from 'lucide-react'
 import type { Route } from 'next'
-import type { ReactNode } from 'react'
-import { MuseumActionsDrawer } from './MuseumActionsDrawer'
 import type { MuseumEditing } from './MuseumPage'
 
 export async function MuseumActions({
@@ -40,7 +37,7 @@ export async function MuseumActions({
   const { t: tu } = await getT('user-page')
   const base = `/${editing.lng}`
   return (
-    <MuseumActionsDrawer
+    <ActionsPanel
       // Named by what this person finds inside.
       label={editing.canManageMap ? t('Manage') : t('Create')}
       icon={
@@ -95,65 +92,6 @@ export async function MuseumActions({
           </ActionGroup>
         )}
       </Stack>
-    </MuseumActionsDrawer>
-  )
-}
-
-function ActionGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Stack component="section" gap={4}>
-      {/* h3: under the panel's title, an h2. */}
-      <Title order={3} size="h6">
-        {title}
-      </Title>
-      {children}
-    </Stack>
-  )
-}
-
-/**
- * One tool: its icon, its name and what it is for. The trailing mark says
- * what a tap does: open a page, or download a file (a plain link, `download`).
- */
-function ActionRow({
-  href,
-  download,
-  icon,
-  color = 'gray',
-  title,
-  hint,
-}: {
-  icon: ReactNode
-  color?: string
-  title: string
-  hint: string
-} & ({ href: Route; download?: never } | { href?: never; download: string })) {
-  const className =
-    '-mx-2 block rounded-md px-2 py-2 text-inherit no-underline transition-colors hover:bg-(--mantine-color-default-hover)'
-  const Trailing = download ? Download : ChevronRight
-  const row = (
-    <Group gap="sm" wrap="nowrap">
-      <ThemeIcon size={40} radius="md" variant="light" color={color} className="shrink-0">
-        {icon}
-      </ThemeIcon>
-      <Stack gap={2} miw={0} className="flex-1">
-        <Text fw={600} size="sm">
-          {title}
-        </Text>
-        <Text size="xs" c="dimmed">
-          {hint}
-        </Text>
-      </Stack>
-      <Trailing size={18} className="shrink-0 text-(--mantine-color-dimmed)" aria-hidden />
-    </Group>
-  )
-  return download ? (
-    <a href={download} download className={className}>
-      {row}
-    </a>
-  ) : (
-    <ProgressLink href={href as Route} className={className}>
-      {row}
-    </ProgressLink>
+    </ActionsPanel>
   )
 }

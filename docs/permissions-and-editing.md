@@ -310,7 +310,7 @@ Building blocks in `src/components/editing/` (Mantine + `@mantine/form` +
 TanStack Query; writes through the typed `payloadSdk`, then `router.refresh()`):
 `EditableSection` (view ⇄ form in place), `FormActions`, `useSave` +
 `errorMessage` (`saving.ts`), `RichTextInput`, `PriceInput`, `ObjectPicker`,
-`DeleteDocumentButton`, `LinkButton`, `MembersManager`, and `forms/*`.
+`ManageDocument`, `LinkButton`, `MembersManager`, and `forms/*`.
 Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
 
 1. **Inline metadata editing** (`EditableSection` on detail pages):
@@ -404,8 +404,11 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    `bodyHTML` / `descriptionHTML`, converted server-side to Lexical by
    `richTextFromHtml` (`src/fields/richTextHtml.ts`, Payload's converter;
    jsdom is imported lazily — a top-level import breaks the Next bundle).
-4. **Delete** — `DeleteDocumentButton` (confirm modal) when
-   `can(collection, id, 'delete')`; contents and tours only.
+4. **Manage** — `ManageDocument`, the one button of content, object and tour
+   pages for whoever may edit or delete (DESIGN.md → The One-Manage-Button
+   Rule): Edit (in place, or the tour editor), the object's 3D model, and
+   Delete (confirm modal) when `can(collection, id, 'delete')`, contents and
+   tours only. The museum page's counterpart is `MuseumActions`.
 5. **Auth** — Payload's own REST auth (`/api/users/{login,logout,me}`,
    `POST /api/users`) through `src/lib/auth-client.ts`, mirrored into React by
    `AuthProvider` (frontend layout):

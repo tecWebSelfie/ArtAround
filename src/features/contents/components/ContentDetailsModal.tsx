@@ -46,6 +46,8 @@ export function ContentDetailsModalContent({
   lng,
   headingOrder = 2,
   glance,
+  share,
+  manage,
 }: {
   content: Content
   /** Page language, for the length label ("2 min 30 sec"). */
@@ -54,17 +56,25 @@ export function ContentDetailsModalContent({
   headingOrder?: 1 | 2
   /** The page's other facts (`ContentGlance`, list items), after the length. */
   glance?: ReactNode
+  /** The page's Share button, at the title row's trailing edge. */
+  share?: ReactNode
+  /** The page's "Manage" button (`ManageDocument`), beside "Listen". */
+  manage?: ReactNode
 }) {
   return (
     // Heading and facts tight, the text a group's distance below.
     <Stack gap="lg">
       <Stack gap="sm">
-        <Title order={headingOrder} size="h2" className="text-balance">
-          {content.title}
-        </Title>
+        {/* The title row of the museum and tour pages. */}
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Title order={headingOrder} size="h2" className="text-balance">
+            {content.title}
+          </Title>
+          {share}
+        </Group>
         {/* One row where it fits (a dialog's length and "Listen"); with the
             page's longer list of facts the buttons wrap under it. */}
-        {(content.durationSeconds || glance || content.body) && (
+        {(content.durationSeconds || glance || content.body || manage) && (
           <Group className="gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-sm)">
             {(content.durationSeconds || glance) && (
               <FactList>
@@ -76,11 +86,19 @@ export function ContentDetailsModalContent({
                 {glance}
               </FactList>
             )}
-            {content.body && (
+            {(content.body || manage) && (
               <Group gap="xs">
-                <ContentAudioButton contentId={String(content.id)} />
-                {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
-                <AudioGuide contentId={String(content.id)} />
+                {content.body && (
+                  <>
+                    <ContentAudioButton
+                      contentId={String(content.id)}
+                      size={headingOrder === 1 ? 'sm' : undefined}
+                    />
+                    {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
+                    <AudioGuide contentId={String(content.id)} />
+                  </>
+                )}
+                {manage}
               </Group>
             )}
           </Group>

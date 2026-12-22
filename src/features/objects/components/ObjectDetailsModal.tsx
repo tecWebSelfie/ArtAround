@@ -92,6 +92,8 @@ export async function ObjectDetailsContent({
   subjects,
   headingOrder = 2,
   subjectLinks = true,
+  share,
+  manage,
 }: {
   object: Object
   /**
@@ -127,6 +129,10 @@ export async function ObjectDetailsContent({
    * museum map: a link there would leave the visit for another page.
    */
   subjectLinks?: boolean
+  /** The page's Share button, at the title row's trailing edge. */
+  share?: ReactNode
+  /** The page's "Manage" button (`ManageDocument`), under the title and its facts. */
+  manage?: ReactNode
 }) {
   const { t, lng } = await getT('object-details')
   const thumbnail = isPopulated(object.thumbnail) ? object.thumbnail : null
@@ -158,9 +164,13 @@ export async function ObjectDetailsContent({
           fit="contain"
         />
       </Box>
-      <Title order={headingOrder} size={headingOrder === 1 ? 'h2' : 'h3'} textWrap="balance">
-        {object.name}
-      </Title>
+      {/* The title row of the museum and tour pages. */}
+      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+        <Title order={headingOrder} size={headingOrder === 1 ? 'h2' : 'h3'} textWrap="balance">
+          {object.name}
+        </Title>
+        {share}
+      </Group>
       {(creators.length > 0 || object.artist || object.dating) && (
         <Text size="sm" c="dimmed">
           {creators.length ? (
@@ -183,6 +193,7 @@ export async function ObjectDetailsContent({
           subjectHref={subjectHref}
         />
       )}
+      {manage && <Group gap="xs">{manage}</Group>}
       {object.description && (
         <Text size={headingOrder === 1 ? 'md' : 'sm'} maw="68ch">
           {object.description}

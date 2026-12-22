@@ -1,6 +1,7 @@
 import { BackButton } from '@/features/shell/components/BackButton'
 import { subjectsOfWork } from '@/features/subjects/lib/subjects'
 import { EditableSection } from '@/features/editing/components/EditableSection'
+import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import { ObjectMetadataForm } from '@/features/objects/components/ObjectMetadataForm'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { ObjectDetailsContent } from '@/features/objects/components/ObjectDetailsModal'
@@ -21,6 +22,7 @@ import { BACK_ROW_GAP } from '@/theme'
 import { Box, Container, Grid, GridCol, Group, Stack } from '@mantine/core'
 import { FilePlus } from 'lucide-react'
 import type { Route } from 'next'
+import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 
 /** The tab names the work; the read is the page's own (React cache). */
@@ -93,6 +95,22 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
   const photo = isPopulated(object.thumbnail) ? object.thumbnail : null
   const thumbnail = photo && { id: photo.id, url: pictureSrc(photo, 'card') }
   const model = isPopulated(object.model) ? object.model : null
+  // Its managers edit it and (re)generate the 3D model with a preview to
+  // review; a hand-uploaded model is never replaced.
+  let manage: ReactNode = null
+  if (canEdit && user) {
+    manage =
+      model && model.userGenerated ? (
+        <ManageDocument collection="objects" id={id} name={object.name} canEdit />
+      ) : (
+        <ObjectModelActions
+          objectId={id}
+          name={object.name}
+          hasModel={Boolean(model)}
+          viewer={{ id: String(user.id), isSuperAdmin: Boolean(user.isSuperAdmin) }}
+        />
+      )
+  }
 
   return (
     // `maw` widens Mantine's `md` container (960px) to 1140px from md only.
@@ -132,19 +150,8 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
             <EditableSection
               title={t('Object')}
               canEdit={canEdit}
-              // Visitors on desktop: no label above the h1 (it read as an eyebrow).
-              hideTitleFrom="md"
-              // Share link and QR are for everyone; printMuseumId (staff only)
-              // just unlocks the printable downloads.
-              actions={
-                <ShareButton
-                  kind="object"
-                  id={id}
-                  title={object.name}
-                  printMuseumId={printMuseumId}
-                  size="xs"
-                />
-              }
+              // The page opens with the work's name; "Manage" below it leads here.
+              editFromContent
               form={
                 source && <ObjectMetadataForm object={{ ...source, id }} thumbnail={thumbnail} />
               }
@@ -157,19 +164,21 @@ export default async function Object({ params }: PageProps<'/[lng]/object/[id]'>
                 lightbox
                 coverHiddenFrom="md"
                 headingOrder={1}
+                // Share link and QR are for everyone; printMuseumId (staff
+                // only) just unlocks the printable downloads.
+                share={
+                  <ShareButton
+                    kind="object"
+                    id={id}
+                    title={object.name}
+                    printMuseumId={printMuseumId}
+                  />
+                }
+                manage={manage}
               />
             </EditableSection>
             {user && (
               <Group mt="md">
-                {/* Its managers (re)generate the 3D model with a preview to
-                    review; a hand-uploaded model is never replaced. */}
-                {canEdit && !(model && model.userGenerated) && (
-                  <ObjectModelActions
-                    objectId={id}
-                    hasModel={Boolean(model)}
-                    viewer={{ id: String(user.id), isSuperAdmin: Boolean(user.isSuperAdmin) }}
-                  />
-                )}
                 <LinkButton
                   href={`/${lng}/content/new?object=${id}` as Route}
                   variant="light"

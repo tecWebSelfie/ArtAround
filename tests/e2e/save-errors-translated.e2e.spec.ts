@@ -40,7 +40,8 @@ test("a refused save is explained in the page's language", async ({ page }) => {
       : route.continue(),
   )
   await page.goto(`${origin}/it/content/${content!.id}`, { timeout: 240_000 })
-  await page.getByRole('button', { name: 'Modifica Contenuto' }).click()
+  await page.getByRole('button', { name: 'Gestisci' }).click()
+  await page.getByRole('button', { name: /^Modifica il contenuto/ }).click()
   await page.getByRole('button', { name: 'Salva' }).click()
   await expect(page.getByText('Hai già un contenuto con questo titolo.')).toBeVisible()
   await expect(page.getByText(/already have a content/)).toHaveCount(0)

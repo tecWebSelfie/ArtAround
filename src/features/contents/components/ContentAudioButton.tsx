@@ -52,8 +52,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 export function ContentAudioButton({
   contentId,
   version,
+  size = 'compact-sm',
 }: {
   contentId: string
+  /** `sm` on the content page, as tall as "Manage" beside it. */
+  size?: 'compact-sm' | 'sm'
   version?: Extract<ExpansionRequest, { kind: 'version' }>
 }) {
   // Storybook and tests may render it outside a `[lng]` route.
@@ -62,10 +65,10 @@ export function ContentAudioButton({
   if (version) query.set('version', JSON.stringify(version))
   const url = `/api/content-audio/${contentId}?${query}`
   // A new language/reader/version owns a fresh player: stale preparation cannot resume.
-  return <AudioControl key={url} url={url} />
+  return <AudioControl key={url} url={url} size={size} />
 }
 
-function AudioControl({ url }: { url: string }) {
+function AudioControl({ url, size }: { url: string; size: 'compact-sm' | 'sm' }) {
   const { t } = useTranslation('tour-navigation')
   const [state, setState] = useState<State>('idle')
   const [track, setTrack] = useState<Track | null>(null)
@@ -252,10 +255,10 @@ function AudioControl({ url }: { url: string }) {
 
   return (
     <Button
-      size="compact-sm"
+      size={size}
       radius="xl"
       variant="light"
-      leftSection={<Volume2 size={14} aria-hidden />}
+      leftSection={<Volume2 size={size === 'sm' ? 18 : 14} aria-hidden />}
       loading={state === 'preparing'}
       disabled={state === 'unavailable'}
       onClick={() => void prepare()}

@@ -6,7 +6,8 @@
  */
 
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
+import { tourEditPath } from '@/features/tour-navigation/lib/tour-navigation'
+import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { Fact, FactList } from '@/components/mantine/FactList'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
@@ -53,15 +54,17 @@ import { useTranslation } from 'react-i18next'
 /** Parts of the tour page (`TourPage.tsx`): its heading, figures and stops. */
 
 /**
- * The tour's title with its QR code and (for its author) delete and the
+ * The tour's title with its Share button and the
  * byline (museum, author) right under it; then the description as a lead
  * line, larger than the figures it opens and nearer to them than to the
- * title (as on the museum page).
+ * title (as on the museum page). "Manage" closes it, for who may edit or
+ * delete the tour.
  */
 export function TourHeading({
   tour,
   museum,
   author,
+  canEdit,
   canDelete,
   printMuseumId,
   figures,
@@ -70,6 +73,7 @@ export function TourHeading({
   tour: Tour
   museum: { id: string; name: string } | null
   author: string | null | undefined
+  canEdit: boolean
   canDelete: boolean
   printMuseumId: string | null
   /** The tour at a glance (`TourFigures`). */
@@ -85,22 +89,7 @@ export function TourHeading({
           <Title order={1} size="h2" textWrap="balance">
             {tour.title}
           </Title>
-          <Group gap="xs" wrap="nowrap">
-            <ShareButton
-              kind="tour"
-              id={tour.id}
-              title={tour.title}
-              printMuseumId={printMuseumId}
-            />
-            {canDelete && (
-              <DeleteDocumentButton
-                collection="tours"
-                id={tour.id}
-                name={tour.title}
-                redirectTo={`/${lng}/navigator` as Route}
-              />
-            )}
-          </Group>
+          <ShareButton kind="tour" id={tour.id} title={tour.title} printMuseumId={printMuseumId} />
         </Group>
         {(museum || author) && (
           <Group gap="xs" c="dimmed" fz="sm">
@@ -132,6 +121,18 @@ export function TourHeading({
         {tour.description && <Text size="lg">{tour.description}</Text>}
         {translationNotice}
         {figures}
+        {(canEdit || canDelete) && (
+          <Group gap="xs">
+            <ManageDocument
+              collection="tours"
+              id={tour.id}
+              name={tour.title}
+              canEdit={canEdit}
+              editHref={tourEditPath(lng, tour.id)}
+              deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+            />
+          </Group>
+        )}
       </Stack>
     </Stack>
   )

@@ -3,7 +3,7 @@ import { TranslationNotice } from '@/features/translation/components/Translation
 import { pictureSrc, usablePictures } from '@/lib/picture'
 import { shareMetadata } from '@/lib/share-metadata'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
-import { DeleteDocumentButton } from '@/features/editing/components/DeleteDocumentButton'
+import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import { EditableSection } from '@/features/editing/components/EditableSection'
 import { ContentEditForm } from '@/features/contents/components/ContentEditForm'
 import { LinkButton } from '@/components/mantine/LinkButton'
@@ -151,30 +151,8 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                 <EditableSection
                   title={t('Content')}
                   canEdit={canEdit}
-                  // Visitors on desktop: no label above the h1 (it read as an eyebrow).
-                  hideTitleFrom="md"
-                  // Share for everyone (printMuseumId, staff only, unlocks the
-                  // printable downloads), Delete beside it for the owner.
-                  actions={
-                    <>
-                      <ShareButton
-                        kind="content"
-                        id={id}
-                        title={content.title}
-                        printMuseumId={printMuseumId}
-                        size="xs"
-                      />
-                      {canDelete && (
-                        <DeleteDocumentButton
-                          collection="contents"
-                          id={id}
-                          name={content.title}
-                          redirectTo={`/${lng}/navigator` as Route}
-                          size="xs"
-                        />
-                      )}
-                    </>
-                  }
+                  // The page opens with its title; "Manage" below it leads here.
+                  editFromContent
                   // The editor fetches its source text itself, when opened.
                   form={
                     canEdit &&
@@ -194,6 +172,28 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
                     content={content}
                     headingOrder={1}
                     glance={<ContentGlance content={content} categories={details.categories} />}
+                    // Share for everyone (printMuseumId, staff only, unlocks
+                    // the printable downloads); Manage for who may edit or
+                    // delete the content.
+                    share={
+                      <ShareButton
+                        kind="content"
+                        id={id}
+                        title={content.title}
+                        printMuseumId={printMuseumId}
+                      />
+                    }
+                    manage={
+                      (canEdit || canDelete) && (
+                        <ManageDocument
+                          collection="contents"
+                          id={id}
+                          name={content.title}
+                          canEdit={canEdit}
+                          deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+                        />
+                      )
+                    }
                   />
                 </EditableSection>
                 {/* The Thumb-Reach Rule on phones, as on the tour page: the way

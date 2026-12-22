@@ -15,7 +15,6 @@ import { formatPrice } from '@/features/checkout/lib/price'
 import { stopPicture, summarizeTour, withVisitableStops } from '@/features/tours/lib/tour-summary'
 import {
   tourCopyPath,
-  tourEditPath,
   tourMuseumId,
   tourStartPath,
 } from '@/features/tour-navigation/lib/tour-navigation'
@@ -106,8 +105,6 @@ export default function TourPage({
     medium: t('Medium'),
     hard: t('Hard'),
   }
-  // Authors edit their tour; anyone else customizes a copy of it.
-  const editHref = canEdit ? tourEditPath(lng, tour.id) : tourCopyPath(lng, tour.id)
   // The tour's start page, inside its museum's navigation.
   const startHref = tourStartPath(lng, tourMuseumId(tour), tour.id)
 
@@ -155,6 +152,7 @@ export default function TourPage({
                       tour={tour}
                       museum={museum}
                       author={author}
+                      canEdit={canEdit}
                       canDelete={canDelete}
                       printMuseumId={printMuseumId}
                       figures={
@@ -171,7 +169,7 @@ export default function TourPage({
                   <ActionFooter size="sm" inlineFrom="md">
                     <TourActions
                       price={price}
-                      editHref={editHref}
+                      copyHref={tourCopyPath(lng, tour.id)}
                       canEdit={canEdit}
                       startHref={summary.stops > 0 ? startHref : null}
                       onUnlock={() => setPurchaseOpen(true)}
@@ -269,18 +267,18 @@ function StartTourButton({ startHref }: { startHref: Route | null }) {
 
 /**
  * The tour's actions, shared by the phone footer and desktop summary pane:
- * unlock or edit/customize, plus "Start tour" only for entitled readers or
+ * unlock or customize, plus "Start tour" only for entitled readers or
  * the tour owner.
  */
 function TourActions({
   price,
-  editHref,
+  copyHref,
   canEdit,
   startHref,
   onUnlock,
 }: {
   price: number
-  editHref: Route
+  copyHref: Route
   canEdit: boolean
   /** `tourStartPath(…)`: the tour's start page inside its museum's navigation; null when no stop can be visited. */
   startHref: Route | null
@@ -306,16 +304,20 @@ function TourActions({
           {t('Unlock for {{price}}', { price: formatPrice(price, lng) })}
         </Button>
       ) : (
-        <Button
-          {...FOOTER_BUTTON}
-          component={ProgressLink}
-          href={editHref}
-          color="orange"
-          variant="light"
-          leftSection={<Pencil size={16} />}
-        >
-          {canEdit ? t('Edit tour') : t('Customize tour')}
-        </Button>
+        !canEdit && (
+          // Anyone but its author customizes a copy; the author's "Edit tour"
+          // is under "Manage", with their other tools.
+          <Button
+            {...FOOTER_BUTTON}
+            component={ProgressLink}
+            href={copyHref}
+            color="orange"
+            variant="light"
+            leftSection={<Pencil size={16} />}
+          >
+            {t('Customize tour')}
+          </Button>
+        )
       )}
       {/* Locked paid stops: only buying or replacing them is offered, except
           to the owner, who may walk their own tour. */}
