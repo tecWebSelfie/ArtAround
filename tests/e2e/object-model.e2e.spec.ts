@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { chooseFromManage } from '../helpers/open-manage'
 import { mockMintPreview, mockModelJob } from '@/mocks/model-generation.mock'
 
 /**
@@ -53,7 +54,7 @@ test('an object’s manager generates its 3D model from the object page', async 
     waitUntil: 'networkidle',
     timeout: 90_000,
   })
-  await page.getByRole('button', { name: 'Genera modello 3D' }).click()
+  await chooseFromManage(page, /^Genera modello 3D/, 'Gestisci')
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   // Its manager steers it: the source-language description is the prompt.
@@ -76,5 +77,7 @@ test('visitors and signed-out users get no 3D model action', async ({ page }) =>
   const object = await objectId(page, 'Il Quarto Stato')
   await page.goto(`${origin}/it/object/${object.id}`, { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('button', { name: /modello 3D/ })).toHaveCount(0)
+  // The action lives in the "Manage" panel: without the button there is no way in.
+  await expect(page.getByRole('button', { name: 'Condividi' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Gestisci' })).toHaveCount(0)
 })
