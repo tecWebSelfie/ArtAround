@@ -53,11 +53,10 @@ import { useTranslation } from 'react-i18next'
 /** Parts of the tour page (`TourPage.tsx`): its heading, figures and stops. */
 
 /**
- * The tour's title with its QR code and (for its author) delete, the byline
- * (museum, author) and its figures, then the description and the translation
- * notice. Two steps of spacing: title, byline and figures read as one unit,
- * tight; the description follows it a group's distance away, as on the museum
- * page.
+ * The tour's title with its QR code and (for its author) delete and, right
+ * under it, the description as its subtitle; then the byline (museum,
+ * author) and the figures. One unit: every gap inside is half (or less) of
+ * the one before the actions.
  */
 export function TourHeading({
   tour,
@@ -80,64 +79,61 @@ export function TourHeading({
   const { t } = useTranslation('tour-page')
   const { lng } = useParams<{ lng: string }>()
   return (
-    <Stack gap="xl">
-      <Stack gap="sm">
-        <Stack gap={4}>
-          <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-            <Title order={1} size="h2" textWrap="balance">
-              {tour.title}
-            </Title>
-            <Group gap="xs" wrap="nowrap">
-              <ShareButton
-                kind="tour"
+    <Stack gap="sm">
+      <Stack gap={4}>
+        <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+          <Title order={1} size="h2" textWrap="balance">
+            {tour.title}
+          </Title>
+          <Group gap="xs" wrap="nowrap">
+            <ShareButton
+              kind="tour"
+              id={tour.id}
+              title={tour.title}
+              printMuseumId={printMuseumId}
+            />
+            {canDelete && (
+              <DeleteDocumentButton
+                collection="tours"
                 id={tour.id}
-                title={tour.title}
-                printMuseumId={printMuseumId}
+                name={tour.title}
+                redirectTo={`/${lng}/navigator` as Route}
               />
-              {canDelete && (
-                <DeleteDocumentButton
-                  collection="tours"
-                  id={tour.id}
-                  name={tour.title}
-                  redirectTo={`/${lng}/navigator` as Route}
-                />
-              )}
-            </Group>
+            )}
           </Group>
-          {(museum || author) && (
-            <Group gap="xs" c="dimmed" fz="sm">
-              {museum && (
-                <Anchor
-                  component={ProgressLink}
-                  href={`/${lng}/museum/${museum.id}` as Route}
-                  size="sm"
-                  c="light-dark(var(--mantine-color-museum-8), var(--mantine-color-museum-4))"
-                  className="inline-flex items-center gap-1"
-                >
-                  <Landmark size={14} aria-hidden />
-                  {museum.name}
-                </Anchor>
-              )}
-              {/* Each part leads with its icon, as on the marketplace cards: a
+        </Group>
+        {/* The description is the title's subtitle, as on the museum page. */}
+        {tour.description && <Text>{tour.description}</Text>}
+        {translationNotice}
+      </Stack>
+      <Stack gap="xs">
+        {(museum || author) && (
+          <Group gap="xs" c="dimmed" fz="sm">
+            {museum && (
+              <Anchor
+                component={ProgressLink}
+                href={`/${lng}/museum/${museum.id}` as Route}
+                size="sm"
+                c="light-dark(var(--mantine-color-museum-8), var(--mantine-color-museum-4))"
+                className="inline-flex items-center gap-1"
+              >
+                <Landmark size={14} aria-hidden />
+                {museum.name}
+              </Anchor>
+            )}
+            {/* Each part leads with its icon, as on the marketplace cards: a
                   "·" between them dangled at the end of the line whenever the
                   author wrapped below the museum (phones). */}
-              {author && (
-                <Text size="sm" className="inline-flex items-center gap-1">
-                  <UserRound size={14} aria-hidden />
-                  {t('By {{name}}', { name: author })}
-                </Text>
-              )}
-            </Group>
-          )}
-        </Stack>
+            {author && (
+              <Text size="sm" className="inline-flex items-center gap-1">
+                <UserRound size={14} aria-hidden />
+                {t('By {{name}}', { name: author })}
+              </Text>
+            )}
+          </Group>
+        )}
         {figures}
       </Stack>
-      {(tour.description || translationNotice) && (
-        <Stack gap="xs">
-          {tour.description && <Text c="dimmed">{tour.description}</Text>}
-          {translationNotice}
-        </Stack>
-      )}
     </Stack>
   )
 }

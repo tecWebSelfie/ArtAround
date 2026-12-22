@@ -50,12 +50,16 @@ export function PlanPreview({
   return (
     <div className={PLAN_PAGE_CLASS}>
       <Container size="xs" py="xl">
-        <Stack gap="xl">
+        <Stack gap={24}>
           <BackToNavigator />
           <Stack gap="sm">
-            <Title order={1} ref={headingRef} tabIndex={-1} className="outline-none">
-              {plan.title}
-            </Title>
+            <Stack gap={4}>
+              <Title order={1} ref={headingRef} tabIndex={-1} className="outline-none">
+                {plan.title}
+              </Title>
+              {/* The title's subtitle, as on the museum and tour pages. */}
+              {plan.description && <Text>{plan.description}</Text>}
+            </Stack>
             {/* At a glance, as on the tour page: the time and stops, and the
               answers the start will honour, so the visitor sees they were
               heard (icon + words, never color alone). */}
@@ -78,7 +82,6 @@ export function PlanPreview({
               )}
             </FactList>
           </Stack>
-          {plan.description && <Text c="dimmed">{plan.description}</Text>}
           {/* Exposed as a list, so screen readers announce the number of stops. */}
           <Timeline active={plan.stops.length} bulletSize={22} lineWidth={2} role="list">
             {plan.stops.map((stop, index) => (

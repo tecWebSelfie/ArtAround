@@ -96,11 +96,10 @@ export default async function MuseumPage({
         </GridCol>
         {/* Identity and actions: the right pane on desktop. */}
         <GridCol span={{ base: 12, md: 7 }}>
-          {/* Three groups, `xl` apart: what this place is (name, city, services,
-              tight inside), what it is about, what to do. The gap between
-              groups is over twice any gap inside one, so each reads as its
-              own section without a divider. */}
-          <Stack gap="xl">
+          {/* Two groups, 24px apart: what this place is, then what to do.
+              The gap between them is twice any gap inside, so each reads as
+              its own section without a divider. */}
+          <Stack gap={24}>
             <Stack gap="sm">
               <Stack gap={4}>
                 {/* The title row of the tour page: the name, and Share at its
@@ -118,21 +117,22 @@ export default async function MuseumPage({
                     printMuseumId={editing?.canManageMap ? museum.id : null}
                   />
                 </Group>
+                {/* The museum's one-line description is its subtitle, right
+                    under the name it explains: on its own between two gaps
+                    it read as a stray sentence. */}
+                {museum.shortDescription && <Text>{museum.shortDescription}</Text>}
+                {translationNotice}
+              </Stack>
+              <Stack gap="xs">
                 {museum.location?.city && (
                   <Group gap={4} c="dimmed" fz="sm">
                     <MapPin size={14} aria-hidden />
                     {museum.location.city}
                   </Group>
                 )}
+                <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
               </Stack>
-              <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
             </Stack>
-            {(museum.shortDescription || translationNotice) && (
-              <Stack gap="xs">
-                <Text>{museum.shortDescription}</Text>
-                {translationNotice}
-              </Stack>
-            )}
             {/* Wraps when a long language or a narrow phone can't hold both. */}
             <Group gap="xs">
               {navigationHref && (
@@ -155,11 +155,11 @@ export default async function MuseumPage({
           </Stack>
         </GridCol>
       </Grid>
-      {/* Below md the tabs start a tier of their own: an extra `xl` over the
+      {/* Below md the tabs start a tier of their own: an extra 24px over the
           page Stack's gap (the hero's `pb` gives the same from md). The
           Stack's own gap stays `md`: it is also the back row's. */}
       <ArtaroundTabs
-        className="below-md:mt-(--mantine-spacing-xl)"
+        className="below-md:mt-6"
         defaultValue={openOnInfo ? t('info') : undefined}
         tabs={[
           {

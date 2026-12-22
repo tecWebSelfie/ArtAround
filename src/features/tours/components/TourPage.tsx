@@ -140,10 +140,10 @@ export default function TourPage({
                 mah={{ md: 'var(--site-pane-height)' }}
                 className="min-[62em]:overflow-y-auto"
               >
-                {/* `xl` between its groups, as inside `TourHeading`; the cover
+                {/* 24px between its groups, as on the museum page; the cover
                   sits closer to the title it illustrates, which also keeps
                   "Start tour" on a laptop's first screen. */}
-                <Stack gap="xl">
+                <Stack gap={24}>
                   <Stack gap="lg">
                     {museumOffer && <MuseumModeOffer museum={museumOffer} />}
                     {/* Always a cover, height-capped: the tour gradient stands in
@@ -166,7 +166,7 @@ export default function TourPage({
 
                   {/* The Thumb-Reach Rule: on phones the way forward lives in the
                     64px footer; from md the same pair sits inline here, right
-                    under the description and above the logistics, which can run
+                    under the figures and above the logistics, which can run
                     long and would push "Start tour" below the fold. */}
                   <ActionFooter size="sm" inlineFrom="md">
                     <TourActions
