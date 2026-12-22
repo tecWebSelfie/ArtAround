@@ -2913,7 +2913,6 @@ export interface Export {
   sortOrder?: ('asc' | 'desc') | null;
   locale?:
     | (
-        | 'all'
         | 'om'
         | 'aa'
         | 'af'

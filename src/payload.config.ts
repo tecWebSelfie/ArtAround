@@ -53,6 +53,7 @@ import {
   flatArtworkModelWorkflow,
   interactiveObjectModelWorkflow,
 } from './jobs/interactiveObjectModelWorkflow'
+import { exportOneLocale } from '@/plugins/exportOneLocale'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
 import { countRatingsPlugin } from './plugins/countRatings'
 import { uploadsDirPlugin } from './plugins/uploadsDir'
@@ -260,6 +261,7 @@ const config = buildConfig({
       // `museums`: exporting a museum gives the config file that locks the
       // app to it ("Change museum" → Import a config file, MuseumSwitch).
       collections: [{ slug: 'users' }, { slug: 'roles' }, { slug: 'museums' }],
+      overrideExportCollection: exportOneLocale,
     }),
     phoneNumberPlugin(),
     payloadPluginRBAC({
