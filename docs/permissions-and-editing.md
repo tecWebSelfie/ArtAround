@@ -83,7 +83,8 @@ reveals nothing, and filtering it would need merging on every save.
 Uploads over HTTP are at most 50 MB each (`upload.limits` in
 `src/payload.config.ts`, N12); server-side writes (Mint models, read-aloud
 audio) are not limited. Uploads skip the Next proxy (`src/proxy.ts`), which
-would otherwise truncate any body over 10 MB.
+would otherwise truncate any body over 10 MB. The cover field of the forms
+refuses a bigger file, or a format the server doesn't take, as it is chosen.
 
 Writes over REST/GraphQL with a value of the wrong type for its field are a
 400 naming the field (`src/lib/field-value-types.ts`, N13/N80). A museum map

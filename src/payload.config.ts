@@ -84,6 +84,7 @@ import { SeedState } from './collections/SeedState'
 import { Tour, ToursThumbnails } from './collections/Tours'
 import { UserMuseumMembership, Users, UsersPropics } from './collections/Users'
 import { museumFunctionField } from './fields/MuseumFunction'
+import { MAX_UPLOAD_BYTES } from './fields/inertUpload'
 import { onChargeRefunded } from './hooks/onChargeRefunded'
 import { onCheckoutCompleted } from './hooks/onCheckoutCompleted'
 
@@ -111,7 +112,7 @@ const config = buildConfig({
   // deploy folder's quota is small, and an uploader can't delete their files.
   // Server-side writes (Mint models, read-aloud audio) use the Local API and
   // are not limited here.
-  upload: { limits: { fileSize: 50 * 1024 * 1024 }, abortOnLimit: true },
+  upload: { limits: { fileSize: MAX_UPLOAD_BYTES }, abortOnLimit: true },
   endpoints: mintEndpoints,
   localization: localizationConfig,
   admin: {
