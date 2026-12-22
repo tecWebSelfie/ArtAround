@@ -379,6 +379,7 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
    - `/[lng]/museum/new` — a super admin creates a museum (and is its
      director until appointing one); a 404 for everyone else.
    - `/[lng]/museum/[id]/members` — staff list with typed CRUD on memberships.
+     Removing someone, and appointing a director over the current one, ask first.
    - Museum page actions: "Add objects to the map" (map editor, curator+),
      "Add tour", "Add content", "Staff".
    - Adding objects to a museum = placing them on its map. Besides the

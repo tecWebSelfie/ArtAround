@@ -12,6 +12,7 @@ import { payloadSdk } from '@/payload-sdk'
 import { UserPicker } from './UserPicker'
 import { ActionIcon, Button, Group, Paper, Select, Stack, Text, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
+import { modals } from '@mantine/modals'
 import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSave } from '../lib/saving'
@@ -59,6 +60,37 @@ export function MembersManager({
   const revoke = useSave((id: string) =>
     payloadSdk.delete({ collection: 'user-museum-memberships', id }),
   )
+
+  // Both take someone's access away with one click, so they ask first, as
+  // deleting a content or a tour does.
+  const confirmRemoval = (member: StaffMember) =>
+    modals.openConfirmModal({
+      title: t('Remove {{name}} from the staff', { name: member.name }),
+      centered: true,
+      children: <Text size="sm">{t('They lose their role in this museum.')}</Text>,
+      labels: { confirm: t('Remove'), cancel: t('Cancel') },
+      confirmProps: { color: 'red.8' },
+      onConfirm: () => revoke.mutate(member.membershipId),
+    })
+  // One director per museum: the server drops the previous one from the staff
+  // (`singleDirector`), which nothing on this page said. `apply` runs right
+  // away for any other role, or when the seat is free.
+  const confirmingDirector = (role: MuseumRole, userId: string | undefined, apply: () => void) => {
+    const director = members.find((member) => member.role === 'director')
+    if (role !== 'director' || !director || director.userId === userId) return apply()
+    modals.openConfirmModal({
+      title: t('Change the director?'),
+      centered: true,
+      children: (
+        <Text size="sm">
+          {t('A museum has one director: {{name}} leaves the staff.', { name: director.name })}
+        </Text>
+      ),
+      labels: { confirm: t('Change director'), cancel: t('Cancel') },
+      confirmProps: { color: 'red.8' },
+      onConfirm: apply,
+    })
+  }
 
   const invite = useForm({
     initialValues: { username: '', role: grantable.at(-1) ?? null },
@@ -134,7 +166,9 @@ export function MembersManager({
                     allowDeselect={false}
                     onChange={(role) =>
                       role &&
-                      changeRole.mutate({ id: member.membershipId, role: role as MuseumRole })
+                      confirmingDirector(role as MuseumRole, member.userId, () =>
+                        changeRole.mutate({ id: member.membershipId, role: role as MuseumRole }),
+                      )
                     }
                     w={180}
                   />
@@ -143,7 +177,7 @@ export function MembersManager({
                     color="red"
                     aria-label={t('Remove {{name}} from the staff', { name: member.name })}
                     loading={revoke.isPending && revoke.variables === member.membershipId}
-                    onClick={() => revoke.mutate(member.membershipId)}
+                    onClick={() => confirmRemoval(member)}
                   >
                     <Trash2 size={16} />
                   </ActionIcon>
@@ -157,7 +191,15 @@ export function MembersManager({
       })}
 
       {grantable.length > 0 && (
-        <form onSubmit={invite.onSubmit((values) => add.mutate(values))}>
+        <form
+          onSubmit={invite.onSubmit((values) =>
+            confirmingDirector(
+              values.role as MuseumRole,
+              members.find((member) => member.username === values.username.trim())?.userId,
+              () => add.mutate(values),
+            ),
+          )}
+        >
           <Stack gap="xs">
             <Title order={2} size="h4">
               {t('Add someone')}
