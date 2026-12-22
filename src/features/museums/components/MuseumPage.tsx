@@ -81,7 +81,15 @@ export default async function MuseumPage({
       className="pb-(--page-end)"
     >
       {/* Up a level: back where the visitor came from, else the navigator. */}
-      <BackButton withLanguage href={`/${lng}/navigator` as Route} />
+      <BackButton
+        withLanguage
+        href={`/${lng}/navigator` as Route}
+        manage={
+          editing && (
+            <MuseumActions museumId={museum.id} museumName={museum.name} editing={editing} />
+          )
+        }
+      />
       {/* Hero. Mantine's Grid lays out with `gap`, so below md (both columns
           full width, `md` gap) it stacks exactly like the page's Stack. */}
       <Grid gap={{ base: 'md', md: 'xl' }} align="flex-start" pb={{ md: 'md' }}>
@@ -132,29 +140,25 @@ export default async function MuseumPage({
                 <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
               </Stack>
             </Stack>
-            {/* Closes what the museum is before what to do there. Not under the
-                description: it would cut it from the services it opens. Without a map to
-                explore or rights to edit there is nothing to separate. */}
-            {(navigationHref || editing) && <Divider />}
-            {/* Wraps when a long language or a narrow phone can't hold both. */}
-            <Group gap="xs">
-              {navigationHref && (
-                // Primary color (museum blue by default) + compass: moving inside the museum (DESIGN.md →
-                // Buttons). The tour gradient is kept for what starts a tour.
+            {/* Closes what the museum is before the way in. Not under the
+                description: it would cut it from the services it opens. */}
+            {navigationHref && (
+              <>
+                <Divider />
+                {/* Primary color (museum blue by default) + compass: moving inside the
+                    museum (DESIGN.md → Buttons). The tour gradient is kept for what
+                    starts a tour. */}
                 <LinkButton
                   href={navigationHref}
                   color="museum.8"
                   autoContrast
                   leftSection={<Compass size={18} aria-hidden />}
-                  className="min-w-fit flex-1 from-sm:flex-none"
+                  className="from-sm:self-start"
                 >
                   {t('Explore the map')}
                 </LinkButton>
-              )}
-              {editing && (
-                <MuseumActions museumId={museum.id} museumName={museum.name} editing={editing} />
-              )}
-            </Group>
+              </>
+            )}
           </Stack>
         </GridCol>
       </Grid>

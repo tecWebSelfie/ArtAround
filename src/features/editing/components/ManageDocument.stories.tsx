@@ -2,7 +2,7 @@ import { Text } from '@mantine/core'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import type { Route } from 'next'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
-import { EditableSection } from './EditableSection'
+import { EditableSection, EditableSectionProvider } from './EditableSection'
 import { ManageDocument } from './ManageDocument'
 
 /**
@@ -21,9 +21,12 @@ type Story = StoryObj<typeof meta>
 export const EditsInPlace: Story = {
   args: { deleteRedirect: '/en/navigator' as Route },
   render: (args) => (
-    <EditableSection title="Content" canEdit editFromContent form={<Text>The form</Text>}>
+    <EditableSectionProvider>
       <ManageDocument {...args} />
-    </EditableSection>
+      <EditableSection title="Content" canEdit editFromManage form={<Text>The form</Text>}>
+        <Text>The text</Text>
+      </EditableSection>
+    </EditableSectionProvider>
   ),
   play: async ({ canvas }) => {
     // Nothing above the page's own title until the form opens.
@@ -33,6 +36,7 @@ export const EditsInPlace: Story = {
     await expect(canvas.findByText('The form')).resolves.toBeVisible()
     const cancel = canvas.getByRole('button', { name: 'Cancel editing' })
     await waitFor(() => expect(cancel).toHaveFocus())
+    await expect(canvas.queryByRole('button', { name: 'Manage' })).toBeNull()
     await userEvent.click(cancel)
     await expect(canvas.findByRole('button', { name: 'Manage' })).resolves.toBeVisible()
   },

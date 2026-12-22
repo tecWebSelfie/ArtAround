@@ -3,7 +3,7 @@
 /**
  * Shared UI: the "Manage" (or "Create") button of a detail page and the panel
  * of tools it opens, so the page itself stays the visitor's. The same button,
- * under the title and its facts, on museum, tour, object and content pages.
+ * in the back row (`BackButton`), on museum, tour, object and content pages.
  * The rows inside (`ActionRow`) may be rendered on the server and passed as
  * children. Used by `MuseumActions` and `ManageDocument`.
  */
@@ -46,14 +46,8 @@ export function ActionsPanel({
   const desktop = useMediaQuery('(min-width: 62em)')
   return (
     <ActionsPanelContext value={{ closeThen }}>
-      {/* `default`: the page's way forward stays the only filled button. */}
-      <Button
-        variant="default"
-        leftSection={icon}
-        onClick={open}
-        aria-haspopup="dialog"
-        className="min-w-fit max-[22.5rem]:flex-1"
-      >
+      {/* `default`: quiet, a tool of the page and not its way forward. */}
+      <Button variant="default" leftSection={icon} onClick={open} aria-haspopup="dialog">
         {label}
       </Button>
       <Drawer

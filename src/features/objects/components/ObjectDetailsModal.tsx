@@ -93,7 +93,6 @@ export async function ObjectDetailsContent({
   headingOrder = 2,
   subjectLinks = true,
   share,
-  manage,
 }: {
   object: Object
   /**
@@ -131,8 +130,6 @@ export async function ObjectDetailsContent({
   subjectLinks?: boolean
   /** The page's Share button, at the title row's trailing edge. */
   share?: ReactNode
-  /** The page's "Manage" button (`ManageDocument`), under the title and its facts. */
-  manage?: ReactNode
 }) {
   const { t, lng } = await getT('object-details')
   const thumbnail = isPopulated(object.thumbnail) ? object.thumbnail : null
@@ -193,7 +190,6 @@ export async function ObjectDetailsContent({
           subjectHref={subjectHref}
         />
       )}
-      {manage && <Group gap="xs">{manage}</Group>}
       {object.description && (
         <Text size={headingOrder === 1 ? 'md' : 'sm'} maw="68ch">
           {object.description}

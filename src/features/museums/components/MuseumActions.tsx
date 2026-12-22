@@ -1,7 +1,7 @@
 /**
  * What a signed-in person can do on a museum page (`MuseumPage.tsx`), behind
- * one button beside "Explore the map" so the visitor's page stays the
- * visitor's. Two jobs, never mixed: creating (any signed-in visitor: tours
+ * one button in the back row, apart from "Explore the map", so the
+ * visitor's page stays the visitor's. Two jobs, never mixed: creating (any signed-in visitor: tours
  * and contents are user-generated) and managing the museum (its curators and
  * director). Same names as the tools of "Your museums" (`my-museums/page.tsx`,
  * hence the shared `user-page` keys). Metadata is edited in place (Info tab).

@@ -4,7 +4,10 @@ import { pictureSrc, usablePictures } from '@/lib/picture'
 import { shareMetadata } from '@/lib/share-metadata'
 import { ActionFooter } from '@/components/mantine/ActionFooter'
 import { ManageDocument } from '@/features/editing/components/ManageDocument'
-import { EditableSection } from '@/features/editing/components/EditableSection'
+import {
+  EditableSection,
+  EditableSectionProvider,
+} from '@/features/editing/components/EditableSection'
 import { ContentEditForm } from '@/features/contents/components/ContentEditForm'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
@@ -116,102 +119,108 @@ export default async function Content({ params }: PageProps<'/[lng]/content/[id]
   return (
     // AppShellMain reserves room for the fixed footer below (64px, layout.tsx);
     // `--page-end` (globals.css) is the air above it, as on the tour page.
-    <AppShellMain>
-      {/* 960px on phones and tablets; from md the two panes take 1140px, as
+    <EditableSectionProvider>
+      {' '}
+      <AppShellMain>
+        {/* 960px on phones and tablets; from md the two panes take 1140px, as
           on the object and tour pages. */}
-      <Container size="md" pt="md" className="pb-(--page-end) from-md:max-w-[1140px]">
-        {/* `BACK_ROW_GAP` also sets this column's rhythm: the cover then sits
+        <Container size="md" pt="md" className="pb-(--page-end) from-md:max-w-[1140px]">
+          {/* `BACK_ROW_GAP` also sets this column's rhythm: the cover then sits
             as far under the back row as on the other detail pages. */}
-        <Stack gap={BACK_ROW_GAP}>
-          {/* Up a level: back where the visitor came from in the app, else
+          <Stack gap={BACK_ROW_GAP}>
+            {/* Up a level: back where the visitor came from in the app, else
               (a QR code, a shared link) the work it is about, or its museum. */}
-          <BackButton withLanguage href={backHref as Route} />
-          {offer && <MuseumModeOffer museum={offer} />}
-          {/* Below md the columns stack in the former order (cover, then the
+            <BackButton
+              withLanguage
+              href={backHref as Route}
+              manage={
+                // For who may edit or delete the content.
+                (canEdit || canDelete) && (
+                  <ManageDocument
+                    collection="contents"
+                    id={id}
+                    name={content.title}
+                    canEdit={canEdit}
+                    deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+                  />
+                )
+              }
+            />
+            {offer && <MuseumModeOffer museum={offer} />}
+            {/* Below md the columns stack in the former order (cover, then the
               text). From md the one cover moves into a sticky 5/12 pane, as
               tall as the viewport allows, so the work stays in view while the
               visitor reads about it, and the text column is ~68ch wide instead
               of leaving a third of a 960px column empty. */}
-          <Grid gap={{ base: 'md', md: 48 }} align="flex-start">
-            <GridCol
-              span={{ base: 12, md: 5 }}
-              className="from-md:sticky from-md:top-(--site-pane-top) from-md:[--detail-cover-height:min(var(--site-pane-height),640px)]"
-            >
-              {/* An artwork is shown whole, never cropped (`fit`). */}
-              <DetailCover
-                pictures={pictures}
-                fallback="content"
-                title={content.title}
-                fit="contain"
-              />
-            </GridCol>
-            <GridCol span={{ base: 12, md: 7 }}>
-              <Stack gap="md">
-                <TranslationNotice collection="contents" id={id} lng={lng} />
-                <EditableSection
-                  title={t('Content')}
-                  canEdit={canEdit}
-                  // The page opens with its title; "Manage" below it leads here.
-                  editFromContent
-                  // The editor fetches its source text itself, when opened.
-                  form={
-                    canEdit &&
-                    user && (
-                      <ContentEditForm
-                        id={id}
-                        author={{
-                          name: user.name?.fullName ?? user.email,
-                          avatarUrl: isPopulated(user.avatar) ? user.avatar.url : null,
-                        }}
-                      />
-                    )
-                  }
-                >
-                  <ContentDetailsModalContent
-                    lng={lng}
-                    content={content}
-                    headingOrder={1}
-                    glance={<ContentGlance content={content} categories={details.categories} />}
-                    // Share for everyone (printMuseumId, staff only, unlocks
-                    // the printable downloads); Manage for who may edit or
-                    // delete the content.
-                    share={
-                      <ShareButton
-                        kind="content"
-                        id={id}
-                        title={content.title}
-                        printMuseumId={printMuseumId}
-                      />
-                    }
-                    manage={
-                      (canEdit || canDelete) && (
-                        <ManageDocument
-                          collection="contents"
+            <Grid gap={{ base: 'md', md: 48 }} align="flex-start">
+              <GridCol
+                span={{ base: 12, md: 5 }}
+                className="from-md:sticky from-md:top-(--site-pane-top) from-md:[--detail-cover-height:min(var(--site-pane-height),640px)]"
+              >
+                {/* An artwork is shown whole, never cropped (`fit`). */}
+                <DetailCover
+                  pictures={pictures}
+                  fallback="content"
+                  title={content.title}
+                  fit="contain"
+                />
+              </GridCol>
+              <GridCol span={{ base: 12, md: 7 }}>
+                <Stack gap="md">
+                  <TranslationNotice collection="contents" id={id} lng={lng} />
+                  <EditableSection
+                    title={t('Content')}
+                    canEdit={canEdit}
+                    // The page opens with its title; "Manage", in the back row, leads here.
+                    editFromManage
+                    // The editor fetches its source text itself, when opened.
+                    form={
+                      canEdit &&
+                      user && (
+                        <ContentEditForm
                           id={id}
-                          name={content.title}
-                          canEdit={canEdit}
-                          deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+                          author={{
+                            name: user.name?.fullName ?? user.email,
+                            avatarUrl: isPopulated(user.avatar) ? user.avatar.url : null,
+                          }}
                         />
                       )
                     }
-                  />
-                </EditableSection>
-                {/* The Thumb-Reach Rule on phones, as on the tour page: the way
+                  >
+                    <ContentDetailsModalContent
+                      lng={lng}
+                      content={content}
+                      headingOrder={1}
+                      glance={<ContentGlance content={content} categories={details.categories} />}
+                      // Share for everyone (printMuseumId, staff only, unlocks
+                      // the printable downloads).
+                      share={
+                        <ShareButton
+                          kind="content"
+                          id={id}
+                          title={content.title}
+                          printMuseumId={printMuseumId}
+                        />
+                      }
+                    />
+                  </EditableSection>
+                  {/* The Thumb-Reach Rule on phones, as on the tour page: the way
               forward is always in view, whatever the length of the text. From
               md it sits inline under the text, at a button's width rather
               than the whole 960px column. */}
-                {forward && (
-                  <ActionFooter size="sm" inlineFrom="md" inlineProps={{ maw: '22rem' }}>
-                    {forward}
-                  </ActionFooter>
-                )}
-              </Stack>
-              <Divider my="xl" />
-              <ContentDetails content={content} {...details} />
-            </GridCol>
-          </Grid>
-        </Stack>
-      </Container>
-    </AppShellMain>
+                  {forward && (
+                    <ActionFooter size="sm" inlineFrom="md" inlineProps={{ maw: '22rem' }}>
+                      {forward}
+                    </ActionFooter>
+                  )}
+                </Stack>
+                <Divider my="xl" />
+                <ContentDetails content={content} {...details} />
+              </GridCol>
+            </Grid>
+          </Stack>
+        </Container>
+      </AppShellMain>
+    </EditableSectionProvider>
   )
 }

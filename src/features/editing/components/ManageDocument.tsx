@@ -3,8 +3,9 @@
 /**
  * Editing: the "Manage" button of a content, object or tour page, for whoever
  * may edit or delete the document (the server decides with `can()`; Payload
- * checks again on every call). Same button, place and panel as the museum
- * page's `MuseumActions`, so people know where their tools are.
+ * checks again on every call). Same button, place (the back row) and
+ * panel as the museum page's `MuseumActions`, so people know where their tools
+ * are.
  */
 
 import { ActionRow } from '@/components/mantine/ActionRow'
@@ -45,7 +46,9 @@ export function ManageDocument({
   children?: ReactNode
 }) {
   const { t } = useTranslation('editing')
-  if (!canEdit && !deleteRedirect) return null
+  const { editing } = useEditableSection()
+  // Gone while the form is open, so nothing destructive competes with Save.
+  if (editing || (!canEdit && !deleteRedirect)) return null
   return (
     <ActionsPanel label={t('Manage')} icon={<Settings2 size={18} aria-hidden />} title={name}>
       <Stack gap={4}>

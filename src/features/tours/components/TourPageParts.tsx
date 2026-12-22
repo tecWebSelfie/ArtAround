@@ -6,8 +6,6 @@
  */
 
 import { ACCESSIBILITY_COLOR } from '@/theme'
-import { tourEditPath } from '@/features/tour-navigation/lib/tour-navigation'
-import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import { DifficultyBadge } from '@/components/mantine/DifficultyBadge'
 import { Fact, FactList } from '@/components/mantine/FactList'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
@@ -57,15 +55,12 @@ import { useTranslation } from 'react-i18next'
  * The tour's title with its Share button and the
  * byline (museum, author) right under it; then the description as a lead
  * line, larger than the figures it opens and nearer to them than to the
- * title (as on the museum page). "Manage" closes it, for who may edit or
- * delete the tour.
+ * title (as on the museum page).
  */
 export function TourHeading({
   tour,
   museum,
   author,
-  canEdit,
-  canDelete,
   printMuseumId,
   figures,
   translationNotice,
@@ -73,8 +68,6 @@ export function TourHeading({
   tour: Tour
   museum: { id: string; name: string } | null
   author: string | null | undefined
-  canEdit: boolean
-  canDelete: boolean
   printMuseumId: string | null
   /** The tour at a glance (`TourFigures`). */
   figures: ReactNode
@@ -121,18 +114,6 @@ export function TourHeading({
         {tour.description && <Text size="lg">{tour.description}</Text>}
         {translationNotice}
         {figures}
-        {(canEdit || canDelete) && (
-          <Group gap="xs">
-            <ManageDocument
-              collection="tours"
-              id={tour.id}
-              name={tour.title}
-              canEdit={canEdit}
-              editHref={tourEditPath(lng, tour.id)}
-              deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
-            />
-          </Group>
-        )}
       </Stack>
     </Stack>
   )

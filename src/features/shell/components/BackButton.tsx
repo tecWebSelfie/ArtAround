@@ -10,6 +10,7 @@
 import { Button } from '@mantine/core'
 import { ArrowLeft } from 'lucide-react'
 import type { Route } from 'next'
+import type { ReactNode } from 'react'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useUpNavigation } from '@/features/shell/hooks/use-up-navigation'
 import { useTranslation } from 'react-i18next'
@@ -34,15 +35,21 @@ import { LanguageSwitcher } from '@/features/shell/components/LanguageSwitcher'
  * language right there, and below `md` these pages have no site header (it
  * carries the switcher from `md`, so the row's copy hides there). Editors
  * leave it off: switching language there would switch the edited locale.
+ *
+ * `manage` is the page's "Manage" button (`ManageDocument`, `MuseumActions`),
+ * for its author or staff: up here, at the trailing edge of every detail page,
+ * it stays apart from what the page offers its visitors.
  */
 export function BackButton({
   href,
   label,
   withLanguage = false,
+  manage,
 }: {
   href: Route
   label?: string
   withLanguage?: boolean
+  manage?: ReactNode
 }) {
   const { t } = useTranslation('common')
   const onClick = useUpNavigation(href)
@@ -63,10 +70,14 @@ export function BackButton({
   )
   if (!withLanguage) return back
   return (
-    <div className="flex items-center justify-between gap-(--mantine-spacing-xs) self-stretch">
+    // Wraps where a long language can't fit "Back" and "Manage" on a 320px phone.
+    <div className="flex flex-wrap items-center justify-between gap-(--mantine-spacing-xs) self-stretch">
       {back}
-      <div className="from-md:hidden">
-        <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
+      <div className="ml-auto flex items-center gap-(--mantine-spacing-sm)">
+        {manage}
+        <div className="from-md:hidden">
+          <LanguageSwitcher supportedLngs={i18nConfig.supportedLngs} />
+        </div>
       </div>
     </div>
   )

@@ -47,7 +47,6 @@ export function ContentDetailsModalContent({
   headingOrder = 2,
   glance,
   share,
-  manage,
 }: {
   content: Content
   /** Page language, for the length label ("2 min 30 sec"). */
@@ -58,8 +57,6 @@ export function ContentDetailsModalContent({
   glance?: ReactNode
   /** The page's Share button, at the title row's trailing edge. */
   share?: ReactNode
-  /** The page's "Manage" button (`ManageDocument`), beside "Listen". */
-  manage?: ReactNode
 }) {
   return (
     // Heading and facts tight, the text a group's distance below.
@@ -74,7 +71,7 @@ export function ContentDetailsModalContent({
         </Group>
         {/* One row where it fits (a dialog's length and "Listen"); with the
             page's longer list of facts the buttons wrap under it. */}
-        {(content.durationSeconds || glance || content.body || manage) && (
+        {(content.durationSeconds || glance || content.body) && (
           <Group className="gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-sm)">
             {(content.durationSeconds || glance) && (
               <FactList>
@@ -86,19 +83,11 @@ export function ContentDetailsModalContent({
                 {glance}
               </FactList>
             )}
-            {(content.body || manage) && (
+            {content.body && (
               <Group gap="xs">
-                {content.body && (
-                  <>
-                    <ContentAudioButton
-                      contentId={String(content.id)}
-                      size={headingOrder === 1 ? 'sm' : undefined}
-                    />
-                    {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
-                    <AudioGuide contentId={String(content.id)} />
-                  </>
-                )}
-                {manage}
+                <ContentAudioButton contentId={String(content.id)} />
+                {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
+                <AudioGuide contentId={String(content.id)} />
               </Group>
             )}
           </Group>

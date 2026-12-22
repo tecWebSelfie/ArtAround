@@ -15,9 +15,11 @@ import { formatPrice } from '@/features/checkout/lib/price'
 import { stopPicture, summarizeTour, withVisitableStops } from '@/features/tours/lib/tour-summary'
 import {
   tourCopyPath,
+  tourEditPath,
   tourMuseumId,
   tourStartPath,
 } from '@/features/tour-navigation/lib/tour-navigation'
+import { ManageDocument } from '@/features/editing/components/ManageDocument'
 import { MuseumModeOffer } from '@/features/museums/components/MuseumModeOffer'
 import { BackButton } from '@/features/shell/components/BackButton'
 import type { Content, Difficulty, Tour } from '@/payload-types'
@@ -124,6 +126,18 @@ export default function TourPage({
             <BackButton
               withLanguage
               href={(museum ? `/${lng}/museum/${museum.id}` : `/${lng}/navigator`) as Route}
+              manage={
+                (canEdit || canDelete) && (
+                  <ManageDocument
+                    collection="tours"
+                    id={tour.id}
+                    name={tour.title}
+                    canEdit={canEdit}
+                    editHref={tourEditPath(lng, tour.id)}
+                    deleteRedirect={canDelete ? (`/${lng}/navigator` as Route) : undefined}
+                  />
+                )
+              }
             />
             {/* Grid lays out with `gap`: below md (full-width columns, `lg`
               gap) it stacks exactly like the former single Stack. */}
@@ -152,8 +166,6 @@ export default function TourPage({
                       tour={tour}
                       museum={museum}
                       author={author}
-                      canEdit={canEdit}
-                      canDelete={canDelete}
                       printMuseumId={printMuseumId}
                       figures={
                         <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
