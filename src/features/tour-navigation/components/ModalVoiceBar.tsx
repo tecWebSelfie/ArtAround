@@ -98,7 +98,8 @@ export function VoiceBar({ audioUrl, guide }: { audioUrl?: string; guide?: Audio
   return (
     <div ref={bar}>
       {half === 'ask' && <AskHints guide={guide} />}
-      <div className="flex gap-2">
+      {/* Aligned at the foot: the player is taller while it names the part it reads. */}
+      <div className="flex items-end gap-2">
         {audioUrl && (
           <Half folded={half === 'ask'}>
             <ListenHalf
@@ -286,26 +287,26 @@ function ListenHalf({
           role="group"
           aria-label={t('Audio guide')}
         >
+          {/* On its own row: beside the times it was cut on a phone. */}
+          {track.part ? (
+            <Text size="xs" c="dimmed" px={4}>
+              {t('Tell me more: part {{index}} of {{total}}', track.part)}
+            </Text>
+          ) : null}
           <Audio.Controls>
             <Audio.PlayButton variant="light" playLabel={t('Play')} pauseLabel={t('Pause')} />
             {/* The times under the timeline: on a phone it stays long enough to drag. */}
             <div className="flex min-w-0 flex-1 flex-col">
               <Audio.Timeline sliderProps={{ thumbLabel: t('Position in the audio') }} />
-              <div className="flex justify-between gap-2 px-1">
-                <Audio.TimeDisplay
-                  format="current/duration"
-                  ff="text"
-                  fz="xs"
-                  c="dimmed"
-                  miw={0}
-                  className="tabular-nums"
-                />
-                {track.part ? (
-                  <Text size="xs" c="dimmed" truncate>
-                    {t('Tell me more: part {{index}} of {{total}}', track.part)}
-                  </Text>
-                ) : null}
-              </div>
+              <Audio.TimeDisplay
+                format="current/duration"
+                ff="text"
+                fz="xs"
+                c="dimmed"
+                px={4}
+                ta="start"
+                className="tabular-nums"
+              />
             </div>
             <Audio.SkipButton
               seconds={-10}
