@@ -568,7 +568,7 @@ This is the right-hand mirror of the creation toolbar: a vertical `Paper` with a
 
 ### Navigation dock (`NavigationDock`)
 
-What the visitor follows while walking, at the bottom of the map, in rounded groups of one height (live Impeccable session, 2026-12):
+What the visitor follows while walking, at the bottom of the map, in rounded groups of one height (live Impeccable session, 2026-12): On a phone held sideways (`phone-landscape`) the voice, the walk and find share one row and the author's note keeps one line: the map needs the height.
 
 - **the voice:** the assistant's button as a circle exactly as tall as the groups (`DOCK_VOICE_SIZE`), continuing their rounded ends;
 - **the walk:** the directions strip (with ‹ ›) and the way forward, "Open stop N" with a `BookOpenText` icon on its left (it opens something to read; a navigation arrow read as "reposition"), or "I'm here" (`MapPinCheck`) at a destination the visitor chose. The way forward appears only once the visitor has a position;

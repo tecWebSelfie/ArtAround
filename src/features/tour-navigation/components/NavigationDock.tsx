@@ -43,7 +43,8 @@ import classes from './navigation-desktop.module.css'
  * forward, so the landing asks one thing. Folded, the dock is whole again.
  *
  * Below md the footer is the bar: the walk spans the first row, the voice
- * and find share the second; from md the groups float as cards over the map,
+ * and find share the second (held sideways they all share one row, since the
+ * map needs the height); from md the groups float as cards over the map,
  * centred in the map the docked panel leaves free.
  */
 export function NavigationDock({
@@ -64,7 +65,7 @@ export function NavigationDock({
       style={DOCK_VARS}
     >
       <div
-        className={`order-first flex min-w-0 basis-full flex-wrap items-center gap-(--mantine-spacing-xs) from-md:order-none from-md:basis-auto from-md:flex-nowrap ${classes.card} ${classes.walk} ${
+        className={`order-first flex min-w-0 basis-full flex-wrap items-center gap-(--mantine-spacing-xs) from-md:order-none from-md:basis-auto from-md:flex-nowrap phone-landscape:order-none phone-landscape:grow phone-landscape:basis-0 phone-landscape:flex-nowrap ${classes.card} ${classes.walk} ${
           asking ? classes.asking : ''
         }`}
       >
@@ -74,7 +75,9 @@ export function NavigationDock({
         <>
           {/* No card, so it opts back into the pointer itself: from md the
               footer lets clicks through to the map (`.footer`). */}
-          <div className="pointer-events-auto flex shrink-0 from-md:order-first">{voice}</div>
+          <div className="pointer-events-auto flex shrink-0 from-md:order-first phone-landscape:order-first">
+            {voice}
+          </div>
           {find && <div className={`flex shrink-0 ${classes.card} ${classes.group}`}>{find}</div>}
         </>
       )}

@@ -552,7 +552,7 @@ function NavigationFooter({
               ) : (
                 lead && (
                   // Beside the step when there is room, a full row under it on a phone.
-                  <div className="flex grow justify-end from-md:grow-0">
+                  <div className="flex grow justify-end from-md:grow-0 phone-landscape:grow-0">
                     <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
                   </div>
                 )
