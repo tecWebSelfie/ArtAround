@@ -117,6 +117,12 @@ export const LockedAndNearby: Story = {
     // Only the museum around the corner is marked.
     await expect(await dialog.findAllByText(/Near you/)).toHaveLength(1)
     await expect(dialog.getByRole('button', { name: /Pinacoteca/ })).toHaveTextContent(/1 km/)
+    // Under the city even where there is room beside it (this row has no check).
+    const city = dialog.getByText('Bologna', { exact: true })
+    const badge = dialog.getByText(/Near you/)
+    await expect(badge.getBoundingClientRect().left).toBeLessThan(
+      city.getBoundingClientRect().right,
+    )
   },
 }
 

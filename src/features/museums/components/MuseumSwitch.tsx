@@ -255,10 +255,13 @@ function MuseumRow({
       }
       description={
         (museum.city || km !== null) && (
-          <Group component="span" gap={6}>
+          // The badge always takes its own line, as in the home search: beside
+          // the city it wrapped only on some rows (the check, a long city or
+          // translation), so a row changed shape when picked.
+          <Stack component="span" gap={4} align="flex-start">
             {museum.city}
             {km !== null && <NearBadge km={km} variant={active ? 'default' : 'light'} />}
-          </Group>
+          </Stack>
         )
       }
       leftSection={
