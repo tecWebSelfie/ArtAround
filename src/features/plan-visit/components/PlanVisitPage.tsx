@@ -374,6 +374,8 @@ function VisitTimeField({ value, onChange }: { value: string; onChange: (value: 
       <SegmentedControl
         size="md"
         aria-labelledby="plan-time"
+        // Four choices share a narrow column: "30 min" stays on one line.
+        styles={{ label: { paddingInline: 4, whiteSpace: 'nowrap' } }}
         value={value}
         onChange={onChange}
         data={VISIT_MINUTES.map((value) => ({
