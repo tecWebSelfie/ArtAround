@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createAgent } from './agent.ts';
 import { guideSpeech, parseGuideMetadata } from './guide.ts';
 import { createUniversal_3_5Pro, createWhisperLargeV3Turbo } from './models/stt.ts';
-import { createFishAudio2_1ProFree } from './models/tts.ts';
+import { createFishAudioS3ProFree } from './models/tts.ts';
 
 // Load environment variables from a local file.
 // Make sure to set LIVEKIT_URL, LIVEKIT_API_KEY, and LIVEKIT_API_SECRET
@@ -60,7 +60,7 @@ export default defineAgent({
     const speech = guideSpeech(guide);
     const sttInstances = [createWhisperLargeV3Turbo(speech.whisper), createUniversal_3_5Pro()];
 
-    const ttsInstances = [createFishAudio2_1ProFree(speech.voiceId)];
+    const ttsInstances = [createFishAudioS3ProFree(speech.voiceId)];
 
     // Set up a voice AI pipeline using AssemblyAI, Fish Audio, and the LiveKit turn detector
     const session = new voice.AgentSession({
