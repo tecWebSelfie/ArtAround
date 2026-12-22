@@ -1,23 +1,24 @@
 import { type GroqChatModels, LLM as openai } from '@livekit/agents-plugin-openai';
+import { groqApiKey } from './groq.ts';
 
 // Factories (not top-level instances): ESM imports are evaluated before
 // dotenv.config() in main.ts, so constructing here would miss .env.local
 // values and throw "Missing credentials" on `lk agent console` startup.
 // These are called inside entry/createAgent, after env is loaded.
-export function createMuseSpark1_3() {
-  return new openai(
-    {
-      baseURL: process.env.OPENCODE_URL || 'https://opencode.ai/zen/v1',
-      apiKey: process.env.OPENCODE_KEY || '',
-      model: 'muse-spark-1.3-contributor-free',
-    },
-    'openai.responses',
-  );
+// Groq is the only LLM provider: its key also serves the primary Whisper STT.
+export function createGPTOSS120B() {
+  return createGroq('openai/gpt-oss-120b');
 }
 
-export function createGPTOSS() {
+// The fallback. Groq's free tier counts requests per model: the 20b keeps the
+// guide talking once the 120b's daily quota is spent.
+export function createGPTOSS20B() {
+  return createGroq('openai/gpt-oss-20b');
+}
+
+function createGroq(model: string) {
   return openai.withGroq({
-    model: 'openai/gpt-oss-120b' as GroqChatModels,
-    apiKey: process.env.GROQ_API_KEY || '',
+    model: model as GroqChatModels,
+    apiKey: groqApiKey(),
   });
 }

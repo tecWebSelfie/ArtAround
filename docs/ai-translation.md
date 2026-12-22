@@ -3,7 +3,8 @@
 Editorial content (museums, objects, contents + upload `alt`s) is machine-translated
 lazily into any user locale and cached in Payload. Stack: `@focus-reactive/payload-plugin-translator`
 **exact pin `0.13.4`** (no caret — its unpublished `/translate/stale/*` route is load-bearing,
-see `src/endpoints/localized.ts` header) with Groq `openai/gpt-oss-120b` provider.
+see `src/endpoints/localized.ts` header) with Groq `openai/gpt-oss-120b` provider
+(`openai/gpt-oss-20b` when its quota is exhausted, `src/features/ai/lib/groq-fallback.ts`).
 
 - Mark translatable leaves with `editorial()` (`src/fields/editorial.ts`) — single generic
   factory returning the field with `localized: true`. Opt-in only: new fields stay
