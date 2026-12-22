@@ -1,3 +1,4 @@
+import { nullIfMissing } from '@/lib/null-if-missing'
 import { getT } from '@/i18n.server'
 import { commonsFilePage, commonsPictureSrc } from '@/lib/commons'
 import { filterPopulated, isPopulated } from '@/lib/is-populated'
@@ -29,7 +30,7 @@ const readSubject = cache(async (id: string, lng: string) => {
       populate: { contents: { title: true, images: true }, contentImages: PICTURE_SELECT },
       ...viewer,
     })
-    .catch(() => null)
+    .catch(nullIfMissing)
 })
 
 /** The tab names the artist, movement or event. */

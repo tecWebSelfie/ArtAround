@@ -5,6 +5,7 @@
  * ESM. Relies on the pinned translator plugin's internal stale route. docs/ai-translation.md.
  */
 
+import { nullIfMissing } from '@/lib/null-if-missing'
 import IsoCodes from 'iso-639-1'
 // `.js` on purpose: this module is reachable from `payload.config`, which the Playwright
 // helpers (tests/helpers/seedUser.ts) import. Playwright loads them as native ESM
@@ -129,7 +130,7 @@ export async function resolveLocalized<TSlug extends LocalizedSlug>(
   if (locale === 'en') {
     const doc = (await payload
       .findByID({ collection, id, locale: 'en', depth: 0, ...viewer })
-      .catch(() => null)) as LocalizedDoc<TSlug> | null
+      .catch(nullIfMissing)) as LocalizedDoc<TSlug> | null
     return doc ? { kind: 'hit', locale, doc } : { kind: 'not-found' }
   }
   const receipts = await payload.find({
@@ -147,14 +148,14 @@ export async function resolveLocalized<TSlug extends LocalizedSlug>(
 
   const fallbackDoc = (await payload
     .findByID({ collection, id, locale: 'en', depth: 0, ...viewer })
-    .catch(() => null)) as LocalizedDoc<TSlug> | null
+    .catch(nullIfMissing)) as LocalizedDoc<TSlug> | null
   if (!fallbackDoc) return { kind: 'not-found' }
 
   if (receipts.totalDocs === 0) return { kind: 'miss', locale, doc: fallbackDoc }
 
   const localizedDoc = (await payload
     .findByID({ collection, id, locale, fallbackLocale: false, depth: 0, ...viewer })
-    .catch(() => null)) as LocalizedDoc<TSlug> | null
+    .catch(nullIfMissing)) as LocalizedDoc<TSlug> | null
   if (!localizedDoc) return { kind: 'not-found' }
 
   if (await isStale(collection, id, locale)) return { kind: 'stale', locale, doc: localizedDoc }
