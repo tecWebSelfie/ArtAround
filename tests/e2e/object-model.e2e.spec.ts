@@ -49,6 +49,14 @@ test('an object’s manager generates its 3D model from the object page', async 
     route.fulfill({ json: mockMintPreview }),
   )
 
+  // Without its Wikidata item, or Wikidata's live answer decides the test: once
+  // it says this work is a painting, the form offers "Create the model" (built
+  // from the picture, no preview) instead of the preview reviewed here.
+  await page.route(`**/api/objects/${object.id}?*`, async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...(await response.json()), wikidataId: null } })
+  })
+
   // Hydrated first: a click on the server-rendered button would do nothing.
   await page.goto(`${origin}/it/object/${object.id}`, {
     waitUntil: 'networkidle',
