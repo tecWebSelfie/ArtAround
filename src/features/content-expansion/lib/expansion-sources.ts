@@ -2,7 +2,7 @@ import 'server-only'
 
 import { createMCPClient } from '@ai-sdk/mcp'
 import { WIKIMEDIA_USER_AGENT, wikipediaArticle } from '@/features/subjects/lib/wikidata'
-import { matchesWords } from '@/lib/text-match'
+import { normalize } from '@/lib/text-match'
 
 /**
  * External facts for `/api/expand`, from two public, authoritative sources:
@@ -32,6 +32,21 @@ const MAX_SOURCE_CHARS = 2_000
 function toolText(result: unknown) {
   const content = (result as { content?: { type: string; text?: string }[] })?.content ?? []
   return content.map((part) => (part.type === 'text' ? (part.text ?? '') : '')).join('\n')
+}
+
+/**
+ * Whether a page or item is titled like the work: the same words, give or
+ * take short ones ("Madonna dei Bargellini"). Any longer word more makes it
+ * something else: "Mona Lisa Smile" is a film.
+ */
+function titledLike(title: string, name: string) {
+  const words = (text: string) => {
+    const all = normalize(text).split(' ')
+    const long = all.filter((word) => word.length > 3)
+    // A name of short words only ("Eva") is compared whole.
+    return (long.length ? long : all).sort().join(' ')
+  }
+  return words(title) === words(name)
 }
 
 function withTimeout<T>(promise: Promise<T>): Promise<T> {
@@ -65,7 +80,7 @@ async function wikidataFacts(
       const found = toolText(await tools.search_items.execute({ query, lang }, call))
       const first = /^(Q\d+): (.+)$/m.exec(found)
       // Another work's facts are worse than none (the label ends at the dash).
-      if (!first || !matchesWords(first[2]?.split(' — ')[0] ?? '', query)) return null
+      if (!first || !titledLike(first[2]?.split(' — ')[0] ?? '', query)) return null
       ;[, qid, label] = first as unknown as [string, string, string]
     }
     const facts = toolText(await tools.get_statements.execute({ entity_id: qid, lang }, call))
@@ -93,7 +108,7 @@ async function articleNamed(query: string, language: string) {
     { headers: wikipediaHeaders },
   )
   const page = ((await search.json()) as { pages?: { title: string }[] }).pages?.[0]
-  return page && matchesWords(page.title, query) ? { language, title: page.title } : null
+  return page && titledLike(page.title, query) ? { language, title: page.title } : null
 }
 
 /** The summary of the article about the work: its Wikidata item's own, else one of its name. */
@@ -116,10 +131,12 @@ async function wikipediaSummary(
   )
   const json = (await summary.json()) as {
     title?: string
+    type?: string
     extract?: string
     content_urls?: { desktop?: { page?: string } }
   }
-  if (!json.extract) return null
+  // A disambiguation page is a list of namesakes, not facts about the work.
+  if (!json.extract || json.type === 'disambiguation') return null
   return {
     title: `Wikipedia: ${json.title ?? article.title}`,
     url: json.content_urls?.desktop?.page ?? `https://${wiki}.wikipedia.org/wiki/${key}`,

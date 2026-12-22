@@ -27,7 +27,11 @@ beforeEach(() => {
         pages: [{ key: firstResult.replaceAll(' ', '_'), title: firstResult }],
       })
     const key = decodeURIComponent(url.pathname.split('/').at(-1)!)
-    return Response.json({ title: key.replaceAll('_', ' '), extract: `About ${key} (${url.host})` })
+    return Response.json({
+      title: key.replaceAll('_', ' '),
+      type: key === 'David' ? 'disambiguation' : 'standard',
+      extract: `About ${key} (${url.host})`,
+    })
   })
 })
 afterEach(() => vi.unstubAllGlobals())
@@ -57,4 +61,14 @@ it('without a Wikidata item, takes a result only when it is titled like the work
   expect(await titles('Saint George and the Dragon')).toEqual([])
   firstResult = 'Madonna dei Bargellini'
   expect(await titles('Madonna Bargellini')).toEqual(['Wikipedia: Madonna dei Bargellini'])
+  // The film, not the painting: the name is only part of the title.
+  firstResult = 'Mona Lisa Smile'
+  expect(await titles('Mona Lisa')).toEqual([])
+  firstResult = 'Ada'
+  expect(await titles('Eva')).toEqual([])
+})
+
+it('takes no facts from a page that only lists what a name can mean', async () => {
+  firstResult = 'David'
+  expect(await titles('David')).toEqual([])
 })
