@@ -12,6 +12,7 @@ import type { Route } from 'next'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { docPermissions } from '@/features/permissions/lib/doc-access'
+import { sameSitePath } from '@/lib/same-site-path'
 import { createLocalReq, getPayload, NotFound, type SanitizedCollectionPermission } from 'payload'
 import { cache } from 'react'
 
@@ -46,6 +47,18 @@ export async function requireUser(lng: string, returnTo: string) {
   const { user } = await getSession()
   if (!user) redirect(`/${lng}/login?next=${encodeURIComponent(returnTo)}` as Route)
   return user
+}
+
+/**
+ * The sign-in and sign-up pages have nothing to offer who is signed in already
+ * (in another tab): on to the page they were asked from (`?next=`, same-site
+ * paths only), else to their profile.
+ */
+export async function leaveIfSignedIn(lng: string, next: string | string[] | undefined) {
+  const { user } = await getSession()
+  if (!user) return
+  const path = sameSitePath(typeof next === 'string' ? next : null)
+  redirect((path ?? `/${lng}/user/${user.id}`) as Route)
 }
 
 /** Local API options that apply the visitor's own permissions. */
