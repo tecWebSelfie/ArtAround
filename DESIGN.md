@@ -568,8 +568,9 @@ This is the right-hand mirror of the creation toolbar: a vertical `Paper` with a
 
 ### Navigation dock (`NavigationDock`)
 
-What the visitor follows while walking, at the bottom of the map, in rounded groups of one height (live Impeccable session, 2026-12): On a phone held sideways (`phone-landscape`) the voice, the walk and find share one row and the author's note keeps one line: the map needs the height.
+What the visitor follows while walking, at the bottom of the map, in rounded groups of one height (live Impeccable session, 2026-12):
 
+- **held sideways** (`phone-landscape`): the voice, the walk and find share one row, and the author's note above keeps one line, since the map needs the height;
 - **the voice:** the assistant's button as a circle exactly as tall as the groups (`DOCK_VOICE_SIZE`), continuing their rounded ends;
 - **the walk:** the directions strip (with ‹ ›) and the way forward, "Open stop N" with a `BookOpenText` icon on its left (it opens something to read; a navigation arrow read as "reposition"), or "I'm here" (`MapPinCheck`) at a destination the visitor chose. The way forward appears only once the visitor has a position;
 - **the floor step's answer** (`DockFloorConfirm`): while a floor step shows ("Take the lift to: Level C"), "I'm on Level C" takes the way forward's place. It is the same filled `museum.8` 44px round `md` button. Its icon is the floor switch's `Layers` stack with a 14px white badge on its corner, holding an `ArrowUp`/`ArrowDown` for the way the ride goes, so the button stays one icon wide. GPS can't tell floors apart, so only this tap moves the visitor to another floor. From `md` it sits in the walk card beside the step, exactly where "I'm here" goes, with no shadow of its own. Below `md` the walk card has no room beside the step, so it floats over the map, centred just above the dock, with an `md` shadow: where the eye already is when the step changes, and never a row of its own among the map's tools. It shows on whichever floor step is displayed, so a visitor whose position is stale can still confirm it;
