@@ -8,7 +8,19 @@ import 'server-only'
 
 import { asViewer } from '@/features/auth/lib/session'
 import { LISTED_TOURS } from '@/features/permissions/lib/visibility'
-import type { FindOptions, Payload, SelectType, TypedCollectionSelect } from 'payload'
+import type { FindOptions, Payload, SelectType, TypedCollectionSelect, Where } from 'payload'
+
+/**
+ * Tours that take visitors to one of these contents: a stop they never see
+ * (its work left the map) doesn't count. As in `LISTED_TOURS`, a tour with no
+ * stored stops yet is judged by all of them.
+ */
+export const stoppingAt = (contentIds: string[]): Where => ({
+  or: [
+    { visitableContents: { in: contentIds } },
+    { and: [{ visitableStops: { exists: false } }, { contents: { in: contentIds } }] },
+  ],
+})
 
 /**
  * The one way a page or server helper reads a list of tours (the museum

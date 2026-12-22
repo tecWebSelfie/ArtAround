@@ -136,6 +136,17 @@ describe('loadContentDetails pictures', () => {
       { $unset: { visitableStops: 1, visitableContents: 1 } },
     )
 
+    // A tour whose stop at this content can't be visited: only the sibling is.
+    const elsewhere = await create('tours', {
+      title: `CD elsewhere ${suffix}`,
+      museum: museum.id,
+      contents,
+    })
+    await must(payload.db.collections.tours).updateMany(
+      { _id: elsewhere.id },
+      { $set: { visitableStops: 1, visitableContents: [must(contents[1])] } },
+    )
+
     const content = (await getLocalizedPageDocument('contents', contentId, 'en')) as Content
     details = await loadContentDetails(content, contentId, 'en')
   })
@@ -161,6 +172,13 @@ describe('loadContentDetails pictures', () => {
     const bare = details.tours?.find((t) => t.title === `CD bare tour ${suffix}`)
     expect(bare).toBeDefined()
     expect(bare?.stopPicture).toMatchObject({ url: expect.stringContaining('content') })
+  })
+
+  // Regression: a tour was offered under "In these tours" even when its stop
+  // at this content is one visitors never see (the work left the map).
+  it("leaves out a tour that doesn't take visitors to it", () => {
+    expect(details.tours?.map((t) => t.title)).not.toContain(`CD elsewhere ${suffix}`)
+    expect(details.tours).toHaveLength(2)
   })
 
   it("gives the other contents' images", () => {

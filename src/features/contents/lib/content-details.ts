@@ -6,7 +6,7 @@ import type {
 } from '@/features/contents/components/ContentDetails'
 import { displayName } from '@/features/auth/lib/display-name'
 import { isPopulated } from '@/lib/is-populated'
-import { findListedTours } from '@/features/tours/lib/listed-tours'
+import { findListedTours, stoppingAt } from '@/features/tours/lib/listed-tours'
 import { withStopPictures } from '@/features/tour-navigation/lib/stop-objects'
 import { normalizeLocale, resolveLocalized } from '@/features/translation/lib/localized'
 import { lockedMuseumId } from '@/features/museums/lib/museum-mode'
@@ -127,7 +127,7 @@ export async function loadContentDetails(
       findListedTours(payload, {
         // Museum mode: only the locked museum's tours that include this content.
         where: {
-          contents: { contains: id },
+          ...stoppingAt([id]),
           ...(lockedMuseum && { museum: { equals: lockedMuseum } }),
         },
         // The stops too, for a tour without its own thumbnail (below).

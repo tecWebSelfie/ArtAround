@@ -7,7 +7,7 @@ import 'server-only'
 
 import type { LinkRowContent, LinkRowTour } from '@/components/mantine/LinkRow'
 import { isPopulated } from '@/lib/is-populated'
-import { findListedTours } from '@/features/tours/lib/listed-tours'
+import { findListedTours, stoppingAt } from '@/features/tours/lib/listed-tours'
 import { normalizeLocale } from '@/features/translation/lib/localized'
 import { PICTURE_SELECT, type Picture } from '@/lib/picture'
 import { asViewer, getSession } from '@/features/auth/lib/session'
@@ -66,7 +66,7 @@ export async function loadObjectRelated(
       : null,
     ids.length
       ? findListedTours(payload, {
-          where: { contents: { in: ids } },
+          where: stoppingAt(ids),
           select: { title: true, thumbnail: true, contents: true, visitableContents: true },
           populate: {
             toursThumbnails: PICTURE_SELECT,
