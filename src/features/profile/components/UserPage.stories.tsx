@@ -69,6 +69,19 @@ export const NoBio: Story = {
   },
 }
 
+/**
+ * A bio keeps the paragraphs its author typed, and a long link breaks inside
+ * the column instead of running under the tabs and out of the page.
+ */
+export const LongLinkInBio: Story = {
+  args: { ...mockUserMinimal, bio: `Hello\n\nhttps://example.org/${'portfolio'.repeat(30)}` },
+  play: async ({ canvas }) => {
+    const bio = await canvas.findByText(/^Hello/)
+    await expect(bio.scrollWidth).toBeLessThanOrEqual(bio.clientWidth)
+    await expect(getComputedStyle(bio).whiteSpace).toBe('pre-line')
+  },
+}
+
 export const Full: Story = {
   args: { ...mockUserFull },
   play: async ({ canvas }) => {

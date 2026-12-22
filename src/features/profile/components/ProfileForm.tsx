@@ -6,6 +6,7 @@
  */
 
 import { BIO_MAX_LENGTH, NAME_MAX_LENGTH } from '@/features/auth/lib/profile-limits'
+import { useAuth } from '@/features/auth/components/AuthProvider'
 import { payloadSdk } from '@/payload-sdk'
 import type { User } from '@/payload-types'
 import { Stack, TextInput, Textarea } from '@mantine/core'
@@ -19,6 +20,7 @@ import { SOURCE_LOCALE, useSave } from '@/features/editing/lib/saving'
 export function ProfileForm({ user }: { user: Pick<User, 'id' | 'name' | 'bio'> }) {
   const { t } = useTranslation('editing')
   const { close } = useEditableSection()
+  const { refresh } = useAuth()
   const form = useForm({
     initialValues: {
       firstName: user.name.firstName,
@@ -41,7 +43,12 @@ export function ProfileForm({ user }: { user: Pick<User, 'id' | 'name' | 'bio'> 
           bio: values.bio,
         },
       }),
-    close,
+    () => {
+      // The header names the visitor from the client session, which the page's
+      // own refresh doesn't reach: read it again, or the old name stays there.
+      void refresh()
+      close()
+    },
   )
 
   return (

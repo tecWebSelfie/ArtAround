@@ -107,8 +107,14 @@
    breaks instead of running off a phone screen, which made the browser zoom
    the whole page out. `anywhere`, not `break-word`, so flex and grid items
    shrink around it too. Base layer: any component may still override it.
-   Mantine's Timeline titles (a tour's stops, in the editor too) are divs. */
+   Mantine's Timeline titles (a tour's stops, in the editor too) are divs.
+   Everywhere else (a bio, a museum's news, practical information) a word
+   longer than its line, usually a link, breaks rather than leave its box. */
 @layer base {
+  body {
+    overflow-wrap: break-word;
+  }
+
   h1,
   h2,
   h3,
