@@ -15,7 +15,7 @@ import type { NavigationCatalogObject } from '@/features/tour-navigation/lib/tou
 import type { NavigationPageScope } from '../components/TourNavigation'
 import type { NavigationTourSummary } from '../components/TourNavigationShell'
 import { useNavigationRoute } from './use-navigation-route'
-import { startsAtEnd } from '@/features/tour-navigation/lib/museum-route'
+import { startsAtEnd, walkableNavMesh } from '@/features/tour-navigation/lib/museum-route'
 import {
   destinationKey,
   directionsStatus,
@@ -89,7 +89,7 @@ export function useNavigationPage({
   // Group guests follow the host, who leads them into the quiz too.
   const guest = useIsGroupGuest()
 
-  const navMesh = (wheelchairRoute ? museum.navMeshWheelchair : museum.navMesh) ?? null
+  const navMesh = walkableNavMesh(wheelchairRoute ? museum.navMeshWheelchair : museum.navMesh)
   const { settings, gps, compass, positionScope, guidance, here, hereLevelId } = useGuidance({
     museumId: museum.id,
     currentObjectId,

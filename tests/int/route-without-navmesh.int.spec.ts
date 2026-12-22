@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NavMesh, Vec3 } from 'navcat'
-import { isRouteUnavailable } from '@/features/tour-navigation/lib/museum-route'
+import { isRouteUnavailable, walkableNavMesh } from '@/features/tour-navigation/lib/museum-route'
 import type { MuseumRoute } from '@/features/tour-navigation/components/MuseumMap'
 
 /**
@@ -20,6 +20,20 @@ const route = (path: Vec3[] | null): MuseumRoute => ({
   startEntranceId: null,
   position: point,
   path,
+})
+
+/**
+ * Regression: works and an entrance placed on a map with no floor drawn give a
+ * navmesh with no polygon. Tapping the entrance did nothing and the map went
+ * on asking "Where are you starting from?".
+ */
+describe('walkableNavMesh', () => {
+  it('counts a mesh with nowhere to walk as none', () => {
+    expect(walkableNavMesh({ nodes: [], tiles: {} } as unknown as NavMesh)).toBeNull()
+    expect(walkableNavMesh(null)).toBeNull()
+    const mesh = { nodes: [{}] } as unknown as NavMesh
+    expect(walkableNavMesh(mesh)).toBe(mesh)
+  })
 })
 
 describe('isRouteUnavailable', () => {

@@ -75,6 +75,15 @@ export function destinationOnMap(
 }
 
 /**
+ * The stored navmesh, or null when there is nowhere to walk on it: a map
+ * whose curator placed works and an entrance but drew no floor yet is built
+ * into a mesh without a single polygon. Nothing resolves to a point on that,
+ * so it means the same as no mesh at all (`isRouteUnavailable`).
+ */
+export const walkableNavMesh = (navMesh: NavMesh | null | undefined) =>
+  navMesh?.nodes.length ? navMesh : null
+
+/**
  * Whether the visitor should be told there is no route to the destination:
  * no saved navmesh to route on (a map never built, or whose first build is
  * still queued), or one with no way there (closed doors). False with nothing
