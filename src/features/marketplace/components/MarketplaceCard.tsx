@@ -280,7 +280,10 @@ export function MarketplaceCard({
         className="transition-shadow group-hover:shadow-md group-focus-visible:shadow-md"
         style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
       >
-        <CardSection>
+        {/* Rendered on the server, `Card` can't tell its sections apart, so it
+            leaves out the orientation Mantine's rules key on: set by hand,
+            or a strip of padding shows above the picture. */}
+        <CardSection data-orientation="vertical">
           <Box style={{ position: 'relative' }}>
             {item.imageUrl ? (
               <Image
@@ -331,12 +334,15 @@ export function MarketplaceCard({
         </Stack>
 
         {/* The section is full-bleed by design (it cancels the Card padding
-            with negative margins). `inheritPadding` alone left the price and
-            the "Free" label flush against the card border because this Card
-            does not emit the orientation attribute Mantine's rule keys on, so
-            the horizontal padding is set explicitly to the Card's own step:
-            the decision line now aligns with the title above it. */}
-        <CardSection withBorder py="sm" px="sm" mt={descriptionIsLast ? 0 : 'sm'}>
+            with negative margins). The horizontal padding is
+            the Card's own step, so the decision line aligns with the title. */}
+        <CardSection
+          data-orientation="vertical"
+          withBorder
+          py="sm"
+          px="sm"
+          mt={descriptionIsLast ? 0 : 'sm'}
+        >
           <Group justify="space-between" wrap="nowrap">
             {isUser || isObject ? (
               <Text
