@@ -381,6 +381,9 @@ Other shared files:
   empty: `loadableMap` adds ours to every map loaded, and
   `keepMuseumPluginInstalled` to the scene Pascal starts for a museum without
   a map. The curator check ignores that difference.
+  The markers have two placement tools sharing `useMarkerPlacement`: one in
+  the 3D scene and one on the 2D plan (`plan-tool.ts`), because Pascal
+  doesn't render the scene while only the plan shows.
 - **Saving the map.** The editor autosaves a second after each change, and
   building both navmeshes of a multi-floor map takes 10-19 s and over 1.5 GB,
   so the browser no longer builds them. Each save collects the walkable

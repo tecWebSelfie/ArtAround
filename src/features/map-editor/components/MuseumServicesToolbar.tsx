@@ -35,6 +35,9 @@ export function MuseumServicesToolbar() {
   const levelId = useViewer((state) => state.selection.levelId)
   const readOnly = useScene((state) => state.readOnly)
   const toolMode = useEditor((state) => state.toolMode)
+  const armedDirection = useEditor(
+    (state) => state.toolDefaults[EXIT_ENTRANCE_NODE_TYPE]?.direction,
+  )
   const hidden = useEditor(
     (state) => state.isPreviewMode || state.isCaptureMode || state.workspaceMode !== 'edit',
   )
@@ -75,7 +78,11 @@ export function MuseumServicesToolbar() {
       <Divider />
       {(['entrance', 'exit'] as const).map((direction) => {
         const { Icon, color } = EXIT_ENTRANCE_META[direction]
-        const armed = toolMode.mode === 'build' && toolMode.tool === EXIT_ENTRANCE_NODE_TYPE
+        // Both share one tool: only the direction being placed is lit.
+        const armed =
+          toolMode.mode === 'build' &&
+          toolMode.tool === EXIT_ENTRANCE_NODE_TYPE &&
+          armedDirection === direction
         return (
           <Tooltip key={direction} label={markerLabel[direction]} position="left">
             <ActionIcon

@@ -6,6 +6,7 @@
 
 import type { NodeDefinition } from '@pascal-app/core'
 import { markerPlanSymbol } from './plan-symbols'
+import { planTool } from './plan-tool'
 import { SERVICE_META } from './markers'
 import { SERVICE_NODE_TYPE, ServiceNode } from './service-node'
 import { ServiceOpeningHoursField } from './components/ServiceOpeningHoursField'
@@ -43,6 +44,7 @@ export const ServiceDefinition: NodeDefinition<typeof ServiceNode> = {
     duplicable: false,
   },
   tool: () => import('./components/MarkerPlacementTool'),
+  extensions: planTool,
   defaults: () => ({
     object: 'node',
     parentId: null,
