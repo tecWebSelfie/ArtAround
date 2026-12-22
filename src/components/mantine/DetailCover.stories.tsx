@@ -69,6 +69,14 @@ export const InModal: Story = {
 /** No picture: the kind's identity stands in (here a tour). */
 export const TourFallback: Story = {
   args: { fallback: 'tour' },
+  // Its hairline follows the cover's rounded corners: drawn square, the
+  // corners were cut off and the frame looked broken.
+  play: async ({ canvasElement }) => {
+    const surface = canvasElement.querySelector('svg.lucide-image-off')!.parentElement!
+    const radius = getComputedStyle(surface.parentElement!).borderRadius
+    await expect(radius).not.toBe('0px')
+    await expect(getComputedStyle(surface).borderRadius).toBe(radius)
+  },
 }
 
 /**
