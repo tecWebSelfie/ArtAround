@@ -1,4 +1,5 @@
 // app/[lng]/layout.tsx
+import { HttpsScript } from '@/features/shell/components/HttpsScript'
 import { MantineColorSchemeScript } from '@/features/shell/components/MantineColorSchemeScript'
 import { fallbackLng, generateI18nStaticParams, getResources, getT } from '@/i18n.server'
 import { mantineHtmlProps } from '@mantine/core'
@@ -40,6 +41,7 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[ln
   return (
     <html lang={lng} {...mantineHtmlProps}>
       <head>
+        <HttpsScript />
         <MantineColorSchemeScript />
       </head>
       <body>

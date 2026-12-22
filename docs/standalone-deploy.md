@@ -94,6 +94,9 @@ build (the 23 and 25 Nov 2026 incidents).
   `.env.example` carries the local node's `8108`/`http`, which would otherwise
   reach the standalone and point it at the Cloud host on the wrong port
   ([Search](search.md)).
+  `NEXT_PUBLIC_APP_URL` (else `NEXT_PUBLIC_PAYLOAD_URL`) also names the address a
+  page opened over plain `http://` moves to (`HttpsScript`), as the web server
+  answers both.
   `TRUSTED_PROXY_COUNT` (default `1`) is how many reverse proxies stand in
   front of the container: the rate limits of the paid AI routes and the
   group rooms take the client's IP from the `X-Forwarded-For` entry the
