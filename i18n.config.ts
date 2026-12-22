@@ -35,7 +35,9 @@ const i18nConfig: I18nConfig = {
   fallbackLng: SUPPORTED_LANGUAGES[0],
   defaultNS: 'common',
 
-  // Namespaces shipped to client components (server components load theirs on demand).
+  // Namespaces shipped to client components (server components load theirs on
+  // demand). One a client component reads must be here even if it seems to work
+  // without: other pages may have loaded it (client-namespaces.int.spec.ts).
   ns: [
     'common',
     'home',
@@ -51,6 +53,10 @@ const i18nConfig: I18nConfig = {
     'tours-carousel',
     // The navigator home's client rails (MuseumsRail, RotatingRail).
     'navigator-discover',
+    // The museum's opening hours, the checkout's refusals and the profile's filters.
+    'museum-page',
+    'checkout',
+    'user-page',
   ],
   // Prefixes `createProxy` must skip entirely. Webapp routes are /{lng}/… —
   // the `(frontend)` segment is a route group: it scopes the folders but
