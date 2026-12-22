@@ -401,8 +401,13 @@ Other shared files:
   (`navBuildKey`) hashes the triangles together with the map's lift landings
   and stair ends, since the floor connections come from those: a moved lift
   rebuilds with the same triangles. The save made while leaving the editor
-  sends the map alone (`saveSceneOnExit`): its meshes are already going. It is
-  the last one: a save still waiting for the scene is dropped (`untilClosed`),
+  sends the map alone (`saveSceneOnExit`): its meshes are already going. So
+  does a save whose scene isn't built within 3 s (`mapSaver`); its triangles
+  follow on their own once it is, never read from a scene that doesn't exist
+  (none at all would wipe the routes). For the same reason `globals.css` keeps
+  the 3D view laid out, invisible, behind the 2D plan: Pascal's
+  `display: none` left an editor opened on the plan without a scene. The exit save is
+  the last one: a save still waiting for the scene is dropped,
   and a return with the browser's Back starts from it (`useEditedMuseum`). The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
   (well-formed, at most 12 M characters), stores them in the hidden

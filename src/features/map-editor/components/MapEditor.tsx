@@ -33,11 +33,10 @@ import {
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry } from '@/features/map/lib/utils'
-import { saveSceneOnExit, sceneBuilt, untilClosed } from '@/features/map-editor/lib/save-scene'
+import { mapSaver, saveSceneOnExit } from '@/features/map-editor/lib/save-scene'
 import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
 import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
-import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
 import { Box, Title, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
@@ -102,43 +101,43 @@ export function MapEditor({
   }, [])
   const { data: museum, isLoading, isError, rememberMap } = useEditedMuseum(museumId)
 
-  // Draws one frame of the 3D viewer, for a save made while only the plan shows.
+  // Draws one frame of the 3D viewer, for a save made while only the plan
+  // shows; null while Pascal has no 3D scene.
   const drawHiddenFrame = useRef<(() => void) | null>(null)
-  // The build key (`navBuildKey`) last sent to the server, starting from the
-  // one the stored navmeshes come from: a save that matches it (no walkable
-  // surface, stair or lift changed) sends only the map.
-  const sentGeometry = useRef<string | null | undefined>(undefined)
   // The geometry whose navmeshes visitors are waiting for (the notifier).
   const [awaitedGeometry, setAwaitedGeometry] = useState<string | null>(null)
+  // False once the editor is gone, so that no waiting save reads its scene.
+  const open = useRef(true)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
+    }
+  }, [])
+  const storedKey = useRef<string | null>(null)
+  useEffect(() => {
+    storedKey.current = museum?.navMeshSource ?? null
+  }, [museum?.navMeshSource])
+  const saver = useRef<ReturnType<typeof mapSaver>>(null)
   const { mutateAsync } = useMutation({
     mutationKey: ['saveScene'],
-    mutationFn: async (scene: ParsedBuildJson) => {
-      // Scene JSON loads before the renderer has built navigation geometry:
-      // wait for the loader, then for every node's meshes (sceneBuilt).
-      const due = await untilClosed(async () => {
-        await sceneReady.current.promise
-        await sceneBuilt(() => {
-          if (!isViewVisible(useEditor.getState(), VIEW_3D)) drawHiddenFrame.current?.()
-        })
-      })
-      if (!due) return
-      const geometry = buildingNavGeometry()
-      sentGeometry.current ??= museum?.navMeshSource ?? null
-      // Encoded only when the build key changed: most autosaves send the map alone.
-      const hash = await navBuildKey(geometry, scene.nodes as Record<string, unknown>)
-      const changed = hash !== sentGeometry.current
-      await payloadSdk.update({
-        collection: 'museums',
-        id: museumId,
-        // Doors are saved as stored (the director sets them with the door
-        // panel's "Open" slider), and the navmesh reads those same fields.
-        data: { map: scene, ...(changed ? { navGeometry: encodeNavGeometry(geometry) } : {}) },
-      })
-      if (changed) {
-        sentGeometry.current = hash
-        setAwaitedGeometry(hash)
-      }
-    },
+    // One saver for the whole visit: it remembers the geometry it sent.
+    mutationFn: (scene: ParsedBuildJson) =>
+      (saver.current ??= mapSaver({
+        museumId,
+        isOpen: () => open.current,
+        // Scene JSON loads before the renderer has built navigation geometry.
+        loaded: () => sceneReady.current.promise,
+        drawHiddenFrame: () =>
+          drawHiddenFrame.current &&
+          (() => {
+            // Pascal draws its own frames while the 3D view shows.
+            if (!isViewVisible(useEditor.getState(), VIEW_3D)) drawHiddenFrame.current?.()
+          }),
+        geometry: buildingNavGeometry,
+        storedKey: () => storedKey.current,
+        onGeometrySent: setAwaitedGeometry,
+      }))(scene),
   })
 
   const [ready, setReady] = useState(false)

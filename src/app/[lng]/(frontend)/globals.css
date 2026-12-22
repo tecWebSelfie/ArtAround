@@ -735,6 +735,19 @@
   display: none;
 }
 
+/* Map editor: Pascal hides the 3D view with `display: none` while only the 2D
+   plan shows. A view without a size renders no scene at all, so an editor
+   opened on the plan had no walkable floors to send with the map (visitors'
+   routes) and never put a picked object in hand. Kept laid out behind the
+   plan, invisible and paused, instead. `!important`: Pascal's is inline. */
+.map-editor [data-pascal-viewer-3d]:not([data-view-pane]) {
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Development only: TanStack Query's devtools button floats top-left
    (`[lng]/layout.tsx`), exactly over the Back link that detail pages show
    there on phones and tablets, where it ate the tap and left the visitor no

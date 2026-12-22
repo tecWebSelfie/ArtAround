@@ -2,32 +2,111 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ParsedBuildJson } from '@pascal-app/core'
+import { payloadSdk } from '@/payload-sdk'
 import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
-import { saveSceneOnExit, untilClosed } from '@/features/map-editor/lib/save-scene'
+import { mapSaver, saveSceneOnExit } from '@/features/map-editor/lib/save-scene'
 
 vi.mock('@/payload-sdk', () => ({
   payloadSdk: { update: vi.fn(async () => ({})), findByID: vi.fn(async () => ({ id: 'm1' })) },
 }))
-vi.mock('@/features/map/lib/utils', () => ({ sceneMounted: vi.fn() }))
+const { sceneMounted } = vi.hoisted(() => ({ sceneMounted: vi.fn(async () => true) }))
+vi.mock('@/features/map/lib/utils', () => ({ sceneMounted }))
 afterEach(cleanup)
 
 const map = (name: string) =>
   ({ nodes: { [name]: {} }, rootNodeIds: [] }) as never as ParsedBuildJson
+
+const FLOOR = {
+  positions: Float32Array.from([0, 0, 0, 1, 0, 0, 0, 0, 1]),
+  indices: Uint32Array.from([0, 1, 2]),
+}
+const NOTHING = { positions: new Float32Array(), indices: new Uint32Array() }
+
+/** The save of an open editor; `scene` false: it has no 3D scene to read. */
+const saver = ({
+  scene = (): boolean => true,
+  isOpen = (): boolean => true,
+  onGeometrySent = vi.fn(),
+} = {}) =>
+  mapSaver(
+    {
+      museumId: 'm1',
+      isOpen,
+      loaded: () => undefined,
+      drawHiddenFrame: () => (scene() ? () => {} : null),
+      geometry: () => (scene() ? FLOOR : NOTHING),
+      storedKey: () => 'stored',
+      onGeometrySent,
+    },
+    20,
+  )
+
+/** What reached the server, in order. */
+const sent = () => vi.mocked(payloadSdk.update).mock.calls.map(([{ data }]) => data as object)
+beforeEach(() => {
+  vi.mocked(payloadSdk.update).mockClear()
+  sceneMounted.mockReset().mockImplementation(async () => true)
+})
+
+it('sends the map with its walkable floors when the scene is built', async () => {
+  const onGeometrySent = vi.fn()
+  const save = saver({ onGeometrySent })
+  await save(map('a'))
+  await save(map('b'))
+  expect(sent()).toEqual([{ map: map('a'), navGeometry: expect.anything() }, { map: map('b') }])
+  expect(onGeometrySent).toHaveBeenCalledOnce()
+})
+
+/**
+ * Regression: with the editor opened on the 2D plan there was no 3D scene to
+ * read. Each save took a minute, then sent no floors at all, and the
+ * visitors' routes were gone.
+ */
+it('saves the map at once without a 3D scene, and its floors only once it exists', async () => {
+  let scene = false
+  const mounted = [Promise.withResolvers<boolean>(), Promise.withResolvers<boolean>()]
+  sceneMounted.mockReturnValueOnce(mounted[0]!.promise).mockReturnValueOnce(mounted[1]!.promise)
+  await saver({ scene: () => scene })(map('a'))
+  expect(sent()).toEqual([{ map: map('a') }])
+  // A minute later, still nothing to read.
+  mounted[0]!.resolve(false)
+  await vi.waitFor(() => expect(sceneMounted).toHaveBeenCalledTimes(2))
+  expect(sent()).toHaveLength(1)
+  // The 3D view is opened.
+  scene = true
+  mounted[1]!.resolve(true)
+  await vi.waitFor(() => expect(sent()).toHaveLength(2))
+  expect(sent()[1]).toEqual({ navGeometry: expect.anything() })
+})
+
+it('reads no scene after the editor closed', async () => {
+  let open = true
+  const mounted = Promise.withResolvers<boolean>()
+  sceneMounted.mockReturnValueOnce(mounted.promise)
+  await saver({ isOpen: () => open })(map('a'))
+  open = false
+  mounted.resolve(true)
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(sent()).toEqual([{ map: map('a') }])
+})
 
 /**
  * Regression: a save still waiting for the 3D scene when the editor closed
  * was sent after the closing one, and put the older map back.
  */
 it('drops a waiting save once the editor sent its last one', async () => {
-  const scene = Promise.withResolvers<void>()
-  const waiting = untilClosed(() => scene.promise)
+  const scene = Promise.withResolvers<boolean>()
+  sceneMounted.mockReturnValueOnce(scene.promise)
+  const waiting = saver()(map('old'))
   await saveSceneOnExit('m1', map('new'))
-  scene.resolve()
-  expect(await waiting).toBe(false)
+  scene.resolve(true)
+  await waiting
+  expect(sent()).toEqual([{ map: map('new') }])
   // The next visit to the editor saves as usual.
-  expect(await untilClosed(async () => {})).toBe(true)
+  await saver()(map('newer'))
+  expect(sent()).toHaveLength(2)
 })
 
 /**

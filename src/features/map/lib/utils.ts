@@ -41,8 +41,8 @@ function fromNavScene<T>(
 }
 
 /**
- * Resolves once Pascal has mounted every node of the loaded scene, or after
- * `timeoutMs`. Navigation geometry is read from the mounted meshes, and the
+ * Resolves once Pascal has mounted every node of the loaded scene (true), or
+ * after `timeoutMs` (false). Navigation geometry is read from the mounted meshes, and the
  * editor's own "scene ready" signal is not enough: when rendering is slow,
  * Pascal hides its loader after a fixed timeout with walls and slabs still
  * unmounted, and a save then would replace the museum's paths with an empty
@@ -62,9 +62,12 @@ export function sceneMounted(timeoutMs = 60_000) {
     return dirtyNodes.size === 0 && Object.keys(nodes).every((id) => sceneRegistry.nodes.has(id))
   }
   const deadline = Date.now() + timeoutMs
-  return new Promise<void>((resolve) => {
-    const check = () =>
-      mounted() || Date.now() > deadline ? resolve() : void setTimeout(check, 100)
+  return new Promise<boolean>((resolve) => {
+    const check = () => {
+      const done = mounted()
+      if (done || Date.now() > deadline) resolve(done)
+      else setTimeout(check, 100)
+    }
     check()
   })
 }

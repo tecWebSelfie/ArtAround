@@ -25,7 +25,7 @@ function mountedScene(dirty: AnyNodeId[]) {
 }
 
 /** Whether the promise settles within `ms` of polling time. */
-async function settlesWithin(promise: Promise<void>, ms: number) {
+async function settlesWithin(promise: Promise<unknown>, ms: number) {
   return Promise.race([
     promise.then(() => true),
     new Promise<boolean>((resolve) => setTimeout(() => resolve(false), ms)),
