@@ -14,6 +14,7 @@ import type { z } from 'zod'
 import { SERVICE_META } from '../markers'
 import { useMarkerLabels } from '../marker-labels'
 import type { ServiceNode } from '../service-node'
+import { useOnShownFloor } from '../use-on-shown-floor'
 
 const RING_INNER = 0.28
 const RING_OUTER = 0.45
@@ -42,6 +43,9 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
   // Translated name and tooltip (the meta's `label` is the English fallback).
   const label = useMarkerLabels().service[effectiveNode.service]
 
+  // The icon is a DOM label: only on its own floor (the 3D mark hides by itself).
+  const onShownFloor = useOnShownFloor(node.id)
+
   return (
     <group ref={ref} position={position} visible={node.visible !== false}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
@@ -52,24 +56,26 @@ export default function ServiceRenderer({ node }: { node: z.infer<typeof Service
         <cylinderGeometry args={[0.015, 0.015, PIN_HEIGHT, 8]} />
         <meshBasicMaterial color={hex} transparent opacity={effectiveNode.placed ? 0.9 : 0.4} />
       </mesh>
-      <Html
-        center
-        position={[0, BADGE_HEIGHT, 0]}
-        style={{ pointerEvents: 'none' }}
-        zIndexRange={[20, 0]}
-      >
-        {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
-        <span
-          role="img"
-          data-map-label="marker"
-          aria-label={label}
-          className="flex size-6 items-center justify-center rounded-full text-white shadow"
-          style={{ background: hex, opacity: effectiveNode.placed ? 1 : 0.55 }}
-          title={label}
+      {onShownFloor && (
+        <Html
+          center
+          position={[0, BADGE_HEIGHT, 0]}
+          style={{ pointerEvents: 'none' }}
+          zIndexRange={[20, 0]}
         >
-          <Icon size={14} aria-hidden />
-        </span>
-      </Html>
+          {/* An image named by the marker: a bare span can't carry a name (axe: aria-prohibited-attr). */}
+          <span
+            role="img"
+            data-map-label="marker"
+            aria-label={label}
+            className="flex size-6 items-center justify-center rounded-full text-white shadow"
+            style={{ background: hex, opacity: effectiveNode.placed ? 1 : 0.55 }}
+            title={label}
+          >
+            <Icon size={14} aria-hidden />
+          </span>
+        </Html>
+      )}
     </group>
   )
 }

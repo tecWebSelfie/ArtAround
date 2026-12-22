@@ -542,7 +542,8 @@ maintainer, 2026-12-11:
   the floor switch (`FloorSwitch.tsx`, a menu button top right) shows another
   until their floor changes or they re-centre. The 3D map hides the floors
   above (`ShownLevel`, Pascal's level display) and draws only what stands on
-  the floor shown: room names (`RoomLabels levelId`), work outlines
+  the floor shown: room names (`RoomLabels levelId`), the markers' icons
+  (`useOnShownFloor`), work outlines
   (`outlinedWorks`), the avatar, the destination's flag and label, the
   route's stretch (`pathOnFloor`), as the 2D plan does (story
   `RoomLabelsOfTheShownFloor`). The camera follows the
