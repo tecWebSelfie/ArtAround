@@ -4,6 +4,7 @@
  * and GPS int specs.
  */
 
+import { bypass, http } from 'msw'
 import { ItemNode, LevelNode, SlabNode, ZoneNode } from '@pascal-app/core'
 import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
 import { ServiceNode } from '@/features/map-editor/museum-plugin/service-node'
@@ -28,6 +29,16 @@ export const routeCatalog: NavigationCatalogObject[] = [
     contents: [{ id: 'route-end-paid', title: 'Workshop secrets', price: 450, locked: true }],
   },
 ]
+
+/**
+ * Pascal looks a root-relative model (`/models/x.glb`) up on its own CDN, and
+ * the scene is not ready until that download fails or a 180-frame cap passes:
+ * at the story tests' 5 frames a second that outlasted their 30 s waits
+ * whenever the CDN was slow to refuse. This answers with our own file.
+ */
+export const pascalModelHandler = http.get('https://editor.pascal.app/models/:file', ({ params }) =>
+  fetch(bypass(`${window.location.origin}/models/${String(params.file)}`)),
+)
 
 /**
  * The route museum with a first floor above it, whose only marker is the
