@@ -16,22 +16,23 @@ function createNodePreview<N extends AnyNode>(id: AnyNodeId) {
   // itself, right after the opening.
   const redraw = () => useScene.getState().markDirty(id)
 
+  // Arrow functions: the panels take them off this object.
   return {
     /** Shows `patch` on the map without storing it. */
-    preview(patch: Partial<N>) {
+    preview: (patch: Partial<N>) => {
       pending = { ...pending, ...patch }
       useLiveNodeOverrides.getState().set(id, patch as Record<string, unknown>)
       redraw()
     },
     /** Stores what was previewed, plus `patch`. Does nothing when nothing changed. */
-    commit(patch?: Partial<N>) {
+    commit: (patch?: Partial<N>) => {
       const updates = { ...pending, ...patch } as Partial<AnyNode>
       pending = {}
       // Also clears the previewed fields from the live overrides.
       if (Object.keys(updates).length) commitMultiNodeFields([id], () => updates)
     },
     /** Drops the preview: the map goes back to the stored element. */
-    cancel() {
+    cancel: () => {
       const keys = Object.keys(pending)
       if (!keys.length) return
       pending = {}
