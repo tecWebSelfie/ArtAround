@@ -159,3 +159,29 @@ export const Unreachable: Story = {
     await expect(context.args.onOptionSubmit).not.toHaveBeenCalled()
   },
 }
+
+/**
+ * Enter opens every result for the text, unless an option is highlighted
+ * (then it opens that one). Regression: without arrows Enter did nothing.
+ */
+export const EnterOpensAllResults: Story = {
+  args: {
+    items,
+    allResultsHref: (query) => `/en/marketplace?q=${encodeURIComponent(query)}`,
+    onOptionSubmit: fn(),
+  },
+  play: async ({ args, canvas }) => {
+    const field = canvas.getByRole('combobox')
+    // An empty field has nothing to search.
+    await userEvent.type(field, '{Enter}')
+    await expect(args.onOptionSubmit).not.toHaveBeenCalled()
+    await userEvent.type(field, 'rome{Enter}')
+    await expect(args.onOptionSubmit).toHaveBeenCalledExactlyOnceWith(
+      '/en/marketplace?q=rome',
+      expect.anything(),
+    )
+    await userEvent.type(field, '{ArrowDown}{Enter}')
+    await expect(args.onOptionSubmit).toHaveBeenLastCalledWith('/en/tour/tour-1', expect.anything())
+    await expect(args.onOptionSubmit).toHaveBeenCalledTimes(2)
+  },
+}

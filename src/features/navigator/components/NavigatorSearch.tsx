@@ -103,6 +103,7 @@ export function NavigatorSearch({
             setAttempt((count) => count + 1)
           }}
           browse={{ label: t('Browse all tours'), href: `/${lng}/marketplace` }}
+          allResultsHref={(text) => `/${lng}/marketplace?q=${encodeURIComponent(text)}`}
           onlyMuseum={onlyMuseum}
           origin={coords}
           // Results are already filtered by Payload; do not apply the local

@@ -159,7 +159,8 @@ recency (browsing without a query: priority and recency only).
   works instead. The route ranks a pool of 40 hits by exact city, title and
   partial city match before keeping `limit`, so an exact match is never cut by
   priority, then hydrates the rows (length, difficulty, stops, price,
-  thumbnail, the museum's position for "near you").
+  thumbnail, the museum's position for "near you"). Enter without a highlighted
+  row opens every result in the marketplace (`allResultsHref`).
 - **Search pages** (`/search/{tours,contents,objects}`): one kind each, with
   the URL scopes of `src/features/search/lib/search-scope.ts`.
 

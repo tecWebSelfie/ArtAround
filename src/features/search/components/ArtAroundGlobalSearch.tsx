@@ -161,6 +161,7 @@ export function ArtAroundGlobalSearch({
   status = 'idle',
   onRetry,
   browse,
+  allResultsHref,
   onlyMuseum,
   origin,
   onOptionSubmit,
@@ -177,6 +178,11 @@ export function ArtAroundGlobalSearch({
   onRetry?: () => void
   /** A way out when nothing matches: the option opens `href` like a result. */
   browse?: { label: string; href: string }
+  /**
+   * The page with every result for a text. Enter without a highlighted option
+   * opens it like a result: typing a name and pressing Enter did nothing.
+   */
+  allResultsHref?: (query: string) => string
   /** Museum mode: the name of the only museum this search covers. */
   onlyMuseum?: string
   /**
@@ -312,6 +318,15 @@ export function ArtAroundGlobalSearch({
               handleChange(e.currentTarget.value)
               combobox.openDropdown()
               combobox.updateSelectedOptionIndex()
+            }}
+            onKeyDown={(event) => {
+              // With an option highlighted, Enter is Mantine's: it opens that one.
+              // `isComposing`: the Enter that confirms an IME text is not a search.
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+              if (!allResultsHref || !query || combobox.getSelectedOptionIndex() !== -1) return
+              event.preventDefault()
+              const href = allResultsHref(query)
+              onOptionSubmit?.(href, { value: href })
             }}
             onClick={() => combobox.openDropdown()}
             onFocus={(event) => {
