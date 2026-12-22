@@ -57,7 +57,12 @@ export const keepRouteFigures: CollectionBeforeChangeHook<Tour> = async ({
   const stale = (key: 'durationMinutes' | 'distanceMeters') =>
     data[key] === undefined || (req.user && data[key] === originalDoc?.[key])
   // The order changes the walk, not the time spent in front of the works.
-  const sameStops = stops.toSorted().join() === before.toSorted().join()
+  const sorted = (ids: (string | null)[]) =>
+    ids
+      .map(String)
+      .toSorted((a, b) => a.localeCompare(b))
+      .join()
+  const sameStops = sorted(stops) === sorted(before)
   if (stale('distanceMeters')) data.distanceMeters = null
   if (!sameStops && stale('durationMinutes')) data.durationMinutes = null
   return data

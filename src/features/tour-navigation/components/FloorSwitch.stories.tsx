@@ -82,10 +82,10 @@ export const MoreFloorsThanRoom: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: /^Floors:/ }))
     const menu = await screen.findByRole('menu')
-    await waitFor(() => {
+    await waitFor(async () => {
       const { top, bottom } = menu.getBoundingClientRect()
-      expect(top).toBeGreaterThanOrEqual(0)
-      expect(bottom).toBeLessThanOrEqual(window.innerHeight)
+      await expect(top).toBeGreaterThanOrEqual(0)
+      await expect(bottom).toBeLessThanOrEqual(window.innerHeight)
     })
     await expect(getComputedStyle(menu).overflowY).toBe('auto')
   },

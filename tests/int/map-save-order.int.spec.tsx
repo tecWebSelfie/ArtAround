@@ -4,12 +4,12 @@ import { cleanup, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ParsedBuildJson } from '@pascal-app/core'
-import { payloadSdk } from '@/payload-sdk'
 import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
 import { mapSaver, saveSceneOnExit } from '@/features/map-editor/lib/save-scene'
 
+const update = vi.hoisted(() => vi.fn(async (_options: { data: object }) => ({})))
 vi.mock('@/payload-sdk', () => ({
-  payloadSdk: { update: vi.fn(async () => ({})), findByID: vi.fn(async () => ({ id: 'm1' })) },
+  payloadSdk: { update, findByID: vi.fn(async () => ({ id: 'm1' })) },
 }))
 const { sceneMounted } = vi.hoisted(() => ({ sceneMounted: vi.fn(async () => true) }))
 vi.mock('@/features/map/lib/utils', () => ({ sceneMounted }))
@@ -44,9 +44,9 @@ const saver = ({
   )
 
 /** What reached the server, in order. */
-const sent = () => vi.mocked(payloadSdk.update).mock.calls.map(([{ data }]) => data as object)
+const sent = () => update.mock.calls.map(([{ data }]) => data)
 beforeEach(() => {
-  vi.mocked(payloadSdk.update).mockClear()
+  update.mockClear()
   sceneMounted.mockReset().mockImplementation(async () => true)
 })
 

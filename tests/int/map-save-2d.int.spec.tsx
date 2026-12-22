@@ -4,12 +4,12 @@ import { createRef } from 'react'
 import { Group } from 'three'
 import { afterEach, expect, it, vi } from 'vitest'
 import { sceneRegistry, useScene, type AnyNodeId, type ParsedBuildJson } from '@pascal-app/core'
-import { payloadSdk } from '@/payload-sdk'
 import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
 import { saveSceneOnExit, sceneBuilt } from '@/features/map-editor/lib/save-scene'
 
 // No request leaves the spec.
-vi.mock('@/payload-sdk', () => ({ payloadSdk: { update: vi.fn(async () => ({})) } }))
+const update = vi.hoisted(() => vi.fn(async () => ({})))
+vi.mock('@/payload-sdk', () => ({ payloadSdk: { update } }))
 
 /**
  * Regression: a map drawn in the editor's 2D view was saved only after a
@@ -61,7 +61,7 @@ it('sends the map alone, at once, as the editor closes', async () => {
   useScene.setState({ nodes: { [SLAB]: { id: SLAB, type: 'slab' } } as never })
   const map = { nodes: {}, rootNodeIds: [] } as unknown as ParsedBuildJson
   await saveSceneOnExit('museum-1', map)
-  expect(payloadSdk.update).toHaveBeenCalledExactlyOnceWith(
+  expect(update).toHaveBeenCalledExactlyOnceWith(
     { collection: 'museums', id: 'museum-1', data: { map } },
     { keepalive: true },
   )

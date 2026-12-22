@@ -48,7 +48,7 @@ it('enters the museum a printed code hangs in, then opens the work', async () =>
   await waitFor(() => expect(state.router.replace).toHaveBeenCalledWith(`/it/object/${OBJECT}`))
   expect(fetched).toHaveBeenCalledOnce()
   expect(fetched.mock.calls[0]?.[0]).toBe('/api/museum-mode')
-  expect(JSON.parse(String(fetched.mock.calls[0]?.[1]?.body))).toEqual({ id: MUSEUM, name: null })
+  expect(JSON.parse(fetched.mock.calls[0]?.[1]?.body as string)).toEqual({ id: MUSEUM, name: null })
   expect(state.router.refresh).toHaveBeenCalledOnce()
 })
 

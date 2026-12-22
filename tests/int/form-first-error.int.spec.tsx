@@ -22,9 +22,10 @@ vi.mock('@/features/editing/components/EditableSection', () => ({
   useEditableSection: () => ({ close: vi.fn() }),
 }))
 
+const scrollIntoView = vi.fn()
 beforeAll(() => {
   // jsdom has no layout.
-  Element.prototype.scrollIntoView = vi.fn()
+  Element.prototype.scrollIntoView = scrollIntoView
 })
 afterEach(cleanup)
 
@@ -48,5 +49,5 @@ it('moves to the first field in error when the save is refused', async () => {
   save.focus()
   fireEvent.click(save)
   await waitFor(() => expect(document.activeElement).toBe(lastName))
-  expect(lastName.scrollIntoView).toHaveBeenCalled()
+  expect(scrollIntoView).toHaveBeenCalled()
 })

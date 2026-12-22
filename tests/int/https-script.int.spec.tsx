@@ -14,6 +14,7 @@ function sentTo(href: string) {
   const { protocol, host } = new URL(href)
   const replace = vi.fn()
   // The page's own script, run on a stand-in for the browser's address.
+  // oxlint-disable-next-line typescript/no-implied-eval -- it exists only as a string in the page
   new Function('location', script)({ protocol, host, href, replace })
   return replace.mock.calls[0]?.[0] ?? null
 }
