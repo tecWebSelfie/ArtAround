@@ -34,6 +34,7 @@ import { placeableObjectAsset } from '@/features/object-models/lib/object-assets
 import { museumNavGeometry } from '@/features/map/lib/utils'
 import { saveSceneOnExit, sceneBuilt } from '@/features/map-editor/lib/save-scene'
 import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
+import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
 import { NavMeshBuildNotifier } from '@/features/map-editor/components/NavMeshBuildNotifier'
 import { encodeNavGeometry, navBuildKey } from '@/features/tour-navigation/lib/nav-geometry-codec'
 import { payloadSdk } from '@/payload-sdk'
@@ -41,7 +42,7 @@ import { Box, Title, useComputedColorScheme } from '@mantine/core'
 import type { ParsedBuildJson } from '@pascal-app/core'
 import { activateCatalogItem, Editor, isViewVisible, useEditor, VIEW_3D } from '@pascal-app/editor'
 import { snapLevelsToTruePositions } from '@pascal-app/viewer'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { Amphora, Toilet } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
@@ -98,18 +99,7 @@ export function MapEditor({
       setSceneLoaded(true)
     }
   }, [])
-  const {
-    data: museum,
-    isLoading,
-    isError,
-  } = useQuery({
-    queryKey: ['museum', museumId],
-    queryFn: async () =>
-      payloadSdk.findByID({
-        collection: 'museums',
-        id: museumId,
-      }),
-  })
+  const { data: museum, isLoading, isError } = useEditedMuseum(museumId)
 
   // Draws one frame of the 3D viewer, for a save made while only the plan shows.
   const drawHiddenFrame = useRef<(() => void) | null>(null)

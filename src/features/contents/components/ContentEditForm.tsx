@@ -37,6 +37,10 @@ export function ContentEditForm({
     queryFn: () => loadContentSource(id),
     // Always the stored text: another tab or a translation run may have changed it.
     gcTime: 0,
+    // ...but once per opening: the form tells the author's changes by comparing
+    // with it, so a re-read on coming back to the tab would pass another tab's
+    // change off as theirs, and one while signed out would drop their text.
+    staleTime: Infinity,
   })
 
   if (source.isPending) return <Skeleton h={420} radius="sm" />
