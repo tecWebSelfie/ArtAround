@@ -65,6 +65,9 @@ export function NavigationServices({ actions }: { actions: NavigationServiceActi
       events={{ hover: true, focus: true, touch: false }}
     >
       <ActionIcon
+        // Mantine clips an icon button to its box, which hid the active ring
+        // drawn just outside the disc.
+        styles={{ root: { overflow: 'visible' } }}
         size={44}
         radius="xl"
         variant="transparent"
