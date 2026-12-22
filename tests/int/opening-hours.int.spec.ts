@@ -92,6 +92,48 @@ describe('openingStatus', () => {
     expect(openingStatus(week, at(5, '01:00'))).toMatchObject({ open: false })
   })
 
+  // Regression: a day open around the clock can only be written 00:00–00:00,
+  // and read "Closed"; hours split in two touching ranges read "Closes soon"
+  // in the middle of the day.
+  it('is open all day from midnight to midnight', () => {
+    const allDay = [{ opening: '00:00', closing: '00:00' }]
+    expect(openingStatus({ monday: allDay }, at(0, '10:00'))).toEqual({
+      open: true,
+      closes: '00:00',
+      closingSoon: false,
+    })
+    expect(openingStatus({ monday: allDay }, at(1, '10:00'))).toMatchObject({ open: false })
+    // Always open: no closing time to announce.
+    const always = {
+      monday: allDay,
+      tuesday: allDay,
+      wednesday: allDay,
+      thursday: allDay,
+      friday: allDay,
+      saturday: allDay,
+      sunday: allDay,
+    }
+    expect(openingStatus(always, at(6, '23:40'))).toEqual({
+      open: true,
+      closes: null,
+      closingSoon: false,
+    })
+  })
+
+  it('goes on into a range that starts when this one ends', () => {
+    const split = {
+      monday: [
+        { opening: '09:00', closing: '13:00' },
+        { opening: '13:00', closing: '18:00' },
+      ],
+    }
+    expect(openingStatus(split, at(0, '12:30'))).toEqual({
+      open: true,
+      closes: '18:00',
+      closingSoon: false,
+    })
+  })
+
   it('claims nothing without hours', () => {
     expect(openingStatus({ monday: [] }, at(0, '10:00'))).toBeNull()
   })

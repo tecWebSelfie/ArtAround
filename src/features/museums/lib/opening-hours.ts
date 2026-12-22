@@ -140,29 +140,34 @@ function clockFormat(timeZone?: string) {
  * 1 = tomorrow, …). Times are `HH:mm`, for `timeOfDayFormatter`.
  *
  * A range whose closing is not after its opening runs past midnight (a
- * 20:00–01:00 late opening), so it still counts in the small hours of the
- * next day. Null when the museum entered no hours: nothing is guessed.
+ * 20:00–01:00 late opening, or 00:00–00:00 for a whole day), so it still
+ * counts in the small hours of the next day. Ranges that touch are one
+ * opening; `closes` is null when it doesn't close in the next 24 hours, since
+ * a bare time would read as today's. Null when the museum entered no hours: nothing is guessed.
  */
 export function openingStatus(
   hours: Museum['openingHours'],
   clock: MuseumClock,
   soonMinutes = 60,
 ):
-  | { open: true; closes: string; closingSoon: boolean }
+  | { open: true; closes: string | null; closingSoon: boolean }
   | { open: false; opens: { time: string; inDays: number } | null }
   | null {
   if (!hasOpeningHours(hours) || clock.weekday < 0) return null
-  const current = currentRange(hours, clock)
-  if (current) {
-    const minutesLeft = current.ends - clock.minutes
+  const ends = openUntil(hours, clock)
+  if (ends !== null) {
+    const minutesLeft = ends - clock.minutes
     return {
       open: true,
-      closes: toTimeOfDay(current.closing),
+      closes: minutesLeft <= DAY ? toTimeOfDay(ends % DAY) : null,
       closingSoon: minutesLeft <= soonMinutes,
     }
   }
   return { open: false, opens: nextOpening(hours, clock) }
 }
+
+/** Minutes in a day. */
+const DAY = 24 * 60
 
 type Range = { opening: number; closing: number }
 
@@ -171,31 +176,26 @@ function rangesOf(hours: NonNullable<Museum['openingHours']>, weekday: number): 
   const day = WEEKDAYS[weekday % 7]
   return ((day && hours[day]) || [])
     .map((range) => ({ opening: toMinutes(range.opening), closing: toMinutes(range.closing) }))
-    .filter(
-      (range): range is Range =>
-        range.opening !== null && range.closing !== null && range.opening !== range.closing,
-    )
+    .filter((range): range is Range => range.opening !== null && range.closing !== null)
     .sort((a, b) => a.opening - b.opening)
 }
 
 /**
- * The range the museum is open in at `clock`, with when it ends in today's
- * minutes (past 24:00 for a range that runs over midnight); null when closed.
- * Yesterday's late opening counts in the small hours.
+ * When the museum open at `clock` closes, in today's minutes (past 24:00 on a
+ * later day); null when it is closed. Starts from yesterday's ranges, whose
+ * late opening counts in the small hours, and goes on through every range
+ * that begins before the opening found so far ends.
  */
-function currentRange(hours: NonNullable<Museum['openingHours']>, clock: MuseumClock) {
-  const now = clock.minutes
-  const lateYesterday = rangesOf(hours, clock.weekday + 6).find(
-    (range) => range.closing < range.opening && now < range.closing,
-  )
-  if (lateYesterday) return { closing: lateYesterday.closing, ends: lateYesterday.closing }
-  const today = rangesOf(hours, clock.weekday).find((range) => {
-    const overnight = range.closing < range.opening
-    return now >= range.opening && (overnight || now < range.closing)
-  })
-  if (!today) return null
-  const overnight = today.closing < today.opening
-  return { closing: today.closing, ends: overnight ? today.closing + 24 * 60 : today.closing }
+function openUntil(hours: NonNullable<Museum['openingHours']>, clock: MuseumClock) {
+  let ends: number | null = null
+  for (let day = -1; day <= 7; day++) {
+    for (const { opening, closing } of rangesOf(hours, clock.weekday + 7 + day)) {
+      const from = day * DAY + opening
+      const to = day * DAY + closing + (closing > opening ? 0 : DAY)
+      if (from <= (ends ?? clock.minutes) && to > (ends ?? clock.minutes)) ends = to
+    }
+  }
+  return ends
 }
 
 /** The next opening after `clock`: later today, or the first of the next days. */
