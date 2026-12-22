@@ -6,8 +6,8 @@ authoring remain outside this work.
 
 ## Visitor flow
 
-Choose a museum (or name it in interests), time, first/returning visit, interests,
-adult count and children's ages. Museum mode fixes the museum server-side.
+Choose a museum (or name it in interests, or share the position), time,
+first/returning visit, interests, adult count and children's ages. Museum mode fixes the museum server-side.
 Missing ages are shown inline; invalid requests never reach the model. The
 preview is saved in the tab and represented by `?tour=…`, so reload restores it
 and Change returns to the answers.
@@ -23,6 +23,16 @@ accessibility and exact age remain personal URL parameters. A child opening the
 same content as the adult requests an exact-age version; both age and audience
 survive following, changing stops and reload. Original clears the personal
 version, including age. Further explanations also retain the child's age.
+
+## Which museum
+
+In order: the locked museum (museum mode), the one picked, the one the interests
+name, then the nearest one. For the last, "Find museums near me" reads the
+position in the browser (`useDevicePosition`: never asked on load, used at once
+when already granted) and `nearby-museums.ts` ranks the museums there. The
+request carries at most five museum ids within 30 km, never the position, and
+the server takes the first with a content the visitor can read for free. Those
+ids are left out of the answers saved with the tour, which is public.
 
 ## Rules and persistence
 

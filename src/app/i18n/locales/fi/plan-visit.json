@@ -33,6 +33,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Reitti välttää portaita ja askelmia. Pysähdykset pysyvät samoina.",
   "Enter each child's age, from 0 to 17.": "Anna jokaisen lapsen ikä, 0–17.",
   "Everything’s <brand>{{name}}</brand>": "Kaikki on <brand>{{name}}</brand>",
+  "Find museums near me": "Etsi museoita läheltäni",
   "Finding the museum and choosing the stops…": "Etsitään museota ja valitaan pysähdyksiä…",
   "First visit": "Ensimmäinen käynti",
   "Have you been here before?": "Oletko käynyt täällä ennen?",
@@ -43,6 +44,8 @@
   "More about your visit": "Lisää käynnistäsi",
   "Museum": "Museo",
   "Must-see masterpieces": "Mestariteokset, joita ei kannata ohittaa",
+  "Nearest first, but none is close to you.": "Lähimmät ensin, mutta mikään ei ole lähelläsi.",
+  "Nearest first. Leave it empty and we choose one near you.": "Lähimmät ensin. Jos jätät kentän tyhjäksi, valitsemme museon läheltäsi.",
   "No connection. Check it and try again.": "Ei yhteyttä. Tarkista yhteys ja yritä uudelleen.",
   "No content fits this time. Choose a longer visit and try again.": "Mikään sisältö ei mahdu tähän aikaan. Valitse pidempi vierailu ja yritä uudelleen.",
   "Or": "Tai",
@@ -66,5 +69,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Kierroksia museoilta, kuraattoreilta ja tekijöiltä, omalla kielelläsi ja omaan tahtiisi.",
   "Usually takes a few seconds.": "Tavallisesti tämä vie muutaman sekunnin.",
   "Wheelchair-accessible route": "Esteetön reitti pyörätuolille",
-  "Writing down your words…": "Kirjoitetaan sanojasi…"
+  "Writing down your words…": "Kirjoitetaan sanojasi…",
+  "Your location is not available. Pick a museum from the list.": "Sijaintisi ei ole saatavilla. Valitse museo luettelosta."
 }

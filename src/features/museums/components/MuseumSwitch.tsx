@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 import { setMuseumMode } from '@/features/museums/lib/museum-cookie'
 import { matchesWords } from '@/lib/text-match'
 import type { MuseumPoint } from '@/features/museums/lib/museum-location'
+import { MuseumRowName } from './MuseumRowName'
 import { ClearSearchButton } from '@/features/search/components/ClearSearchButton'
 import { NearBadge, nearKm } from '@/features/search/components/NearBadge'
 import { ResultThumb } from '@/features/search/components/ResultThumb'
@@ -251,14 +252,7 @@ function MuseumRow({
   return (
     <NavLink
       component="button"
-      label={
-        // Two lines, not one: museums can differ only at the end ("Museo
-        // Archeologico Nazionale di …"). The whole name stays in the tooltip
-        // and for screen readers (the clamp is only visual).
-        <Text component="span" fw={600} size="sm" lh={1.3} lineClamp={2} title={museum.name}>
-          {museum.name}
-        </Text>
-      }
+      label={<MuseumRowName name={museum.name} />}
       description={
         (place || km !== null) && (
           // The badge always takes its own line, as in the home search: beside

@@ -38,6 +38,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Indicațiile evită scările și treptele. Opririle rămân aceleași.",
   "Enter each child's age, from 0 to 17.": "Introdu vârsta fiecărui copil, de la 0 la 17.",
   "Everything’s <brand>{{name}}</brand>": "Totul e <brand>{{name}}</brand>",
+  "Find museums near me": "Găsește muzee lângă mine",
   "Finding the museum and choosing the stops…": "Caut muzeul și aleg opririle…",
   "First visit": "Prima vizită",
   "Have you been here before?": "Ai mai fost aici?",
@@ -48,6 +49,8 @@
   "More about your visit": "Mai multe despre vizită",
   "Museum": "Muzeu",
   "Must-see masterpieces": "Capodopere de neratat",
+  "Nearest first, but none is close to you.": "Întâi cele mai apropiate, dar niciunul nu este lângă tine.",
+  "Nearest first. Leave it empty and we choose one near you.": "Întâi cele mai apropiate. Dacă nu alegi, alegem noi unul lângă tine.",
   "No connection. Check it and try again.": "Fără conexiune. Verific-o și încearcă din nou.",
   "No content fits this time. Choose a longer visit and try again.": "Niciun conținut nu încape în acest timp. Alegeți o vizită mai lungă și încercați din nou.",
   "Or": "Sau",
@@ -71,5 +74,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Tururi de la muzee, curatori și creatori, în limba ta și în ritmul tău.",
   "Usually takes a few seconds.": "De obicei durează câteva secunde.",
   "Wheelchair-accessible route": "Traseu accesibil cu scaunul cu rotile",
-  "Writing down your words…": "Scriu cuvintele tale…"
+  "Writing down your words…": "Scriu cuvintele tale…",
+  "Your location is not available. Pick a museum from the list.": "Locația ta nu este disponibilă. Alege un muzeu din listă."
 }

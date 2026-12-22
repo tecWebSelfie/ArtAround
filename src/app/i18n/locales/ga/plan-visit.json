@@ -48,6 +48,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Seachnaíonn na treoracha staighrí agus céimeanna. Fanann na stadanna mar an gcéanna.",
   "Enter each child's age, from 0 to 17.": "Cuir isteach aois gach linbh, ó 0 go 17.",
   "Everything’s <brand>{{name}}</brand>": "Tá gach rud <brand>{{name}}</brand>",
+  "Find museums near me": "Aimsigh músaeim in aice liom",
   "Finding the museum and choosing the stops…": "An músaem á aimsiú agus stadanna á roghnú…",
   "First visit": "An chéad chuairt",
   "Have you been here before?": "An raibh tú anseo cheana?",
@@ -58,6 +59,8 @@
   "More about your visit": "Tuilleadh faoi do chuairt",
   "Museum": "Músaem",
   "Must-see masterpieces": "Sárshaothair nach mór a fheiceáil",
+  "Nearest first, but none is close to you.": "Na cinn is gaire ar dtús, ach níl aon cheann in aice leat.",
+  "Nearest first. Leave it empty and we choose one near you.": "Na cinn is gaire ar dtús. Fág folamh é agus roghnóimid ceann in aice leat.",
   "No connection. Check it and try again.": "Gan cheangal. Seiceáil é agus bain triail eile as.",
   "No content fits this time. Choose a longer visit and try again.": "Ní oireann aon ábhar don tréimhse seo. Roghnaigh cuairt níos faide agus bain triail eile as.",
   "Or": "Nó",
@@ -81,5 +84,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Turais ó mhúsaeim, ó choimeádaithe agus ó chruthaitheoirí, i do theanga féin agus ar do luas féin.",
   "Usually takes a few seconds.": "Ní thógann sé ach cúpla soicind de ghnáth.",
   "Wheelchair-accessible route": "Bealach inrochtana do chathaoireacha rothaí",
-  "Writing down your words…": "Do chuid focal á scríobh…"
+  "Writing down your words…": "Do chuid focal á scríobh…",
+  "Your location is not available. Pick a museum from the list.": "Níl do shuíomh ar fáil. Roghnaigh músaem ón liosta."
 }

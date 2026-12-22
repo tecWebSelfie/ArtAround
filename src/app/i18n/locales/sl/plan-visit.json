@@ -43,6 +43,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Navodila se izognejo stopnicam. Postaje ostanejo enake.",
   "Enter each child's age, from 0 to 17.": "Vnesite starost vsakega otroka, od 0 do 17.",
   "Everything’s <brand>{{name}}</brand>": "Vse je <brand>{{name}}</brand>",
+  "Find museums near me": "Poišči muzeje v moji bližini",
   "Finding the museum and choosing the stops…": "Iščem muzej in izbiram postaje…",
   "First visit": "Prvi obisk",
   "Have you been here before?": "Si že bil tukaj?",
@@ -53,6 +54,8 @@
   "More about your visit": "Več o obisku",
   "Museum": "Muzej",
   "Must-see masterpieces": "Mojstrovine, ki jih ne smete zamuditi",
+  "Nearest first, but none is close to you.": "Najprej najbližji, vendar nobeden ni v tvoji bližini.",
+  "Nearest first. Leave it empty and we choose one near you.": "Najprej najbližji. Če ne izbereš, bomo mi izbrali enega v tvoji bližini.",
   "No connection. Check it and try again.": "Ni povezave. Preverite jo in poskusite znova.",
   "No content fits this time. Choose a longer visit and try again.": "Nobena vsebina ne ustreza temu času. Izberite daljši obisk in poskusite znova.",
   "Or": "Ali",
@@ -76,5 +79,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Ogledi muzejev, kustosov in ustvarjalcev, v tvojem jeziku in v tvojem tempu.",
   "Usually takes a few seconds.": "Običajno traja nekaj sekund.",
   "Wheelchair-accessible route": "Pot, dostopna za invalidske vozičke",
-  "Writing down your words…": "Zapisujem vaše besede…"
+  "Writing down your words…": "Zapisujem vaše besede…",
+  "Your location is not available. Pick a museum from the list.": "Tvoja lokacija ni na voljo. Izberi muzej s seznama."
 }

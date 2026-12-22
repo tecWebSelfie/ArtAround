@@ -9,18 +9,14 @@
 import { type PlannedTour, type PlanRequest } from '@/features/plan-visit/lib/tour-plan'
 import { tourNavigationPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { readerFor, setReadingProfile } from '@/features/plan-visit/lib/reading-profile'
+import type { MuseumOption } from '@/features/museums/components/MuseumSwitch'
+import { useDevicePosition } from '@/features/tour-navigation/hooks/use-device-position'
 import type { Route } from 'next'
 import { useParams, usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  EMPTY,
-  STORAGE_KEY,
-  store,
-  useDictation,
-  type Answers,
-  type Museum,
-} from '../lib/plan-visit-state'
+import { EMPTY, STORAGE_KEY, store, useDictation, type Answers } from '../lib/plan-visit-state'
+import { rankMuseums, reachableMuseumIds } from '../lib/nearby-museums'
 import { useProgressRouter } from '@/hooks/use-progress-router'
 
 /**
@@ -28,7 +24,7 @@ import { useProgressRouter } from '@/hooks/use-progress-router'
  * dictation into the interests, submitting to `/api/plan-tour`, and the
  * preview as a URL state (`?tour={id}`, pushed so Back is "Change").
  */
-export function usePlanVisit(museums: Museum[], lockedMuseum: string | null) {
+export function usePlanVisit(museums: MuseumOption[], lockedMuseum: string | null) {
   const { t } = useTranslation('plan-visit')
   const { lng } = useParams<{ lng: string }>()
   const router = useProgressRouter()
@@ -76,6 +72,12 @@ export function usePlanVisit(museums: Museum[], lockedMuseum: string | null) {
     lng,
   )
 
+  // Where the visitor is, once shared: it orders the museum field and lets the
+  // planner choose a museum nearby. Museum mode has no museum to choose.
+  const { status: locationStatus, coords, locate } = useDevicePosition({ enabled: !lockedMuseum })
+  const rankedMuseums = rankMuseums(museums, coords)
+  const nearMuseumIds = reachableMuseumIds(rankedMuseums)
+
   const showPreview = Boolean(plan && tourParam && plan.id === tourParam)
 
   // A `?tour=` this tab didn't plan (shared link, other device): the tour is
@@ -93,7 +95,7 @@ export function usePlanVisit(museums: Museum[], lockedMuseum: string | null) {
   }, [showPreview])
 
   // In museum mode `answers.museumId` is the locked museum.
-  const chosenName = museums.find((m) => m.value === answers.museumId)?.name ?? null
+  const chosenName = museums.find((m) => m.id === answers.museumId)?.name ?? null
   const ages = answers.childrenAges.filter((age): age is number => age !== '')
 
   const setChildren = (count: number) =>
@@ -124,6 +126,8 @@ export function usePlanVisit(museums: Museum[], lockedMuseum: string | null) {
     setError(null)
     const body: PlanRequest = {
       museumId: answers.museumId,
+      // Only when it can matter: a chosen museum always wins.
+      ...(!answers.museumId && nearMuseumIds.length ? { nearMuseumIds } : {}),
       minutes: Number(answers.minutes),
       returning: answers.returning === 'returning',
       adults: answers.adults,
@@ -197,6 +201,10 @@ export function usePlanVisit(museums: Museum[], lockedMuseum: string | null) {
     error,
     dictation,
     chosenName,
+    rankedMuseums,
+    hasReachable: nearMuseumIds.length > 0,
+    locationStatus,
+    locate,
     ages,
     reader,
     readingQuery,

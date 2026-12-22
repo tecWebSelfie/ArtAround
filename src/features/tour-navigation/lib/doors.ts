@@ -22,7 +22,7 @@ import {
  * Where Pascal stores "open": a swing door (hinged, double, French) in
  * `swingAngle` (0 closed, π/2 fully open), every other kind (sliding,
  * folding, pocket, barn, garage) in `operationState` (0 to 1). The director
- * sets both with the door panel's own "Open" slider (swing doors in degrees,
+ * sets both with the door panel's own "How far open" slider (swing doors in degrees,
  * 0 to 90°; operation doors as a percentage), which writes the node and so
  * is saved with the map. The action menu's Open/Close and the "swap side"
  * actions only preview (`useInteractive.doors`) and are never read here: the

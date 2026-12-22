@@ -281,7 +281,9 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* Darker than shadcn's 0.556, which is 4.2:1 on the grey of Pascal's
+     segmented controls (map editor): 4.5:1 is the least for its 12px text. */
+  --muted-foreground: oklch(0.52 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -765,6 +767,41 @@
   inset: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+/* Map editor, phones: Pascal draws its inspectors with no background or place
+   of their own there, because it puts them in a bottom sheet portaled to
+   <body>. The room's (and an opening's in the floor) skips that sheet and lay
+   see-through over the whole map, under the toolbars. So an inspector still
+   inside the editor with Pascal's phone class gets the sheet from here: over
+   the lower part of the map, the room itself in view above it. The close
+   button (`RoomPanelClose`) sits on its corner and shows only with it. */
+.map-editor {
+  --room-sheet-height: 55%;
+}
+.map-editor [data-editor-inspector].bg-transparent {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 60;
+  height: var(--room-sheet-height);
+  border-radius: 1rem 1rem 0 0;
+  background-color: var(--sidebar);
+  box-shadow: 0 -8px 24px rgb(0 0 0 / 0.24);
+}
+/* The room's name leaves the corner to the close button. */
+.map-editor [data-editor-inspector].bg-transparent [data-panel-scroll] > :first-child {
+  padding-inline-end: 4rem;
+}
+.map-editor .room-panel-close {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  bottom: calc(var(--room-sheet-height) - 44px - 0.5rem);
+  z-index: 61;
+  display: none;
+}
+.map-editor:has([data-editor-inspector].bg-transparent) .room-panel-close {
+  display: flex;
+  pointer-events: auto;
 }
 
 /* Development only: TanStack Query's devtools button floats top-left

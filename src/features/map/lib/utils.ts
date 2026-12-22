@@ -15,7 +15,7 @@ import { generateSoloNavMesh, type SoloNavMeshInput } from 'navcat/blocks'
 
 import { visitorNavMeshes } from '@/features/tour-navigation/lib/visitor-navmeshes'
 import { collectNavGeometry, type NavScene } from '@/features/tour-navigation/lib/nav-geometry'
-import { sceneRegistry, useScene } from '@pascal-app/core'
+import { nodeRegistry, sceneRegistry, useScene } from '@pascal-app/core'
 import { getPositionsAndIndices } from 'navcat/three'
 import type { NavGeometry } from '@/features/tour-navigation/lib/nav-geometry-codec'
 
@@ -41,6 +41,16 @@ function fromNavScene<T>(
 }
 
 /**
+ * True for the kinds Pascal's `NodeRenderer` never mounts, such as the
+ * `floor-opening` it keeps in the slab over each stair and lift. A kind not
+ * registered yet is not one of them: its plugin may still be loading.
+ */
+function drawsNothing(kind: string) {
+  const definition = nodeRegistry.get(kind)
+  return definition !== undefined && !definition.renderer && !definition.geometry
+}
+
+/**
  * Resolves once Pascal has mounted every node of the loaded scene (true), or
  * after `timeoutMs` (false). Navigation geometry is read from the mounted meshes, and the
  * editor's own "scene ready" signal is not enough: when rendering is slow,
@@ -55,11 +65,17 @@ function fromNavScene<T>(
  * when every node was mounted, and the save sent the floor without most walls.
  * So it also waits for that queue to drain; kinds nothing rebuilds opt out
  * with `dirtyTracking: false` (the museum markers), or it never would.
+ * Kinds that draw nothing are not waited for either (`drawsNothing`).
  */
 export function sceneMounted(timeoutMs = 60_000) {
   const mounted = () => {
     const { nodes, dirtyNodes } = useScene.getState()
-    return dirtyNodes.size === 0 && Object.keys(nodes).every((id) => sceneRegistry.nodes.has(id))
+    return (
+      dirtyNodes.size === 0 &&
+      Object.values(nodes).every(
+        ({ id, type }) => sceneRegistry.nodes.has(id) || drawsNothing(type),
+      )
+    )
   }
   const deadline = Date.now() + timeoutMs
   return new Promise<boolean>((resolve) => {

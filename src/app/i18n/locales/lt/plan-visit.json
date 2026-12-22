@@ -43,6 +43,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Nuorodos vengia laiptų ir pakopų. Stotelės lieka tos pačios.",
   "Enter each child's age, from 0 to 17.": "Įveskite kiekvieno vaiko amžių nuo 0 iki 17.",
   "Everything’s <brand>{{name}}</brand>": "Viskas yra <brand>{{name}}</brand>",
+  "Find museums near me": "Rasti muziejus netoli manęs",
   "Finding the museum and choosing the stops…": "Ieškomas muziejus ir renkamos stotelės…",
   "First visit": "Pirmas apsilankymas",
   "Have you been here before?": "Ar jau esi čia buvęs?",
@@ -53,6 +54,8 @@
   "More about your visit": "Daugiau apie apsilankymą",
   "Museum": "Muziejus",
   "Must-see masterpieces": "Šedevrai, kurių negalima praleisti",
+  "Nearest first, but none is close to you.": "Pirmiausia artimiausi, bet nė vieno nėra netoli tavęs.",
+  "Nearest first. Leave it empty and we choose one near you.": "Pirmiausia artimiausi. Jei nepasirinksi, parinksime muziejų netoli tavęs.",
   "No connection. Check it and try again.": "Nėra ryšio. Patikrinkite jį ir bandykite dar kartą.",
   "No content fits this time. Choose a longer visit and try again.": "Joks turinys netelpa į šį laiką. Pasirinkite ilgesnį apsilankymą ir bandykite dar kartą.",
   "Or": "Arba",
@@ -76,5 +79,6 @@
   "Tours by museums, curators and creators, in your language and at your pace.": "Turai iš muziejų, kuratorių ir kūrėjų, tavo kalba ir tavo tempu.",
   "Usually takes a few seconds.": "Paprastai užtrunka kelias sekundes.",
   "Wheelchair-accessible route": "Neįgaliųjų vežimėliui pritaikytas maršrutas",
-  "Writing down your words…": "Užrašomi jūsų žodžiai…"
+  "Writing down your words…": "Užrašomi jūsų žodžiai…",
+  "Your location is not available. Pick a museum from the list.": "Tavo vieta nepasiekiama. Pasirink muziejų iš sąrašo."
 }

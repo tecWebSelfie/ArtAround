@@ -3,7 +3,8 @@
 /**
  * Browser geolocation for "near you" hints on the navigator home (museums
  * rail, search distance badges). Never asks on load, coordinates stay on the
- * device. Used by `MuseumsRail` and `NavigatorSearch`; the map's own GPS is in
+ * device. Used by `MuseumsRail`, `NavigatorSearch`, `MuseumSwitch` and the
+ * planner (`usePlanVisit`); the map's own GPS is in
  * `lib/gps-source.ts`.
  */
 
@@ -25,7 +26,8 @@ export type DevicePosition =
 
 const IDLE: DevicePosition = { status: 'idle', coords: null }
 
-export function useDevicePosition() {
+/** `enabled: false` skips the automatic read, for a caller with nothing to place. */
+export function useDevicePosition({ enabled = true }: { enabled?: boolean } = {}) {
   const [position, setPosition] = useState<DevicePosition>(IDLE)
 
   const locate = useCallback(() => {
@@ -48,6 +50,7 @@ export function useDevicePosition() {
   // too, so every user of the hook on the page learns the position. The
   // second read is served from the browser's cache (`maximumAge`).
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     let status: PermissionStatus | undefined
     const onChange = () => {
@@ -66,7 +69,7 @@ export function useDevicePosition() {
       cancelled = true
       status?.removeEventListener('change', onChange)
     }
-  }, [locate])
+  }, [locate, enabled])
 
   return { ...position, locate }
 }

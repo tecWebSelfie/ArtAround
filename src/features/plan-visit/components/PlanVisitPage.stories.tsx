@@ -3,7 +3,58 @@ import { getRouter } from '@storybook/nextjs-vite/navigation.mock'
 import { http, HttpResponse } from 'msw'
 import { expect, screen, userEvent, waitFor } from 'storybook/test'
 import { ModelGenerationProviders } from '@/../.storybook/model-generation-providers'
+import type { MuseumOption } from '@/features/museums/components/MuseumSwitch'
+import { AppMantineProvider } from '@/features/shell/components/AppMantineProvider'
+import { theme } from '@/theme'
 import { PlanVisitPage } from './PlanVisitPage'
+
+/** Replaces a browser API for one story; returns the undo. */
+const stub = (key: 'geolocation' | 'permissions', value: unknown) => {
+  Object.defineProperty(navigator, key, { configurable: true, value })
+  return () => Reflect.deleteProperty(navigator, key)
+}
+
+/** Not granted yet: the form must wait for the tap, then finds the visitor in Bologna (or not at all). */
+const locateAnswers = (answer: 'bologna' | 'refused') => {
+  const undo = [
+    stub('permissions', {
+      query: async () => ({ state: 'prompt', addEventListener() {}, removeEventListener() {} }),
+    }),
+    stub('geolocation', {
+      getCurrentPosition: (ok: PositionCallback, fail: PositionErrorCallback) =>
+        answer === 'bologna'
+          ? ok({
+              coords: { latitude: 44.4949, longitude: 11.3426, accuracy: 20 },
+            } as GeolocationPosition)
+          : fail({ code: 1 } as GeolocationPositionError),
+    }),
+  ]
+  return () => undo.forEach((restore) => restore())
+}
+
+/** By name, as the server lists them; Bologna is the nearest to the stubbed position. */
+const ITALY: MuseumOption[] = [
+  {
+    id: 'borghese',
+    name: 'Galleria Borghese',
+    city: 'Roma',
+    color: '#8a3b5c',
+    point: [12.4922, 41.9142],
+  },
+  {
+    id: 'mann',
+    name: 'Museo Archeologico Nazionale di Napoli',
+    city: 'Napoli',
+    point: [14.2504, 40.8535],
+  },
+  {
+    id: 'pinacoteca',
+    name: 'Pinacoteca Nazionale di Bologna',
+    city: 'Bologna',
+    color: '#2b6e6a',
+    point: [11.3536, 44.4988],
+  },
+]
 
 /** A restored family preview is the same public UI used after planning. */
 const meta = {
@@ -17,7 +68,7 @@ const meta = {
     ),
   ],
   args: {
-    museums: [{ value: 'm', label: 'Pinacoteca, Bologna', name: 'Pinacoteca' }],
+    museums: [{ id: 'm', name: 'Pinacoteca', city: 'Bologna' }],
     lockedMuseum: null,
   },
   parameters: {
@@ -169,5 +220,96 @@ export const DictationPillKeepsItsBreathingRoom: Story = {
     }
     const pillGap = field.getBoundingClientRect().bottom - dictate.getBoundingClientRect().bottom
     await expect(pillGap).toBeGreaterThanOrEqual(8)
+  },
+}
+
+/**
+ * Regression: in the desktop rail "30 min" broke in two and the other choices
+ * sat over an empty line. Every duration is one line. In the app's own
+ * provider: its wrapping segment labels, which Storybook's lacks, are the cause.
+ */
+export const DurationsOnOneLine: Story = {
+  decorators: [
+    (Story) => (
+      <AppMantineProvider theme={theme}>
+        <Story />
+      </AppMantineProvider>
+    ),
+  ],
+  parameters: { nextjs: { navigation: { query: {} } } },
+  beforeEach: () => sessionStorage.removeItem('aa-plan-visit'),
+  play: async ({ canvas }) => {
+    const label = await canvas.findByText('30 min')
+    const range = document.createRange()
+    range.selectNodeContents(label)
+    // One client rect per line of text.
+    await expect(range.getClientRects()).toHaveLength(1)
+  },
+}
+
+/**
+ * "Find museums near me": asked only on the tap, it opens the list nearest
+ * first with distances. With none picked, the planner gets the museums within
+ * reach (not Rome or Naples), and never the position.
+ */
+export const MuseumsNearMe: Story = {
+  args: { museums: ITALY },
+  parameters: {
+    nextjs: { navigation: { query: {} } },
+    msw: {
+      handlers: [
+        http.post('*/api/plan-tour', async ({ request }) => {
+          sent = await request.json()
+          return HttpResponse.json({ error: 'empty' }, { status: 422 })
+        }),
+      ],
+    },
+  },
+  beforeEach: () => {
+    sent = null
+    sessionStorage.removeItem('aa-plan-visit')
+    return locateAnswers('bologna')
+  },
+  play: async ({ canvas }) => {
+    const locate = await canvas.findByRole('button', { name: 'Find museums near me' })
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Museum' }))
+    await expect((await screen.findAllByRole('option'))[0]).toHaveTextContent('Galleria Borghese')
+    await userEvent.keyboard('{Escape}')
+
+    await userEvent.click(locate)
+    const options = await screen.findAllByRole('option')
+    await expect(options[0]).toHaveTextContent(/Pinacoteca Nazionale di Bologna.*Bologna·1 km/)
+    await expect(options[1]).toHaveTextContent(/Roma·30\d km/)
+    await expect(canvas.queryByRole('button', { name: 'Find museums near me' })).toBeNull()
+    await userEvent.keyboard('{Escape}')
+
+    await userEvent.click(canvas.getByRole('button', { name: /^Plan my visit$/ }))
+    await waitFor(() => expect(sent).not.toBeNull())
+    await expect(sent).toMatchObject({ museumId: null, nearMuseumIds: ['pinacoteca'] })
+    await expect(JSON.stringify(sent)).not.toMatch(/latitude|44\.4/)
+  },
+}
+/** The planner request the story's handler received. */
+let sent: unknown = null
+
+/** A refused position says so and leaves the list usable; asking again stays possible. */
+export const LocationRefused: Story = {
+  args: { museums: ITALY },
+  parameters: { nextjs: { navigation: { query: {} } } },
+  beforeEach: () => {
+    sessionStorage.removeItem('aa-plan-visit')
+    return locateAnswers('refused')
+  },
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole('button', { name: 'Find museums near me' }))
+    await expect(
+      await canvas.findByText('Your location is not available. Pick a museum from the list.'),
+    ).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Find museums near me' })).toBeEnabled()
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Museum' }))
+    await userEvent.click(await screen.findByRole('option', { name: /Galleria Borghese/ }))
+    await expect(canvas.getByRole('combobox', { name: 'Museum' })).toHaveValue(
+      'Galleria Borghese, Roma',
+    )
   },
 }
