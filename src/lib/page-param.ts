@@ -47,5 +47,8 @@ export function redirectPastLastPage({
   page: number
   totalPages: number
 }) {
-  if (page > totalPages) redirect(pageHref(basePath, searchParams, totalPages))
+  // An empty list counts 0 pages (Payload), yet its first page is the last one:
+  // sending page 1 to itself would never end.
+  const lastPage = Math.max(1, totalPages)
+  if (page > lastPage) redirect(pageHref(basePath, searchParams, lastPage))
 }
