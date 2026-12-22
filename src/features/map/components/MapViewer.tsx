@@ -120,8 +120,8 @@ export function MapViewer({
         setScene(nodes, scene.rootNodeIds as AnyNodeId[], {
           collections: map.collections,
           materials: map.materials,
-          installedPlugins: map.installedPlugins,
-          hasExplicitPluginInstallState: map.installedPlugins !== undefined,
+          installedPlugins: scene.installedPlugins,
+          hasExplicitPluginInstallState: true,
         })
         setLoadedMap(map)
       })

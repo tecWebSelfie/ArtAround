@@ -23,6 +23,7 @@ import { MapLoading } from '@/features/map/components/MapLoading'
 import { ModelGenerationNotifier } from '@/features/object-models/components/ModelGenerationNotifier'
 import { loadableMap } from '@/features/map/lib/loadable-map'
 import { loadMuseumEditorPlugins } from '@/features/map-editor/lib/plugins'
+import { keepMuseumPluginInstalled } from '@/features/map-editor/lib/museum-plugin-installed'
 import { builtinPlugin } from '@pascal-app/nodes'
 import { CREATE_PARAM, PLACE_PARAM } from '@/features/museums/lib/museum-picker'
 import {
@@ -143,6 +144,9 @@ export function MapEditor({
   const [ready, setReady] = useState(false)
 
   useEditorColorScheme()
+
+  // A museum without a map yet gets our markers' tools too.
+  useEffect(() => keepMuseumPluginInstalled(), [])
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and

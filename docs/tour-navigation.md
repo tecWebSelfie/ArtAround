@@ -376,6 +376,11 @@ Other shared files:
   are 1 cm: NavCat caps compact-span clearance at 255 voxels, so the supplied
   5 mm value cannot represent the required 2 m height and generated empty meshes.
   These parameters do not certify a route's real-world accessibility.
+- **Museum plugin always on.** Pascal arms no tool and draws no node of a
+  plugin missing from the map's `installedPlugins`, and a new museum's list is
+  empty: `loadableMap` adds ours to every map loaded, and
+  `keepMuseumPluginInstalled` to the scene Pascal starts for a museum without
+  a map. The curator check ignores that difference.
 - **Saving the map.** The editor autosaves a second after each change, and
   building both navmeshes of a multi-floor map takes 10-19 s and over 1.5 GB,
   so the browser no longer builds them. Each save collects the walkable
