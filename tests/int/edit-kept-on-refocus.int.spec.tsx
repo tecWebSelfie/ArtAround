@@ -68,12 +68,12 @@ it('keeps the content form open on what it started from', async () => {
 })
 
 it('keeps the scene of the open map editor', async () => {
-  findByID.mockResolvedValue({ id: 'm1', name: 'Pinacoteca' })
+  findByID.mockResolvedValue({ id: 'm1', navMeshSource: 'stored' })
   function Museum() {
-    return <p>{useEditedMuseum('m1').data?.name}</p>
+    return <p>{useEditedMuseum('m1').data?.navMeshSource}</p>
   }
   show(<Museum />)
-  await waitFor(() => screen.getByText('Pinacoteca'))
+  await waitFor(() => screen.getByText('stored'))
   await comeBackLater()
   expect(findByID).toHaveBeenCalledOnce()
 })

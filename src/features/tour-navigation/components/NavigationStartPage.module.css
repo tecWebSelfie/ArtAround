@@ -204,7 +204,7 @@
   min-height: 56px;
   transition:
     background-color 200ms ease-out,
-    scale 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    scale 120ms var(--ease-settle);
 
   &:focus-visible {
     /* The filled step is a background color and 1.5:1 on dark; the ring takes
@@ -257,7 +257,7 @@
   background: var(--sp-plum);
   color: var(--mantine-color-white);
   box-shadow: var(--sp-ring);
-  transition: translate 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: translate 160ms var(--ease-settle);
 }
 
 @media (prefers-reduced-motion: reduce) {

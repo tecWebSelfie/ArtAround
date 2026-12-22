@@ -30,7 +30,7 @@ it.each([
 ])('finds a stop typed as "%s"', async (typed, found, hidden) => {
   render(
     <MantineProvider env="test">
-      <StopPicker candidates={candidates} onPick={vi.fn()} />
+      <StopPicker candidates={candidates} onPick={vi.fn()} onBrowse={vi.fn()} onWrite={vi.fn()} />
     </MantineProvider>,
   )
   const field = screen.getByRole('combobox', { hidden: true })

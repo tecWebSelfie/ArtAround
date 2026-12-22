@@ -1,9 +1,10 @@
-@layer theme, base, mantine, mantine-qr-code, mantine-border-animate, mantine-depth-select, spotlight, dropzone, components, utilities;
+@layer theme, base, mantine, mantine-qr-code, mantine-border-animate, mantine-audio, mantine-depth-select, spotlight, dropzone, components, utilities;
 
 @import 'tailwindcss';
 @import '@mantine/core/styles.layer.css';
 @import '@gfazioli/mantine-qr-code/styles.layer.css';
 @import '@gfazioli/mantine-border-animate/styles.layer.css';
+@import '@gfazioli/mantine-audio/styles.layer.css';
 @import '@mantine/carousel/styles.layer.css';
 /* Picture viewer (src/components/mantine/PictureLightboxDialog.tsx). */
 @import '@mantine/lightbox/styles.layer.css';
@@ -184,6 +185,15 @@
 
 @utility bg-tour {
   background-image: var(--tour-gradient);
+}
+
+/* The app's one entrance easing ("settle": a quick start that lands softly,
+   an expo-like ease-out). Entrances, pin lifts and disc growth all use it,
+   so motion feels like one hand. `static` writes --ease-settle on :root even
+   when no utility uses it, because CSS modules (which Tailwind doesn't scan)
+   read it as var(--ease-settle); Tailwind code uses `ease-settle`. */
+@theme static {
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -683,7 +693,7 @@
   /* The checkout outcome's one entrance: the status mark settles in from
      0.95 (never 0) and fades. Applied with `motion-safe:`, so reduced motion
      shows the final mark at once. */
-  --animate-outcome-in: outcome-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-outcome-in: outcome-in 260ms var(--ease-settle) both;
 
   @keyframes outcome-in {
     from {
@@ -692,10 +702,9 @@
     }
   }
 
-  --animate-map-rise: map-loading-rise 2.4s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 120ms)
-    infinite backwards;
-  --animate-map-settle: map-loading-settle 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s infinite
+  --animate-map-rise: map-loading-rise 2.4s var(--ease-settle) calc(var(--i, 0) * 120ms) infinite
     backwards;
+  --animate-map-settle: map-loading-settle 2.4s var(--ease-settle) 0.5s infinite backwards;
 
   @keyframes map-loading-rise {
     from {

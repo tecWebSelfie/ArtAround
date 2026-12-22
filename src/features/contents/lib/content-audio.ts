@@ -1,3 +1,4 @@
+import { speechVoice } from '@/features/ai/lib/speech-voices'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 import { createHash } from 'node:crypto'
 import type { Content } from '@/payload-types'
@@ -11,13 +12,21 @@ import type { Where } from 'payload'
  *
  * One MP3 per content, locale and optional saved variant lives in the `contentAudio` upload
  * collection. Its `textHash` fingerprints the text it reads (plus the voice
- * and model), so an edited text — or a refreshed translation — makes the
- * stored audio stale and the next request generates it again.
+ * of its language and the model), so an edited text, a refreshed translation
+ * or a new voice for the language makes the stored audio stale and the next
+ * request generates it again.
  */
 
-/** The Fish Audio voice and model `/api/speech` and the LiveKit agent use. */
-export const AUDIO_VOICE = '933563129e564b19a115bedd57b7406a'
-export const AUDIO_MODEL = 's2.1-pro-free'
+/**
+ * The Fish Audio model of `/api/speech` and the contents' read-aloud audio:
+ * S3, free under fair use. Chosen by ear (2026-12) over `s2.1-pro-free`, whose
+ * reading of a content sounded flat, its sentences like a list. The LiveKit
+ * agent sets the same model in its own code (`my-agent/src/models/tts.ts`):
+ * keep the two in step. Changing it makes every
+ * stored audio stale (`audioTextHash`). The voice depends on the language:
+ * `speechVoice` (src/features/ai/lib/speech-voices.ts).
+ */
+export const AUDIO_MODEL = 's3-pro-free'
 
 /** Jobs queue the audio tasks run on (`jobs.autoRun` in `payload.config.ts`). */
 export const AUDIO_QUEUE = 'speech'
@@ -46,9 +55,14 @@ export function contentAudioWhere(
  */
 const MAX_CHUNK_CHARS = 1_500
 
-/** Fingerprint of what an audio file reads; a different one means stale audio. */
-export const audioTextHash = (text: string) =>
-  createHash('sha256').update(`${AUDIO_MODEL}\n${AUDIO_VOICE}\n${text.trim()}`).digest('hex')
+/**
+ * Fingerprint of what an audio file reads, and with which voice (that of
+ * `locale`); a different one means stale audio.
+ */
+export const audioTextHash = (text: string, locale: string) =>
+  createHash('sha256')
+    .update(`${AUDIO_MODEL}\n${speechVoice(locale)}\n${text.trim()}`)
+    .digest('hex')
 
 /** The title, then the body: what a visitor hears when they press "Listen". */
 const audioText = (title: string, body: string) =>

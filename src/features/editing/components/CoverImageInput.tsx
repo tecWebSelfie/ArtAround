@@ -72,7 +72,9 @@ export function CoverImageInput({
       }
       errorProps={{ role: 'alert' }}
     >
-      <Box pos="relative" w="100%" maw="30rem">
+      {/* `isolate`: Mantine's Overlay (z-index 200) stays inside this card
+          instead of covering the site header (100) as the page scrolls. */}
+      <Box pos="relative" w="100%" maw="30rem" className="isolate">
         <FileButton
           accept={RASTER_IMAGE_MIME_TYPES.join(',')}
           resetRef={emptyField}

@@ -1,17 +1,7 @@
-import {
-  createDefaultQueryFilter,
-  findPath,
-  FindPathResultFlags,
-  type NavMesh,
-  type Vec3,
-} from 'navcat'
 import { describe, expect, it } from 'vitest'
-import { LIFT_FLAG } from '@/features/tour-navigation/lib/floor-connections'
-import { levelElevations } from '@/features/map/lib/levels'
-import { museumNavigationPath } from '@/features/tour-navigation/lib/navigation'
 import { ExitEntranceNode } from '@/features/map-editor/museum-plugin/exit-entrance-node'
-import { generateMapNavMeshes, placeWorkItems } from '../../scripts/map-kit'
 import { createDucaleMap } from '../../scripts/museum-maps/ducale'
+import { placeCatalogWorks, seedMapFixture } from '../helpers/seed-map'
 
 /**
  * Palazzo Ducale's seed map (`scripts/museum-maps/ducale.ts`): three floors
@@ -19,26 +9,11 @@ import { createDucaleMap } from '../../scripts/museum-maps/ducale'
  * every catalog work reachable on foot from the Porta del Frumento.
  */
 describe('the Palazzo Ducale map', { timeout: 300_000 }, () => {
-  const { map, levels, spots } = createDucaleMap()
-  const works = Object.keys(spots).map((key) => ({ key, id: `object-${key}`, name: key }))
-  placeWorkItems(map, levels, spots, works, 'seed-ducale')
-  const elevations = levelElevations(map.nodes)
-  const at = (level: keyof typeof levels, [x, z]: [number, number], y = 0.05): Vec3 => [
-    x,
-    (elevations.get(levels[level].id)?.baseY ?? 0) + y,
-    z,
-  ]
+  const seed = createDucaleMap()
+  placeCatalogWorks(seed, 'ducale')
+  const { map, levels, spots } = seed
+  const { at, meshes, reachable, withoutLift } = seedMapFixture(map, levels)
   const main = at('ground', [15, -1])
-
-  const meshes = generateMapNavMeshes(map)
-  const reachable = (mesh: NavMesh, from: Vec3, to: Vec3) =>
-    museumNavigationPath(mesh, from, to) !== null
-  /** A walking route that leaves the lift out. */
-  const withoutLift = (from: Vec3, to: Vec3) => {
-    const filter = Object.assign(createDefaultQueryFilter(), { excludeFlags: LIFT_FLAG })
-    const result = findPath(meshes.pedestrian, from, to, [0.5, 0.6, 0.5], filter)
-    return Boolean(result.flags & FindPathResultFlags.COMPLETE_PATH)
-  }
 
   it('joins the three floors by two flights and no lift', () => {
     expect(meshes.connections).toEqual({

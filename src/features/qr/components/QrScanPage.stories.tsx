@@ -30,6 +30,7 @@ export const Default: Story = {
  */
 export const CameraBlocked: Story = {
   beforeEach: () => {
+    // A spy, not a copy of the method (unbound-method): restored afterwards.
     const camera = spyOn(navigator.mediaDevices, 'getUserMedia').mockRejectedValue(
       new DOMException('Permission denied', 'NotAllowedError'),
     )
@@ -48,6 +49,7 @@ export const CameraBlocked: Story = {
  * it. `value` is what the code holds.
  */
 function fakeCameraFilming(value: string) {
+  // A spy, not a copy of the method (unbound-method): restored afterwards.
   const camera = spyOn(navigator.mediaDevices, 'getUserMedia').mockImplementation(async () => {
     const canvas = document.createElement('canvas')
     canvas.width = 640

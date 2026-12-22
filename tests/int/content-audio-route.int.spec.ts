@@ -153,7 +153,7 @@ describe('personal read-aloud access and caching', () => {
     const file = path.join(dir, 'voice.mp3')
     await writeFile(file, Buffer.from([0, 1, 2, 3, 4, 5]))
     try {
-      const hash = audioTextHash(contentAudioText({ ...content, body: variant.body }))
+      const hash = audioTextHash(contentAudioText({ ...content, body: variant.body }), 'en')
       api.find.mockImplementation(async ({ collection }) => ({
         docs: collection === 'contentVariants' ? [variant] : [{ filename: file, textHash: hash }],
       }))
@@ -170,7 +170,7 @@ describe('personal read-aloud access and caching', () => {
   })
   it('regenerates an audio whose file is gone instead of reporting it ready', async () => {
     // A redeploy replaces the folder the MP3s live in; the records stay.
-    const hash = audioTextHash(contentAudioText({ ...content, body: variant.body }))
+    const hash = audioTextHash(contentAudioText({ ...content, body: variant.body }), 'en')
     api.find.mockImplementation(async ({ collection }) => ({
       docs:
         collection === 'contentVariants'

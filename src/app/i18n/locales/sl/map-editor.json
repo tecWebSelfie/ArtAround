@@ -118,7 +118,6 @@
   "Shop": "Trgovina",
   "Sunday": "Nedelja",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Model bo ustvarjen iz imena, opisa in slike predmeta. Samo lastnik predmeta ga lahko opiše drugače.",
-  "They will update on their own: you can keep editing.": "Posodobile se bodo same: lahko nadaljuješ z urejanjem.",
   "This object has its 3D model.": "Ta predmet ima svoj 3D-model.",
   "Thursday": "Četrtek",
   "Toilets": "Stranišča",
@@ -138,6 +137,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Brez okvirja. Če ju pustiš prazni, visi 80 cm visoko, v razmerju stranic fotografije.",
   "You can close this window: we will let you know when the model is ready.": "To okno lahko zapreš: obvestili te bomo, ko bo model pripravljen.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "To okno lahko zapreš: obvestili te bomo, ko bo predogled pripravljen za pregled. 3D-model nastane šele, ko ga odobriš.",
+  "Your next save tries again: you can keep editing.": "Naslednje shranjevanje bo poskusilo znova: lahko nadaljuješ z urejanjem.",
   "Your object": "Tvoj predmet",
   "Your object is ready to position on the map.": "Tvoj predmet je pripravljen za postavitev na zemljevid."
 }

@@ -43,6 +43,12 @@ export const STAIR_FLAG = 8
 const LIFT_AREA = 5
 const STAIR_AREA = 6
 
+/** Which kind of connection a navcat area is, or null for a walkable polygon. */
+export function connectionVia(area: number): 'stairs' | 'lift' | null {
+  if (area === LIFT_AREA) return 'lift'
+  return area === STAIR_AREA ? 'stairs' : null
+}
+
 /**
  * How far out a connection's end stands from what it joins: in front of a
  * lift's doors, as Pascal's circulation graph places its landings
@@ -75,7 +81,7 @@ function inBuilding(nodes: Nodes, parentId: string | null | undefined, x: number
   return [bx + wx, bz + wz] as const
 }
 
-/** The landing in front of each served floor of every lift of `nodes`, bottom to top. */
+/** The landing in front of each floor every lift of `nodes` serves visitors, bottom to top. */
 export function liftLandings(nodes: Nodes) {
   const all = nodes as Record<string, AnyNode>
   return Object.values(all).flatMap((node) => {
@@ -88,10 +94,14 @@ export function liftLandings(nodes: Nodes) {
     const reach = (lift.shaftDepth ?? lift.depth) / 2 + lift.shaftWallThickness + PROBE
     const [ox, oz] = rotateXZ(0, -reach, lift.rotation)
     const [x, z] = inBuilding(nodes, lift.parentId, lift.position[0] + ox, lift.position[2] + oz)
-    const landings: FloorStop[] = resolveElevatorLevels(lift, all).entries.map(({ id, baseY }) => ({
-      levelId: id,
-      position: [x, baseY + SLAB_TOP, z],
-    }))
+    // Only the stops the cab makes for visitors: a director can close one
+    // (`disabledLevelIds`) or keep it for staff (`serviceOnlyLevelIds`) in
+    // Pascal's elevator panel, as Pascal's own dispatch honours. The public
+    // stops left are joined to each other directly.
+    const closed = new Set([...lift.disabledLevelIds, ...lift.serviceOnlyLevelIds])
+    const landings: FloorStop[] = resolveElevatorLevels(lift, all)
+      .entries.filter(({ id }) => !closed.has(id))
+      .map(({ id, baseY }) => ({ levelId: id, position: [x, baseY + SLAB_TOP, z] }))
     return landings.length > 1 ? [{ landings }] : []
   })
 }

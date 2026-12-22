@@ -2,7 +2,12 @@ import { mockMuseumFull } from '@/mocks/museum.mock'
 import { positionPromptKey, positionPromptStore } from '../hooks/use-tour-navigation'
 import { mockContentsList } from '@/mocks/content.mock'
 import { mockTourFull } from '@/mocks/tour.mock'
-import { createRouteMuseum, createTwoFloorMuseum, routeCatalog } from '@/mocks/tour-navigation.mock'
+import {
+  createRouteMuseum,
+  createTwoFloorMuseum,
+  pascalModelHandler,
+  routeCatalog,
+} from '@/mocks/tour-navigation.mock'
 import { visitableTour } from '@/features/tour-navigation/lib/tour-navigation'
 import { AppShell } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
@@ -20,6 +25,8 @@ const meta = {
     layout: 'fullscreen',
     // The live WebGL map never renders two identical frames in a row.
     visual: { disable: true },
+    // The markers' model from our own files, never from Pascal's CDN.
+    msw: { handlers: [pascalModelHandler] },
   },
   decorators: [
     (Story) => (

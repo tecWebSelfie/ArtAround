@@ -42,6 +42,7 @@ import { Line2NodeMaterial } from 'three/webgpu'
 import { Box3, Color, Vector3, type Group, type Object3D, type PerspectiveCamera } from 'three'
 import { journeyView, overlayInsets } from '@/features/tour-navigation/lib/journey-view'
 import { isRouteUnavailable, resolveMuseumRoute } from '@/features/tour-navigation/lib/museum-route'
+import type { RouteRides } from '@/features/tour-navigation/lib/navigation'
 import { outlinedWorks } from '@/features/tour-navigation/lib/work-outlines'
 import { useMantineTheme } from '@mantine/core'
 import { useViewer } from '@pascal-app/viewer'
@@ -105,6 +106,8 @@ const PATH_START_CLEARANCE = 0.45
  */
 export type MuseumRoute = {
   path: Vec3[] | null
+  /** What each `path` point boards (`RouteRides`), as navcat found the path. */
+  rides?: RouteRides | null
   start: Vec3 | null
   end: Vec3 | null
   target: [number, number] | null
@@ -292,12 +295,17 @@ export function MuseumMap({
   // `levelId` is null on a one-floor map (`useShownFloor`): everything shows.
   const shownAt = onLevelAt(floors, levelId)
   const onShownFloor = (point: Vec3 | null | undefined) => !point || shownAt(point)
-  const shownPath = pathOnFloor(path ?? route?.path ?? null, floors ?? [], levelId ?? null)
+  const fullPath = path ?? route?.path ?? null
+  const shownPaths = pathOnFloor(fullPath, floors ?? [], levelId ?? null)
   // A group guest can't answer "Are you here?" (the host's position is
   // theirs): their ghost just names the entrance.
-  let avatarLabel: string | null = t('You')
-  if (!route?.confirmed) avatarLabel = guest ? t('Entrance') : (ghostLabel ?? t('Are you here?'))
-  if (!route?.confirmed && entrancePins) avatarLabel = null
+  const avatarLabel = route?.confirmed
+    ? t('You')
+    : entrancePins
+      ? null
+      : guest
+        ? t('Entrance')
+        : (ghostLabel ?? t('Are you here?'))
   return (
     <MapViewer
       map={map}
@@ -362,12 +370,17 @@ export function MuseumMap({
           )}
         </group>
       )}
-      {shownPath && shownPath.length > 1 && (
+      {shownPaths.map((stretch, index) => (
         <NavigationPath
-          points={trimPathStart(shownPath, PATH_START_CLEARANCE)}
+          // Stretches keep their order along the route.
+          key={index}
+          // Only the stretch where the route starts clears the avatar.
+          points={
+            stretch[0] === fullPath?.[0] ? trimPathStart(stretch, PATH_START_CLEARANCE) : stretch
+          }
           preview={!route?.confirmed}
         />
-      )}
+      ))}
     </MapViewer>
   )
 }

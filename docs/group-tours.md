@@ -71,6 +71,11 @@ friends, a guided visit). Related: [tour navigation](tour-navigation.md),
 
 ## How it works
 
+The conversational audio guide of the content modals is personal, also in a
+group: each participant gets their own 1:1 room with the agent
+([tour navigation → Audio guide](tour-navigation.md#audio-guide-conversational-2026-12)),
+and the group room's tokens keep `canPublish: false`.
+
 One LiveKit room per group, named `<code>-<random>`: the code is what people type,
 the suffix makes each group a room of its own. A token names its group's room, so
 once the group ends it can't join a later group that reuses the name (as a guest or

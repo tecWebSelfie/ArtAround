@@ -50,8 +50,8 @@ test.describe('Back navigation', () => {
     const marker = 'Draft kept through Cancel'
     await page.goto(`${origin}/en/tour/${tourId}/edit`, { timeout: 120_000 })
     await page.getByLabel('Title').fill(marker)
-    // "Write a new content" is a Mantine Button rendered as a Link: role link.
-    await page.getByRole('link', { name: 'Write a new content' }).click()
+    // "Write a new one" is a Mantine Button rendered as a Link: role link.
+    await page.getByRole('link', { name: 'Write a new one' }).click()
     await expect(page).toHaveURL(/\/en\/content\/new\?/, { timeout: 120_000 })
     await page.getByRole('button', { name: 'Cancel' }).click()
     // Back on the editor with the draft restored (?draft=1, then normalized
@@ -60,6 +60,71 @@ test.describe('Back navigation', () => {
       timeout: 60_000,
     })
     await expect(page.getByLabel('Title')).toHaveValue(marker, { timeout: 30_000 })
+  })
+
+  // Leaving for a stop and coming back with the browser's Back (or a phone's
+  // back gesture) keeps the draft, as the pages' own ways back do. Before the
+  // fix the editor reopened empty and overwrote the stored draft.
+  for (const { link, destination } of [
+    { link: 'Browse all', destination: /\/en\/search\/contents\?/ },
+    { link: 'Write a new one', destination: /\/en\/content\/new\?/ },
+  ]) {
+    test(`Back from "${link}" restores the new tour's draft`, async ({ context }) => {
+      const { museumId } = requireTourFixture()
+      test.setTimeout(180_000)
+      // The shared page's session, in a tab with only this visit in its history.
+      await context.addCookies(await page.context().cookies())
+      const tab = await context.newPage()
+      const marker = `Draft kept through Back: ${link}`
+      const editorUrl = `${origin}/en/tour/new?museum=${museumId}`
+      await tab.goto(editorUrl, { timeout: 120_000 })
+      await tab.getByLabel('Title').fill(marker)
+      await tab.getByRole('link', { name: link }).click()
+      await expect(tab).toHaveURL(destination, { timeout: 120_000 })
+      await tab.goBack()
+      // Restored, then the round-trip parameter is normalized away.
+      await expect(tab.getByLabel('Title')).toHaveValue(marker, { timeout: 30_000 })
+      await expect(tab).toHaveURL(editorUrl)
+    })
+  }
+
+  // The cover just chosen is a file, which the stored draft can't hold: before
+  // the fix it was gone after choosing a stop, whichever way the author returned.
+  test("the new tour's chosen cover survives leaving to add a stop", async ({ context }) => {
+    const { museumId } = requireTourFixture()
+    test.setTimeout(180_000)
+    await context.addCookies(await page.context().cookies())
+    const tab = await context.newPage()
+    const editorUrl = `${origin}/en/tour/new?museum=${museumId}`
+    await tab.goto(editorUrl, { timeout: 120_000 })
+    await tab.locator('input[type="file"]').setInputFiles({
+      name: 'cover.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    })
+    const removeCover = tab.getByRole('button', { name: 'Remove image' })
+    await expect(removeCover).toBeVisible()
+
+    await tab.getByRole('link', { name: 'Browse all' }).click()
+    await tab.getByRole('link', { name: 'Back to the tour' }).click({ timeout: 120_000 })
+    await expect(tab).toHaveURL(editorUrl, { timeout: 60_000 })
+    await expect(removeCover).toBeVisible()
+
+    await tab.getByRole('link', { name: 'Write a new one' }).click()
+    await expect(tab).toHaveURL(/\/en\/content\/new\?/, { timeout: 120_000 })
+    await tab.goBack()
+    await expect(tab).toHaveURL(editorUrl, { timeout: 60_000 })
+    await expect(removeCover).toBeVisible()
+
+    // Cancel drops the draft, cover included: a new visit starts empty.
+    await tab.getByRole('button', { name: 'Cancel' }).click()
+    await expect(tab).toHaveURL(`${origin}/en/museum/${museumId}`, { timeout: 60_000 })
+    await tab.goBack()
+    await expect(tab.getByRole('heading', { name: 'New tour' })).toBeVisible({ timeout: 60_000 })
+    await expect(removeCover).toBeHidden()
   })
 
   // The share dialog takes one history entry of its own (`useCloseOnBack`):

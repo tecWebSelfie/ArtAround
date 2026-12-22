@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { AccessToken, RoomServiceClient, ServerError } from 'livekit-server-sdk'
+import { AccessToken, ServerError } from 'livekit-server-sdk'
+import { livekitConfig, roomService } from '@/lib/livekit'
 import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
 import {
   normalizeRoomCode,
@@ -21,24 +22,6 @@ import {
 const DEPARTURE_TIMEOUT_S = 10 * 60
 /** A room nobody joined yet (the host is on the waiting page) waits this long. */
 const EMPTY_TIMEOUT_S = 30 * 60
-
-function livekitConfig() {
-  const url = process.env.LIVEKIT_URL
-  const key = process.env.LIVEKIT_API_KEY
-  const secret = process.env.LIVEKIT_API_SECRET
-  if (!url || !key || !secret) throw new Error('LiveKit is not configured')
-  return { url, key, secret }
-}
-
-let service: RoomServiceClient | undefined
-/** One client per server process (it rewrites the `ws(s)://` URL to HTTP itself). */
-function rooms() {
-  if (!service) {
-    const { url, key, secret } = livekitConfig()
-    service = new RoomServiceClient(url, key, secret)
-  }
-  return service
-}
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest()
 
@@ -68,7 +51,7 @@ export type GroupRoom = RoomMetadata & { livekitName: string }
  * rooms on this project's server.
  */
 async function groupRoomsFor(code: string) {
-  const all = await rooms().listRooms()
+  const all = await roomService().listRooms()
   return all
     .filter((room) => room.name.startsWith(`${code}-`))
     .flatMap((room) => {
@@ -117,7 +100,7 @@ export async function createGroupRoom(
   showResults: boolean,
   groupName = '',
 ) {
-  const service = rooms()
+  const service = roomService()
   let code = normalizeRoomCode(groupName)
   if (code) {
     if ((await groupRoomsFor(code)).length) throw new GroupNameTaken(code)
@@ -191,14 +174,22 @@ export async function groupToken(group: GroupRoom, who: { identity: string; name
  * Ends the group for everyone: LiveKit disconnects all devices. Idempotent:
  * LiveKit answers not_found for a room that is already gone (a racing DELETE,
  * a double tap on "End the group tour", the room timing out in between), and
- * that is the state the caller asked for, so it is not an error. Any other
- * failure still throws.
+ * that is the state the caller asked for, so it is not an error. Racing
+ * deletes can also get `unavailable` (503) from LiveKit for a delete that went
+ * through, so on any other failure the room is looked up again: only a room
+ * that still exists makes this throw.
  */
 export async function endGroupRoom(group: GroupRoom) {
+  const service = roomService()
   try {
-    await rooms().deleteRoom(group.livekitName)
+    await service.deleteRoom(group.livekitName)
   } catch (error) {
     if (error instanceof ServerError && (error.code === 'not_found' || error.status === 404)) return
-    throw error
+    // A failed lookup keeps the delete's own error.
+    const gone = await service.listRooms([group.livekitName]).then(
+      (rooms) => rooms.length === 0,
+      () => false,
+    )
+    if (!gone) throw error
   }
 }

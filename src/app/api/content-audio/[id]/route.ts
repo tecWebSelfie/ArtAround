@@ -67,6 +67,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   }
   const textHash = audioTextHash(
     contentAudioText({ ...content, body: variant?.body ?? content.body }),
+    locale,
   )
 
   // 3. A current audio is served; a missing or stale one is generated.

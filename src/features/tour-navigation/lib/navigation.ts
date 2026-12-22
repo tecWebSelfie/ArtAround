@@ -4,16 +4,20 @@
  * Used by `live-route.ts` and `museum-route.ts`, on the navmesh stored on the museum.
  */
 
-import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { sameStorey } from '@/features/map/lib/levels'
 import {
   createFindNearestPolyResult,
   DEFAULT_QUERY_FILTER,
   findNearestPoly,
   findPath,
   FindPathResultFlags,
+  getNodeByRef,
+  StraightPathPointFlags,
   type NavMesh,
+  type StraightPathPoint,
   type Vec3,
 } from 'navcat'
+import { connectionVia } from './floor-connections'
 import { Box3, Vector3, type Object3D } from 'three'
 
 // These adapters connect Pascal scene geometry to the saved navmesh used by tour navigation.
@@ -43,9 +47,23 @@ export function museumNavigationRoute(mesh: NavMesh, start: Vec3, end: Vec3) {
   if (!result.success || !(result.flags & FindPathResultFlags.COMPLETE_PATH)) return null
   return {
     points: result.path.map(({ position }) => position),
+    rides: result.path.map((point) => rideVia(mesh, point)),
     nodes: result.nodePath?.path ?? [],
     start: result.startPosition,
   }
+}
+
+/**
+ * What each route point boards, parallel to its `points`: 'stairs' or 'lift'
+ * on the point where navcat takes an off-mesh connection (the ride runs to
+ * the next point), else null. Read from the connection navcat itself took,
+ * so directions never have to guess it from the map's connectors.
+ */
+export type RouteRides = ('stairs' | 'lift' | null)[]
+
+function rideVia(mesh: NavMesh, point: StraightPathPoint) {
+  if (!(point.flags & StraightPathPointFlags.OFFMESH) || point.nodeRef === null) return null
+  return connectionVia(getNodeByRef(mesh, point.nodeRef).area)
 }
 
 /**
@@ -61,8 +79,17 @@ const LIFT_WAIT_METRES = 20
  * ranking "the nearest toilets/exit/entrance", never for the metres shown.
  */
 export function museumRouteLength(mesh: NavMesh, start: Vec3, end: Vec3): number {
+  return routeLengthOf(start, end, () => museumNavigationPath(mesh, start, end))
+}
+
+/**
+ * `museumRouteLength` over a path the caller supplies (asked only when the
+ * two points differ), so a caller ranking many places can reuse each path
+ * query for drawing the winner (`resolveMuseumRoute`).
+ */
+export function routeLengthOf(start: Vec3, end: Vec3, path: () => Vec3[] | null): number {
   if (Math.hypot(end[0] - start[0], end[1] - start[1], end[2] - start[2]) < 0.01) return 0
-  const points = museumNavigationPath(mesh, start, end)
+  const points = path()
   if (!points) return Number.POSITIVE_INFINITY
   let length = 0
   for (let index = 1; index < points.length; index++) {
@@ -71,7 +98,7 @@ export function museumRouteLength(mesh: NavMesh, start: Vec3, end: Vec3): number
     const climb = Math.abs(b[1] - a[1])
     length += Math.hypot(run, climb)
     // A lift ride goes straight up: a climb of a storey with no run.
-    if (climb > RIDE_CLIMB && run < 0.5) length += LIFT_WAIT_METRES
+    if (!sameStorey(a[1], b[1]) && run < 0.5) length += LIFT_WAIT_METRES
   }
   return length
 }

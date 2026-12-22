@@ -42,7 +42,7 @@ and cached build artifacts are not reliable handoff state.
   one) has pins; the others wait at the map's edge with their floor
   (`FloorEntrances.tsx`, floors from `entranceFloors` in `EntrancePins.tsx`), so a
   visitor who came in upstairs picks theirs there. The map dims around them
-  (`.landingScrim`) and the ghost drops its label. The prompt
+  (the scrim in `TourNavigation.tsx`) and the ghost drops its label. The prompt
   (`PositionPrompt.tsx`, `onMap`) shrinks to "Tap your entrance on the map",
   "Scan the QR code by a work" (only where `useCanScanQr`) and "Pick the work
   in front of you" (search). On the 2D plan or a map without placed entrances
@@ -410,14 +410,24 @@ Other shared files:
   the last one: a save still waiting for the scene is dropped,
   and a return with the browser's Back starts from it (`useEditedMuseum`). The museum's
   `acceptNavGeometry` hook (`src/collections/Museums.ts`) validates them
-  (well-formed, at most 12 M characters), stores them in the hidden
+  (well-formed, at most 12 M characters); once the museum write succeeded,
+  `queueNavMeshBuild` stores them in the hidden
   `museum-nav-geometries` collection (one document per museum, apart from
   the museum's own 16 MB document) and queues `buildMuseumNavMeshes`
-  (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue. That queue
+  (`src/tasks/buildMuseumNavMeshes.ts`) on the `navmesh` queue, so a save
+  that fails keeps the previous triangles and build. That queue
   runs one job at a time on the whole server, and a newer save of the same
-  museum deletes its builds still waiting (`supersedes`). A save whose key
-  is already built queues nothing; one whose key is stored but whose build
-  failed queues it again. The job builds
+  museum deletes its builds still waiting, in the same request (not
+  Payload's `supersedes`, which deletes outside the transaction; no
+  concurrency key either, as Payload never runs a key again while a job
+  left `processing` by a killed server holds it). A save whose key is
+  already built and stored queues nothing, nor one whose build is waiting
+  or running (a build `processing` for over 10 minutes counts as dead and
+  is replaced); one whose key is stored but whose build failed queues it
+  again, and so does undoing a change whose build is still pending. The
+  editor sends the triangles only when their key changes, so once a wait
+  turns slow (3 minutes) it sends them again with the next save
+  (`onSlow`). The job builds
   both meshes and their floor connections (`visitorNavMeshes`) in a worker
   thread (`run-navmesh-worker.ts`, `src/scripts/navmesh-worker.ts`, bundled
   for the standalone as `scripts/standalone-navmesh-worker.mjs`; 4 GB heap),
@@ -430,8 +440,9 @@ Other shared files:
   `navMeshSource`, every 30 s once the build is slow). `navMesh`, `navMeshWheelchair` and `navMeshSource` are
   written by the job only. A `next dev` started before a new `autoRun`
   queue was added needs a restart to run it (`/api/payload-jobs/run?queue=navmesh`
-  runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts` and
-  `tests/e2e/mapeditor.e2e.spec.ts`.
+  runs it once). Covered by `tests/int/navmesh-build-job.int.spec.ts`,
+  `navmesh-build-queue.int.spec.ts`, `navmesh-build-notifier.int.spec.tsx`
+  and `tests/e2e/mapeditor.e2e.spec.ts`.
 - `src/features/tour-navigation/lib/doors.ts`: **the stored door is the truth.** A director
   closes a door in the map editor to say visitors can't go through it, so
   the 3D map, the 2D plan and the routes all follow the stored state.
@@ -518,7 +529,10 @@ maintainer, 2026-12-11:
   GPS has no height): it is the pin's until the visitor confirms the ride
   ahead with the floor step's "I'm on floor N" (`confirmFloor` in
   `use-route-guidance.ts`, which relays the GPS anchor to where the ride
-  arrives); the walk simulator rides by itself when it reaches the ride's
+  arrives). Only the floor step of that ride shows the button (`confirms`):
+  a later one read ahead names another floor. The relay holds while the
+  route keeps its values, so a page refresh that rebuilds an equal route
+  (`TranslationPending`) keeps the visitor's floor. The walk simulator rides by itself when it reaches the ride's
   start, and a QR scan on another floor is a new pin. Snapping
   (`SNAP_EXTENTS`, half-height 1.2 m) and the corridor (`RIDE_CLIMB` in
   `features/map/lib/levels.ts`, the one floor-change height) never cross
@@ -529,8 +543,11 @@ maintainer, 2026-12-11:
   `levelId` (`museum-rooms.ts`, `roomAt(rooms, point, levelId)`); a floor
   change is a `floor` step ("Take the stairs up to …", "Take the lift to …";
   the map's `LevelNode.name`, else "Ground floor"/"Floor N"), named after the
-  connector nearest where the route boards it; the room after it is entered
-  straight on. Progress along the route counts only the visitor's floor.
+  connection navcat actually took: `museumNavigationRoute` labels each path
+  point with `rides` (`'stairs'`/`'lift'` on the point that starts an
+  off-mesh ride, from the node's area via `connectionVia`), and the step
+  falls back to the connector nearest where the route boards only when a
+  route carries no labels; the room after it is entered straight on. Progress along the route counts only the visitor's floor.
 - **Nearest** service, exit and entrance rank by route length in 3D plus a
   lift's wait (`museumRouteLength`), unreachable ones last; tour order
   (`tour-order.ts`) finishes a floor before changing it; proximity notices
@@ -545,7 +562,7 @@ maintainer, 2026-12-11:
   the floor shown: room names (`RoomLabels levelId`), the markers' icons
   (`useOnShownFloor`), work outlines
   (`outlinedWorks`), the avatar, the destination's flag and label, the
-  route's stretch (`pathOnFloor`), as the 2D plan does (story
+  route's stretches (`pathOnFloor`: every run on that floor, as a route can leave it and come back), as the 2D plan does (story
   `RoomLabelsOfTheShownFloor`). The camera follows the
   floor shown (`shownFloorFocus`, `FrameJourney`): another floor the
   journey crosses frames its stretch and destination there; one it never
@@ -572,6 +589,35 @@ maintainer, 2026-12-11:
   (`museum-rooms.ts`) on a world point's height. No floor chosen, an item
   without a level, or a map with fewer than two floors match everything.
   Use them for any new per-floor filter rather than comparing ids by hand.
+
+#### Next steps (floors)
+
+Agreed with the maintainer on 2026-12-21, not done yet. Most code still
+tells floors apart by height (`sameStorey`, `RIDE_CLIMB`), which is right as
+long as floors stand at least a metre apart; the ride labels above are the
+first piece that reads navcat's own answer instead.
+
+1. Steps that could read `rides` next, one at a time, each with its spec:
+   the per-floor line (`pathOnFloor` in `use-shown-floor.ts`), progress
+   along the route (`use-route-guidance.ts`, `sampleRoute`), the next ride
+   ahead (`live-route.ts`), the lift's wait in `routeLengthOf`
+   (`navigation.ts`, now any climb under 0.5 m of run), and
+   `continuePastRide`, which could match the connection by id rather than
+   by height.
+2. A navcat area per floor (option "b"): mark each floor's polygons with
+   their own area at build time, so a path point's floor is the node's
+   area rather than its height. Needs a change to both navmesh builders and
+   every stored navmesh regenerated; it would also give the floor shown for
+   free.
+3. The lift's wait as a `QueryFilter.getCost` on `LIFT_AREA` (option "c"),
+   so navcat itself prefers stairs a few metres longer: a product decision
+   (how many metres is a lift's wait worth?) still to take.
+4. `circulationDiagnostics(nodes)` (public in
+   `@pascal-app/core/agent-operations`) lists rooms no stair or lift
+   reaches: show it as an editor warning before the director saves.
+5. Two navmesh pipelines build the same geometry: the seed's
+   `map-nav-geometry.ts` and the editor's `nav-geometry.ts`. Merging them
+   would keep stair obstacles and connections from drifting apart.
 
 The `RouteBetweenObjects` story uses `src/mocks/tour-navigation.mock.ts`, with a real
 Navcat mesh and two catalog items separated by a divider, to show the detour.
@@ -681,6 +727,70 @@ see `tests/e2e/README.tour-navigation.md`. Storybook's map stories need a GPU an
 are tagged `!test`; Storybook proxies `/api/assistant` and `/api/speech` to a local
 `pnpm dev` so the microphone button can be tried there too.
 
+## Audio guide (conversational, 2026-12)
+
+A content modal in tour navigation offers "Talk to the guide" beside
+"Listen": a live voice conversation with the LiveKit agent (`my-agent/`)
+about the work in front of the visitor. Research and the choices behind it:
+`reports/Audioguida conversazionale LiveKit.md` and
+`reports/Audioguida con muto e smuto.md`.
+
+- **Narration stays the MP3.** "Listen" plays the stored recording with the
+  microphone off; the agent is only for questions.
+- **One manual mute toggle**, like a live voice chat. The first tap connects
+  and opens the microphone; afterwards each tap mutes or unmutes. Muting is
+  never automatic. While muted the track is stopped (`stopMicTrackOnMute`),
+  so nothing a friend or a bystander says reaches the guide and the phone
+  leaves call mode for the recording. Unmuted, the visitor can interrupt
+  the guide by speaking.
+- **One voice at a time** (`src/features/assistant/lib/voice-slot.ts`):
+  unmuting pauses "Listen" and cuts the guide's current reply (agent RPC
+  `interrupt`); pressing "Listen" mutes the guide and cuts its reply, even
+  one it is still giving after the visitor muted it (the guide keeps the
+  slot until the session ends). Pressed while the guide connects, it opens
+  muted; the guide unmuted while "Listen" waits for its audio, the
+  recording stays paused until the next press.
+- **Session lifetime:** it ends when the modal closes or the step changes
+  (unmount), when the page is hidden, or after 5 minutes with no activity;
+  the next tap opens a new one. The agent never asks "are you still there?"
+  (`userAwayTimeout: null`) and doesn't greet.
+- **Groups:** every participant, host included, gets a personal guide room;
+  the group room's token still publishes no audio.
+- **Language:** the dispatch metadata carries the visitor's `lng` and the
+  native Fish Audio voice the app picks for it (`speechVoice`, the same one
+  as "Listen"; see **Voices** below). The agent's `guideSpeech`
+  (`my-agent/src/guide.ts`) is the one place that turns them into speech
+  settings: that voice for TTS and the language for Groq Whisper (the
+  plugin otherwise transcribes everything as English; Irish, which Groq
+  refuses, falls back to detection). AssemblyAI detects on its own.
+- **The map's voice assistant** (`/api/assistant`) stays separate.
+
+Code map: `AudioGuide` (`src/features/assistant/components/AudioGuide.tsx`,
+rendered by `ContentDetailsModalContent`, nothing outside tour navigation),
+`useAudioGuide` (lazy `livekit-client`, transcriptions from
+`lk.transcription`, agent state from `lk.agent.state`),
+`POST /api/guide/token` (`src/app/api/guide/token/route.ts`: reads the
+content as the visitor, so a locked paid text gets 403; creates a
+`guide-…` room whose dispatch metadata carries the localized text,
+`src/features/assistant/lib/guide-room.ts`), and in the agent
+`my-agent/src/guide.ts` (instructions) and `main.ts`.
+
+Running it locally: `pnpm services:start` (LiveKit dev server) and, in
+`my-agent/`, `pnpm dev` with `.env.local` pointing to `ws://localhost:7880`
+(devkey/secret) and the model keys. `GUIDE_NOISE_CANCELLATION` stays `off`
+locally (`quailVfS`, voice isolation, on LiveKit Cloud); without
+`LIVEKIT_INFERENCE_API_KEY`/`SECRET` the local agent uses plain VAD turns
+instead of the Cloud turn detector. The app picks the agent by
+`LIVEKIT_GUIDE_AGENT` (default `my-agent`).
+
+A room's agent dispatch is attempted once. The LiveKit server skips a worker
+that reports a busy CPU, which is common on a dev machine running Next and
+Storybook, so a room could stay without a guide. Two guards cover this: in
+`dev` the worker reports zero load (`loadFunc` in `my-agent/src/main.ts`),
+and the client waits 10 s for an agent and then retries once with a fresh
+room before showing "unavailable" (`joinGuideRoom` in `use-audio-guide.ts`,
+spec `tests/int/audio-guide-retry.int.spec.tsx`).
+
 ## Generated texts, planned tours and museum mode
 
 The visitor never sees a prompt or the word "AI": every feature below is a
@@ -727,6 +837,23 @@ ones only in their metadata (`generation` groups).
   and joined); the source audio's real length replaces the estimated
   `durationSeconds`. The route reads the body as the visitor, so a locked paid
   content has no audio either. Needs `FISH_API_KEY`.
+  Once the audio is ready the button gives way to the audio-guide bar
+  (`@gfazioli/mantine-audio`: back 10 seconds, play/pause, draggable
+  timeline with the times, close), so a visitor can rewind and hear a
+  passage again. When the stored audio ends, the bar goes on with the
+  "Tell me more" steps opened so far (`read-aloud.ts`), one `/api/speech`
+  chunk per track ("Tell me more: part 2 of 5"), then rewinds to the
+  start. Starting it silences the shared speech player and mutes the
+  conversational guide; unmuting the guide pauses the bar, which stays open
+  (see Audio guide → One voice at a time). Spoken directions keep their own
+  strip, without this bar.
+- **Voices**: Fish Audio has no language parameter and takes the accent from
+  the voice, so every language has a native "Fish Official" voice
+  (`speechVoice`, `src/features/ai/lib/speech-voices.ts`), used by the
+  read-aloud audio and by `/api/speech` (the browser sends the page's
+  `language`). The voice is part of `textHash`: changing one regenerates
+  that language's audio on the next listen. Irish and Maltese have no
+  Fish Audio voice and read in English; Slovenian uses the Croatian one.
 - **Simpler / Shorter / For children** (`ContentVersion`): `?level=`,
   `?seconds=` (half the original's length; the Spotlight command asks for 30),
   `?audience=children` replace the body with a saved or newly

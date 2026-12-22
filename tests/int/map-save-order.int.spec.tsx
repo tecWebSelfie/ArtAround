@@ -59,6 +59,20 @@ it('sends the map with its walkable floors when the scene is built', async () =>
   expect(onGeometrySent).toHaveBeenCalledOnce()
 })
 
+/** A build that failed is queued again only by triangles sent anew. */
+it('sends the same floors again once their build turned slow', async () => {
+  const save = saver()
+  await save(map('a'))
+  save.resendGeometry()
+  await save(map('b'))
+  await save(map('c'))
+  expect(sent()).toEqual([
+    { map: map('a'), navGeometry: expect.anything() },
+    { map: map('b'), navGeometry: expect.anything() },
+    { map: map('c') },
+  ])
+})
+
 /**
  * Regression: with the editor opened on the 2D plan there was no 3D scene to
  * read. Each save took a minute, then sent no floors at all, and the

@@ -118,7 +118,6 @@
   "Shop": "Shop",
   "Sunday": "Sunday",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.",
-  "They will update on their own: you can keep editing.": "They will update on their own: you can keep editing.",
   "This object has its 3D model.": "This object has its 3D model.",
   "Thursday": "Thursday",
   "Toilets": "Toilets",
@@ -138,6 +137,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.",
   "You can close this window: we will let you know when the model is ready.": "You can close this window: we will let you know when the model is ready.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.",
+  "Your next save tries again: you can keep editing.": "Your next save tries again: you can keep editing.",
   "Your object": "Your object",
   "Your object is ready to position on the map.": "Your object is ready to position on the map."
 }

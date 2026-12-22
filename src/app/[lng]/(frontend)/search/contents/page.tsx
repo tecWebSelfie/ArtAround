@@ -3,6 +3,7 @@ import { ContentsSearchResults } from '@/features/search/components/ContentsSear
 import { EntitySearch } from '@/features/search/components/EntitySearch'
 import { SearchHeading } from '@/features/search/components/SearchHeading'
 import { SearchShell } from '@/features/search/components/SearchShell'
+import { StopSelectionBar } from '@/features/search/components/StopSelection'
 import { TourPickerHeading } from '@/features/search/components/TourPickerHeading'
 import { SearchUnavailableAlert } from '@/features/search/components/SearchUnavailableAlert'
 import { getT } from '@/i18n.server'
@@ -29,7 +30,7 @@ import type { Content } from '@/payload-types'
  *   never a content body, so a paid text stays unsearchable;
  * - tour picker (`?pick=tour&museum=…&returnTo=…`, from the tour editor's
  *   "Browse contents"): only the contents a tour of that museum can include
- *   (`getTourEditorData`), each card adding itself to the tour, plus "Write a
+ *   (`getTourEditorData`), each card ticking itself for the tour (`StopSelection.tsx`), plus "Write a
  *   new content" for a stop that doesn't exist yet. It stays on Payload because
  *   it is a permission-scoped candidate list, not a site search. See
  *   `src/features/tours/lib/tour-picker.ts`.
@@ -123,24 +124,28 @@ export default async function SearchContentsPage(props: {
         )}
 
         {editor && picker ? (
-          <SearchShell
-            definitions={definitions}
-            initialFilters={initialFilters}
-            page={page}
-            totalPages={totalPages}
-            basePath={basePath}
-            storageKeyPrefix="search-contents"
-            placeholder={t('Filter contents…')}
-            keepParams={tourPickerParams(picker)}
-          >
-            <ContentsSearchResults
-              contents={contents}
-              // Cards open the content's page, except while picking a stop for
-              // the tour editor: there a stray click would leave the round trip.
-              picker={picker}
-              lockedPrices={picked?.lockedPrices}
-            />
-          </SearchShell>
+          <>
+            <SearchShell
+              definitions={definitions}
+              initialFilters={initialFilters}
+              page={page}
+              totalPages={totalPages}
+              basePath={basePath}
+              storageKeyPrefix="search-contents"
+              placeholder={t('Filter contents…')}
+              keepParams={tourPickerParams(picker)}
+            >
+              <ContentsSearchResults
+                contents={contents}
+                // Cards open the content's page, except while picking a stop for
+                // the tour editor: there a stray click would leave the round trip.
+                picker={picker}
+                lockedPrices={picked?.lockedPrices}
+                objectNames={picked?.objectNames}
+              />
+            </SearchShell>
+            <StopSelectionBar returnTo={picker.returnTo} have={picker.have} />
+          </>
         ) : (
           <>
             <EntitySearch

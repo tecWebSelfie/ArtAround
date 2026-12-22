@@ -8,7 +8,9 @@
  * One build at a time on the whole server (the `navmesh` queue runs one job
  * per tick, and Payload never overlaps a queue's ticks), and per museum only
  * the latest save counts: a newer save deletes the builds still waiting
- * (`supersedes`). The work itself runs in a worker thread
+ * (`queueNavMeshBuild`). No concurrency key: Payload never runs a key again
+ * while a job holding it stays `processing`, as one left by a server killed
+ * mid-build does for good. The work itself runs in a worker thread
  * (`runNavMeshWorker`). Until it is done visitors keep the stored navmeshes;
  * `navMeshSource` then names the build key (`navBuildKey`) they come from, which is how
  * the editor shows that the visitors' routes are up to date.
@@ -86,11 +88,6 @@ export const buildMuseumNavMeshesTask: TaskConfig<'buildMuseumNavMeshes'> = {
   // One more try for a transient failure (a worker killed with the server);
   // the next map save queues a fresh build anyway.
   retries: 1,
-  concurrency: {
-    key: ({ input }) => `navmesh:${input.museumId}`,
-    exclusive: true,
-    supersedes: true,
-  },
   handler: async ({ input, req }) => ({
     output: await buildMuseumNavMeshes(req, input.museumId),
   }),

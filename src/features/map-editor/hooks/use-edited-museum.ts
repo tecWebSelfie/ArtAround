@@ -1,3 +1,4 @@
+import { editorMuseumRead } from '@/features/map-editor/lib/editor-museum-read'
 import { payloadSdk } from '@/payload-sdk'
 import type { Museum } from '@/payload-types'
 import type { ParsedBuildJson } from '@pascal-app/core'
@@ -50,6 +51,8 @@ export function useEditedMuseum(museumId: string) {
       payloadSdk.findByID({
         collection: 'museums',
         id: museumId,
+        // Only the scene and its build key, as the page prefetched them.
+        ...editorMuseumRead,
       }),
     // Another map object makes Pascal reload the scene: undo history,
     // selection and the edits not saved yet would be gone each time the

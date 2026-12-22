@@ -12,7 +12,8 @@
  *      folder exists and is writable, free space, and a real 2 MB write;
  *   3. the `speech` queue: generation jobs done, failed or never started, with
  *      the latest errors they recorded;
- *   4. Fish Audio: one short synthesis with the model and voice the job uses;
+ *   4. Fish Audio: one short Italian synthesis with the model and the Italian
+ *      voice the job uses;
  *   5. end to end: the job's own code (`generateContentAudio`) on one content
  *      that has no audio yet, which also leaves that audio in place.
  *
@@ -23,13 +24,9 @@
  */
 // First: the working directory and `.env` files the boot script would give.
 import './standalone-env'
-import {
-  AUDIO_MODEL,
-  AUDIO_QUEUE,
-  AUDIO_VOICE,
-  contentAudioWhere,
-} from '@/features/contents/lib/content-audio'
+import { AUDIO_MODEL, AUDIO_QUEUE, contentAudioWhere } from '@/features/contents/lib/content-audio'
 import { speechAvailable, speechModel } from '@/features/ai/lib/ai-models'
+import { speechVoice } from '@/features/ai/lib/speech-voices'
 import { generateContentAudio } from '@/tasks/generateContentAudio'
 import { generateSpeech } from 'ai'
 import { access, constants, mkdir, rm, stat, statfs, writeFile } from 'node:fs/promises'
@@ -87,7 +84,14 @@ async function environment() {
   }
   log('UPLOADS_DIR:', process.env.UPLOADS_DIR ?? '(not set: uploads go in the working directory)')
   log('FISH_API_KEY set:', Boolean(process.env.FISH_API_KEY), '| AI_MOCK:', process.env.AI_MOCK)
-  log('speech available:', speechAvailable(), '| model', AUDIO_MODEL, '| voice', AUDIO_VOICE)
+  log(
+    'speech available:',
+    speechAvailable(),
+    '| model',
+    AUDIO_MODEL,
+    '| it voice',
+    speechVoice('it'),
+  )
 }
 
 /**
@@ -178,7 +182,7 @@ async function fishAudio() {
   const { audio } = await generateSpeech({
     model: await speechModel(AUDIO_MODEL),
     text: 'Prova di sintesi vocale.',
-    voice: AUDIO_VOICE,
+    voice: speechVoice('it'),
     outputFormat: 'mp3',
   })
   log(

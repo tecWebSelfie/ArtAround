@@ -118,7 +118,6 @@
   "Shop": "Ħanut",
   "Sunday": "Il-Ħadd",
   "The model will be generated from the object's name, description and image. Only the object's owner can describe it differently.": "Il-mudell se jiġi ġġenerat mill-isem, id-deskrizzjoni u l-immaġni tal-oġġett. Is-sid tal-oġġett biss jista' jiddeskrivih b'mod differenti.",
-  "They will update on their own: you can keep editing.": "Jaġġornaw waħedhom: tista' tkompli teditja.",
   "This object has its 3D model.": "Dan l-oġġett għandu l-mudell 3D tiegħu.",
   "Thursday": "Il-Ħamis",
   "Toilets": "Kmamar tal-banju",
@@ -138,6 +137,7 @@
   "Without the frame. If you leave them empty, it hangs 80 cm high, in its photo’s proportions.": "Mingħajr il-gwarniċ. Jekk tħallihom vojta, jiddendel 80 cm għoli, fil-proporzjonijiet tar-ritratt tiegħu.",
   "You can close this window: we will let you know when the model is ready.": "Tista’ tagħlaq din it-tieqa: ngħarrfuk meta l-mudell ikun lest.",
   "You can close this window: we will let you know when the preview is ready to review. The 3D model is created only after you approve it.": "Tista’ tagħlaq din it-tieqa: ngħarrfuk meta l-previżjoni tkun lesta biex tirrevediha. Il-mudell 3D jinħoloq biss wara li tapprovaha.",
+  "Your next save tries again: you can keep editing.": "Il-ħażna li jmiss terġa' tipprova: tista' tkompli teditja.",
   "Your object": "L-oġġett tiegħek",
   "Your object is ready to position on the map.": "L-oġġett tiegħek lest biex jitpoġġa fuq il-mappa."
 }

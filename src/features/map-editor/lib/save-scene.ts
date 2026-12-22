@@ -63,6 +63,9 @@ export type OpenEditor = {
  * 2D plan) it goes alone, so that closing the page loses nothing, and the
  * triangles follow once the scene is there. Triangles read from a scene that
  * isn't would be none, and would wipe the visitors' routes.
+ *
+ * `resendGeometry` on the returned save makes the next one send the triangles
+ * again: their build may have failed, and only new triangles queue another.
  */
 export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
   // The key last sent, starting from the stored navmeshes' one: a save that
@@ -86,6 +89,9 @@ export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
   const send = (data: { map?: ParsedBuildJson; navGeometry?: EncodedNavGeometry }) => {
     const request = last
       .catch(() => {})
+      // No `select` to trim the unused reply: Payload applies it before the
+      // afterChange hooks, which would then index and queue a museum without
+      // its fields.
       .then(() => payloadSdk.update({ collection: 'museums', id: editor.museumId, data }))
     last = request
     return request
@@ -125,7 +131,7 @@ export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
     }
   }
 
-  return async (map: ParsedBuildJson) => {
+  const save = async (map: ParsedBuildJson) => {
     const before = exitSaves
     const inTime = await Promise.race([
       built(),
@@ -146,6 +152,8 @@ export function mapSaver(editor: OpenEditor, promptMs = PROMPT_SAVE_MS) {
       .catch(() => {})
       .finally(() => (catchingUp = false))
   }
+  // Forgotten, the key is compared with the stored navmeshes' one again.
+  return Object.assign(save, { resendGeometry: () => void (sentKey = null) })
 }
 
 /** Browsers refuse a `keepalive` request over 64 KiB; the rest is the envelope. */

@@ -61,7 +61,7 @@ export function NavigationDock({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-center justify-center gap-(--mantine-spacing-xs) from-md:flex-nowrap ${classes.dock}`}
+      className={`flex flex-wrap items-center justify-center gap-(--mantine-spacing-xs) min-w-0 from-md:flex-nowrap`}
       style={DOCK_VARS}
     >
       <div
@@ -78,7 +78,7 @@ export function NavigationDock({
           <div className="pointer-events-auto flex shrink-0 from-md:order-first phone-landscape:order-first">
             {voice}
           </div>
-          {find && <div className={`flex shrink-0 ${classes.card} ${classes.group}`}>{find}</div>}
+          {find && <div className={`flex shrink-0 items-center ${classes.card}`}>{find}</div>}
         </>
       )}
     </div>

@@ -35,11 +35,16 @@ const venus = { id: 'c1', title: 'Venus', objectName: 'The Birth of Venus', diff
  */
 it('tells a search without matches from a museum without contents', () => {
   const { rerender } = render(
-    <StopPicker candidates={[venus as TourCandidate]} onPick={() => {}} />,
+    <StopPicker
+      candidates={[venus as TourCandidate]}
+      onPick={() => {}}
+      onBrowse={() => {}}
+      onWrite={() => {}}
+    />,
     { wrapper: MantineProvider },
   )
   fireEvent.change(screen.getByLabelText('Add a stop'), { target: { value: 'qzx' } })
-  expect(screen.getByText('Nothing matches “qzx”.')).toBeDefined()
-  rerender(<StopPicker candidates={[]} onPick={() => {}} />)
+  expect(screen.getByText('No contents match “qzx”')).toBeDefined()
+  rerender(<StopPicker candidates={[]} onPick={() => {}} onBrowse={() => {}} onWrite={() => {}} />)
   expect(screen.getByText('No contents available in this museum')).toBeDefined()
 })

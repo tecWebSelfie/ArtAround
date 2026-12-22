@@ -9,12 +9,12 @@ import {
   collectMuseumMarkers,
   placedEntrances,
 } from '@/features/map-editor/museum-plugin/markers-in-map'
-import { museumNavigationPath, museumRouteLength, objectNavigationPoint } from './navigation'
+import { museumNavigationRoute, objectNavigationPoint, routeLengthOf } from './navigation'
 import { museumObjectId, placedObjectIds, type NavigationDestination } from './tour-navigation'
 import { nearestBy, routeStart } from './route-start'
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import type { NavMesh, Vec3 } from 'navcat'
-import { RIDE_CLIMB } from '@/features/map/lib/levels'
+import { sameStorey } from '@/features/map/lib/levels'
 import { Box3, Vector3, type Object3D } from 'three'
 import type { MuseumRoute } from '../components/MuseumMap'
 
@@ -47,7 +47,7 @@ export function startsAtEnd(route: MuseumRoute | null) {
   if (!route?.start || !route.end) return false
   const [sx, sy, sz] = route.start
   const [ex, ey, ez] = route.end
-  return Math.abs(sy - ey) <= RIDE_CLIMB && Math.hypot(sx - ex, sz - ez) <= AT_END_METRES
+  return sameStorey(sy, ey) && Math.hypot(sx - ex, sz - ez) <= AT_END_METRES
 }
 
 /**
@@ -129,8 +129,17 @@ export function resolveMuseumRoute(
   const markers = collectMuseumMarkers(useScene.getState().nodes as Record<string, unknown>)
   // By route, not in plan: a service on the floor above is not 0 m away,
   // one the visitor can't reach (closed doors, no lift) is never nearest.
+  // Each path is asked of navcat once per resolution: ranking measures every
+  // candidate, the start is ranked twice (`startFrom`) and the winner's path
+  // is the one drawn, so the same query would otherwise run two or three times.
+  const routes = new Map<string, ReturnType<typeof museumNavigationRoute>>()
+  const routeBetween = (from: Vec3, to: Vec3) => {
+    const key = `${from.join()}>${to.join()}`
+    if (!routes.has(key)) routes.set(key, museumNavigationRoute(navMesh, from, to))
+    return routes.get(key) ?? null
+  }
   const distance = (from: Vec3 | null, to: Vec3) =>
-    from ? museumRouteLength(navMesh, from, to) : 0
+    from ? routeLengthOf(from, to, () => routeBetween(from, to)?.points ?? null) : 0
 
   // The map node stores the Payload object ID; resolve its live mesh so
   // navigation uses world-space bounds, including parent transforms.
@@ -213,6 +222,7 @@ export function resolveMuseumRoute(
   // Directions say which side an object stands on, so they need the object's
   // own centre; markers (services, exits) are small enough to be "ahead".
   const targetObject = destination?.kind === 'object' ? workObject(destination.id) : null
+  const found = start && end ? routeBetween(start, end) : null
   return {
     start,
     end,
@@ -220,7 +230,8 @@ export function resolveMuseumRoute(
     confirmed,
     startEntranceId: entranceId ?? null,
     position: confirmed ? start : null,
-    path: start && end ? museumNavigationPath(navMesh, start, end) : null,
+    path: found?.points ?? null,
+    rides: found?.rides ?? null,
     destinationMissing,
     endMarkerId: routed?.id ?? null,
   }

@@ -9,6 +9,7 @@
 
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
+import { AudioGuide } from '@/features/assistant/components/AudioGuide'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { Group, Modal, ModalProps, Stack, Title, Typography } from '@mantine/core'
 import { RichText } from '@payloadcms/richtext-lexical/react'
@@ -67,7 +68,13 @@ export function ContentDetailsModalContent({
               color="gray"
             />
           ) : null}
-          {content.body ? <ContentAudioButton contentId={String(content.id)} /> : null}
+          {content.body ? (
+            <>
+              <ContentAudioButton contentId={String(content.id)} />
+              {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
+              <AudioGuide contentId={String(content.id)} />
+            </>
+          ) : null}
         </Group>
       ) : null}
       {glance}

@@ -48,13 +48,12 @@ function fromBase64(text: string) {
   return bytes
 }
 
+/** The bytes of a typed array, without copying them. */
+const bytesOf = (array: ArrayBufferView) =>
+  new Uint8Array(array.buffer, array.byteOffset, array.byteLength)
+
 export function encodeNavGeometry({ positions, indices }: NavGeometry): EncodedNavGeometry {
-  return {
-    positions: toBase64(
-      new Uint8Array(positions.buffer, positions.byteOffset, positions.byteLength),
-    ),
-    indices: toBase64(new Uint8Array(indices.buffer, indices.byteOffset, indices.byteLength)),
-  }
+  return { positions: toBase64(bytesOf(positions)), indices: toBase64(bytesOf(indices)) }
 }
 
 /**
@@ -114,11 +113,8 @@ export async function navBuildKey(
     JSON.stringify({ lifts: liftLandings(nodes), stairs: stairEnds(nodes) }),
   )
   const bytes = new Uint8Array(positions.byteLength + indices.byteLength + connections.byteLength)
-  bytes.set(new Uint8Array(positions.buffer, positions.byteOffset, positions.byteLength))
-  bytes.set(
-    new Uint8Array(indices.buffer, indices.byteOffset, indices.byteLength),
-    positions.byteLength,
-  )
+  bytes.set(bytesOf(positions))
+  bytes.set(bytesOf(indices), positions.byteLength)
   bytes.set(connections, positions.byteLength + indices.byteLength)
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
