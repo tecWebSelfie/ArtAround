@@ -54,6 +54,7 @@ import {
   interactiveObjectModelWorkflow,
 } from './jobs/interactiveObjectModelWorkflow'
 import { autoTranslatePlugin } from './plugins/autoTranslate'
+import { countRatingsPlugin } from './plugins/countRatings'
 import { uploadsDirPlugin } from './plugins/uploadsDir'
 import { requestGuardsPlugin } from './plugins/requestGuards'
 import { loadObjectGenerationContext } from './tasks/loadObjectGenerationContext'
@@ -336,13 +337,15 @@ const config = buildConfig({
       },
       // Workaround for payload-lfrs bug: indexes reference `status` even when
       // moderation is off, so we enable it to create the field and validate.
-      // Moderation UI is unused.
+      // Moderation UI is unused: `countRatingsPlugin` below approves the stars.
       reviewModeration: true,
       adminControls: true, // Set to false to hide the Global Settings from the Admin UI
       adminGroup: 'LFRs', // Navigation group name in the Admin panel (default: 'LFRs')
       // Custom callback to check if a user is an admin
       isAdmin: ({ req }) => req.user?.collection === 'users' && Boolean(req.user?.isSuperAdmin),
     }),
+    // Its ratings count without the approval nobody gives (src/plugins/countRatings.ts).
+    countRatingsPlugin,
     // Last: places every upload collection's files, those added by the
     // plugins above included (`UPLOADS_DIR`, src/plugins/uploadsDir.ts).
     uploadsDirPlugin(),
