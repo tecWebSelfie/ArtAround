@@ -53,13 +53,11 @@ export function PlanPreview({
         <Stack gap={24}>
           <BackToNavigator />
           <Stack gap="sm">
-            <Stack gap={4}>
-              <Title order={1} ref={headingRef} tabIndex={-1} className="outline-none">
-                {plan.title}
-              </Title>
-              {/* The title's subtitle, as on the museum and tour pages. */}
-              {plan.description && <Text>{plan.description}</Text>}
-            </Stack>
+            <Title order={1} ref={headingRef} tabIndex={-1} className="outline-none">
+              {plan.title}
+            </Title>
+            {/* The lead line, as on the museum and tour pages. */}
+            {plan.description && <Text size="lg">{plan.description}</Text>}
             {/* At a glance, as on the tour page: the time and stops, and the
               answers the start will honour, so the visitor sees they were
               heard (icon + words, never color alone). */}

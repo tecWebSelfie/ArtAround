@@ -100,7 +100,7 @@ export default async function MuseumPage({
               The gap between them is twice any gap inside, so each reads as
               its own section without a divider. */}
           <Stack gap={24}>
-            <Stack gap="sm">
+            <Stack gap={20}>
               <Stack gap={4}>
                 {/* The title row of the tour page: the name, and Share at its
                     trailing edge (a link or code to the museum page; its
@@ -117,19 +117,19 @@ export default async function MuseumPage({
                     printMuseumId={editing?.canManageMap ? museum.id : null}
                   />
                 </Group>
-                {/* The museum's one-line description is its subtitle, right
-                    under the name it explains: on its own between two gaps
-                    it read as a stray sentence. */}
-                {museum.shortDescription && <Text>{museum.shortDescription}</Text>}
-                {translationNotice}
-              </Stack>
-              <Stack gap="xs">
                 {museum.location?.city && (
                   <Group gap={4} c="dimmed" fz="sm">
                     <MapPin size={14} aria-hidden />
                     {museum.location.city}
                   </Group>
                 )}
+              </Stack>
+              {/* The description opens what the museum offers: larger than the
+                  facts and nearer to them than to the name, so it reads as a
+                  lead line and not as one more row of the list. */}
+              <Stack gap="sm" className="empty:hidden">
+                {museum.shortDescription && <Text size="lg">{museum.shortDescription}</Text>}
+                {translationNotice}
                 <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
               </Stack>
             </Stack>

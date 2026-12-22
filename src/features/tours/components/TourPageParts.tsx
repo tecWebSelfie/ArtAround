@@ -53,10 +53,10 @@ import { useTranslation } from 'react-i18next'
 /** Parts of the tour page (`TourPage.tsx`): its heading, figures and stops. */
 
 /**
- * The tour's title with its QR code and (for its author) delete and, right
- * under it, the description as its subtitle; then the byline (museum,
- * author) and the figures. One unit: every gap inside is half (or less) of
- * the one before the actions.
+ * The tour's title with its QR code and (for its author) delete and the
+ * byline (museum, author) right under it; then the description as a lead
+ * line, larger than the figures it opens and nearer to them than to the
+ * title (as on the museum page).
  */
 export function TourHeading({
   tour,
@@ -79,7 +79,7 @@ export function TourHeading({
   const { t } = useTranslation('tour-page')
   const { lng } = useParams<{ lng: string }>()
   return (
-    <Stack gap="sm">
+    <Stack gap={20}>
       <Stack gap={4}>
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
           <Title order={1} size="h2" textWrap="balance">
@@ -102,11 +102,6 @@ export function TourHeading({
             )}
           </Group>
         </Group>
-        {/* The description is the title's subtitle, as on the museum page. */}
-        {tour.description && <Text>{tour.description}</Text>}
-        {translationNotice}
-      </Stack>
-      <Stack gap="xs">
         {(museum || author) && (
           <Group gap="xs" c="dimmed" fz="sm">
             {museum && (
@@ -132,6 +127,10 @@ export function TourHeading({
             )}
           </Group>
         )}
+      </Stack>
+      <Stack gap="sm">
+        {tour.description && <Text size="lg">{tour.description}</Text>}
+        {translationNotice}
         {figures}
       </Stack>
     </Stack>
