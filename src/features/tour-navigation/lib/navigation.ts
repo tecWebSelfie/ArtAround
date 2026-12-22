@@ -20,6 +20,12 @@ import {
 import { connectionVia } from './floor-connections'
 import { Box3, Vector3, type Object3D } from 'three'
 
+/**
+ * Metres between an exhibit's base and the floor it stands on: a slab's
+ * thickness and the navmesh's rounding, less than any seat or plinth.
+ */
+const FLOOR_REACH = 0.3
+
 // These adapters connect Pascal scene geometry to the saved navmesh used by tour navigation.
 /** Use world bounds and the base of the exhibit, never its local transform or roof. */
 export function objectNavigationPoint(mesh: NavMesh, object: Object3D): Vec3 | null {
@@ -27,14 +33,20 @@ export function objectNavigationPoint(mesh: NavMesh, object: Object3D): Vec3 | n
   const bounds = new Box3().setFromObject(object)
   if (bounds.isEmpty()) return null
   const center = bounds.getCenter(new Vector3())
-  const nearest = findNearestPoly(
-    createFindNearestPolyResult(),
-    mesh,
-    [center.x, bounds.min.y, center.z],
-    [(bounds.max.x - bounds.min.x) / 2 + 1, 0.6, (bounds.max.z - bounds.min.z) / 2 + 1],
-    DEFAULT_QUERY_FILTER,
-  )
-  return nearest.success ? nearest.position : null
+  // The floor first: over a bench or a low plinth the closest polygon is its
+  // top, an island no route reaches, while the visitor stands beside it. The
+  // wider reach is for a base that really is that far from any floor.
+  for (const reach of [FLOOR_REACH, 0.6]) {
+    const nearest = findNearestPoly(
+      createFindNearestPolyResult(),
+      mesh,
+      [center.x, bounds.min.y, center.z],
+      [(bounds.max.x - bounds.min.x) / 2 + 1, reach, (bounds.max.z - bounds.min.z) / 2 + 1],
+      DEFAULT_QUERY_FILTER,
+    )
+    if (nearest.success) return nearest.position
+  }
+  return null
 }
 
 /**

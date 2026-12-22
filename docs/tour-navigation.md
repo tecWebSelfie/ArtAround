@@ -369,7 +369,8 @@ Other shared files:
   camera (`maath` `easing.dampAngle`), playing the in-place Walk clip slowed down
   while turning and Idle once facing the viewer. `dispose={null}` protects cached
   resources.
-- `src/features/tour-navigation/lib/navigation.ts`: updated world bounds -> nearest navmesh polygon;
+- `src/features/tour-navigation/lib/navigation.ts`: updated world bounds -> nearest navmesh polygon,
+  the floor before the top of a bench or plinth under the work;
   only complete Navcat paths are displayed, never partial paths as successful routes.
 - `src/features/tour-navigation/lib/navmesh-options.ts`: walking and wheelchair generation profiles,
   for `Museums.navMesh` (walking) and `Museums.navMeshWheelchair`, built on

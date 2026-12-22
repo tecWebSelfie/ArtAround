@@ -44,6 +44,23 @@ describe('navigation geometry used when saving a museum', { timeout: 20_000 }, (
     object.geometry.dispose()
   })
 
+  it('leads to the floor beside a work standing on a bench, not onto the seat', () => {
+    // Regression: a work placed over a bench snapped to the seat, an island of
+    // the navmesh half a metre up, so its tour stop had no route at all.
+    const seat = new Mesh(new PlaneGeometry(2.6, 1.6).rotateX(-Math.PI / 2))
+    seat.position.set(2, 0.5, 0)
+    const mesh = generateNavMeshFromSceneRegistry(
+      navScene({ slab_floor: nodeOf('slab', floorMesh()), slab_seat: nodeOf('slab', seat) }),
+    )!
+    const work = new Mesh(new BoxGeometry(1, 2, 1))
+    work.position.set(2, 1, 0)
+    const point = objectNavigationPoint(mesh, work)!
+    expect(point[1]).toBeLessThan(0.3)
+    expect(museumNavigationPath(mesh, [-3, 0, 0], point)?.length).toBeGreaterThan(1)
+    seat.geometry.dispose()
+    work.geometry.dispose()
+  })
+
   it('does not present a partial path between disconnected floors as a complete route', () => {
     const otherFloor = new Mesh(new PlaneGeometry(10, 10).rotateX(-Math.PI / 2))
     otherFloor.position.x = 20
