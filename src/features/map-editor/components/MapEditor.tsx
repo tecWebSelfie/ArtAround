@@ -33,6 +33,7 @@ import {
 } from '@/features/map-editor/lib/editor-viewer'
 import { placeableObjectAsset } from '@/features/object-models/lib/object-assets'
 import { museumNavGeometry } from '@/features/map/lib/utils'
+import { keepPlanDrops } from '@/features/map-editor/lib/plan-drop'
 import { mapSaver, saveSceneOnExit } from '@/features/map-editor/lib/save-scene'
 import { HiddenSceneFrames } from '@/features/map-editor/components/HiddenSceneFrames'
 import { useEditedMuseum } from '@/features/map-editor/hooks/use-edited-museum'
@@ -146,6 +147,9 @@ export function MapEditor({
 
   // A museum without a map yet gets our markers' tools too.
   useEffect(() => keepMuseumPluginInstalled(), [])
+
+  // A marker or object dragged on the plan stays where it is dropped.
+  useEffect(() => keepPlanDrops(), [])
 
   useEffect(() => {
     // Shared with the map viewer: the registry accepts each plugin once (and
