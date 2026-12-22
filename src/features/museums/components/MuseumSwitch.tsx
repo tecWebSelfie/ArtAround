@@ -278,6 +278,9 @@ function MuseumRow({
       disabled={disabled}
       onClick={onPick}
       className="rounded-md"
+      // Mantine fades the current row's description to 90%, which takes the
+      // city below AA (4.1:1) on the light-primary fill.
+      classNames={{ description: 'opacity-100' }}
     />
   )
 }
