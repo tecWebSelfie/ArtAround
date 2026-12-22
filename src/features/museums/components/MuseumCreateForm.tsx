@@ -5,6 +5,7 @@
  * creator becomes director server-side, then lands on the museum page.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { payloadSdk } from '@/payload-sdk'
 import type { Museum } from '@/payload-types'
@@ -117,7 +118,7 @@ export function MuseumCreateForm({ cancelHref }: { cancelHref: Route }) {
   )
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="md">
         {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
         <Title order={1} size="h2">

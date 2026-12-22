@@ -6,6 +6,7 @@
  * the editable Info section; docs/museum-location.md.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { MUSEUM_NAME_MAX_LENGTH } from '@/lib/text-limits'
 import { MuseumAddressAutocomplete } from '@/features/museums/components/MuseumAddressAutocomplete'
 import { MuseumLocationMap } from '@/features/museums/components/MuseumLocationMap'
@@ -90,7 +91,7 @@ export function MuseumMetadataForm({
   )
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="sm">
         <TextInput
           label={t('Name')}

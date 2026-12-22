@@ -1,5 +1,6 @@
 'use client'
 
+import { showFirstError } from '@/lib/show-first-error'
 import { payloadSdk } from '@/payload-sdk'
 import { Skeleton, Stack, Text } from '@mantine/core'
 import { useForm } from '@mantine/form'
@@ -121,7 +122,7 @@ function LoadedForm({
   )
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="sm">
         <ContentFields
           form={form}

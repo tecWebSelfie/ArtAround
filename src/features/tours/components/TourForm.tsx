@@ -7,6 +7,7 @@
  * from `tour-routes`, never `tour-navigation`, to keep Pascal out of the editor.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { TITLE_MAX_LENGTH } from '@/lib/text-limits'
 import { ADD_PARAM, DRAFT_PARAM } from '@/features/tours/lib/tour-picker'
 // Not `tour-navigation`: that one pulls Pascal's map code into the editor.
@@ -169,7 +170,7 @@ export function TourForm({
   )
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="md">
         {/* The page's h1 (the form is the whole page), at the h2 size it had. */}
         <Title order={1} size="h2">

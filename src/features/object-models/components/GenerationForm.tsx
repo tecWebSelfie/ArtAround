@@ -4,6 +4,7 @@
  * which owns the flow; values shape in `lib/generation-values.ts`.
  */
 
+import { showFirstError } from '@/lib/show-first-error'
 import { type GenerationValues, type WorkKind } from '../lib/generation-values'
 import { Button, Group, NumberInput, Radio, Stack, TextInput, Textarea } from '@mantine/core'
 import { Dropzone } from '@mantine/dropzone'
@@ -296,7 +297,9 @@ export function GenerationForm({
       <summary>{existingName === null ? t('Create a new object') : t('Generate a model')}</summary>
       <form
         className={styles.form}
-        onSubmit={(event) => form.onSubmit((values) => onSubmit(values, work.id))(event)}
+        onSubmit={(event) =>
+          form.onSubmit((values) => onSubmit(values, work.id), showFirstError)(event)
+        }
       >
         {existingName === null ? (
           <>

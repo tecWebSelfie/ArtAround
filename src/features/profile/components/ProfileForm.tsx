@@ -7,6 +7,7 @@
 
 import { BIO_MAX_LENGTH, NAME_MAX_LENGTH } from '@/features/auth/lib/profile-limits'
 import { useAuth } from '@/features/auth/components/AuthProvider'
+import { showFirstError } from '@/lib/show-first-error'
 import { payloadSdk } from '@/payload-sdk'
 import type { User } from '@/payload-types'
 import { Stack, TextInput, Textarea } from '@mantine/core'
@@ -52,7 +53,7 @@ export function ProfileForm({ user }: { user: Pick<User, 'id' | 'name' | 'bio'> 
   )
 
   return (
-    <form onSubmit={form.onSubmit((values) => save.mutate(values))}>
+    <form onSubmit={form.onSubmit((values) => save.mutate(values), showFirstError)}>
       <Stack gap="sm">
         {/* The server's caps (profile-limits.ts): typing stops there. */}
         <TextInput

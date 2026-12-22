@@ -1,5 +1,6 @@
 'use client'
 
+import { showFirstError } from '@/lib/show-first-error'
 import { payloadSdk } from '@/payload-sdk'
 import { Button, Group, Input, SegmentedControl, Stack, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
@@ -117,13 +118,16 @@ export function ContentForm({
 
   return (
     <form
-      onSubmit={form.onSubmit((values) => {
-        if (about === 'object' && !values.object) {
-          return form.setFieldError('object', t('Choose the object'))
-        }
-        if (about === 'subject' && !subject) return setSubjectError(t('Choose the subject'))
-        save.mutate(values)
-      })}
+      onSubmit={form.onSubmit((values, event) => {
+        const missing =
+          about === 'object'
+            ? !values.object && t('Choose the object')
+            : !subject && t('Choose the subject')
+        if (!missing) return save.mutate(values)
+        if (about === 'object') form.setFieldError('object', missing)
+        else setSubjectError(missing)
+        showFirstError(null, values, event)
+      }, showFirstError)}
     >
       <Stack gap="md">
         {/* The page's h1 (the form is the whole page), at the h2 size it had. */}

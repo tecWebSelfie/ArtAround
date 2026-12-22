@@ -25,6 +25,7 @@ import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
+import { showFirstError } from '@/lib/show-first-error'
 import { AuthError } from '@/lib/auth-client'
 import { NAME_MAX_LENGTH } from '../lib/profile-limits'
 import { useAuth } from './AuthProvider'
@@ -125,7 +126,7 @@ export function SignupForm() {
     } finally {
       setLoading(false)
     }
-  })
+  }, showFirstError)
 
   return (
     <form onSubmit={handleSubmit} noValidate>

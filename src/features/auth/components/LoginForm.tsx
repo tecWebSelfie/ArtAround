@@ -23,6 +23,7 @@ import { useParams } from 'next/navigation'
 import { useT } from 'next-i18next/client'
 import { useState } from 'react'
 
+import { showFirstError } from '@/lib/show-first-error'
 import { AuthError } from '@/lib/auth-client'
 import { useAuth } from './AuthProvider'
 import { useReturnTo } from '../hooks/use-return-to'
@@ -80,7 +81,7 @@ export function LoginForm() {
     } finally {
       setLoading(false)
     }
-  })
+  }, showFirstError)
 
   return (
     <form onSubmit={handleSubmit} noValidate>
