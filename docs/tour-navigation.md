@@ -688,6 +688,8 @@ ones only in their metadata (`generation` groups).
   `src/features/content-expansion/lib/expansion-variants.ts`). Asking the voice assistant again for the
   open angle goes one step further. A work with a `wikidataId` has its
   Wikidata statements read directly, without a name search.
+  The Wikipedia article is the one that item links to (else in English);
+  without an item, a search result counts only when titled like the work.
 - **Ask about this work** (`AskComposer`, above the "Tell me more" row in
   the same modals): a question field with dictation (`useDictation`, shared
   with the plan form) and three suggested questions in the row beside the
