@@ -104,6 +104,11 @@ with the code.
   comparison without a reference image ([Interactive object
   models → Pending live checks](docs/interactive-object-models.md#pending-live-checks))
   and tell the maintainer the result.
+- Pending translations: the 15 texts of the "Manage" button and its panel
+  (6 in `editing`, 8 in `museum-page`, 1 in `map-editor`) exist in `en` and
+  `it` only; the maintainer put the other 22 languages off (2026-12-22).
+  `npx i18next-cli status <lng>` lists them as untranslated. Remove this line
+  once they are filled.
 - [Development](docs/development.md): checks in detail, exact pins, Storybook
   MCP, Impeccable, timings.
 - [Cloud preview](docs/cloud-preview.md): in a cloud session the maintainer
