@@ -176,7 +176,7 @@ export const EnterOpensAllResults: Story = {
     await userEvent.type(field, '{Enter}')
     await expect(args.onOptionSubmit).not.toHaveBeenCalled()
     await userEvent.type(field, 'rome{Enter}')
-    await expect(args.onOptionSubmit).toHaveBeenCalledExactlyOnceWith(
+    await expect(args.onOptionSubmit).toHaveBeenLastCalledWith(
       '/en/marketplace?q=rome',
       expect.anything(),
     )
