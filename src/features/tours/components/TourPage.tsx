@@ -140,27 +140,33 @@ export default function TourPage({
                 mah={{ md: 'var(--site-pane-height)' }}
                 className="min-[62em]:overflow-y-auto"
               >
-                <Stack gap="lg">
-                  {museumOffer && <MuseumModeOffer museum={museumOffer} />}
-                  {/* Always a cover, height-capped: the tour gradient stands in
-                    when there is no picture, and the title and badges stay in
-                    view. */}
-                  <DetailCover pictures={[cover]} fallback="tour" title={tour.title} />
+                {/* `xl` between its groups, as inside `TourHeading`; the cover
+                  sits closer to the title it illustrates, which also keeps
+                  "Start tour" on a laptop's first screen. */}
+                <Stack gap="xl">
+                  <Stack gap="lg">
+                    {museumOffer && <MuseumModeOffer museum={museumOffer} />}
+                    {/* Always a cover, height-capped: the tour gradient stands in
+                      when there is no picture, and the title and figures stay in
+                      view. */}
+                    <DetailCover pictures={[cover]} fallback="tour" title={tour.title} />
 
-                  <TourHeading
-                    tour={tour}
-                    museum={museum}
-                    author={author}
-                    canDelete={canDelete}
-                    printMuseumId={printMuseumId}
-                    translationNotice={translationNotice}
-                  />
-
-                  <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
+                    <TourHeading
+                      tour={tour}
+                      museum={museum}
+                      author={author}
+                      canDelete={canDelete}
+                      printMuseumId={printMuseumId}
+                      figures={
+                        <TourFigures summary={summary} isPrivate={tour.visibility === 'private'} />
+                      }
+                      translationNotice={translationNotice}
+                    />
+                  </Stack>
 
                   {/* The Thumb-Reach Rule: on phones the way forward lives in the
                     64px footer; from md the same pair sits inline here, right
-                    under the figures and above the logistics, which can run
+                    under the description and above the logistics, which can run
                     long and would push "Start tour" below the fold. */}
                   <ActionFooter size="sm" inlineFrom="md">
                     <TourActions

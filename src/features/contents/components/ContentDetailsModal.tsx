@@ -10,7 +10,9 @@
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
 import { AudioGuide } from '@/features/assistant/components/AudioGuide'
-import { DurationBadge } from '@/components/mantine/DurationBadge'
+import { Fact, FactList } from '@/components/mantine/FactList'
+import { formatDuration } from '@/lib/duration'
+import { Clock } from 'lucide-react'
 import { Group, Modal, ModalProps, Stack, Title, Typography } from '@mantine/core'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { PaidContentNotice } from '@/features/contents/components/PaidContentNotice'
@@ -50,34 +52,40 @@ export function ContentDetailsModalContent({
   lng: string
   /** `h1` on the content page; `h2` under a dialog's own title. */
   headingOrder?: 1 | 2
-  /** The page's at-a-glance badges (`ContentGlance`), shown before the text. */
+  /** The page's other facts (`ContentGlance`, list items), after the length. */
   glance?: ReactNode
 }) {
   return (
-    <Stack gap="sm">
-      <Title order={headingOrder} size="h2" className="text-balance">
-        {content.title}
-      </Title>
-      {content.durationSeconds || content.body ? (
-        <Group gap="xs">
-          {content.durationSeconds ? (
-            <DurationBadge
-              seconds={content.durationSeconds}
-              lng={lng}
-              variant="light"
-              color="gray"
-            />
-          ) : null}
-          {content.body ? (
-            <>
-              <ContentAudioButton contentId={String(content.id)} />
-              {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
-              <AudioGuide contentId={String(content.id)} />
-            </>
-          ) : null}
-        </Group>
-      ) : null}
-      {glance}
+    // Heading and facts tight, the text a group's distance below.
+    <Stack gap="lg">
+      <Stack gap="sm">
+        <Title order={headingOrder} size="h2" className="text-balance">
+          {content.title}
+        </Title>
+        {/* One row where it fits (a dialog's length and "Listen"); with the
+            page's longer list of facts the buttons wrap under it. */}
+        {(content.durationSeconds || glance || content.body) && (
+          <Group className="gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-sm)">
+            {(content.durationSeconds || glance) && (
+              <FactList>
+                {content.durationSeconds ? (
+                  <Fact icon={<Clock size={16} aria-hidden />}>
+                    {formatDuration(content.durationSeconds, lng)}
+                  </Fact>
+                ) : null}
+                {glance}
+              </FactList>
+            )}
+            {content.body && (
+              <Group gap="xs">
+                <ContentAudioButton contentId={String(content.id)} />
+                {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
+                <AudioGuide contentId={String(content.id)} />
+              </Group>
+            )}
+          </Group>
+        )}
+      </Stack>
       {content.body ? (
         <Typography maw="68ch">
           <RichText data={content.body} />

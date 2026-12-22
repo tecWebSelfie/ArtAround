@@ -9,6 +9,7 @@ import { BackButton } from '@/features/shell/components/BackButton'
 import { ShareButton } from '@/features/qr/components/ShareButton'
 import { LinkButton } from '@/components/mantine/LinkButton'
 import { ArtaroundTabs } from '@/components/mantine/ArtaroundTabs'
+import { Fact, FactList } from '@/components/mantine/FactList'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { ObjectsCarousel } from '@/features/navigator/components/ObjectsCarousel'
 import { ToursCarousel } from '@/features/navigator/components/ToursCarousel'
@@ -95,35 +96,43 @@ export default async function MuseumPage({
         </GridCol>
         {/* Identity and actions: the right pane on desktop. */}
         <GridCol span={{ base: 12, md: 7 }}>
-          <Stack>
-            <Stack gap={4}>
-              {/* The title row of the tour page: the name, and Share at its
-                  trailing edge (a link or code to the museum page; its
-                  curators and director also get the printable code, an
-                  entrance poster that opens the app in this museum). */}
-              <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-                <Title order={1} size="h2" textWrap="balance">
-                  {museum.name}
-                </Title>
-                <ShareButton
-                  kind="museum"
-                  id={museum.id}
-                  title={museum.name}
-                  printMuseumId={editing?.canManageMap ? museum.id : null}
-                />
-              </Group>
-              {museum.location?.city && (
-                <Group gap={4} c="dimmed" fz="sm">
-                  <MapPin size={14} aria-hidden />
-                  {museum.location.city}
+          {/* Three groups, `xl` apart: what this place is (name, city, services,
+              tight inside), what it is about, what to do. The gap between
+              groups is over twice any gap inside one, so each reads as its
+              own section without a divider. */}
+          <Stack gap="xl">
+            <Stack gap="sm">
+              <Stack gap={4}>
+                {/* The title row of the tour page: the name, and Share at its
+                    trailing edge (a link or code to the museum page; its
+                    curators and director also get the printable code, an
+                    entrance poster that opens the app in this museum). */}
+                <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
+                  <Title order={1} size="h2" textWrap="balance">
+                    {museum.name}
+                  </Title>
+                  <ShareButton
+                    kind="museum"
+                    id={museum.id}
+                    title={museum.name}
+                    printMuseumId={editing?.canManageMap ? museum.id : null}
+                  />
                 </Group>
-              )}
+                {museum.location?.city && (
+                  <Group gap={4} c="dimmed" fz="sm">
+                    <MapPin size={14} aria-hidden />
+                    {museum.location.city}
+                  </Group>
+                )}
+              </Stack>
+              <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
             </Stack>
-            {/* What it is, what it offers, then what to do: the description
-                and the services are facts, the one row of buttons the actions. */}
-            <Text>{museum.shortDescription}</Text>
-            {translationNotice}
-            <MuseumServices museum={museum} accessibleLabel={t('Accessible')} />
+            {(museum.shortDescription || translationNotice) && (
+              <Stack gap="xs">
+                <Text>{museum.shortDescription}</Text>
+                {translationNotice}
+              </Stack>
+            )}
             {/* Wraps when a long language or a narrow phone can't hold both. */}
             <Group gap="xs">
               {navigationHref && (
@@ -146,11 +155,11 @@ export default async function MuseumPage({
           </Stack>
         </GridCol>
       </Grid>
-      {/* Below md the tabs start a tier of their own: an extra `md` over the
+      {/* Below md the tabs start a tier of their own: an extra `xl` over the
           page Stack's gap (the hero's `pb` gives the same from md). The
           Stack's own gap stays `md`: it is also the back row's. */}
       <ArtaroundTabs
-        className="below-md:mt-(--mantine-spacing-md)"
+        className="below-md:mt-(--mantine-spacing-xl)"
         defaultValue={openOnInfo ? t('info') : undefined}
         tabs={[
           {
@@ -190,11 +199,7 @@ export default async function MuseumPage({
   )
 }
 
-/**
- * The museum's services and its accessibility claim: facts, so plain words
- * with a colored icon. Filled pills read as buttons beside the real ones, and
- * nothing happens on a tap.
- */
+/** The museum's services and its accessibility claim, under its name and city. */
 async function MuseumServices(props: { museum: Museum; accessibleLabel: string }) {
   const { museum, accessibleLabel } = props
   // `SERVICE_META.label` is the English fallback, which every Italian page
@@ -219,28 +224,14 @@ async function MuseumServices(props: { museum: Museum; accessibleLabel: string }
     facts.push({ Icon: Accessibility, color: ACCESSIBILITY_COLOR, label: accessibleLabel })
   if (facts.length === 0) return null
 
-  // Visible labels, not icons with a hover tooltip (a phone has no hover); a
-  // named list, so assistive technology hears what it is and how long.
+  // Visible labels, not icons with a hover tooltip: a phone has no hover.
   return (
-    <Group
-      component="ul"
-      aria-label={t('Services')}
-      className="m-0 list-none gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-xs) p-0"
-    >
+    <FactList label={t('Services')}>
       {facts.map(({ Icon, color, label }) => (
-        <Group component="li" key={label} gap={6} wrap="nowrap">
-          <Icon
-            size={16}
-            aria-hidden
-            className="shrink-0"
-            // The marker's color is data: inline, a step readable per scheme.
-            style={{
-              color: `light-dark(var(--mantine-color-${color}-7), var(--mantine-color-${color}-4))`,
-            }}
-          />
-          <Text size="sm">{label}</Text>
-        </Group>
+        <Fact key={label} icon={<Icon size={16} aria-hidden />} color={color}>
+          {label}
+        </Fact>
       ))}
-    </Group>
+    </FactList>
   )
 }
