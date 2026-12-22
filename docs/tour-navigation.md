@@ -721,10 +721,11 @@ about the work in front of the visitor. Research and the choices behind it:
   microphone off; the agent is only for questions.
 - **A named start and end**, in the voice bar (see below): "Talk" connects and
   opens the microphone, "Finish" closes the session. In between the visitor
-  just speaks, also to interrupt the guide. Pressing "Listen to the text"
-  mutes the guide without ending it (the track is stopped,
-  `stopMicTrackOnMute`, so the phone leaves call mode for the recording);
-  "Talk" opens the microphone again.
+  just speaks, also to interrupt the guide, or mutes to hear the answer
+  without the room interrupting it: while muted the track is stopped
+  (`stopMicTrackOnMute`), so nothing a bystander says reaches the guide.
+  Pressing "Listen to the text" mutes it too, without ending it; the
+  conversation is still there, muted, when the question opens again.
 - **One voice at a time** (`src/features/assistant/lib/voice-slot.ts`):
   unmuting pauses "Listen" and cuts the guide's current reply (agent RPC
   `interrupt`); pressing "Listen" mutes the guide and cuts its reply, even

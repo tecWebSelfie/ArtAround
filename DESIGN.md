@@ -654,7 +654,7 @@ The text itself is plain paragraphs in the body's own typography, `margin-bottom
 
 - **Listening:** play/pause (`light`, 44px), the timeline with the times under it (so a phone keeps it long enough to drag), "Back 10 seconds". Folded, it is paused and keeps its place.
 - **Asking:** a 48px round field, "Write a question", with "Talk" (`AudioLines`, `light`) at its end; once something is written, the `filled` `museum.8` send arrow takes its place. The three suggested questions sit above it in one row that scrolls sideways, only while the question is open.
-- **Talking:** the field becomes the turn ("Listening…", "One moment…", "The guide is answering…") and "Talk" becomes a `filled` "Finish". The last exchange is written above it, for whoever can't hear the guide.
+- **Talking:** the field becomes the turn ("Listening…", "One moment…", "The guide is answering…") on up to two lines, and "Talk" becomes a `filled` "Finish". Beside it a 44px gray icon mutes and unmutes: it shows the state, `Mic` while open and `MicOff` on a `light` disc while off ("Microphone off"). The last exchange is written above it, for whoever can't hear the guide.
 
 It goes back to rest when the reading ends, the conversation is finished, or an empty question is left behind (a press elsewhere, Escape). A locked paid content has no bar; a work, which has no text of its own, gets only the written question.
 

@@ -191,9 +191,26 @@ export const Talking: Story = {
     await userEvent.click(canvas.getByRole('button', { name: ASK }))
     await expect(canvas.getByText('The guide is answering…')).toBeVisible()
     await expect(canvas.getByText(/goddess of spring/)).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Mute' }))
+    await expect(args.guide?.toggleMic).toHaveBeenCalled()
     await userEvent.click(canvas.getByRole('button', { name: 'Finish' }))
     await expect(args.guide?.end).toHaveBeenCalled()
     await expect(canvas.getByRole('button', { name: ASK })).toHaveFocus()
+  },
+}
+
+/** Muted: the conversation stays open, says so, and a tap opens the microphone again. */
+export const Muted: Story = {
+  args: { guide: { ...guide, phase: 'live', agentState: 'listening' } },
+  play: async ({ canvas, args, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: ASK }))
+    await expect(canvas.getByText('Microphone off')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Finish' })).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Unmute' }))
+    await expect(args.guide?.toggleMic).toHaveBeenCalled()
+    // Muted is not left behind: only "Finish" closes a conversation.
+    await userEvent.click(canvas.getByText('The text of the stop.'))
+    await expect(canvas.getByRole('button', { name: 'Finish' })).toBeVisible()
   },
 }
 

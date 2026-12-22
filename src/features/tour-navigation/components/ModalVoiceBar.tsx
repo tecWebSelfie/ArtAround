@@ -2,7 +2,7 @@
 
 import { Audio } from '@gfazioli/mantine-audio'
 import { ActionIcon, Button, Loader, Text, TextInput, useMantineTheme } from '@mantine/core'
-import { ArrowUp, AudioLines, Headphones, RotateCcw, Speech } from 'lucide-react'
+import { ArrowUp, AudioLines, Headphones, Mic, MicOff, RotateCcw, Speech } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,7 @@ import { contentAudioUrl, useContentAudio } from '@/features/contents/hooks/use-
  *   listening  [ ▶ ───●──── 0:12 / 1:30  ↺10          ][ 🗣 ]
  *   asking     (suggested questions)
  *              [ 🎧 ][ Write a question            ≋ Talk ]
- *   talking    [ 🎧 ][ Listening…                  Finish ]
+ *   talking    [ 🎧 ][ Listening…             🎙 Finish ]
  *
  * The half in use opens and the other folds to its icon, because only one
  * voice speaks at a time (`voice-slot.ts`). It goes back to rest on its own:
@@ -33,7 +33,10 @@ import { contentAudioUrl, useContentAudio } from '@/features/contents/hooks/use-
  * question is left behind (a press elsewhere, Escape).
  *
  * "Talk" has a name and its own sign on purpose: a bare microphone beside a
- * text field reads as dictation, and this opens a conversation.
+ * text field reads as dictation, and this opens a conversation. Once it is
+ * open the microphone can only mean its own switch, so mute is an icon that
+ * shows the state (struck through only while off): in a full room the visitor
+ * mutes to hear the answer without the people around interrupting it.
  */
 
 /** The open half; listening belongs to one recording, so another version starts at rest. */
@@ -66,7 +69,8 @@ export function VoiceBar({ audioUrl, guide }: { audioUrl?: string; guide?: Audio
 
   let half = open?.half ?? null
   if (open?.half === 'listen' && open.url !== audioUrl) half = null
-  const talking = Boolean(guide && (guide.phase === 'connecting' || guide.micOn))
+  // Muted or not: a conversation lasts until "Finish".
+  const talking = guide?.phase === 'connecting' || guide?.phase === 'live'
   const foldable = half === 'ask' && !talking && !question.trim()
 
   const fold = () => {
@@ -388,7 +392,7 @@ function AskField({
     next?.focus({ preventScroll: true })
   }, [])
 
-  let status = t('Listening…')
+  let status = guide?.micOn ? t('Listening…') : t('Microphone off')
   if (guide?.phase === 'connecting' || guide?.agentState === 'thinking') status = t('One moment…')
   else if (guide?.agentState === 'speaking') status = t('The guide is answering…')
   const written = question.trim().length > 0
@@ -404,7 +408,7 @@ function AskField({
       }}
     >
       {talking ? (
-        <Text size="sm" fw={600} role="status" className="min-w-0 flex-1" truncate>
+        <Text size="sm" fw={600} lh={1.2} lineClamp={2} role="status" className="min-w-0 flex-1">
           {status}
         </Text>
       ) : (
@@ -425,6 +429,19 @@ function AskField({
             if (event.key === 'Escape') onFold?.()
           }}
         />
+      )}
+      {guide?.phase === 'live' && (
+        <ActionIcon
+          variant={guide.micOn ? 'subtle' : 'light'}
+          color="gray"
+          radius="xl"
+          size={44}
+          aria-label={guide.micOn ? t('Mute') : t('Unmute')}
+          title={guide.micOn ? t('Mute') : t('Unmute')}
+          onClick={guide.toggleMic}
+        >
+          {guide.micOn ? <Mic size={20} aria-hidden /> : <MicOff size={20} aria-hidden />}
+        </ActionIcon>
       )}
       {(written || !guide) && !talking ? (
         <ActionIcon
