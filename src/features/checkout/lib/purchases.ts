@@ -11,6 +11,14 @@ import { PURCHASES_COLLECTION_SLUG } from '@/collections/Purchases'
 import { isPurchasable } from '@/features/checkout/lib/entitlements'
 
 /**
+ * Waits before saving a paid purchase again (ms). The Stripe plugin answers
+ * 200 before our handler runs, so Stripe never re-sends an event we failed on:
+ * a brief database outage has to be ridden out here. The first retry is
+ * immediate, for the common failure: a concurrent delivery saved it first.
+ */
+const SAVE_RETRY_DELAYS = [0, 1000, 5000]
+
+/**
  * Turn a *paid* Stripe Checkout Session into a `purchases` row.
  *
  * Idempotent by construction: `stripeSessionID` is unique, so re-delivered
@@ -21,6 +29,7 @@ import { isPurchasable } from '@/features/checkout/lib/entitlements'
 export async function recordPurchaseFromSession(
   payload: Payload,
   session: Stripe.Checkout.Session,
+  attempt = 0,
 ): Promise<{ created: boolean }> {
   if (session.payment_status !== 'paid') return { created: false }
 
@@ -35,16 +44,6 @@ export async function recordPurchaseFromSession(
     return { created: false }
   }
 
-  const existing = await payload.find({
-    collection: PURCHASES_COLLECTION_SLUG,
-    where: { stripeSessionID: { equals: session.id } },
-    limit: 1,
-    pagination: false,
-    depth: 0,
-    overrideAccess: true,
-  })
-  if (existing.totalDocs > 0) return { created: false }
-
   // Contents the checkout priced in (`quoteCheckout`); only well-formed ids are kept.
   const unlockedContents = (session.metadata?.unlocks ?? '')
     .split(',')
@@ -56,6 +55,16 @@ export async function recordPurchaseFromSession(
       : (session.payment_intent?.id ?? undefined)
 
   try {
+    const existing = await payload.find({
+      collection: PURCHASES_COLLECTION_SLUG,
+      where: { stripeSessionID: { equals: session.id } },
+      limit: 1,
+      pagination: false,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (existing.totalDocs > 0) return { created: false }
+
     await payload.create({
       collection: PURCHASES_COLLECTION_SLUG,
       overrideAccess: true,
@@ -79,11 +88,20 @@ export async function recordPurchaseFromSession(
     )
     return { created: true }
   } catch (error) {
-    // Lost the race against a concurrent delivery (unique index on stripeSessionID).
-    payload.logger.warn(
-      `[stripe] purchase insert skipped for session ${session.id}: ${error instanceof Error ? error.message : String(error)}`,
-    )
-    return { created: false }
+    // Either a concurrent delivery saved it first (unique index on
+    // stripeSessionID), which the retry's own lookup finds, or the save
+    // really failed and somebody paid for nothing yet.
+    const message = error instanceof Error ? error.message : String(error)
+    const delay = SAVE_RETRY_DELAYS[attempt]
+    if (delay === undefined) {
+      payload.logger.error(
+        `[stripe] session ${session.id} is paid but its purchase could not be saved (user=${userId} ${collection}:${docId}): ${message}`,
+      )
+      return { created: false }
+    }
+    payload.logger.warn(`[stripe] purchase insert failed for session ${session.id}: ${message}`)
+    await new Promise((resolve) => setTimeout(resolve, delay))
+    return recordPurchaseFromSession(payload, session, attempt + 1)
   }
 }
 
