@@ -7,6 +7,7 @@ import type { Payload, Where } from 'payload'
 import type { ActiveFilter, FilterDefinition } from 'mantine-composite-filters'
 import { getT } from '@/i18n.server'
 import type { getTourEditorData } from '@/features/tours/lib/tour-editing'
+import { matchesStopText } from '@/features/tours/lib/tour-picker'
 import type { Content } from '@/payload-types'
 import { SEARCH_PAGE_SIZE } from './search-page'
 import { activeFiltersToWhere } from './search-filters'
@@ -25,7 +26,9 @@ export async function contentPickerDefinitions(): Promise<FilterDefinition[]> {
   const { t } = await getT('search')
   const { t: tCard } = await getT('contents-carousel-card')
   return [
-    { key: 'title', label: t('Title'), type: 'text', operators: TEXT_OPERATORS },
+    // Answered by `readTourPickerContents`, not by Payload: the work's name is
+    // not a field of the content. The key is the one `?q=` fills.
+    { key: 'title', label: t('Title or artwork'), type: 'text', operators: ['contains'] },
     {
       key: 'difficulty',
       label: t('Difficulty'),
@@ -70,9 +73,13 @@ export async function readTourPickerContents({
   definitions: FilterDefinition[]
   page: number
 }) {
-  const allowedIds = editor.candidates.map((candidate) => candidate.id)
+  const texts = filters.filter(({ key }) => key === 'title').map(({ value }) => String(value))
+  const allowedIds = editor.candidates
+    .filter((candidate) => texts.every((text) => matchesStopText(candidate, text)))
+    .map((candidate) => candidate.id)
+  const others = filters.filter(({ key }) => key !== 'title')
   const where: Where = {
-    and: [activeFiltersToWhere(filters, definitions), { id: { in: allowedIds } }],
+    and: [activeFiltersToWhere(others, definitions), { id: { in: allowedIds } }],
   }
   const result =
     allowedIds.length === 0
@@ -88,6 +95,10 @@ export async function readTourPickerContents({
     contents: result.docs,
     total: 'totalDocs' in result ? result.totalDocs : result.docs.length,
     totalPages: result.totalPages ?? 1,
+    // The work each content is about: what a text search may have matched.
+    objectNames: new Map(
+      editor.candidates.map((candidate) => [candidate.id, candidate.objectName]),
+    ) as ReadonlyMap<string, string>,
     lockedPrices: new Map(
       editor.candidates
         .filter((candidate) => candidate.locked)

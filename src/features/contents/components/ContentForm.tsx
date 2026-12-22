@@ -33,6 +33,7 @@ import { useProgressRouter } from '@/hooks/use-progress-router'
  * sent as HTML (`bodyHTML`) and converted to Lexical server-side.
  */
 export function ContentForm({
+  initialTitle = '',
   initialObject,
   initialSubject,
   museum,
@@ -40,6 +41,8 @@ export function ContentForm({
   cancelHref,
   author,
 }: {
+  /** The text the author searched for in the tour editor (`newStopHref`). */
+  initialTitle?: string
   initialObject?: { id: string; name: string } | null
   /** Preselected subject (`?subject=`, from a subject page's "Write about it"). */
   initialSubject?: { id: string; name: string } | null
@@ -73,7 +76,7 @@ export function ContentForm({
   const [subjectError, setSubjectError] = useState<string | null>(null)
   const form = useForm<ContentFormValues>({
     initialValues: {
-      title: '',
+      title: initialTitle,
       difficulty: 'easy',
       ...NEW_CONTENT_RIGHTS,
       price: null,
@@ -111,7 +114,7 @@ export function ContentForm({
     // A new tour stop goes straight back into the tour being edited.
     (saved) =>
       router.push(
-        (returnTo ? backToTourHref(returnTo, saved.id) : `/${lng}/content/${saved.id}`) as Route,
+        (returnTo ? backToTourHref(returnTo, [saved.id]) : `/${lng}/content/${saved.id}`) as Route,
       ),
   )
 

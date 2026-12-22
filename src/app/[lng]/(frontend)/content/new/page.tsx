@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  *
  * From the tour editor (`?museum=<id>&returnTo=<editor>`, see
  * `src/features/tours/lib/tour-picker.ts`) it is a new stop: the object is chosen among that
- * museum's exhibited ones, and saving returns to the editor with it added.
+ * museum's exhibited ones, `?title=` prefills what the author searched for, and saving returns to the editor with it added.
  */
 export default async function NewContentPage({
   params,
@@ -40,6 +40,7 @@ export default async function NewContentPage({
   const objectId = param('object')
   const subjectId = param('subject')
   const museumId = param('museum')
+  const title = param('title')
   const returnTo = safeTourReturnTo(lng, param('returnTo') ?? undefined)
   // The tour flow needs the museum and returnTo together; the museum alone
   // ("Your museums") only picks the objects offered.
@@ -49,6 +50,7 @@ export default async function NewContentPage({
       object: objectId,
       subject: subjectId,
       museum: museumId,
+      title,
       returnTo: tourFlow ? returnTo : null,
     }).filter((entry): entry is [string, string] => Boolean(entry[1])),
   )
@@ -96,6 +98,7 @@ export default async function NewContentPage({
           name: user.name?.fullName ?? user.email,
           avatarUrl: isPopulated(user.avatar) ? user.avatar.url : null,
         }}
+        initialTitle={title ?? undefined}
         initialObject={object ? { id: object.id, name: object.name } : null}
         initialSubject={subject ? { id: subject.id, name: subject.name } : null}
         museum={

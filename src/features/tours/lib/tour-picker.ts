@@ -3,9 +3,9 @@
  *
  * The editor (`TourForm`) links to `/search/contents` in picker mode, carrying
  * the museum (only its exhibited contents can be stops), the stops already in
- * the draft (shown as "In the tour"), and where to come back. Picking a
- * content, or writing a new one on `/content/new`, returns to the editor with
- * `?add=<contentId>`; the editor restores its unsaved draft and appends it.
+ * the draft (shown as "In the tour"), and where to come back. Picking one or
+ * more contents, or writing a new one on `/content/new`, returns to the editor
+ * with `?add=<contentId>,…`; the editor restores its unsaved draft and appends them.
  *
  * Shared by server pages and client components, so no server-only imports.
  */
@@ -57,22 +57,41 @@ export function tourPickerParams(picker: TourPicker): Record<string, string> {
   }
 }
 
-/** `/search/contents` in picker mode. */
-export function tourPickerHref(lng: string, picker: TourPicker) {
-  return `/${lng}/search/contents?${new URLSearchParams(tourPickerParams(picker))}`
+/** `/search/contents` in picker mode, optionally already searching for `query`. */
+export function tourPickerHref(lng: string, picker: TourPicker, query = '') {
+  const params = new URLSearchParams(tourPickerParams(picker))
+  if (query) params.set('q', query)
+  return `/${lng}/search/contents?${params}`
 }
 
-/** `/content/new` that returns to the editor with the new content added. */
-export function newStopHref(lng: string, picker: Pick<TourPicker, 'museumId' | 'returnTo'>) {
+/**
+ * The text search over a museum's contents: title or work. One rule for the
+ * editor's quick field and the full search, so the text carried from one to
+ * the other finds the same contents.
+ */
+export function matchesStopText(
+  { title, objectName }: { title: string; objectName: string },
+  query: string,
+) {
+  return `${title} ${objectName}`.toLowerCase().includes(query.trim().toLowerCase())
+}
+
+/** `/content/new`, its title prefilled if given, that returns to the editor with the content added. */
+export function newStopHref(
+  lng: string,
+  picker: Pick<TourPicker, 'museumId' | 'returnTo'>,
+  title = '',
+) {
   const params = new URLSearchParams({ museum: picker.museumId, returnTo: picker.returnTo })
+  if (title) params.set('title', title)
   return `/${lng}/content/new?${params}`
 }
 
-/** The editor URL with its draft restored and, optionally, a content to append. */
-export function backToTourHref(returnTo: string, contentId?: string) {
+/** The editor URL with its draft restored and, optionally, contents to append. */
+export function backToTourHref(returnTo: string, contentIds: string[] = []) {
   const [path, query = ''] = returnTo.split('?')
   const params = new URLSearchParams(query)
   params.set(DRAFT_PARAM, '1')
-  if (contentId) params.set(ADD_PARAM, contentId)
+  if (contentIds.length) params.set(ADD_PARAM, contentIds.join(','))
   return `${path}?${params}`
 }

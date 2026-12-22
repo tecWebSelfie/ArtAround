@@ -363,12 +363,16 @@ Edit affordances are shown only when `can(...)` (Payload's own rules) allows.
      by the visitor or another author's private content (the copy's author is
      the visitor), and their directions. With none (or fewer than
      `minStopsFor`) left, the form just asks for more stops.
-     Adding stops: a quick select, or "Browse contents" → `/[lng]/search/contents`
+     Adding stops, all in the timeline's last item (`StopPicker`): a quick field
+     with the first five matches, whose last option carries the text typed to the
+     full search, or "Browse all" → `/[lng]/search/contents`
      in picker mode (`?pick=tour&museum=&returnTo=&have=`: only the museum's
-     exhibited contents, each with "Add to tour" or "In the tour", locked ones
-     priced) and "Write a new content" → `/[lng]/content/new?museum=&returnTo=`
-     (object limited to the museum's exhibited ones). Both come back to the
-     editor with `?draft=1&add=<id>`; the unsaved draft waits in sessionStorage.
+     exhibited contents, found by title or artwork with the field's own rule
+     (`matchesStopText`), each with an "Add to tour" checkbox or "In the tour",
+     locked ones priced; the ticked ones, kept in `stop-selection.ts`, join the
+     tour together) and "Write a new one" → `/[lng]/content/new?museum=&returnTo=`
+     (`&title=` when the field found nothing; object limited to the museum's exhibited ones). Both come back to the
+     editor with `?draft=1&add=<id>,…`; the unsaved draft waits in sessionStorage.
      Leaving also marks the editor's own history entry with `?draft=1`, so the
      browser's Back restores the draft too. The chosen cover, a file, waits in
      memory (`draftCovers` in `TourForm.tsx`): only a full reload drops it.

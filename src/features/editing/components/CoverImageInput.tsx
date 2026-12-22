@@ -59,7 +59,9 @@ export function CoverImageInput({
 
   return (
     <Input.Wrapper label={t('Cover image')} labelElement="div">
-      <Box pos="relative" w="100%" maw="30rem">
+      {/* `isolate`: Mantine's Overlay (z-index 200) stays inside this card
+          instead of covering the site header (100) as the page scrolls. */}
+      <Box pos="relative" w="100%" maw="30rem" className="isolate">
         <FileButton accept="image/*" onChange={(file) => file && onChange(file)}>
           {(props) => (
             <UnstyledButton
