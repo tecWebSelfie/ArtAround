@@ -43,7 +43,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Wskazówki omijają schody i stopnie. Przystanki pozostają te same.",
   "Enter each child's age, from 0 to 17.": "Podaj wiek każdego dziecka, od 0 do 17.",
   "Everything’s <brand>{{name}}</brand>": "Wszystko to <brand>{{name}}</brand>",
-  "Find museums near me": "",
+  "Find museums near me": "Znajdź muzea w pobliżu",
   "Finding the museum and choosing the stops…": "Szukam muzeum i wybieram przystanki…",
   "First visit": "Pierwsza wizyta",
   "Have you been here before?": "Byłeś(-aś) tu już?",
@@ -54,8 +54,8 @@
   "More about your visit": "Więcej o wizycie",
   "Museum": "Muzeum",
   "Must-see masterpieces": "Arcydzieła, których nie można przegapić",
-  "Nearest first, but none is close to you.": "",
-  "Nearest first. Leave it empty and we choose one near you.": "",
+  "Nearest first, but none is close to you.": "Najpierw najbliższe, ale żadne nie jest w pobliżu.",
+  "Nearest first. Leave it empty and we choose one near you.": "Najpierw najbliższe. Jeśli nic nie wybierzesz, wybierzemy muzeum w pobliżu.",
   "No connection. Check it and try again.": "Brak połączenia. Sprawdź je i spróbuj ponownie.",
   "No content fits this time. Choose a longer visit and try again.": "Żadna treść nie mieści się w tym czasie. Wybierz dłuższą wizytę i spróbuj ponownie.",
   "Or": "Lub",
@@ -80,5 +80,5 @@
   "Usually takes a few seconds.": "Zwykle trwa to kilka sekund.",
   "Wheelchair-accessible route": "Trasa dostępna dla wózków",
   "Writing down your words…": "Zapisuję twoje słowa…",
-  "Your location is not available. Pick a museum from the list.": ""
+  "Your location is not available. Pick a museum from the list.": "Twoja lokalizacja jest niedostępna. Wybierz muzeum z listy."
 }

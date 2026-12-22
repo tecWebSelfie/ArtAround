@@ -43,7 +43,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Trasa se vyhýbá schodům a schodkům. Zastávky zůstávají stejné.",
   "Enter each child's age, from 0 to 17.": "Zadejte věk každého dítěte, od 0 do 17.",
   "Everything’s <brand>{{name}}</brand>": "Všechno je <brand>{{name}}</brand>",
-  "Find museums near me": "",
+  "Find museums near me": "Najít muzea v mém okolí",
   "Finding the museum and choosing the stops…": "Hledám muzeum a vybírám zastávky…",
   "First visit": "První návštěva",
   "Have you been here before?": "Byl(a) jsi tu už někdy?",
@@ -54,8 +54,8 @@
   "More about your visit": "Více o návštěvě",
   "Museum": "Muzeum",
   "Must-see masterpieces": "Mistrovská díla, která nesmíte minout",
-  "Nearest first, but none is close to you.": "",
-  "Nearest first. Leave it empty and we choose one near you.": "",
+  "Nearest first, but none is close to you.": "Nejdřív nejbližší, ale žádné není ve tvém okolí.",
+  "Nearest first. Leave it empty and we choose one near you.": "Nejdřív nejbližší. Když žádné nevybereš, zvolíme některé ve tvém okolí.",
   "No connection. Check it and try again.": "Žádné připojení. Zkontrolujte ho a zkuste to znovu.",
   "No content fits this time. Choose a longer visit and try again.": "Žádný obsah se do tohoto času nevejde. Vyberte delší návštěvu a zkuste to znovu.",
   "Or": "Nebo",
@@ -80,5 +80,5 @@
   "Usually takes a few seconds.": "Obvykle to trvá pár sekund.",
   "Wheelchair-accessible route": "Bezbariérová trasa",
   "Writing down your words…": "Zapisuji vaše slova…",
-  "Your location is not available. Pick a museum from the list.": ""
+  "Your location is not available. Pick a museum from the list.": "Tvoje poloha není dostupná. Vyber muzeum ze seznamu."
 }

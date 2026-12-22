@@ -33,7 +33,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "Az útvonal kerüli a lépcsőket. Az állomások nem változnak.",
   "Enter each child's age, from 0 to 17.": "Add meg minden gyermek életkorát, 0 és 17 között.",
   "Everything’s <brand>{{name}}</brand>": "Minden <brand>{{name}}</brand>",
-  "Find museums near me": "",
+  "Find museums near me": "Múzeumok keresése a közelemben",
   "Finding the museum and choosing the stops…": "A múzeum keresése és az állomások kiválasztása…",
   "First visit": "Első látogatás",
   "Have you been here before?": "Jártál már itt?",
@@ -44,8 +44,8 @@
   "More about your visit": "Több a látogatásról",
   "Museum": "Múzeum",
   "Must-see masterpieces": "Kihagyhatatlan remekművek",
-  "Nearest first, but none is close to you.": "",
-  "Nearest first. Leave it empty and we choose one near you.": "",
+  "Nearest first, but none is close to you.": "Elöl a legközelebbiek, de egyik sincs a közeledben.",
+  "Nearest first. Leave it empty and we choose one near you.": "Elöl a legközelebbiek. Ha üresen hagyod, mi választunk egyet a közeledben.",
   "No connection. Check it and try again.": "Nincs kapcsolat. Ellenőrizd, és próbáld újra.",
   "No content fits this time. Choose a longer visit and try again.": "Egyetlen tartalom sem fér bele ennyi időbe. Válasszon hosszabb látogatást, és próbálja újra.",
   "Or": "Vagy",
@@ -70,5 +70,5 @@
   "Usually takes a few seconds.": "Általában néhány másodpercig tart.",
   "Wheelchair-accessible route": "Akadálymentes útvonal kerekesszékkel",
   "Writing down your words…": "Leírom a szavaidat…",
-  "Your location is not available. Pick a museum from the list.": ""
+  "Your location is not available. Pick a museum from the list.": "A helyzeted nem érhető el. Válassz múzeumot a listából."
 }

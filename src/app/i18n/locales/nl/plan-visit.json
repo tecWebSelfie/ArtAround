@@ -33,7 +33,7 @@
   "Directions avoid stairs and steps. The stops stay the same.": "De route vermijdt trappen en treden. De stops blijven hetzelfde.",
   "Enter each child's age, from 0 to 17.": "Vul de leeftijd van elk kind in, van 0 tot 17.",
   "Everything’s <brand>{{name}}</brand>": "Alles is <brand>{{name}}</brand>",
-  "Find museums near me": "",
+  "Find museums near me": "Musea bij mij in de buurt zoeken",
   "Finding the museum and choosing the stops…": "Museum zoeken en stops kiezen…",
   "First visit": "Eerste bezoek",
   "Have you been here before?": "Ben je hier al eens geweest?",
@@ -44,8 +44,8 @@
   "More about your visit": "Meer over je bezoek",
   "Museum": "Museum",
   "Must-see masterpieces": "Meesterwerken die je moet zien",
-  "Nearest first, but none is close to you.": "",
-  "Nearest first. Leave it empty and we choose one near you.": "",
+  "Nearest first, but none is close to you.": "De dichtstbijzijnde eerst, maar er is er geen bij jou in de buurt.",
+  "Nearest first. Leave it empty and we choose one near you.": "De dichtstbijzijnde eerst. Laat het leeg, dan kiezen wij er een bij jou in de buurt.",
   "No connection. Check it and try again.": "Geen verbinding. Controleer die en probeer het opnieuw.",
   "No content fits this time. Choose a longer visit and try again.": "Geen inhoud past binnen deze tijd. Kies een langer bezoek en probeer het opnieuw.",
   "Or": "Of",
@@ -70,5 +70,5 @@
   "Usually takes a few seconds.": "Duurt meestal een paar seconden.",
   "Wheelchair-accessible route": "Rolstoeltoegankelijke route",
   "Writing down your words…": "Je woorden worden uitgeschreven…",
-  "Your location is not available. Pick a museum from the list.": ""
+  "Your location is not available. Pick a museum from the list.": "Je locatie is niet beschikbaar. Kies een museum uit de lijst."
 }
