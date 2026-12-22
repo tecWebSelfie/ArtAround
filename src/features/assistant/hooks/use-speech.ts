@@ -63,6 +63,12 @@ export function useSpeech() {
       }
 
       await context.current.resume()
+      // Before the visitor's first tap the browser holds this back: a sentence
+      // stopped or replaced meanwhile must not start with the newer one.
+      if (audio.current !== player) {
+        URL.revokeObjectURL(url)
+        return
+      }
       setSpeaking(true)
       await new Promise<void>((resolve) => {
         player.onended = player.onpause = () => resolve()
