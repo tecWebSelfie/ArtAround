@@ -7,14 +7,25 @@ import { hasNoStopsToVisit } from '@/features/tour-navigation/lib/tour-stops'
 import { getTourStartAccessById } from '@/features/tour-navigation/lib/tour-start-access'
 import { plannedChildrenAges } from '@/features/plan-visit/lib/reading-profile'
 import { GroupRoomPage } from '@/features/group-tours/components/GroupRoomPage'
+import { nullIfMissing } from '@/lib/null-if-missing'
 import { getT } from '@/i18n.server'
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
-/** The room behind a code, read once per request (metadata and page share it). */
-const readRoom = cache((code: string) =>
-  ROOM_CODE_PATTERN.test(code) ? findGroupRoom(code).catch(() => null) : null,
-)
+/**
+ * The room behind a code, read once per request (metadata and page share it).
+ * `unavailable`: LiveKit didn't answer, which says nothing about the group, so
+ * it isn't read as an ended one.
+ */
+const readRoom = cache(async (code: string) => {
+  if (!ROOM_CODE_PATTERN.test(code)) return { room: null, unavailable: false }
+  try {
+    return { room: await findGroupRoom(code), unavailable: false }
+  } catch (error) {
+    console.error('Group room unavailable', error)
+    return { room: null, unavailable: true }
+  }
+})
 
 // The tab names the group (its name, else its code), or says it has ended:
 // it read just "Artaround" before, like every page without its own title.
@@ -22,9 +33,10 @@ export async function generateMetadata({
   params,
 }: PageProps<'/[lng]/room/[code]'>): Promise<Metadata> {
   const code = normalizeRoomCode((await params).code)
-  const room = readRoom(code)
+  const read = readRoom(code)
   const { t } = await getT('group')
-  const found = await room
+  const { room: found, unavailable } = await read
+  if (unavailable) return { title: `${t('Group code')} ${code}` }
   if (!found) return { title: t('This group has ended') }
   return { title: found.groupName || `${t('Group code')} ${code}` }
 }
@@ -40,7 +52,7 @@ export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]
   // `params` arrive decoded already: decoding again would throw on a literal `%`.
   const code = normalizeRoomCode(raw)
   // The room (LiveKit) and the session (Payload) don't depend on each other.
-  const [room, { payload }] = await Promise.all([readRoom(code), getSession()])
+  const [{ room, unavailable }, { payload }] = await Promise.all([readRoom(code), getSession()])
   const readTour = room
     ? await payload
         .findByID({
@@ -59,7 +71,7 @@ export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]
             visitableStops: true,
           },
         })
-        .catch(() => null)
+        .catch(nullIfMissing)
     : null
   // A group whose tour has nothing left to visit is over for its guests: they
   // see "the group ended" instead of a waiting room that leads nowhere.
@@ -71,6 +83,7 @@ export default async function RoomPage({ params }: PageProps<'/[lng]/room/[code]
   return (
     <GroupRoomPage
       code={code}
+      unavailable={unavailable}
       hostName={room?.hostName ?? ''}
       groupName={room?.groupName ?? ''}
       showResults={room?.showResults ?? false}

@@ -62,3 +62,27 @@ export const FamilyReader: Story = {
     )
   },
 }
+
+/** An ended code: the visitor can type another one here. */
+export const Ended: Story = {
+  args: { code: 'AB3X9K', hostName: '', showResults: false, tour: null },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('heading', { name: 'This group has ended' })).toBeVisible()
+  },
+}
+
+/**
+ * The group service didn't answer: the group may be open, so the guest isn't
+ * told it ended, and can try again.
+ */
+export const ServiceAway: Story = {
+  args: { ...Ended.args, unavailable: true } as Story['args'],
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: /^The group could not be opened/ }),
+    ).toBeVisible()
+    await expect(canvas.queryByText('This group has ended')).toBeNull()
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(getRouter().refresh).toHaveBeenCalled())
+  },
+}
