@@ -1,37 +1,36 @@
 'use client'
 
-import type { Audience, ExpansionRequest } from '@/features/content-expansion/lib/expansion'
-import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
-import type { Content, Difficulty } from '@/payload-types'
-import { Button, Group, Stack } from '@mantine/core'
-import { Baby, Clock, Feather, GraduationCap, RotateCcw } from 'lucide-react'
+import { Button, Collapse, Group, Stack } from '@mantine/core'
+import { useDisclosure, useId } from '@mantine/hooks'
+import { Baby, Clock, Feather, GraduationCap, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import type { Route } from 'next'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { type AdaptableContent, useContentVersion } from '../hooks/use-content-version'
 import { ExpansionText } from './ExpansionText'
-import { readingAge } from '@/features/plan-visit/lib/reading-profile'
 
 /**
  * Lets the visitor change a content's difficulty, length and audience
  * while reading it (PRODUCT.md: adjustable at any point of the visit).
  *
- * The choice is URL state: `?level=easy`, `?seconds=60`, `?audience=children`.
- * Without any of them the original body (`children`) shows; with one, the
- * matching version from `/api/expand` replaces it, saved for later visitors
- * as a `contentVariants` document. "Original" removes them again.
+ * The four choices wait behind one button, "Adapt the text", so the modal
+ * opens on the text and not on a row of settings; the button takes the
+ * selected look while a version is on, so a folded choice is never hidden.
+ *
+ * The choice is URL state (`useContentVersion`). Without any the original body
+ * (`children`) shows; with one, the matching version from `/api/expand`
+ * replaces it, saved for later visitors as a `contentVariants` document.
+ * "Original" removes them again.
  */
 
-const EASIER: Record<Difficulty, Difficulty | null> = { hard: 'medium', medium: 'easy', easy: null }
-// "Too simple": one level more detailed (the voice command asks for the hardest).
-const HARDER: Record<Difficulty, Difficulty | null> = { easy: 'medium', medium: 'hard', hard: null }
 const VERSION_KEYS = ['level', 'seconds', 'audience', 'age'] as const
 
 export function ContentVersion({
   content,
   children,
 }: {
-  content: Pick<Content, 'id' | 'title' | 'body' | 'difficulty' | 'durationSeconds'>
+  content: AdaptableContent
   /** The original body, shown while no version is chosen. */
   children: ReactNode
 }) {
@@ -39,26 +38,9 @@ export function ContentVersion({
   const router = useRouter()
   const pathname = usePathname()
   const search = useSearchParams()
-  if (!content.body) return children
-
-  const originalSeconds = content.durationSeconds || 60
-  const simpler = EASIER[content.difficulty]
-  const deeper = HARDER[content.difficulty]
-  // "Shorter" halves the length, down to a caption of a few seconds.
-  const shorter = originalSeconds >= 10 ? Math.ceil(originalSeconds / 2) : null
-  const level = (['easy', 'medium', 'hard'] as const).find((value) => value === search.get('level'))
-  const seconds = Number(search.get('seconds')) || null
-  const audience: Audience = search.get('audience') === 'children' ? 'children' : 'everyone'
-  const age = audience === 'children' ? readingAge(search.get('age')) : undefined
-  const changed = Boolean(level || seconds || audience === 'children')
-  // The visible text and Listen must resolve the same saved version, including exact age.
-  const version: Extract<ExpansionRequest, { kind: 'version' }> = {
-    kind: 'version',
-    difficulty: audience === 'children' ? 'easy' : (level ?? content.difficulty),
-    seconds: Math.min(900, Math.max(3, seconds ?? originalSeconds)),
-    audience,
-    ...(age === undefined ? {} : { age }),
-  }
+  const [opened, { toggle: toggleOptions }] = useDisclosure(false)
+  const optionsId = useId()
+  const { level, seconds, audience, simpler, deeper, shorter, version } = useContentVersion(content)
 
   const toggle = (key: (typeof VERSION_KEYS)[number], value: string | null) => {
     const query = new URLSearchParams(search)
@@ -76,81 +58,90 @@ export function ContentVersion({
   }
 
   return (
-    <Stack gap="xs">
-      <Group gap="xs" aria-label={t('Reading options')} role="group">
+    <Stack gap="sm">
+      <div>
         <Button
           size="compact-sm"
           radius="xl"
           color="museum.8"
           autoContrast
-          variant={level && level === simpler ? 'filled' : 'default'}
-          leftSection={<Feather size={14} aria-hidden />}
-          disabled={!simpler}
-          aria-pressed={Boolean(level && level === simpler)}
-          onClick={() => toggle('level', simpler)}
+          variant={version ? 'filled' : 'default'}
+          leftSection={<SlidersHorizontal size={14} aria-hidden />}
+          aria-expanded={opened}
+          aria-controls={optionsId}
+          onClick={toggleOptions}
         >
-          {t('Simpler')}
+          {t('Adapt the text')}
         </Button>
-        <Button
-          size="compact-sm"
-          radius="xl"
-          color="museum.8"
-          autoContrast
-          variant={level && level === deeper ? 'filled' : 'default'}
-          leftSection={<GraduationCap size={14} aria-hidden />}
-          disabled={!deeper}
-          aria-pressed={Boolean(level && level === deeper)}
-          onClick={() => toggle('level', deeper)}
-        >
-          {t('More in depth')}
-        </Button>
-        <Button
-          size="compact-sm"
-          radius="xl"
-          color="museum.8"
-          autoContrast
-          variant={seconds ? 'filled' : 'default'}
-          leftSection={<Clock size={14} aria-hidden />}
-          disabled={!shorter && !seconds}
-          aria-pressed={Boolean(seconds)}
-          onClick={() => toggle('seconds', shorter ? String(shorter) : null)}
-        >
-          {t('Shorter')}
-        </Button>
-        <Button
-          size="compact-sm"
-          radius="xl"
-          color="museum.8"
-          autoContrast
-          variant={audience === 'children' ? 'filled' : 'default'}
-          leftSection={<Baby size={14} aria-hidden />}
-          aria-pressed={audience === 'children'}
-          onClick={() => toggle('audience', 'children')}
-        >
-          {t('For children')}
-        </Button>
-        {changed && (
-          <Button
-            size="compact-sm"
-            radius="xl"
-            variant="subtle"
-            color="gray"
-            leftSection={<RotateCcw size={14} aria-hidden />}
-            onClick={original}
-          >
-            {t('Original')}
-          </Button>
-        )}
-      </Group>
-      {changed ? (
-        <div>
-          <h2>{content.title}</h2>
-          <ContentAudioButton contentId={content.id} version={version} />
-          <ExpansionText target="contents" id={content.id} request={version} />
-        </div>
-      ) : (
-        children
-      )}
+        <Collapse id={optionsId} expanded={opened}>
+          <Group gap="xs" pt="xs" aria-label={t('Reading options')} role="group">
+            <Button
+              size="compact-sm"
+              radius="xl"
+              color="museum.8"
+              autoContrast
+              variant={level && level === simpler ? 'filled' : 'default'}
+              leftSection={<Feather size={14} aria-hidden />}
+              disabled={!simpler}
+              aria-pressed={Boolean(level && level === simpler)}
+              onClick={() => toggle('level', simpler)}
+            >
+              {t('Simpler')}
+            </Button>
+            <Button
+              size="compact-sm"
+              radius="xl"
+              color="museum.8"
+              autoContrast
+              variant={level && level === deeper ? 'filled' : 'default'}
+              leftSection={<GraduationCap size={14} aria-hidden />}
+              disabled={!deeper}
+              aria-pressed={Boolean(level && level === deeper)}
+              onClick={() => toggle('level', deeper)}
+            >
+              {t('More in depth')}
+            </Button>
+            <Button
+              size="compact-sm"
+              radius="xl"
+              color="museum.8"
+              autoContrast
+              variant={seconds ? 'filled' : 'default'}
+              leftSection={<Clock size={14} aria-hidden />}
+              disabled={!shorter && !seconds}
+              aria-pressed={Boolean(seconds)}
+              onClick={() => toggle('seconds', shorter ? String(shorter) : null)}
+            >
+              {t('Shorter')}
+            </Button>
+            <Button
+              size="compact-sm"
+              radius="xl"
+              color="museum.8"
+              autoContrast
+              variant={audience === 'children' ? 'filled' : 'default'}
+              leftSection={<Baby size={14} aria-hidden />}
+              aria-pressed={audience === 'children'}
+              onClick={() => toggle('audience', 'children')}
+            >
+              {t('For children')}
+            </Button>
+            {version && (
+              <Button
+                size="compact-sm"
+                radius="xl"
+                variant="subtle"
+                color="gray"
+                leftSection={<RotateCcw size={14} aria-hidden />}
+                onClick={original}
+              >
+                {t('Original')}
+              </Button>
+            )}
+          </Group>
+        </Collapse>
+      </div>
+      {version ? <ExpansionText target="contents" id={content.id} request={version} /> : children}
     </Stack>
   )
 }

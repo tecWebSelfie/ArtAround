@@ -9,7 +9,7 @@
 
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
-import { AudioGuide } from '@/features/assistant/components/AudioGuide'
+import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
 import { DurationBadge } from '@/components/mantine/DurationBadge'
 import { Group, Modal, ModalProps, Stack, Title, Typography } from '@mantine/core'
 import { RichText } from '@payloadcms/richtext-lexical/react'
@@ -38,12 +38,17 @@ export const ContentDetailsModal = ({
  * length and the "Listen" button (the text read aloud, a client island) sit
  * under it, and the rich text gets Mantine's typography
  * at a ~68ch measure so long texts stay comfortable to read.
+ *
+ * In the map's modals (`adaptable`) listening belongs to the voice bar at the
+ * foot (`ModalVoiceBar`), which also tells the length, so the row under the
+ * title gives way to "Adapt the text" (`ContentVersion`).
  */
 export function ContentDetailsModalContent({
   content,
   lng,
   headingOrder = 2,
   glance,
+  adaptable = false,
 }: {
   content: Content
   /** Page language, for the length label ("2 min 30 sec"). */
@@ -52,13 +57,20 @@ export function ContentDetailsModalContent({
   headingOrder?: 1 | 2
   /** The page's at-a-glance badges (`ContentGlance`), shown before the text. */
   glance?: ReactNode
+  /** In the map's modals: the visitor can change the text's level, length and audience. */
+  adaptable?: boolean
 }) {
+  const text = content.body ? (
+    <Typography maw="68ch">
+      <RichText data={content.body} />
+    </Typography>
+  ) : null
   return (
     <Stack gap="sm">
       <Title order={headingOrder} size="h2" className="text-balance">
         {content.title}
       </Title>
-      {content.durationSeconds || content.body ? (
+      {(content.durationSeconds || text) && !(adaptable && text) ? (
         <Group gap="xs">
           {content.durationSeconds ? (
             <DurationBadge
@@ -68,22 +80,22 @@ export function ContentDetailsModalContent({
               color="gray"
             />
           ) : null}
-          {content.body ? (
-            <>
-              <ContentAudioButton contentId={String(content.id)} />
-              {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
-              <AudioGuide contentId={String(content.id)} />
-            </>
-          ) : null}
+          {text ? <ContentAudioButton contentId={String(content.id)} /> : null}
         </Group>
       ) : null}
       {glance}
-      {content.body ? (
-        <Typography maw="68ch">
-          <RichText data={content.body} />
-        </Typography>
+      {text && adaptable ? (
+        <ContentVersion
+          content={{
+            id: content.id,
+            difficulty: content.difficulty,
+            durationSeconds: content.durationSeconds,
+          }}
+        >
+          {text}
+        </ContentVersion>
       ) : (
-        <PaidContentNotice />
+        (text ?? <PaidContentNotice />)
       )}
     </Stack>
   )

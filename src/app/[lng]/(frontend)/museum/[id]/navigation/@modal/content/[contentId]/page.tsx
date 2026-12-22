@@ -1,6 +1,5 @@
 import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
 import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
-import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
 import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
 import { ContentUnlock } from '@/features/checkout/components/ContentUnlock'
 import {
@@ -10,6 +9,7 @@ import {
 import { getNavigationDocument } from '@/features/tour-navigation/lib/data'
 import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
 import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
+import { ContentVoiceBar } from '@/features/tour-navigation/components/ModalVoiceBar'
 
 /**
  * A content over the free map (also the target of the detail pages' "Find it
@@ -23,12 +23,22 @@ export default async function Page({
   const { lng, id, contentId } = await params
   const content = await getNavigationDocument('contents', contentId, lng)
   return (
-    <NavigationModal kind="content">
+    <NavigationModal
+      kind="content"
+      bar={
+        content.body ? (
+          <ContentVoiceBar
+            content={{
+              id: content.id,
+              difficulty: content.difficulty,
+              durationSeconds: content.durationSeconds,
+            }}
+          />
+        ) : undefined
+      }
+    >
       <TranslationNotice collection="contents" id={content.id} lng={lng} />
-      {/* Simpler / Shorter / For children: swaps the body for another version. */}
-      <ContentVersion content={content}>
-        <ContentDetailsModalContent content={content} lng={lng} />
-      </ContentVersion>
+      <ContentDetailsModalContent content={content} lng={lng} adaptable />
       {/* Locked: buying comes right after the locked notice. */}
       <ContentUnlock
         content={content}

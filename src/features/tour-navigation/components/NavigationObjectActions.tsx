@@ -70,7 +70,7 @@ export function NavigationObjectActions({
         </Button>
       ))}
       <Button
-        variant="default"
+        variant={navigate ? 'default' : 'subtle'}
         disabled={!canLocate}
         onClick={() => objectId && setPosition(objectId)}
       >

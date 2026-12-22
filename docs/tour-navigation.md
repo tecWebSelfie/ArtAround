@@ -719,12 +719,12 @@ about the work in front of the visitor. Research and the choices behind it:
 
 - **Narration stays the MP3.** "Listen" plays the stored recording with the
   microphone off; the agent is only for questions.
-- **One manual mute toggle**, like a live voice chat. The first tap connects
-  and opens the microphone; afterwards each tap mutes or unmutes. Muting is
-  never automatic. While muted the track is stopped (`stopMicTrackOnMute`),
-  so nothing a friend or a bystander says reaches the guide and the phone
-  leaves call mode for the recording. Unmuted, the visitor can interrupt
-  the guide by speaking.
+- **A named start and end**, in the voice bar (see below): "Talk" connects and
+  opens the microphone, "Finish" closes the session. In between the visitor
+  just speaks, also to interrupt the guide. Pressing "Listen to the text"
+  mutes the guide without ending it (the track is stopped,
+  `stopMicTrackOnMute`, so the phone leaves call mode for the recording);
+  "Talk" opens the microphone again.
 - **One voice at a time** (`src/features/assistant/lib/voice-slot.ts`):
   unmuting pauses "Listen" and cuts the guide's current reply (agent RPC
   `interrupt`); pressing "Listen" mutes the guide and cuts its reply, even
@@ -747,8 +747,9 @@ about the work in front of the visitor. Research and the choices behind it:
   refuses, falls back to detection). AssemblyAI detects on its own.
 - **The map's voice assistant** (`/api/assistant`) stays separate.
 
-Code map: `AudioGuide` (`src/features/assistant/components/AudioGuide.tsx`,
-rendered by `ContentDetailsModalContent`, nothing outside tour navigation),
+Code map: `ContentVoiceBar` and `VoiceBar`
+(`src/features/tour-navigation/components/ModalVoiceBar.tsx`, the `bar` of
+`NavigationModal`, so nothing outside tour navigation),
 `useAudioGuide` (lazy `livekit-client`, transcriptions from
 `lk.transcription`, agent state from `lk.agent.state`),
 `POST /api/guide/token` (`src/app/api/guide/token/route.ts`: reads the
@@ -796,15 +797,22 @@ ones only in their metadata (`generation` groups).
   `src/features/content-expansion/lib/expansion-variants.ts`). Asking the voice assistant again for the
   open angle goes one step further. A work with a `wikidataId` has its
   Wikidata statements read directly, without a name search.
-- **Ask about this work** (`AskComposer`, above the "Tell me more" row in
-  the same modals): a question field with dictation (`useDictation`, shared
-  with the plan form) and three suggested questions in the row beside the
-  angles. `/api/expand` with `kind: 'ask'` answers from the museum's own
-  texts and linkable entities only (`askPrompt`: no Wikidata or Wikipedia,
-  and it says so when the texts don't cover the question), streamed and
-  never saved. The last three questions and answers go with a follow-up as
-  context. Questions live in the modal's state, never in the URL.
-- **Listen** (`ContentAudioButton`, beside the length in every content view):
+- **Voice bar** (`ModalVoiceBar`, at the foot of the content, step and object
+  modals): "Listen to the text" and "Ask a question", one open at a time.
+  Listening plays the content's recording, or the version on screen
+  (`useContentVersion`), through `useContentAudio`; asking takes a written
+  question, three suggested ones, or a conversation (Audio guide, above).
+  A work has no recording and no guide, so only written questions; a locked
+  paid content has no bar.
+- **Written questions** (`AskProvider` in `NavigationModal`, asked in the
+  voice bar, answered in the text by `AskAnswers`): `/api/expand` with
+  `kind: 'ask'` answers from the museum's own texts and linkable entities
+  only (`askPrompt`: no Wikidata or Wikipedia, and it says so when the texts
+  don't cover the question), streamed and never saved. The last three
+  questions and answers go with a follow-up as context. Questions live in
+  the modal's state, never in the URL.
+- **Listen** (`useContentAudio`; `ContentAudioButton` beside the length on the
+  content page and in the quiz drawer, the voice bar in the map's modals):
   the base text read aloud in the page's language. `contentAudio` keeps one
   MP3 per content and locale with a `textHash` of the text it reads
   (`src/features/contents/lib/content-audio.ts`). The `contents` hook `queueContentAudio`
@@ -834,7 +842,8 @@ ones only in their metadata (`generation` groups).
   `language`). The voice is part of `textHash`: changing one regenerates
   that language's audio on the next listen. Irish and Maltese have no
   Fish Audio voice and read in English; Slovenian uses the Croatian one.
-- **Simpler / Shorter / For children** (`ContentVersion`): `?level=`,
+- **Simpler / Shorter / For children** (`ContentVersion`, behind "Adapt the
+  text"): `?level=`,
   `?seconds=` (half the original's length; the Spotlight command asks for 30),
   `?audience=children` replace the body with a saved or newly
   written version (`contentVariants`, kind `version`). `audience=children` is

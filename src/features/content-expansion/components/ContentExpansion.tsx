@@ -5,20 +5,20 @@ import {
   MAX_EXPANSION_STEPS,
   type ExpansionAngle,
 } from '@/features/content-expansion/lib/expansion'
-import { Button, Group } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { BookOpen, ChevronsDown, History, Lightbulb } from 'lucide-react'
 import type { Route } from 'next'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
-import { AskComposer } from './AskComposer'
+import { AskAnswers } from './AskAnswers'
 import { ExpansionText } from './ExpansionText'
 import { readingAge } from '@/features/plan-visit/lib/reading-profile'
 
 /**
- * "Tell me more" and "Ask about this work" inside a content, step or object
- * modal: the visitor's question field (`AskComposer`), then one row with the
- * three reading angles and suggested questions; a chosen angle's extra text
- * opens under the row, the visitor's answers after it.
+ * "Tell me more" inside a content, step or object modal: one row with the
+ * three reading angles; a chosen angle's extra text opens under the row, and
+ * after it the answers to what the visitor asked in the voice bar at the
+ * modal's foot (`AskAnswers`, `ModalVoiceBar`).
  *
  * The chosen angle lives in the URL (`?more=curiosities`), like every other
  * navigation state, so the voice assistant can open it as a command and a
@@ -70,8 +70,6 @@ export function ContentExpansion({
     router.replace(`${pathname}?${query}` as Route, { scroll: false })
   }
 
-  // The angles open in place, under the row they share with the suggested
-  // questions; the visitor's own answers follow (`AskComposer`).
   const chips = EXPANSION_ANGLES.map((option) => {
     const Icon = ICONS[option]
     return (
@@ -95,7 +93,10 @@ export function ContentExpansion({
   })
 
   return (
-    <AskComposer target={target} id={id} age={age} chips={chips}>
+    <Stack gap="sm" mt="md">
+      <Group gap="xs" aria-label={t('Ways to go further')} role="group">
+        {chips}
+      </Group>
       {angle &&
         Array.from({ length: step }, (_, index) => (
           <ExpansionText
@@ -123,6 +124,7 @@ export function ContentExpansion({
           </Button>
         </Group>
       )}
-    </AskComposer>
+      <AskAnswers target={target} id={id} age={age} />
+    </Stack>
   )
 }

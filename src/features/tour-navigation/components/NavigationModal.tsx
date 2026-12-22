@@ -14,6 +14,7 @@ import type { ReactNode } from 'react'
 import { withNavigationPosition } from '@/features/tour-navigation/lib/tour-navigation'
 import { useNavigationScope } from './TourNavigationShell'
 import { useTranslation } from 'react-i18next'
+import { AskProvider } from '@/features/content-expansion/lib/ask-context'
 import classes from './navigation-desktop.module.css'
 
 /**
@@ -31,6 +32,10 @@ import classes from './navigation-desktop.module.css'
  * no dimming and no scroll lock, so the map stays visible and draggable beside
  * the text and a click on another object simply swaps the panel's content.
  *
+ * The voice bar (`bar`, `ModalVoiceBar`) stays at the foot while the text
+ * scrolls under it, and at the panel's foot when the text is short. The
+ * questions written there are answered in the text, so both share `AskProvider`.
+ *
  * Close is structural on purpose: the map shell's URL is the state (the tour
  * step, ?at/?to), so a detail dialog replaces back to the shell's base URL
  * instead of stacking history — Back from the map retraces the visit, not
@@ -41,10 +46,13 @@ import classes from './navigation-desktop.module.css'
  */
 export function NavigationModal({
   kind,
+  bar,
   children,
 }: {
   /** What the dialog holds, named in its title: a work, a content, or the next stop. */
   kind: 'work' | 'content' | 'stop'
+  /** The voice bar, when there is something to hear or ask about. */
+  bar?: ReactNode
   children: ReactNode
 }) {
   const router = useRouter()
@@ -65,7 +73,16 @@ export function NavigationModal({
       withCloseButton={!guest}
       closeOnEscape={!guest}
       closeOnClickOutside={!guest}
-      classNames={{ overlay: classes.panelOverlay, inner: classes.panelInner }}
+      // Mantine's default, said out loud: only then is `--mb-padding` set, which
+      // the bar needs to reach the dialog's edges.
+      padding="md"
+      classNames={{
+        overlay: classes.panelOverlay,
+        inner: classes.panelInner,
+        // A column, so the bar reaches the foot of a panel taller than its text.
+        content: 'flex flex-col',
+        body: 'flex flex-[1_0_auto] flex-col',
+      }}
       lockScroll={!docked}
       transitionProps={docked ? { transition: 'slide-left', duration: 200 } : undefined}
       onClose={() => {
@@ -73,8 +90,17 @@ export function NavigationModal({
         router.replace(withNavigationPosition(navigation.base, search.toString()))
       }}
     >
-      {children}
-      {guest && <GuestModalFooter />}
+      <AskProvider>
+        <div className="flex-[1_0_auto]">
+          {children}
+          {guest && <GuestModalFooter />}
+        </div>
+        {bar && (
+          <div className="sticky bottom-0 z-1 -mx-(--mb-padding) mt-(--mantine-spacing-md) -mb-(--mb-padding) border-t border-(--mantine-color-default-border) bg-(--mantine-color-body) px-2.5 py-2.5">
+            {bar}
+          </div>
+        )}
+      </AskProvider>
     </Modal>
   )
 }

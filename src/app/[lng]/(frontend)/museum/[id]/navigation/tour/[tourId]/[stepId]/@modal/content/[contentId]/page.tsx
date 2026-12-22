@@ -1,6 +1,5 @@
 import { TranslationNotice } from '@/features/translation/components/TranslationNotice'
 import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
-import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
 import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
 import { ContentUnlock } from '@/features/checkout/components/ContentUnlock'
 import {
@@ -16,6 +15,7 @@ import {
 } from '@/features/tour-navigation/lib/data'
 import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
 import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
+import { ContentVoiceBar } from '@/features/tour-navigation/components/ModalVoiceBar'
 
 /** Direct/reloaded tour URLs render content in the parallel modal slot. */
 export default async function Page({
@@ -32,12 +32,22 @@ export default async function Page({
   if (path.endsWith('/open')) redirect(withNavigationPosition(path, await searchParams))
   const content = await getNavigationDocument('contents', contentId, lng)
   return (
-    <NavigationModal kind="content">
+    <NavigationModal
+      kind="content"
+      bar={
+        content.body ? (
+          <ContentVoiceBar
+            content={{
+              id: content.id,
+              difficulty: content.difficulty,
+              durationSeconds: content.durationSeconds,
+            }}
+          />
+        ) : undefined
+      }
+    >
       <TranslationNotice collection="contents" id={content.id} lng={lng} />
-      {/* Simpler / Shorter / For children: swaps the body for another version. */}
-      <ContentVersion content={content}>
-        <ContentDetailsModalContent content={content} lng={lng} />
-      </ContentVersion>
+      <ContentDetailsModalContent content={content} lng={lng} adaptable />
       {/* Locked: buying comes right after the locked notice. */}
       <ContentUnlock content={content} lng={lng} next={path} />
       {/* "Tell me more" pills and the extra text, right after the body. */}

@@ -9,6 +9,7 @@ import {
 import { tourNavigationPath } from '@/features/tour-navigation/lib/tour-navigation'
 import { notFound } from 'next/navigation'
 import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
+import { ContentVoiceBar } from '@/features/tour-navigation/components/ModalVoiceBar'
 
 /** The `open` route is reserved for the next ordered tour item; completion advances the URL cursor. */
 export default async function OpenStepModal({
@@ -28,7 +29,20 @@ export default async function OpenStepModal({
   )
 
   return (
-    <NavigationModal kind="stop">
+    <NavigationModal
+      kind="stop"
+      bar={
+        content.body ? (
+          <ContentVoiceBar
+            content={{
+              id: content.id,
+              difficulty: content.difficulty,
+              durationSeconds: content.durationSeconds,
+            }}
+          />
+        ) : undefined
+      }
+    >
       <TranslationNotice collection="contents" id={content.id} lng={lng} />
       <StepModal
         step={content}

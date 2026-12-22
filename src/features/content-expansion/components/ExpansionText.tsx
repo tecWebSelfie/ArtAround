@@ -33,7 +33,7 @@ import { registerExpansion, speechChunks } from '../lib/read-aloud'
  * Shows a text from `/api/expand` the way the museum's own text looks.
  * Used by "Tell me more" (`ContentExpansion`, after the body), by the
  * other versions of a content (`ContentVersion`, in place of the body) and
- * by the answers of "Ask about this work" (`AskComposer`).
+ * by the answers to the visitor's questions (`AskAnswers`).
  *
  *   request → stream from /api/expand → finished paragraphs fade in
  *   → (voice assistant on) each paragraph is read aloud, in order

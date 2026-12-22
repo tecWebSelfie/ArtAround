@@ -4,13 +4,13 @@ import { speakableText } from '@/features/content-expansion/lib/expansion'
 
 /**
  * The generated texts on screen that "Listen" reads after the content's own
- * audio. `ContentAudioButton` plays the stored MP3 of the base text (or the
+ * audio. `useContentAudio` plays the stored MP3 of the base text (or the
  * chosen version), then goes on with every "Tell me more" step the visitor
  * has opened so far, as `/api/speech` requests: they are generated on demand
  * and never stored as audio.
  *
  *   ExpansionText (kind 'more') ── register(element, paragraphs, done) ──▶ store
- *   ContentAudioButton ── MP3 ends ──▶ nextChunk() in page order ──▶ speak
+ *   useContentAudio ── MP3 ends ──▶ nextChunk() in page order ──▶ speak
  *
  * A module store, not a context: the button and the expansions are siblings
  * in server-rendered modals, and only one content modal is open at a time.
