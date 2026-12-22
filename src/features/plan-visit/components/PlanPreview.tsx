@@ -47,7 +47,7 @@ export function PlanPreview({
 }) {
   const { t } = useTranslation('plan-visit')
   return (
-    <div className={PLAN_PAGE_CLASS}>
+    <main className={PLAN_PAGE_CLASS}>
       <Container size="xs" py="xl">
         <Stack gap="lg">
           <BackToNavigator />
@@ -135,6 +135,6 @@ export function PlanPreview({
           <StartGroupButton tourId={plan.id} navigationQuery={navigationQuery} />
         </Stack>
       </Container>
-    </div>
+    </main>
   )
 }

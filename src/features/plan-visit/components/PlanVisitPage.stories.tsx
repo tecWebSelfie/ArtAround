@@ -70,6 +70,10 @@ type Story = StoryObj<typeof meta>
 export const FamilyPreview: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole('heading', { name: 'Renaissance details' })).toBeVisible()
+    // The page's main landmark, as on the form it replaces.
+    await expect(canvas.getByRole('main')).toContainElement(
+      canvas.getByRole('heading', { name: 'Renaissance details' }),
+    )
     await userEvent.click(canvas.getByRole('combobox', { name: 'Reading for' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Child aged 8' }))
     await userEvent.click(canvas.getByRole('button', { name: 'Start the visit' }))
