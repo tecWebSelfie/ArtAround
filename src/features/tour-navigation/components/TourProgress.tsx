@@ -221,6 +221,8 @@ function TimelineItem({
         <Text
           size={current ? 'sm' : 'xs'}
           fw={current ? 700 : 500}
+          // A done stop steps back by color only: opacity took its text below AA.
+          c={state === 'done' ? 'dimmed' : undefined}
           truncate
           maw={current ? '14rem' : '9rem'}
         >

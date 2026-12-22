@@ -221,7 +221,8 @@
 /*
  * The tour's timeline (TourProgress), at every size: segments between the
  * stops, filled up to the visitor; the current stop in a tinted, outlined
- * pill with a ringed marker; done stops dimmed.
+ * pill with a ringed marker; done stops' names
+ * dimmed by color (in TourProgress), never faded: fading them fell below AA.
  */
 .segment {
   min-width: 1.5rem;
@@ -244,10 +245,6 @@
 
 .stop {
   border-radius: 999px;
-}
-
-[data-state='done'] > .stop {
-  opacity: 0.65;
 }
 
 [data-state='current'] > .stop {
