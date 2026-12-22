@@ -23,9 +23,10 @@ test('shows the map on desktop and mobile', async ({ page }) => {
   await expect(mapCanvas(page)).toBeVisible()
 })
 
-// The phone shares the desktop's composition (NavigationDock): the bars float
-// as cards over a full-screen map; held upright the dock is two rows, the
-// directions over voice · way forward · find, and held sideways only one.
+// The bars float as cards over a full-screen map (NavigationDock): on a phone
+// held upright the dock is one card of two rows, the directions over voice ·
+// way forward · find, and held sideways one row, as on desktop. The header
+// shows the current stop, which drops down the list of them all.
 test('floats the header and the dock over a full-screen map on a phone', async ({ page }) => {
   const fixture = requireTourFixture()
   await page.setViewportSize({ width: 390, height: 844 })
@@ -56,6 +57,17 @@ test('floats the header and the dock over a full-screen map on a phone', async (
   expect(v!.x).toBeLessThan(l!.x)
   expect(l!.x).toBeLessThan(s!.x)
   expect(d!.y).toBeLessThan(l!.y - 40)
+  // Every stop in a list, open at the current one; choosing one opens it
+  // without moving the tour on.
+  await page.getByRole('button', { name: /All the stops/ }).click()
+  const stops = page.getByRole('dialog', { name: 'All the stops' })
+  await expect(stops.locator('[aria-current="step"]')).toContainText('First stop')
+  await stops.getByRole('button', { name: /Second stop/ }).click()
+  await expect(stops).toBeHidden()
+  // A dev server compiles the stop's page on its first opening.
+  await expect(page).toHaveURL(/\/0\/content\//, { timeout: 90_000 })
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   // Held sideways: everything in one row.
   await page.setViewportSize({ width: 844, height: 390 })
   await expect

@@ -167,9 +167,11 @@ and cached build artifacts are not reliable handoff state.
 
 Desktop (≥ Mantine `md`, 62em; `museum/[id]/navigation/navigation-desktop.module.css`):
 the same routes and close/guest rules, recomposed. The floating cards over a
-full-bleed map are the same on phones (since 2026-12-22): there the dock takes
-two rows held upright (directions, then voice · way forward · find) and one held
-sideways (the `dock-row` variant), and the header one row held sideways. Contextual content, object and step
+full-bleed map are the same on phones (since 2026-12-22): there the dock is
+one card of two rows held upright (directions, then voice · way forward · find)
+and one row held sideways (the `dock-row` variant). The phone's header shows the
+current stop over a segmented bar; a tap drops down the list of all the stops
+(`StopsDropdown` in `TourProgress.tsx`). Contextual content, object and step
 modals (`NavigationModal`) dock as a full-height right-side panel (16px from the top and
 the bottom), with no dimming, no scroll lock and a `slide-left` entrance, so the map stays
 draggable; the tour card, the dock and the controls re-centre in the map it leaves

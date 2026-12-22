@@ -29,6 +29,7 @@ import { FloorEntrances } from './FloorEntrances'
 import { MapLoading } from '@/features/map/components/MapLoading'
 import { NavigationControls, type MapFraming } from './NavigationControls'
 import {
+  DOCK_ACTION_CLASS,
   DOCK_VOICE_SIZE,
   DockFind,
   DockFloorConfirm,
@@ -53,7 +54,6 @@ import type { NavigationCommand } from '../lib/navigation-commands'
 import { useIsGroupGuest } from '@/features/group-tours/components/GroupProvider'
 import { NavigationProximity } from './NavigationProximity'
 import { RemovedStopsModal } from './RemovedStopsModal'
-import { NAVIGATION_ACTION_CLASS } from '../lib/navigation-touch'
 import classes from './navigation-desktop.module.css'
 import {
   tourHasQuiz as hasQuiz,
@@ -64,6 +64,7 @@ import type { NavigationTourSummary } from './TourNavigationShell'
 import { ProgressLink } from '@/components/mantine/ProgressLink'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
+import { ListChecks } from 'lucide-react'
 
 /** Mantine's `md`, where contextual modals dock as a side panel (navigation-desktop.module.css). */
 const DOCKED_PANEL_FROM = '62em'
@@ -335,7 +336,7 @@ export const TourNavigationPage = ({
         onRun={run}
         positioned={positioned}
         status={status}
-        // A completed tour with a quiz offers it right where "Tour completed" shows.
+        // A completed tour with a quiz offers it where the next stop was.
         action={
           tour && complete && hasQuiz(tour) && !guest && <QuizAction tour={tour} step={step} />
         }
@@ -501,6 +502,7 @@ function NavigationFooter({
     <AppShellFooter ref={ref} className={`h-auto ${classes.footer}`}>
       <NavigationDock
         asking={asking}
+        brief={status !== null}
         voice={
           <NavigationAssistant
             enabled={settings.assistant}
@@ -532,7 +534,6 @@ function NavigationFooter({
             // Search lists the museum's objects; each one's modal offers
             // "set as my position" and "go here".
             onSearch={spotlight.open}
-            action={action}
             positionPrompt={positionPrompt && { ...positionPrompt, startEntranceId, scan: canScan }}
             dense
           />
@@ -546,7 +547,8 @@ function NavigationFooter({
               onConfirm={guidance.confirmFloor}
             />
           ) : (
-            lead && <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />
+            (lead && <DockLead lead={lead} stopNumber={tour ? step + 1 : null} onRun={onRun} />) ||
+            (status === 'complete' && action)
           )
         }
         find={
@@ -562,17 +564,17 @@ function NavigationFooter({
   )
 }
 
-/** A completed tour with a quiz offers it right where "Tour completed" shows. */
+/** The quiz of a completed tour: the dock's way forward once there is no next stop. */
 function QuizAction({ tour, step }: { tour: Tour; step: number }) {
   const { t } = useTranslation('tour-navigation')
   const { lng } = useParams<{ lng: string }>()
   const search = useSearchParams()
   return (
     <Button
-      size="sm"
+      size="md"
       radius="xl"
-      // A link has no button's own vertical centring once it is min-height tall.
-      className={`${NAVIGATION_ACTION_CLASS} inline-flex items-center justify-center`}
+      leftSection={<ListChecks size={18} aria-hidden />}
+      className={DOCK_ACTION_CLASS}
       color="museum.8"
       autoContrast
       component={ProgressLink}

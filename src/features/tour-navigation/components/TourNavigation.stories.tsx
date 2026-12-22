@@ -349,6 +349,8 @@ export const CompletedWithQuiz: Story = {
     const quiz = canvas.getByText('Quiz').closest('button')
     await expect(quiz).not.toBeNull()
     await expect(quiz).toBeEnabled()
+    // The dock offers it too, where the next stop was.
+    await expect(canvas.getByRole('link', { name: 'Take the quiz' })).toBeVisible()
   },
 }
 

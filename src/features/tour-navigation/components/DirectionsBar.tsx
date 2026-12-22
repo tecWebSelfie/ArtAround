@@ -149,7 +149,6 @@ export function DirectionsBar({
   destination,
   status,
   onSearch,
-  action,
   trailingControl,
   positionPrompt,
   dense = false,
@@ -162,8 +161,6 @@ export function DirectionsBar({
   status: DirectionsStatus | null
   /** Runs when the visitor taps the `no-position` / `no-destination` call to action (opens search). */
   onSearch?: () => void
-  /** Button shown beside a status message, e.g. "Take the quiz" once the tour is complete. */
-  action?: React.ReactNode
   /** Assistant shares the arrow row when enlarged text needs the full width. */
   trailingControl?: React.ReactNode
   /**
@@ -222,7 +219,6 @@ export function DirectionsBar({
           <Text fw={600} size="sm">
             {message}
           </Text>
-          {action && <Box ml="auto">{action}</Box>}
         </Group>
       </DirectionsLayout>
     )
@@ -378,7 +374,7 @@ function AskForEnds({
         className="flex min-h-12 w-full items-center gap-2 rounded-md px-1 text-(--mantine-color-museum-light-color)"
       >
         <Icon size={20} aria-hidden className="shrink-0" />
-        <Text size="sm" fw={600} lineClamp={2}>
+        <Text size="sm" fw={600} lineClamp={3}>
           {position ? t('Where are you starting from?') : t('Choose where to go from search')}
         </Text>
         <ChevronRight size={18} aria-hidden className="ml-auto shrink-0" />

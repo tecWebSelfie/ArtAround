@@ -42,13 +42,18 @@ import classes from './navigation-desktop.module.css'
  * it) the dock is only the question: no voice, no find group, no way
  * forward, so the landing asks one thing. Folded, the dock is whole again.
  *
- * The groups float as cards over the map at every width, centred in the map
- * the docked panel leaves free. In one row from md and on a phone held
- * sideways (`dock-row`, globals.css); on a phone held upright in two, the
- * directions above and, in thumb's reach, the same order as the one row:
+ * In one row from md and on a phone held sideways (`dock-row`, globals.css)
+ * the groups float as cards over the map, centred in the map the docked panel
+ * leaves free. On a phone held upright they share one card, like the tour card
+ * at the top (apart, the pieces read as unrelated), the directions over a
+ * hairline and, in thumb's reach, the same order as the one row:
  *
- *   [ ‹ step › ]
- *   ( 🎙 ) ( Open stop N ) [ QR · 🔍 ]
+ *   | ‹ step ›                      |
+ *   |-------------------------------|
+ *   | 🎙  ( Open stop N )   QR · 🔍 |
+ *
+ * With nothing to do next and only a short status to say (`brief`), that card
+ * is one row too: 🎙 status QR · 🔍.
  */
 export function NavigationDock({
   voice,
@@ -56,6 +61,7 @@ export function NavigationDock({
   lead,
   find,
   asking,
+  brief,
 }: {
   voice: ReactNode
   /** The walk's current step, or the landing's question. */
@@ -65,39 +71,54 @@ export function NavigationDock({
   find: ReactNode
   /** The landing's question is open: only the question. */
   asking: boolean
+  /** The directions are a short status, not steps with their arrows. */
+  brief: boolean
 }) {
+  // Two rows upright, unless a lone status fits between the voice and find.
+  const oneRow = !asking && brief && !lead
   return (
     <div
-      // On two rows the voice and find keep the ends, whether or not the way
-      // forward is between them; a tablet's dock stays a phone's width.
-      className="mx-auto flex max-w-[36rem] min-w-0 flex-wrap items-center justify-between gap-(--mantine-spacing-xs) dock-row:max-w-none dock-row:flex-nowrap dock-row:justify-center"
+      // Upright, a tablet's dock stays a phone's width.
+      className={`mx-auto flex max-w-[36rem] min-w-0 flex-wrap items-center justify-between gap-x-(--mantine-spacing-xs) gap-y-1.5 [--dock-cluster:44px] dock-row:max-w-none dock-row:flex-nowrap dock-row:justify-center dock-row:[--dock-cluster:var(--dock-row-cluster)] ${classes.dock} ${
+        asking ? classes.asking : ''
+      }`}
       style={DOCK_VARS}
     >
-      {/* The walk. On two rows it is no box (`contents`): the directions are a
-          card across the first and the way forward joins the second. */}
+      {/* The walk. Upright it is no box (`contents`): the directions take the
+          first row and the way forward joins the second. */}
       <div
-        className={`contents dock-row:order-2 dock-row:flex dock-row:min-w-0 dock-row:items-center dock-row:gap-(--mantine-spacing-xs) ${classes.walk} ${
-          asking ? classes.asking : ''
-        }`}
+        className={`contents dock-row:order-2 dock-row:flex dock-row:min-w-0 dock-row:items-center dock-row:gap-(--mantine-spacing-xs) ${classes.walk}`}
       >
-        <div className={`min-w-0 basis-full dock-row:flex-[1_1_14rem] ${classes.step}`}>
+        <div
+          className={`min-w-0 dock-row:order-none dock-row:flex-[1_1_14rem] ${
+            oneRow ? 'order-2 flex-1' : 'basis-full'
+          }`}
+        >
           {directions}
         </div>
         {lead && (
-          // A size container on two rows: on the narrowest phones the action
-          // gives up its icon before its words (DOCK_ACTION_CLASS).
-          <div className="pointer-events-auto @container order-2 flex min-w-0 flex-[1_1_7rem] dock-row:flex-none dock-row:[container-type:normal]">
+          // A size container upright: on the narrowest phones the action gives
+          // up its icon before its words (DOCK_ACTION_CLASS).
+          <div className="@container order-2 flex min-w-0 flex-[1_1_7rem] dock-row:flex-none dock-row:[container-type:normal]">
             {lead}
           </div>
         )}
       </div>
       {!asking && (
         <>
-          {/* No card, so it opts back into the pointer itself: the footer
-              lets clicks through to the map (`.footer`). */}
-          <div className="pointer-events-auto order-1 flex shrink-0">{voice}</div>
+          {!oneRow && (
+            <div
+              aria-hidden
+              className="order-1 mx-2 h-px basis-full bg-(--mantine-color-default-border) dock-row:hidden"
+            />
+          )}
+          {/* No card in one row, so it opts back into the pointer itself: the
+              footer lets clicks through to the map (`.footer`). */}
+          <div className={`pointer-events-auto order-1 flex shrink-0 ${classes.voice}`}>
+            {voice}
+          </div>
           {find && (
-            <div className={`order-3 flex shrink-0 items-center ${classes.card}`}>{find}</div>
+            <div className={`order-3 flex shrink-0 items-center ${classes.find}`}>{find}</div>
           )}
         </>
       )}
@@ -105,24 +126,29 @@ export function NavigationDock({
   )
 }
 
-/** One inset for every group, and the height every group (and the voice) shares. */
+/**
+ * One inset for every group (upright, for the one card), and the height the
+ * groups and the voice share in one row. Upright the voice is a control in
+ * the card like the others, 44px (`--dock-cluster` above).
+ */
 const DOCK_VARS = {
   '--dock-inset': '7px',
-  '--dock-cluster':
+  '--dock-row-cluster':
     'calc(44px + 2 * var(--dock-inset) + 2 * calc(0.0625rem * var(--mantine-scale)))',
 } as CSSProperties
 
-/** The voice's diameter: the groups' height. */
+/** The voice's diameter: the groups' height, or a control's inside the one card. */
 export const DOCK_VOICE_SIZE = 'var(--dock-cluster)'
 
 /**
- * The walk's one filled action. In the dock's one row it sits inside the walk
- * card, 44px high; on two rows it stands on its own between the voice and
- * find, as tall as they are, lifted by their shadow. A long label (another
- * language, a floor's name) wraps instead of pushing find away.
+ * The walk's one filled action, 44px high. In one row it is as wide as its
+ * label, inside the walk card; upright it fills the room between the voice and
+ * find. A long label (another language, a floor's name) wraps instead of
+ * pushing find away. `inline-flex` centres a link's label (the quiz) as a
+ * button centres its own.
  */
-const DOCK_ACTION_CLASS =
-  'h-auto min-h-[var(--dock-cluster,2.75rem)] w-full px-4 shadow-(--mantine-shadow-md) dock-row:min-h-11 dock-row:w-auto dock-row:shrink-0 dock-row:shadow-none [&_.mantine-Button-section]:@max-[9rem]:hidden [&_.mantine-Button-label]:whitespace-normal [&_.mantine-Button-label]:leading-tight [&_.mantine-Button-label]:text-wrap'
+export const DOCK_ACTION_CLASS =
+  'inline-flex h-auto min-h-11 w-full items-center justify-center px-4 dock-row:w-auto dock-row:shrink-0 [&_.mantine-Button-section]:@max-[9rem]:hidden [&_.mantine-Button-label]:whitespace-normal [&_.mantine-Button-label]:leading-tight [&_.mantine-Button-label]:text-balance'
 
 /**
  * The way forward, the screen's one filled control: "Open stop N" while

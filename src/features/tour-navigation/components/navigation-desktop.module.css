@@ -57,54 +57,67 @@
     max(var(--nav-gap), env(safe-area-inset-bottom)) max(var(--nav-gap), env(safe-area-inset-left));
 }
 
-/* `.step`: the directions alone, a card of their own while the dock is on
-   two rows; in one row `.walk` is the card around them and the way forward. */
-.card,
-.step {
+.header .card {
   pointer-events: auto;
+  /* As wide as the dock under it. Clear of the large corners: the title
+     starts where the corner's curve ends. */
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
   background: var(--mantine-color-body);
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-xl);
   box-shadow: var(--mantine-shadow-md);
 }
 
-/* The tour card, as wide as the dock under it. */
-.header .card {
-  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-}
-
-/* The dock's groups: one inset on every side (NavigationDock). */
-.footer .card,
-.footer .step {
-  padding: var(--dock-inset);
-}
-
-/* The landing's question reads as a card, not a tight group. */
-.footer .asking .step {
-  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-}
-
-/* The dock in one row: the `dock-row` variant of globals.css. */
-@media (min-width: 62em) or (orientation: landscape) {
-  .footer .walk {
+/*
+ * A phone held upright (not the `dock-row` variant of globals.css): the whole
+ * dock is one card, like the tour card at the top, so nothing in it floats
+ * apart from the rest and a missing way forward leaves no hole over the map.
+ */
+@media not ((min-width: 62em) or (orientation: landscape)) {
+  .footer .dock {
     pointer-events: auto;
     padding: var(--dock-inset);
     background: var(--mantine-color-body);
     border: 1px solid var(--mantine-color-default-border);
     border-radius: var(--mantine-radius-xl);
     box-shadow: var(--mantine-shadow-md);
+  }
+
+  /* The landing's question reads as a card, not a tight group. */
+  .footer .asking {
+    padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  }
+
+  /* Inside the card the microphone lies flat, and off it is quiet grey: the
+     way forward beside it stays the one thing that stands out. */
+  .voice button {
+    box-shadow: none;
+  }
+
+  .voice button[data-state='off'] {
+    background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+    color: var(--mantine-color-text);
+  }
+}
+
+/* The dock in one row: each group is a card of its own. */
+@media (min-width: 62em) or (orientation: landscape) {
+  .footer :is(.walk, .find) {
+    pointer-events: auto;
+    /* One inset on every side (NavigationDock). */
+    padding: var(--dock-inset);
+    background: var(--mantine-color-body);
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--mantine-shadow-md);
+  }
+
+  .footer .walk {
     /* As wide as the step and the way forward need, up to 46rem. */
     flex: 0 1 46rem;
   }
 
-  .footer .walk .step {
-    padding: 0;
-    background: none;
-    border: 0;
-    box-shadow: none;
-  }
-
-  .footer .asking {
+  .footer .asking .walk {
     flex-basis: 40rem;
     padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
   }
