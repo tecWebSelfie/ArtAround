@@ -10,17 +10,16 @@ import { QuizHeader, QuizQuestion } from './QuizParts'
 const question = (id: string, prompt: string): QuizQuestionView => ({
   id,
   prompt,
+  image: null,
   options: [
     { key: 'a', text: 'Giotto' },
     { key: 'b', text: 'Raphael' },
   ],
   contentIds: [],
 })
-const questions = [
-  question('q1', 'Who signed the polyptych?'),
-  question('q2', 'Who painted Saint Cecilia?'),
-]
-const right: QuizFeedback = { correct: true, correctKey: 'a' }
+const first = question('q1', 'Who signed the polyptych?')
+const second = question('q2', 'Who painted Saint Cecilia?')
+const right: QuizFeedback = { correct: true, correctKey: 'a', explanation: '' }
 
 /** The page's own flow, with the answers checked on the spot. */
 function TwoQuestions() {
@@ -32,9 +31,15 @@ function TwoQuestions() {
   }
   return (
     <main>
-      <QuizHeader title="Masterpieces" index={index} total={2} answered={index} />
+      <QuizHeader
+        title="Masterpieces"
+        backHref={undefined}
+        index={index}
+        total={2}
+        answered={index}
+      />
       <QuizQuestion
-        question={questions[index]}
+        question={index === 0 ? first : second}
         chosen={chosen}
         feedback={chosen ? right : undefined}
         pendingKey={null}
