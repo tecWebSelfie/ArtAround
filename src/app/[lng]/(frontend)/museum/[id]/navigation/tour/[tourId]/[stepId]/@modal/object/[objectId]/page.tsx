@@ -9,6 +9,7 @@ import {
 } from '@/features/tour-navigation/lib/data'
 import { NavigationObjectActions } from '@/features/tour-navigation/components/NavigationObjectActions'
 import { NavigationModal } from '@/features/tour-navigation/components/NavigationModal'
+import { VoiceBar } from '@/features/tour-navigation/components/ModalVoiceBar'
 
 /** Direct/reloaded tour URLs render object details without losing the map shell. */
 export default async function Page({
@@ -23,7 +24,7 @@ export default async function Page({
   requireTourStep(tour, stepId, { lng, museumId: id }, await searchParams)
   const object = await getNavigationDocument('objects', objectId, lng)
   return (
-    <NavigationModal kind="work">
+    <NavigationModal kind="work" bar={<VoiceBar />}>
       <TranslationNotice collection="objects" id={object.id} lng={lng} />
       <ObjectDetailsContent
         object={object}

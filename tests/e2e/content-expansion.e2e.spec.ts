@@ -39,6 +39,8 @@ test('a tour content modal adds "Tell me more" text and a simpler version', asyn
   if (shots) await page.waitForTimeout(600)
   if (shots) await page.screenshot({ path: `${shots}/expansion-mobile.png`, fullPage: true })
 
+  // The reading options wait behind one button.
+  await modal.getByRole('button', { name: 'Adapt the text' }).click()
   await modal.getByRole('button', { name: 'For children' }).click()
   await expect(page).toHaveURL(/audience=children/)
   await expect(page).not.toHaveURL(/more=/)

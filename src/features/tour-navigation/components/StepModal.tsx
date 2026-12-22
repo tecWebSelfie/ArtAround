@@ -9,7 +9,6 @@
 import type { ReactNode } from 'react'
 
 import { ContentExpansion } from '@/features/content-expansion/components/ContentExpansion'
-import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
 import { ContentDetailsModalContent } from '@/features/contents/components/ContentDetailsModal'
 import { DetailCover } from '@/components/mantine/DetailCover'
 import { stopPicture } from '@/features/tours/lib/tour-summary'
@@ -79,12 +78,9 @@ export function StepModal({
           fit="contain"
         />
       )}
-      <ContentVersion content={content}>
-        <ContentDetailsModalContent content={content} lng={lng} />
-      </ContentVersion>
+      <ContentDetailsModalContent content={content} lng={lng} adaptable />
       {unlock}
       <ContentExpansion target="contents" id={content.id} locked={!content.body} />
-      <NavigationObjectActions objectId={contentObjectId(content)} navigate={false} />
       {nextHref && !guest && (
         <Button
           onClick={() => {
@@ -105,6 +101,8 @@ export function StepModal({
           {nextLabel}
         </Button>
       )}
+      {/* Quieter than the way forward, so after it. */}
+      <NavigationObjectActions objectId={contentObjectId(content)} navigate={false} />
     </Stack>
   )
 }

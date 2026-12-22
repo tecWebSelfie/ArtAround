@@ -9,7 +9,7 @@
 
 import { Content } from '@/payload-types'
 import { ContentAudioButton } from '@/features/contents/components/ContentAudioButton'
-import { AudioGuide } from '@/features/assistant/components/AudioGuide'
+import { ContentVersion } from '@/features/content-expansion/components/ContentVersion'
 import { Fact, FactList } from '@/components/mantine/FactList'
 import { formatDuration } from '@/lib/duration'
 import { Clock } from 'lucide-react'
@@ -40,6 +40,10 @@ export const ContentDetailsModal = ({
  * length and the "Listen" button (the text read aloud, a client island) sit
  * under it, and the rich text gets Mantine's typography
  * at a ~68ch measure so long texts stay comfortable to read.
+ *
+ * In the map's modals (`adaptable`) listening belongs to the voice bar at the
+ * foot (`ModalVoiceBar`), which also tells the length, so the row under the
+ * title gives way to "Adapt the text" (`ContentVersion`).
  */
 export function ContentDetailsModalContent({
   content,
@@ -47,6 +51,7 @@ export function ContentDetailsModalContent({
   headingOrder = 2,
   glance,
   titleActions,
+  adaptable = false,
 }: {
   content: Content
   /** Page language, for the length label ("2 min 30 sec"). */
@@ -57,7 +62,14 @@ export function ContentDetailsModalContent({
   glance?: ReactNode
   /** The page's Share and "Manage" buttons, at the title row's trailing edge. */
   titleActions?: ReactNode
+  /** In the map's modals: the visitor can change the text's level, length and audience. */
+  adaptable?: boolean
 }) {
+  const text = content.body ? (
+    <Typography maw="68ch">
+      <RichText data={content.body} />
+    </Typography>
+  ) : null
   return (
     // Heading and facts tight, the text a group's distance below.
     <Stack gap="lg">
@@ -74,8 +86,9 @@ export function ContentDetailsModalContent({
           )}
         </Group>
         {/* One row where it fits (a dialog's length and "Listen"); with the
-            page's longer list of facts the buttons wrap under it. */}
-        {(content.durationSeconds || glance || content.body) && (
+            page's longer list of facts the buttons wrap under it. In the map's
+            modals the voice bar has both, for the version on screen. */}
+        {(content.durationSeconds || glance || text) && !(adaptable && text) && (
           <Group className="gap-x-(--mantine-spacing-md) gap-y-(--mantine-spacing-sm)">
             {(content.durationSeconds || glance) && (
               <FactList>
@@ -87,22 +100,22 @@ export function ContentDetailsModalContent({
                 {glance}
               </FactList>
             )}
-            {content.body && (
-              <Group gap="xs">
-                <ContentAudioButton contentId={String(content.id)} />
-                {/* The conversational guide: tour navigation only (it renders nothing elsewhere). */}
-                <AudioGuide contentId={String(content.id)} />
-              </Group>
-            )}
+            {text && <ContentAudioButton contentId={String(content.id)} />}
           </Group>
         )}
       </Stack>
-      {content.body ? (
-        <Typography maw="68ch">
-          <RichText data={content.body} />
-        </Typography>
+      {text && adaptable ? (
+        <ContentVersion
+          content={{
+            id: content.id,
+            difficulty: content.difficulty,
+            durationSeconds: content.durationSeconds,
+          }}
+        >
+          {text}
+        </ContentVersion>
       ) : (
-        <PaidContentNotice />
+        (text ?? <PaidContentNotice />)
       )}
     </Stack>
   )

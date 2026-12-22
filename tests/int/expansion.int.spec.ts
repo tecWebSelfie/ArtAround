@@ -127,7 +127,7 @@ describe('a rewritten version', async () => {
   })
 })
 
-// "Ask about this work" (AskComposer → /api/expand with `kind: 'ask'`).
+// Written questions (AskAnswers → /api/expand with `kind: 'ask'`).
 describe('a visitor question', async () => {
   const { askPrompt } = await import('@/features/content-expansion/lib/expansion-prompt')
   const { AskRequestSchema } = await import('@/features/content-expansion/lib/expansion-request')

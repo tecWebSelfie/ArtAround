@@ -1,6 +1,6 @@
 /**
  * "One voice at a time" for the content modals (docs/tour-navigation.md →
- * Audio guide): the Listen recording (`ContentAudioButton`) and the
+ * Audio guide): the Listen recording (`useContentAudio`) and the
  * conversational guide (`useAudioGuide`) each claim the slot before they
  * start, and claiming stops whoever held it. So unmuting the guide pauses
  * the recording, and pressing Listen mutes the guide and cuts its reply.
